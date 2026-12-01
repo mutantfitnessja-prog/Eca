@@ -37,6 +37,7 @@ import com.hecate.pet.domain.BattleEngine
 import com.hecate.pet.domain.BattleSide
 import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
+import com.hecate.pet.domain.CreatureRecruitmentRules
 import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
@@ -84,6 +85,7 @@ fun HecatePetApp() {
         mutableStateOf(StarterCatalog.islands.associate { it.id to GameSaveStore.hasClaimedDailyExpedition(context, it.id) })
     }
     var expeditionMessage by remember { mutableStateOf<String?>(null) }
+    var recruitmentMessage by remember { mutableStateOf<String?>(null) }
     var selectedGuardianId by remember { mutableStateOf<String?>(null) }
     var defeatedGuardians by remember { mutableStateOf(IslandGuardianRules.guardians.associate { it.id to GameSaveStore.hasDefeatedGuardian(context, it.id) }) }
     LaunchedEffect(progress, ownedIds) {
@@ -110,13 +112,30 @@ fun HecatePetApp() {
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
-                "Bestiario" -> BestiaryPage(Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress) { creature, target ->
-                    val result = InventoryRules.evolveOwned(progress, ownedIds, creature, target)
-                    if (result != null) {
-                        progress = result.progress
-                        ownedIds = result.ownedCreatureIds
+                "Bestiario" -> BestiaryPage(
+                    Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
+                    onRecruit = { creature ->
+                        val result = CreatureRecruitmentRules.recruit(
+                            progress, ownedIds, creature,
+                            CreatureRecruitmentRules.requiredLevelFor(creature)
+                        )
+                        if (result != null) {
+                            progress = result.progress
+                            ownedIds = result.ownedCreatureIds
+                            recruitmentMessage = "${creature.name} se ha unido a tu refugio."
+                        } else {
+                            recruitmentMessage = "Aún necesitas más fragmentos o alcanzar el nivel requerido."
+                        }
+                    },
+                    onEvolve = { creature, target ->
+                        val result = InventoryRules.evolveOwned(progress, ownedIds, creature, target)
+                        if (result != null) {
+                            progress = result.progress
+                            ownedIds = result.ownedCreatureIds
+                            recruitmentMessage = "${target.name} ha despertado."
+                        }
                     }
-                }
+                )
                 "Islas" -> IslandsPage(
                     Modifier.padding(padding), progress.level, ownedIds.size, expeditionClaimed, expeditionMessage, defeatedGuardians,
                     onChallengeGuardian = { guardian -> selectedGuardianId = guardian.id; tab = "Guardianes" }
@@ -327,50 +346,83 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds: Set<String>,
-                         progress: PlayerProgress, onEvolve: (Creature, Creature) -> Unit) {
+private fun BestiaryPage(
+    modifier: Modifier,
+    creatures: List<Creature>,
+    ownedIds: Set<String>,
+    progress: PlayerProgress,
+    recruitmentMessage: String?,
+    onRecruit: (Creature) -> Unit,
+    onEvolve: (Creature, Creature) -> Unit
+) {
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            SectionLabel("BESTIARIO", "Tus criaturas vinculadas")
-            Text(creatures.size.toString() + " criaturas registradas · " + ownedIds.size + " vinculadas", color = Muted, fontSize = 11.sp)
+            SectionLabel("BESTIARIO", "Colecciona, descubre y evoluciona")
+            Text("${ownedIds.size} / ${creatures.size} criaturas vinculadas", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            LinearProgressIndicator(
+                progress = { ownedIds.size.toFloat() / creatures.size.coerceAtLeast(1).toFloat() },
+                modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+            )
+            if (recruitmentMessage != null) Text(recruitmentMessage, color = Violet, fontSize = 11.sp)
         }
         items(creatures, key = { it.id }) { creature ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CreaturePortrait(creature = creature, modifier = Modifier.size(88.dp))
-
+                    CreaturePortrait(creature = creature, modifier = Modifier.size(104.dp))
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(creature.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(creature.element.toString() + " · " + creature.rarity.toString(), color = Violet, fontSize = 11.sp)
-                        Text("Poder base " + creature.basePower, color = Muted, fontSize = 11.sp)
+                        Text("${creature.element} · ${creature.rarity}", color = rarityColor(creature.rarity), fontSize = 11.sp)
+                        Text("Poder base ${creature.basePower}", color = Muted, fontSize = 11.sp)
                     }
                 }
                 val owned = creature.id in ownedIds
-                Text(if (owned) "VINCULADA" else "AÚN NO DESCUBIERTA",
-                    color = if (owned) Gold else Muted, fontSize = 9.sp, letterSpacing = 1.sp)
-                if (owned && creature.evolutionId != null) {
-                    val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
-                    val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
-                    Text("EVOLUCIÓN · NIVEL " + creature.evolutionLevel, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
-                    Text(creature.evolutionPvpPoints.toString() + " puntos PvP · " + material + " materiales", color = Muted, fontSize = 11.sp)
-                    if (target != null) {
-                        Button(
-                            onClick = { onEvolve(creature, target) },
-                            enabled = progress.canEvolve(creature, target),
-                            colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
-                        ) { Text("Despertar " + target.name) }
+                if (owned) {
+                    Text("✦ CRIATURA VINCULADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                    if (creature.evolutionId != null) {
+                        val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
+                        val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
+                        Text("EVOLUCIÓN · NIVEL ${creature.evolutionLevel}", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+                        Text("${creature.evolutionPvpPoints} puntos PvP · ${material} materiales", color = Muted, fontSize = 11.sp)
+                        if (target != null) {
+                            Button(
+                                onClick = { onEvolve(creature, target) },
+                                enabled = progress.canEvolve(creature, target),
+                                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                            ) { Text("Despertar ${target.name}") }
+                        }
+                    } else {
+                        Text("FORMA DESPERTADA", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
                     }
-                } else if (owned) {
-                    Text("FORMA DESPERTADA", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+                } else {
+                    val fragmentKey = CreatureRecruitmentRules.fragmentKey(creature.id)
+                    val fragments = progress.inventory[fragmentKey] ?: 0
+                    val cost = CreatureRecruitmentRules.fragmentCostFor(creature)
+                    val requiredLevel = CreatureRecruitmentRules.requiredLevelFor(creature)
+                    Text("POR DESCUBRIR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                    Text("Fragmentos ${fragments}/${cost} · Nivel ${requiredLevel}", color = Muted, fontSize = 11.sp)
+                    Button(
+                        onClick = { onRecruit(creature) },
+                        enabled = fragments >= cost && progress.level >= requiredLevel,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                    ) { Text("Reclutar criatura") }
                 }
             }
         }
     }
+}
+
+private fun rarityColor(rarity: String): Color = when (rarity) {
+    "Común" -> Muted
+    "Rara" -> Color(0xFF75B9FF)
+    "Épica" -> Violet
+    "Legendaria" -> Gold
+    else -> Ink
 }
 
 @Composable
