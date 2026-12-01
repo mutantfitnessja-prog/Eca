@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -202,6 +204,7 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 
 @Composable
 private fun LivingIslandScene(onTap: () -> Unit) {
+    var manualOffset by remember { mutableStateOf(0f) }
     val motion = rememberInfiniteTransition(label = "island-life")
     val drift by motion.animateFloat(
         initialValue = -7f, targetValue = 7f,
@@ -231,7 +234,14 @@ private fun LivingIslandScene(onTap: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = Color(0xFF100B1C))
     ) {
         Box(Modifier.fillMaxSize()) {
-            Canvas(Modifier.fillMaxSize()) {
+            Canvas(
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+                        manualOffset = (manualOffset + dragAmount.x).coerceIn(-size.width * .22f, size.width * .22f)
+                    }
+                }
+            ) {
                 val w = size.width
                 val h = size.height
                 drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF21143C), Color(0xFF100D24), Color(0xFF090710))))
@@ -258,7 +268,7 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 drawCircle(Color(0xFF8C63D8).copy(alpha = .55f), 5.dp.toPx(), Offset(w * .30f, h * .68f))
                 drawCircle(Color(0xFFD8B66D).copy(alpha = .6f), 3.dp.toPx(), Offset(w * .72f, h * .69f))
                 // Criatura lunar: cuerpo, orejas, hocico y ojos
-                val cx = w * .49f + wander.dp.toPx()
+                val cx = w * .49f + wander.dp.toPx() + manualOffset
                 val cy = h * .54f + drift.dp.toPx()
                 val stride = kotlin.math.sin(step).toFloat() * 4.dp.toPx()
                 // Sombra que acompaña el paseo y pequeñas huellas animadas.
@@ -303,7 +313,7 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 color = Color(0xCC160F25), shape = RoundedCornerShape(30.dp),
                 border = BorderStroke(1.dp, Violet.copy(alpha = .65f))
             ) {
-                Text("✦  TOCA A TU CRIATURA  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text("✦  ARRASTRA PARA MOVER · TOCA PARA ENTRAR  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
             }
         }
