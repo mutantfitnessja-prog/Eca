@@ -36,7 +36,7 @@ class IslandExpeditionRulesTest {
     }
 
     @Test
-    fun expeditionHonorsFragmentStackLimit() {
+    fun expeditionRejectsFragmentWhenStackIsAlreadyFull() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
         val target = StarterCatalog.creatures.first { it.element == Element.SHADOW && it.id != "umbra-wolf" }
         val key = CreatureRecruitmentRules.fragmentKey(target.id)
@@ -44,7 +44,6 @@ class IslandExpeditionRulesTest {
             island, 1, PlayerProgress(inventory = mapOf(key to SaveRules.MAX_ITEM_STACK)),
             setOf("umbra-wolf")
         )
-        requireNotNull(result)
-        assertEquals(SaveRules.MAX_ITEM_STACK, result.progress.inventory[key])
+        assertNull(result)
     }
 }
