@@ -42,6 +42,7 @@ import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.StarterCatalog
+import kotlinx.coroutines.delay
 
 private val Void = Color(0xFF090710)
 private val Night = Color(0xFF120D1C)
@@ -372,8 +373,23 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     val skill = SkillCatalog.byElement.getValue(active.element)
     val switchIndex = team.fighters.indices.firstOrNull { it != team.activeIndex && !team.fighters[it].isKnockedOut }
 
+    LaunchedEffect(battle.turn, battle.round, battle.winner) {
+        if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
+            delay(650)
+            val rival = battle.rival.active
+            val action = when {
+                rival.hp <= rival.maxHp / 4 && rival.guard == 0 -> BattleAction.GUARD
+                !rival.skillUsed -> BattleAction.ELEMENTAL_SKILL
+                else -> BattleAction.BASIC_ATTACK
+            }
+            battle = BattleEngine.act(battle, BattleSide.RIVAL, action)
+        }
+    }
+
     fun perform(action: BattleAction, target: Int? = null) {
-        battle = BattleEngine.act(battle, side, action, target)
+        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
+            battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action, target)
+        }
     }
 
     LazyColumn(
@@ -383,7 +399,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     ) {
         item {
             SectionLabel("ARENA · 3 CONTRA 3", "Duelo local por turnos")
-            Text("Partida de prueba en este dispositivo: los dos equipos juegan por turnos. No es matchmaking online.",
+            Text("Duelo individual contra la IA local. La Arena online y el matchmaking llegarán con el servidor PvP.",
                 color = Muted, fontSize = 11.sp)
         }
         item {
@@ -422,10 +438,10 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
                 }
             }
         }
-        if (battle.winner == null) {
+        if (battle.winner == null && battle.turn == BattleSide.CHALLENGER) {
             item {
                 PanelCard {
-                    Text("ACCIONES DE " + team.name.uppercase(), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                    Text("TUS ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
                     Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
                         Text("Ataque básico")
@@ -447,7 +463,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
                     }
                 }
             }
-        } else {
+        } else if (battle.winner != null) {
             item {
                 Button(onClick = {
                     battle = BattleEngine.createMatch(playerTeam, rivalTeam)
@@ -463,7 +479,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         }
         item {
-            Text("Reglas de prueba: 3 criaturas por equipo, una habilidad elemental por criatura, guardia y cambio. El combate online y las recompensas PvP reales aún requieren servidor.",
+            Text("La IA rival decide automáticamente entre habilidad elemental, ataque y defensa. Cada criatura conserva su habilidad de un solo uso. El PvP competitivo y sus recompensas requieren servidor.",
                 color = Muted, fontSize = 9.sp)
         }
     }
