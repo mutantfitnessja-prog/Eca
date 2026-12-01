@@ -16,6 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -165,6 +169,72 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
 }
 
 @Composable
+private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) {
+    val main = when (creature.element) {
+        com.hecate.pet.domain.Element.SHADOW -> Color(0xFF625078)
+        com.hecate.pet.domain.Element.MOON -> Color(0xFF9B9BCB)
+        com.hecate.pet.domain.Element.FIRE -> Color(0xFFC45D42)
+        com.hecate.pet.domain.Element.FROST -> Color(0xFF70B9D0)
+        com.hecate.pet.domain.Element.NATURE -> Color(0xFF6E9A65)
+        com.hecate.pet.domain.Element.STORM -> Color(0xFF9A83C9)
+    }
+    val glow = when (creature.element) {
+        com.hecate.pet.domain.Element.FIRE -> Color(0xFFFFB45C)
+        com.hecate.pet.domain.Element.FROST -> Color(0xFFC9F4FF)
+        com.hecate.pet.domain.Element.NATURE -> Color(0xFFB9E88B)
+        com.hecate.pet.domain.Element.STORM -> Color(0xFFE7D5FF)
+        else -> Gold
+    }
+    val variant = creature.id.hashCode().let { kotlin.math.abs(it % 4) }
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(Color(0xFF21172E), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f))
+        drawCircle(main.copy(alpha = .18f), radius = w * .43f, center = Offset(w * .5f, h * .53f))
+        val body = Path().apply {
+            moveTo(w*.22f,h*.70f); quadraticTo(w*.18f,h*.43f,w*.43f,h*.42f)
+            quadraticTo(w*.72f,h*.34f,w*.81f,h*.65f)
+            quadraticTo(w*.72f,h*.86f,w*.43f,h*.83f)
+            close()
+        }
+        drawPath(body, main)
+        drawOval(main.copy(alpha=.9f), topLeft=Offset(w*.34f,h*.19f), size=Size(w*.39f,h*.39f))
+        if (variant == 0 || creature.element == com.hecate.pet.domain.Element.SHADOW) {
+            val horns = Path().apply { moveTo(w*.38f,h*.30f); lineTo(w*.27f,h*.04f); lineTo(w*.48f,h*.22f); close()
+                moveTo(w*.66f,h*.29f); lineTo(w*.79f,h*.04f); lineTo(w*.57f,h*.22f); close() }
+            drawPath(horns, main)
+        } else {
+            val ears = Path().apply { moveTo(w*.39f,h*.30f); lineTo(w*.28f,h*.08f); lineTo(w*.47f,h*.22f); close()
+                moveTo(w*.66f,h*.30f); lineTo(w*.77f,h*.08f); lineTo(w*.58f,h*.22f); close() }
+            drawPath(ears, main)
+        }
+        if (creature.element == com.hecate.pet.domain.Element.MOON) {
+            drawCircle(glow.copy(alpha=.85f), w*.10f, Offset(w*.77f,h*.25f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.035f))
+        }
+        if (creature.element == com.hecate.pet.domain.Element.FIRE) {
+            val flame = Path().apply { moveTo(w*.19f,h*.62f); quadraticTo(w*.02f,h*.43f,w*.20f,h*.34f); quadraticTo(w*.16f,h*.51f,w*.31f,h*.53f); close() }
+            drawPath(flame, glow)
+        }
+        if (creature.element == com.hecate.pet.domain.Element.FROST) {
+            drawLine(glow,w*.12f.let{Offset(it,h*.34f)},Offset(w*.27f,h*.51f),w*.045f)
+            drawLine(glow,Offset(w*.12f,h*.34f),Offset(w*.08f,h*.16f),w*.035f)
+        }
+        if (creature.element == com.hecate.pet.domain.Element.NATURE) {
+            drawOval(glow,Offset(w*.08f,h*.55f),Size(w*.20f,h*.09f))
+            drawOval(glow,Offset(w*.74f,h*.57f),Size(w*.18f,h*.09f))
+        }
+        if (creature.element == com.hecate.pet.domain.Element.STORM) {
+            val bolt = Path().apply { moveTo(w*.77f,h*.39f); lineTo(w*.66f,h*.57f); lineTo(w*.78f,h*.55f); lineTo(w*.68f,h*.75f) }
+            drawPath(bolt,glow,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.055f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
+        }
+        drawCircle(Color(0xFFFFE7A5),w*.035f,Offset(w*.44f,h*.39f))
+        drawCircle(Color(0xFFFFE7A5),w*.035f,Offset(w*.62f,h*.39f))
+        drawLine(Color(0xFF241629),Offset(w*.47f,h*.53f),Offset(w*.58f,h*.53f),w*.025f)
+        drawCircle(Gold,w*.035f,Offset(w*.5f,h*.91f))
+    }
+}
+
+@Composable
 private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds: Set<String>,
                          progress: PlayerProgress, onEvolve: (Creature, Creature) -> Unit) {
     LazyColumn(
@@ -179,9 +249,8 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds
         items(creatures, key = { it.id }) { creature ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = RoundedCornerShape(14.dp), color = VioletDeep.copy(alpha = .4f)) {
-                        Text("✧", color = Gold, fontSize = 25.sp, modifier = Modifier.padding(13.dp))
-                    }
+                    CreaturePortrait(creature = creature, modifier = Modifier.size(88.dp))
+
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(creature.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
