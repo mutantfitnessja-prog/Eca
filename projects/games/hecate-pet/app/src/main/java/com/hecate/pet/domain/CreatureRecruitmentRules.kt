@@ -35,6 +35,14 @@ object CreatureRecruitmentRules {
         )
     }
 
+    fun requiredLevelFor(creature: Creature): Int = when (creature.rarity) {
+        "Común" -> 1
+        "Rara" -> 10
+        "Épica" -> 25
+        "Legendaria" -> 45
+        else -> 1
+    }
+
     fun fragmentCostFor(creature: Creature): Int = when (creature.rarity) {
         "Común" -> 3
         "Rara" -> 5
