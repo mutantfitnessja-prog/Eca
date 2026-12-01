@@ -453,7 +453,7 @@ private fun GuardianBattlePage(
         if (battle.winner == BattleSide.CHALLENGER && !rewardHandled) {
             rewardHandled = true
             val reward = IslandGuardianRules.rewardForVictory(guardian.id, progress.level, progress, true)
-            if (reward != null && GameSaveStore.claimGuardianVictory(context, guardian.id)) {
+            if (reward != null && GameSaveStore.claimGuardianVictory(context, guardian.id, reward.progress)) {
                 onVictory(reward.progress)
                 rewardMessage = "Victoria: +" + guardian.rewardExperience + " XP y reliquia " + guardian.rewardItem.replace('-', ' ') + "."
             } else rewardMessage = "Victoria conseguida, pero la recompensa ya fue reclamada o no está disponible."
