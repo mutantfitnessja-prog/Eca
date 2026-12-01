@@ -663,6 +663,71 @@ private fun IslandsPage(
 }
 
 @Composable
+private fun BattleStage(battle: BattleState) {
+    val pulse = rememberInfiniteTransition(label = "arena-pulse")
+    val glow by pulse.animateFloat(
+        initialValue = 0.18f, targetValue = 0.62f,
+        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
+        label = "arena-glow"
+    )
+    val player = battle.challenger.active
+    val rival = battle.rival.active
+    val playerCreature = StarterCatalog.creatures.firstOrNull { it.id == player.creatureId }
+    val rivalCreature = StarterCatalog.creatures.firstOrNull { it.id == rival.creatureId }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, Violet.copy(alpha = .7f)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF100B1C))
+    ) {
+        Column(
+            Modifier.fillMaxWidth().background(
+                Brush.verticalGradient(listOf(Color(0xFF302047), Color(0xFF100B1C)))
+            ).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("TU GUARDIÁN", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                Text("RONDA " + battle.round, color = Muted, fontSize = 9.sp)
+                Text("RIVAL", color = Color(0xFFE69BBA), fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(116.dp).background(Violet.copy(alpha = glow * .18f), CircleShape))
+                    playerCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
+                }
+                Text("VS", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(116.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .16f), CircleShape))
+                    rivalCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(player.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    LinearProgressIndicator(progress = { player.hp.toFloat() / player.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Edge)
+                    Text(player.hp.toString() + "/" + player.maxHp + " HP", color = Muted, fontSize = 9.sp)
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(rival.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    LinearProgressIndicator(progress = { rival.hp.toFloat() / rival.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFE69BBA), trackColor = Edge)
+                    Text(rival.hp.toString() + "/" + rival.maxHp + " HP", color = Muted, fontSize = 9.sp)
+                }
+            }
+            Text(
+                if (battle.winner == BattleSide.CHALLENGER) "✦ VICTORIA · TU EQUIPO"
+                else if (battle.winner == BattleSide.RIVAL) "EL RIVAL HA VENCIDO"
+                else if (battle.turn == BattleSide.CHALLENGER) "TU TURNO · ELIGE UNA ACCIÓN"
+                else "TURNO DEL RIVAL · PREPÁRATE",
+                Modifier.fillMaxWidth(), color = Gold, fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
 private fun GuardianBattlePage(
     modifier: Modifier,
     guardian: IslandGuardianRules.Guardian,
@@ -683,6 +748,11 @@ private fun GuardianBattlePage(
     }
     var rewardMessage by remember(guardian.id) { mutableStateOf<String?>(null) }
     var rewardHandled by remember(guardian.id) { mutableStateOf(alreadyDefeated) }
+    val team = battle.team(battle.turn)
+    val active = team.active
+    val skill = SkillCatalog.byElement.getValue(active.element)
+    val switchIndex = team.fighters.indices.firstOrNull { it != team.activeIndex && !team.fighters[it].isKnockedOut }
+
     LaunchedEffect(battle.turn, battle.round, battle.winner) {
         if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
             delay(700)
@@ -699,8 +769,10 @@ private fun GuardianBattlePage(
             } else rewardMessage = "Victoria conseguida, pero la recompensa ya fue reclamada o no está disponible."
         }
     }
-    fun perform(action: BattleAction) {
-        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action)
+    fun perform(action: BattleAction, target: Int? = null) {
+        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
+            battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action, target)
+        }
     }
     LazyColumn(modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -711,19 +783,13 @@ private fun GuardianBattlePage(
         }
         item {
             PanelCard {
-                Text("TU FORMACIÓN · ${selectedIds.size}/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("Selecciona las tres criaturas para este guardián. Cambiar la formación reinicia el combate.",
-                    color = Muted, fontSize = 10.sp)
+                Text("TU FORMACIÓN · " + selectedIds.size + "/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Selecciona las tres criaturas para este guardián. Cambiar la formación reinicia el combate.", color = Muted, fontSize = 10.sp)
                 ownedCreatures.forEach { creature ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = creature.id in selectedIds,
-                            onCheckedChange = { checked ->
-                                selectedIds = TeamSelection.update(
-                                    selectedIds, creature.id, checked, ownedCreatures.map { it.id }
-                                )
-                            }
-                        )
+                        Checkbox(checked = creature.id in selectedIds, onCheckedChange = { checked ->
+                            selectedIds = TeamSelection.update(selectedIds, creature.id, checked, ownedCreatures.map { it.id })
+                        })
                         Column {
                             Text(creature.name, color = Ink, fontSize = 12.sp)
                             Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
@@ -733,23 +799,96 @@ private fun GuardianBattlePage(
             }
         }
         item { BattleStage(battle) }
+        item {
+            PanelCard {
+                Text("ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                if (battle.winner == null && battle.turn == BattleSide.CHALLENGER) {
+                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Ataque básico") }
+                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text(if (active.skillUsed) skill.name + " · USADA" else skill.name) }
+                    Text(skill.description, color = Muted, fontSize = 10.sp)
+                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender", color = Gold) }
+                    if (switchIndex != null) OutlinedButton(onClick = { perform(BattleAction.SWITCH, switchIndex) }, modifier = Modifier.fillMaxWidth()) { Text("Cambiar criatura", color = Gold) }
+                }
+                if (rewardMessage != null) Text(rewardMessage!!, color = Gold, fontSize = 11.sp)
+                Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Volver a las islas") }
+            }
+        }
+        item {
+            PanelCard {
+                Text("REGISTRO DEL COMBATE", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) }
+            }
+        }
+    }
+}
 
+@Composable
+private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+    val roster = StarterCatalog.creatures
+    val ownedCreatures = roster.filter { it.id in ownedIds }
+    var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
+    if (ownedCreatures.size < 3) {
+        Page(modifier) {
+            SectionLabel("ARENA", "Prepara tu primera formación")
+            PanelCard {
+                Text("Necesitas vincular al menos 3 criaturas para entrar en combate.", color = Ink, fontSize = 14.sp)
+                Text("Ahora tienes " + ownedCreatures.size + "/3. Explora las islas, reúne fragmentos y recluta nuevas criaturas.", color = Muted, fontSize = 11.sp)
+            }
+        }
+        return
+    }
+    val playerTeam = roster.filter { it.id in selectedIds }
+    val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
+    var battle by remember(selectedIds) { mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam)) }
+    val team = battle.team(battle.turn)
+    val active = team.active
+    val skill = SkillCatalog.byElement.getValue(active.element)
+    val switchIndex = team.fighters.indices.firstOrNull { it != team.activeIndex && !team.fighters[it].isKnockedOut }
+
+    LaunchedEffect(battle.turn, battle.round, battle.winner) {
+        if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
+            delay(650)
+            battle = BattleEngine.act(battle, BattleSide.RIVAL, RivalAi.chooseAction(battle.rival))
+        }
+    }
+    fun perform(action: BattleAction, target: Int? = null) {
+        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
+            battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action, target)
+        }
+    }
+    LazyColumn(modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            PanelCard {
+                Text("FORMACIÓN · " + selectedIds.size + "/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Elige las tres criaturas que llevarás al duelo. Cambiar la formación inicia una nueva partida.", color = Muted, fontSize = 10.sp)
+                ownedCreatures.forEach { creature ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = creature.id in selectedIds, onCheckedChange = { checked ->
+                            selectedIds = TeamSelection.update(selectedIds, creature.id, checked, ownedCreatures.map { it.id })
+                        })
+                        Column {
+                            Text(creature.name, color = Ink, fontSize = 12.sp)
+                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            SectionLabel("ARENA · 3 CONTRA 3", "Combate local contra la IA")
+            Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
+        }
+        item { BattleStage(battle) }
         item {
             PanelCard {
                 Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
                 battle.challenger.fighters.forEachIndexed { index, fighter ->
-                    Text((if (battle.challenger.activeIndex == index) "▶ " else "   ") +
-                        fighter.name + " · " + fighter.hp + "/" + fighter.maxHp +
-                        (if (fighter.isKnockedOut) " · FUERA" else ""),
-                        color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
+                    Text((if (battle.challenger.activeIndex == index) "▶ " else "   ") + fighter.name + " · " + fighter.hp + "/" + fighter.maxHp + (if (fighter.isKnockedOut) " · FUERA" else ""), color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
                 }
-                Spacer(Modifier.height(4.dp))
                 Text("RIVAL LOCAL", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
                 battle.rival.fighters.forEachIndexed { index, fighter ->
-                    Text((if (battle.rival.activeIndex == index) "▶ " else "   ") +
-                        fighter.name + " · " + fighter.hp + "/" + fighter.maxHp +
-                        (if (fighter.isKnockedOut) " · FUERA" else ""),
-                        color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
+                    Text((if (battle.rival.activeIndex == index) "▶ " else "   ") + fighter.name + " · " + fighter.hp + "/" + fighter.maxHp + (if (fighter.isKnockedOut) " · FUERA" else ""), color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
                 }
             }
         }
@@ -757,34 +896,16 @@ private fun GuardianBattlePage(
             item {
                 PanelCard {
                     Text("TUS ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                        Text("Ataque básico")
-                    }
-                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) },
-                        enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                        Text(if (active.skillUsed) skill.name + " · USADA" else skill.name)
-                    }
+                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Ataque básico") }
+                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text(if (active.skillUsed) skill.name + " · USADA" else skill.name) }
                     Text(skill.description, color = Muted, fontSize = 10.sp)
-                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Defender · reducir próximo daño", color = Gold)
-                    }
-                    if (switchIndex != null) {
-                        OutlinedButton(onClick = { perform(BattleAction.SWITCH, switchIndex) },
-                            modifier = Modifier.fillMaxWidth()) {
-                            Text("Cambiar criatura", color = Gold)
-                        }
-                    }
+                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender · reducir próximo daño", color = Gold) }
+                    if (switchIndex != null) OutlinedButton(onClick = { perform(BattleAction.SWITCH, switchIndex) }, modifier = Modifier.fillMaxWidth()) { Text("Cambiar criatura", color = Gold) }
                 }
             }
         } else if (battle.winner != null) {
             item {
-                Button(onClick = {
-                    battle = BattleEngine.createMatch(playerTeam, rivalTeam)
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                    Text("Nueva partida de prueba")
-                }
+                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
             }
         }
         item {
@@ -794,8 +915,7 @@ private fun GuardianBattlePage(
             }
         }
         item {
-            Text("La IA rival decide automáticamente entre habilidad elemental, ataque y defensa. Cada criatura conserva su habilidad de un solo uso. El PvP competitivo y sus recompensas requieren servidor.",
-                color = Muted, fontSize = 9.sp)
+            Text("La IA rival decide automáticamente entre habilidad elemental, ataque y defensa. Cada criatura conserva su habilidad de un solo uso. El PvP competitivo y sus recompensas requieren servidor.", color = Muted, fontSize = 9.sp)
         }
     }
 }
