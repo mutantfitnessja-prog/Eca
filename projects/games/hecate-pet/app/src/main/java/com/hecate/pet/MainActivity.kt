@@ -448,13 +448,28 @@ private fun BestiaryPage(
                     val cost = CreatureRecruitmentRules.fragmentCostFor(creature)
                     val requiredLevel = CreatureRecruitmentRules.requiredLevelFor(creature)
                     Text("POR DESCUBRIR", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp)
-                    Text("Fragmentos ${fragments}/${cost} · Nivel ${requiredLevel}", color = Muted, fontSize = 11.sp)
+                    Text("FRAGMENTOS · ${fragments}/${cost}", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
+                    LinearProgressIndicator(
+                        progress = { (fragments.toFloat() / cost.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = rarityColor(creature.rarity),
+                        trackColor = Edge
+                    )
+                    val levelReady = progress.level >= requiredLevel
+                    val fragmentsReady = fragments >= cost
+                    Text(
+                        if (!levelReady) "DESBLOQUEO EN NIVEL $requiredLevel · TU NIVEL ${progress.level}"
+                        else if (!fragmentsReady) "TE FALTAN ${cost - fragments} FRAGMENTOS"
+                        else "LISTA PARA VINCULAR",
+                        color = if (levelReady && fragmentsReady) Gold else Muted,
+                        fontSize = 10.sp
+                    )
                     Button(
                         onClick = { onRecruit(creature) },
-                        enabled = fragments >= cost && progress.level >= requiredLevel,
+                        enabled = fragmentsReady && levelReady,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
-                    ) { Text("Reclutar criatura") }
+                    ) { Text(if (fragmentsReady && levelReady) "Reclutar criatura" else "Continuar explorando") }
                 }
             }
         }
