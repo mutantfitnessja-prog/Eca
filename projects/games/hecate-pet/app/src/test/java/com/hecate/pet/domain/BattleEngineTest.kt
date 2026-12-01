@@ -8,6 +8,19 @@ import org.junit.Test
 class BattleEngineTest {
     private val roster = StarterCatalog.creatures
 
+
+    @Test
+    fun islandGuardianStartsAsOneBossAgainstTheThreeCreaturePlayerTeam() {
+        val guardian = IslandGuardianRules.guardians.first()
+        val match = BattleEngine.createGuardianMatch(roster.take(3), guardian)
+
+        assertEquals(3, match.challenger.fighters.size)
+        assertEquals(1, match.rival.fighters.size)
+        assertEquals(guardian.id, match.rival.active.creatureId)
+        assertEquals(guardian.name, match.rival.active.name)
+        assertTrue(match.rival.active.maxHp > match.challenger.active.maxHp)
+    }
+
     @Test
     fun teamsMustContainThreeDistinctCreatures() {
         assertThrows(IllegalArgumentException::class.java) {
