@@ -33,12 +33,27 @@ object GameSaveStore {
             .getStringSet(DEFEATED_GUARDIANS_KEY, emptySet())?.contains(guardianId) == true
 
     /** Marca una victoria permanente; commit evita confirmar el premio si no se guardó. */
-    fun claimGuardianVictory(context: Context, guardianId: String): Boolean {
+    fun claimGuardianVictory(context: Context, guardianId: String, rewardedProgress: PlayerProgress): Boolean {
         if (guardianId !in setOf("veil-watcher", "ash-colossus", "frost-matriarch", "eclipse-oracle", "thunder-leviathan", "black-crown")) return false
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val defeated = prefs.getStringSet(DEFEATED_GUARDIANS_KEY, emptySet()).orEmpty().toMutableSet()
         if (!defeated.add(guardianId)) return false
-        return prefs.edit().putStringSet(DEFEATED_GUARDIANS_KEY, defeated).commit()
+
+        val safeProgress = SaveRules.sanitizeProgress(rewardedProgress)
+        val existing = runCatching { JSONObject(prefs.getString(SAVE_KEY, null) ?: "{}") }.getOrDefault(JSONObject())
+        val inventory = JSONObject()
+        safeProgress.inventory.forEach { (item, quantity) -> inventory.put(item, quantity) }
+        val root = JSONObject(existing.toString())
+            .put("level", safeProgress.level)
+            .put("experience", safeProgress.experience)
+            .put("pvpPoints", safeProgress.pvpPoints)
+            .put("inventory", inventory)
+
+        // La reliquia, la experiencia y el registro de victoria se escriben en una sola operación.
+        return prefs.edit()
+            .putString(SAVE_KEY, root.toString())
+            .putStringSet(DEFEATED_GUARDIANS_KEY, defeated)
+            .commit()
     }
 
     fun claimDailyTraining(context: Context): Boolean {
