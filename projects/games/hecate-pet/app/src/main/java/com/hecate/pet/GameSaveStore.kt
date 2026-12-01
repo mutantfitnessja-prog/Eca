@@ -2,6 +2,7 @@ package com.hecate.pet
 
 import android.content.Context
 import com.hecate.pet.domain.PlayerProgress
+import com.hecate.pet.domain.SaveRules
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -75,28 +76,32 @@ object GameSaveStore {
                 }
             }
             LocalGameSave(
-                progress = PlayerProgress(
-                    level = root.optInt("level", 1).coerceIn(1, 100),
-                    experience = root.optInt("experience", 0).coerceAtLeast(0),
-                    pvpPoints = root.optInt("pvpPoints", 0).coerceAtLeast(0),
-                    inventory = inventory
+                progress = SaveRules.sanitizeProgress(
+                    PlayerProgress(
+                        level = root.optInt("level", 1),
+                        experience = root.optInt("experience", 0),
+                        pvpPoints = root.optInt("pvpPoints", 0),
+                        inventory = inventory
+                    )
                 ),
-                ownedCreatureIds = owned.ifEmpty { LocalGameSave().ownedCreatureIds }
+                ownedCreatureIds = SaveRules.sanitizeOwnedCreatureIds(owned)
             )
         }.getOrElse { LocalGameSave() }
     }
 
     fun save(context: Context, progress: PlayerProgress, ownedCreatureIds: Set<String>) {
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        val safeOwnedIds = SaveRules.sanitizeOwnedCreatureIds(ownedCreatureIds)
         val inventory = JSONObject()
-        progress.inventory.forEach { (item, quantity) ->
-            inventory.put(item, quantity.coerceAtLeast(0))
+        safeProgress.inventory.forEach { (item, quantity) ->
+            inventory.put(item, quantity)
         }
         val owned = org.json.JSONArray()
-        ownedCreatureIds.sorted().forEach(owned::put)
+        safeOwnedIds.sorted().forEach(owned::put)
         val root = JSONObject()
-            .put("level", progress.level.coerceIn(1, 100))
-            .put("experience", progress.experience.coerceAtLeast(0))
-            .put("pvpPoints", progress.pvpPoints.coerceAtLeast(0))
+            .put("level", safeProgress.level)
+            .put("experience", safeProgress.experience)
+            .put("pvpPoints", safeProgress.pvpPoints)
             .put("inventory", inventory)
             .put("owned", owned)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
