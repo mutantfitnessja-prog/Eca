@@ -3,33 +3,43 @@ package com.hecate.pet
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.StarterCatalog
 
-private val Night = Color(0xFF100B18)
-private val Violet = Color(0xFF8B5CF6)
-private val Gold = Color(0xFFD6B36A)
-private val Panel = Color(0xFF21172E)
+private val Void = Color(0xFF090710)
+private val Night = Color(0xFF120D1C)
+private val Panel = Color(0xFF1D1629)
+private val Violet = Color(0xFF9B70F5)
+private val VioletDeep = Color(0xFF58358F)
+private val Gold = Color(0xFFD8B66D)
+private val Ink = Color(0xFFF4EFFB)
+private val Muted = Color(0xFFB6AFC4)
+private val Edge = Color(0xFF49375F)
+
+private data class PetTab(val label: String, val symbol: String)
+private val petTabs = listOf(
+    PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Refugio", "⌘")
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,111 +50,272 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun HecatePetApp() {
+    var tab by remember { mutableStateOf("Inicio") }
     var progress by remember { mutableStateOf(PlayerProgress()) }
-    var ownedIds by remember {
-        mutableStateOf(setOf("umbra-wolf", "moon-raven", "ash-kitten", "frost-lynx", "thorn-fawn", "storm-fox"))
-    }
-    val nextLevel = Progression.experienceRequiredForNextLevel(progress.level)
-    val ownedCreatures = StarterCatalog.creatures.filter { it.id in ownedIds }
-    val evolutionCandidates = ownedCreatures.filter { it.evolutionId != null }
+    var ownedIds by remember { mutableStateOf(setOf("umbra-wolf", "moon-raven", "ash-kitten", "frost-lynx", "thorn-fawn", "storm-fox")) }
+    val owned = StarterCatalog.creatures.filter { it.id in ownedIds }
 
     MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = Night) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        Scaffold(
+            containerColor = Void,
+            bottomBar = {
+                NavigationBar(containerColor = Night) {
+                    petTabs.forEach { item ->
+                        NavigationBarItem(
+                            selected = tab == item.label,
+                            onClick = { tab = item.label },
+                            icon = { Text(item.symbol, color = if (tab == item.label) Gold else Muted, fontSize = 21.sp) },
+                            label = { Text(item.label, fontSize = 9.sp, color = if (tab == item.label) Gold else Muted) }
+                        )
+                    }
+                }
+            }
+        ) { padding ->
+            when (tab) {
+                "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
+                    { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
+                "Bestiario" -> BestiaryPage(Modifier.padding(padding), owned, progress) { creature, target ->
+                    val changed = InventoryRules.evolve(progress, creature, target)
+                    if (changed != null) {
+                        progress = changed
+                        ownedIds = ownedIds - creature.id + target.id
+                    }
+                }
+                "Islas" -> IslandsPage(Modifier.padding(padding))
+                "Arena" -> ArenaPage(Modifier.padding(padding), progress.pvpPoints)
+                else -> ShelterPage(Modifier.padding(padding), progress,
+                    { progress = InventoryRules.grantTestBundle(progress) },
+                    { progress = Progression.addExperience(progress, 150) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp, vertical = 20.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp), content = content)
+    }
+}
+
+@Composable
+private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
+                     openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit) {
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("HÉCATE", color = Gold, fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Bold)
+                    Text("PET", color = Ink, fontSize = 31.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Black)
+                }
+                Surface(shape = CircleShape, color = Panel, border = BorderStroke(1.dp, Gold.copy(alpha = .6f))) {
+                    Text("☾", color = Gold, fontSize = 26.sp, modifier = Modifier.padding(12.dp))
+                }
+            }
+            Text("EL ARCHIPIÉLAGO DESPIERTA", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+        }
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
+                colors = CardDefaults.cardColors(containerColor = Panel)
             ) {
-                item {
-                    Text("HÉCATE PET", color = Gold, fontSize = 30.sp)
-                    Text("El archipiélago despierta", color = Color.White, fontSize = 18.sp)
-                }
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Tu vínculo", color = Gold, fontSize = 20.sp)
-                            Text("Nivel ${progress.level} / ${Progression.MAX_LEVEL}", color = Color.White)
-                            Text(
-                                if (nextLevel == null) "Nivel máximo alcanzado"
-                                else "Experiencia: ${progress.experience} / $nextLevel",
-                                color = Color.LightGray
-                            )
-                            Text("Puntos PvP: ${progress.pvpPoints}", color = Violet)
-                            Button(onClick = {
-                                progress = Progression.addExperience(progress, 150)
-                            }) { Text("Probar +150 experiencia") }
-                        }
+                Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF422657), Color(0xFF171020)))).padding(20.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("VÍNCULO LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                        Text("Elige tu destino.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text("Las criaturas antiguas aguardan tu llamada.", color = Muted, fontSize = 12.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text("NIVEL " + progress.level + " / 100     ✦     " + count + " CRIATURAS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                item {
-                    Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Mochila", color = Gold, fontSize = 20.sp)
-                            Text("Materiales para evolucionar", color = Color.LightGray)
-                            val itemCounts = progress.inventory
-                            if (itemCounts.isEmpty()) {
-                                Text("Todavía no tienes materiales.", color = Color.LightGray)
-                            } else {
-                                itemCounts.forEach { (item, count) ->
-                                    Text("${item.replace('-', ' ')}: $count", color = Color.White)
-                                }
-                            }
-                            Button(onClick = {
-                                progress = InventoryRules.grantTestBundle(progress)
-                            }) { Text("Reclamar lote de prueba (+materiales y 100 PvP)") }
-                            Text("Recompensa simulada: solo para probar el prototipo.", color = Color.LightGray, fontSize = 11.sp)
-                        }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatCard("NIVEL", progress.level.toString(), Modifier.weight(1f))
+                StatCard("PUNTOS PvP", progress.pvpPoints.toString(), Modifier.weight(1f))
+                StatCard("CRIATURAS", count.toString(), Modifier.weight(1f))
+            }
+        }
+        item { SectionLabel("TU MUNDO", "Explora y fortalece tu vínculo") }
+        item { FeatureCard("✧", "Bestiario", "Tus criaturas, rarezas y evoluciones", openBestiary) }
+        item { FeatureCard("◈", "Archipiélago", "Seis territorios por descubrir", openIslands) }
+        item { FeatureCard("⚔", "Arena PvP", "Desafíos competitivos entre guardianes", openArena) }
+        item {
+            PanelCard {
+                Text("CRÓNICAS DEL VELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("«Solo quien conoce el nombre de la noche puede despertar a sus guardianes.»", color = Ink, fontSize = 14.sp)
+                Text("Fragmento del códice lunar", color = Muted, fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress: PlayerProgress,
+                         onEvolve: (Creature, Creature) -> Unit) {
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            SectionLabel("BESTIARIO", "Tus criaturas vinculadas")
+            Text(creatures.size.toString() + " criaturas · Colección inicial", color = Muted, fontSize = 11.sp)
+        }
+        items(creatures, key = { it.id }) { creature ->
+            PanelCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = VioletDeep.copy(alpha = .4f)) {
+                        Text("✧", color = Gold, fontSize = 25.sp, modifier = Modifier.padding(13.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(creature.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(creature.element.toString() + " · " + creature.rarity.toString(), color = Violet, fontSize = 11.sp)
+                        Text("Poder base " + creature.basePower, color = Muted, fontSize = 11.sp)
                     }
                 }
-                item { Text("Tus criaturas", color = Gold, fontSize = 21.sp) }
-                items(ownedCreatures, key = { it.id }) { creature ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(creature.name, color = Color.White, fontSize = 17.sp)
-                            Text("${creature.element} · ${creature.rarity} · Poder ${creature.basePower}", color = Color.LightGray)
-                            if (creature.evolutionId != null) {
-                                val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
-                                val itemCount = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
-                                Text(
-                                    "Requisitos: nivel ${creature.evolutionLevel}, ${creature.evolutionPvpPoints} puntos PvP y ${creature.evolutionItem}",
-                                    color = Violet
-                                )
-                                Text("Material disponible: $itemCount", color = Color.LightGray)
-                                if (target != null) {
-                                    Button(
-                                        onClick = {
-                                            val updated = InventoryRules.evolve(progress, creature, target)
-                                            if (updated != null) {
-                                                progress = updated
-                                                ownedIds = ownedIds - creature.id + target.id
-                                            }
-                                        },
-                                        enabled = target != null && progress.canEvolve(creature, target)
-                                    ) { Text("Evolucionar a ${target.name}") }
-                                }
-                            } else {
-                                Text("Forma evolucionada", color = Gold)
-                            }
-                        }
+                if (creature.evolutionId != null) {
+                    val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
+                    val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
+                    Text("EVOLUCIÓN · NIVEL " + creature.evolutionLevel, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
+                    Text(creature.evolutionPvpPoints.toString() + " puntos PvP · " + material + " materiales", color = Muted, fontSize = 11.sp)
+                    if (target != null) {
+                        Button(
+                            onClick = { onEvolve(creature, target) },
+                            enabled = progress.canEvolve(creature, target),
+                            colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                        ) { Text("Despertar " + target.name) }
                     }
-                }
-                item { Text("Islas", color = Gold, fontSize = 21.sp) }
-                items(StarterCatalog.islands, key = { it.id }) { island ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(island.name, color = Color.White, fontSize = 17.sp)
-                            Text("Nivel recomendado: ${island.recommendedLevel}", color = Violet)
-                            Text(island.description, color = Color.LightGray)
-                        }
-                    }
-                }
-                item {
-                    Text(
-                        "PvP online y guardado en la nube siguen pendientes. El inventario y las evoluciones de esta versión son locales y de prueba.",
-                        color = Color.LightGray,
-                        fontSize = 12.sp
-                    )
+                } else {
+                    Text("FORMA DESPERTADA", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun IslandsPage(modifier: Modifier) {
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { SectionLabel("ARCHIPIÉLAGO", "Seis dominios. Un destino.") }
+        items(StarterCatalog.islands, key = { it.id }) { island ->
+            PanelCard {
+                Text("◈  " + island.name.uppercase(), color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("NIVEL RECOMENDADO · " + island.recommendedLevel, color = Violet, fontSize = 10.sp)
+                Text(island.description, color = Muted, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArenaPage(modifier: Modifier, points: Int) {
+    Page(modifier) {
+        SectionLabel("ARENA", "El poder se demuestra")
+        PanelCard {
+            Text("⚔", color = Gold, fontSize = 38.sp)
+            Text("ARENA PvP", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Black)
+            Text("Combates exclusivamente entre guardianes. Sin batallas PvE.", color = Muted, fontSize = 12.sp)
+            Text("PUNTOS PvP · " + points, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Surface(shape = RoundedCornerShape(40.dp), color = VioletDeep.copy(alpha = .4f)) {
+                Text("MODO ONLINE EN DESARROLLO", color = Gold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            }
+        }
+        PanelCard {
+            Text("CLASIFICACIÓN", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("La tabla competitiva aparecerá al conectar el servidor PvP.", color = Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun ShelterPage(modifier: Modifier, progress: PlayerProgress, claim: () -> Unit, train: () -> Unit) {
+    Page(modifier) {
+        SectionLabel("REFUGIO", "Tu santuario entre mundos")
+        PanelCard {
+            Text("PROGRESO DEL GUARDIÁN", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("Experiencia: " + progress.experience, color = Muted, fontSize = 11.sp)
+            Text("Puntos PvP: " + progress.pvpPoints, color = Violet, fontSize = 12.sp)
+            Button(onClick = train, colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                Text("Prueba local: +150 experiencia")
+            }
+        }
+        PanelCard {
+            Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            if (progress.inventory.isEmpty()) Text("Tu mochila está vacía.", color = Muted, fontSize = 12.sp)
+            progress.inventory.forEach { (item, amount) ->
+                Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
+            }
+            Button(onClick = claim, colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                Text("Reclamar lote de prueba")
+            }
+            Text("Materiales y puntos simulados; no son recompensas online.", color = Muted, fontSize = 9.sp)
+        }
+        FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
+        FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
+    }
+}
+
+@Composable
+private fun SectionLabel(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, color = Gold, fontSize = 10.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, modifier: Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(14.dp), color = Panel, border = BorderStroke(1.dp, Edge)) {
+        Column(Modifier.padding(vertical = 11.dp, horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Gold, fontSize = 8.sp)
+        }
+    }
+}
+
+@Composable
+private fun FeatureCard(symbol: String, title: String, subtitle: String, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, Edge),
+        colors = CardDefaults.cardColors(containerColor = Panel)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(symbol, color = Gold, fontSize = 24.sp)
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = Muted, fontSize = 10.sp)
+            }
+            Text("›", color = Gold, fontSize = 24.sp)
+        }
+    }
+}
+
+@Composable
+private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(17.dp))
+            .border(BorderStroke(1.dp, Edge), RoundedCornerShape(17.dp))
+            .padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+        content = content
+    )
 }
