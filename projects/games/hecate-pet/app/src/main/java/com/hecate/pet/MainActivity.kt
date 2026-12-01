@@ -200,6 +200,94 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 }
 
 @Composable
+private fun LivingIslandScene(onTap: () -> Unit) {
+    val motion = rememberInfiniteTransition(label = "island-life")
+    val drift by motion.animateFloat(
+        initialValue = -7f, targetValue = 7f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "pet-drift"
+    )
+    val pulse by motion.animateFloat(
+        initialValue = 0.72f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1700), RepeatMode.Reverse),
+        label = "moon-pulse"
+    )
+    Card(
+        onClick = onTap,
+        modifier = Modifier.fillMaxWidth().height(278.dp),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, Gold.copy(alpha = .7f)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF100B1C))
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF21143C), Color(0xFF100D24), Color(0xFF090710))))
+                // Luna y halo
+                drawCircle(Color(0xFFBFA6FF).copy(alpha = .08f * pulse), radius = 72.dp.toPx(), center = Offset(w * .78f, h * .25f))
+                drawCircle(Color(0xFFFFE8B0), radius = 27.dp.toPx(), center = Offset(w * .78f, h * .25f))
+                drawCircle(Color(0xFF21143C), radius = 25.dp.toPx(), center = Offset(w * .80f, h * .22f))
+                // Estrellas y polvo mágico
+                for (i in 0 until 34) {
+                    val x = ((i * 73 + 29) % 997) / 997f * w
+                    val y = ((i * 47 + 13) % 541) / 541f * h * .72f
+                    val radius = if (i % 5 == 0) 2.2f else 1.1f
+                    drawCircle(Color(0xFFE9D9FF).copy(alpha = .35f + .45f * pulse), radius, Offset(x, y))
+                }
+                // Islas suspendidas
+                val island = Path().apply {
+                    moveTo(w * .08f, h * .72f); lineTo(w * .22f, h * .62f)
+                    lineTo(w * .77f, h * .62f); lineTo(w * .94f, h * .72f)
+                    lineTo(w * .78f, h * .83f); lineTo(w * .63f, h * .96f)
+                    lineTo(w * .34f, h * .91f); lineTo(w * .19f, h * .82f); close()
+                }
+                drawPath(island, Color(0xFF302044))
+                drawLine(Color(0xFF9B70F5).copy(alpha = .8f), Offset(w * .22f, h * .64f), Offset(w * .78f, h * .64f), 3.dp.toPx())
+                drawCircle(Color(0xFF8C63D8).copy(alpha = .55f), 5.dp.toPx(), Offset(w * .30f, h * .68f))
+                drawCircle(Color(0xFFD8B66D).copy(alpha = .6f), 3.dp.toPx(), Offset(w * .72f, h * .69f))
+                // Criatura lunar: cuerpo, orejas, hocico y ojos
+                val cx = w * .49f
+                val cy = h * .54f + drift.dp.toPx()
+                drawCircle(Color(0xFF9B70F5).copy(alpha = .16f), 65.dp.toPx(), Offset(cx, cy + 7.dp.toPx()))
+                val ears = Path().apply {
+                    moveTo(cx - 34.dp.toPx(), cy - 15.dp.toPx())
+                    lineTo(cx - 43.dp.toPx(), cy - 58.dp.toPx())
+                    lineTo(cx - 10.dp.toPx(), cy - 37.dp.toPx())
+                    lineTo(cx + 13.dp.toPx(), cy - 37.dp.toPx())
+                    lineTo(cx + 43.dp.toPx(), cy - 58.dp.toPx())
+                    lineTo(cx + 34.dp.toPx(), cy - 12.dp.toPx())
+                    close()
+                }
+                drawPath(ears, Color(0xFF292039))
+                drawCircle(Color(0xFF51406C), 39.dp.toPx(), Offset(cx, cy))
+                drawCircle(Color(0xFF21172E), 31.dp.toPx(), Offset(cx, cy + 4.dp.toPx()))
+                drawCircle(Color(0xFFD8B66D), 4.dp.toPx(), Offset(cx - 13.dp.toPx(), cy - 2.dp.toPx()))
+                drawCircle(Color(0xFFD8B66D), 4.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
+                drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx - 13.dp.toPx(), cy - 2.dp.toPx()))
+                drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
+                drawCircle(Color(0xFFBFA6FF), 3.dp.toPx(), Offset(cx, cy + 13.dp.toPx()))
+            }
+            Column(
+                Modifier.align(Alignment.TopStart).padding(17.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("TU ISLA · SANTUARIO LUNAR", color = Gold, fontSize = 9.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Text("Tu vínculo está despierto", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+            Surface(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                color = Color(0xCC160F25), shape = RoundedCornerShape(30.dp),
+                border = BorderStroke(1.dp, Violet.copy(alpha = .65f))
+            ) {
+                Text("✦  TOCA A TU CRIATURA  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                      openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit) {
     LazyColumn(
@@ -219,6 +307,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
             }
             Text("EL ARCHIPIÉLAGO DESPIERTA", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
         }
+        item { LivingIslandScene(openBestiary) }
         item {
             Card(
                 shape = RoundedCornerShape(24.dp),
