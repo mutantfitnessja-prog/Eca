@@ -64,7 +64,21 @@ object StarterCatalog {
         Creature("ancient-ent", "Ent de Raíz Antigua", Element.NATURE, "Rara", 124, "worldheart-ent", 41, "corazon-arboreo", 140),
         Creature("worldheart-ent", "Ent Corazón del Mundo", Element.NATURE, "Legendaria", 216),
         Creature("storm-griffin", "Grifo de Tormenta", Element.STORM, "Rara", 136, "tempest-sovereign", 46, "pluma-del-ciclon", 160),
-        Creature("tempest-sovereign", "Soberano del Ciclón", Element.STORM, "Legendaria", 232)
+        Creature("tempest-sovereign", "Soberano del Ciclón", Element.STORM, "Legendaria", 232),
+
+        // Nueva generación: seis familias adicionales para ampliar el bestiario.
+        Creature("veil-fox", "Zorro del Velo", Element.SHADOW, "Común", 78, "veil-phantom-fox", 16, "esencia-del-velo", 58),
+        Creature("veil-phantom-fox", "Zorro Fantasma del Velo", Element.SHADOW, "Épica", 158),
+        Creature("star-jellyfish", "Medusa Estelar", Element.MOON, "Común", 74, "nebula-oracle", 19, "gelatina-celeste", 68),
+        Creature("nebula-oracle", "Oráculo de la Nebulosa", Element.MOON, "Épica", 164),
+        Creature("ember-gecko", "Geco de Brasa", Element.FIRE, "Común", 81, "sunforge-drake", 21, "escama-de-forja", 78),
+        Creature("sunforge-drake", "Draco de la Forja Solar", Element.FIRE, "Épica", 176),
+        Creature("crystal-seal", "Foca Cristalina", Element.FROST, "Común", 76, "abyss-frost-warden", 20, "cristal-de-marea", 72),
+        Creature("abyss-frost-warden", "Centinela Glacial del Abismo", Element.FROST, "Épica", 168),
+        Creature("briar-hedgehog", "Erizo de Zarzas", Element.NATURE, "Común", 73, "thorn-crown-guardian", 18, "espina-de-corona", 66),
+        Creature("thorn-crown-guardian", "Guardián de la Corona Espinada", Element.NATURE, "Épica", 162),
+        Creature("cloud-lynx", "Lince de las Nubes", Element.STORM, "Común", 86, "tempest-cloud-lord", 23, "bigote-de-rayo", 82),
+        Creature("tempest-cloud-lord", "Señor de las Nubes Tempestuosas", Element.STORM, "Épica", 180)
     )
 
     val islands = listOf(
