@@ -4,7 +4,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 
 ## Visión de producto
 - Mundo oscuro de islas.
-- Mascotas/personajes coleccionables; catálogo escalable con objetivo de más de 500.
+- Mascotas/personajes coleccionables; catálogo inicial de 100 criaturas, ampliable en futuras temporadas.
 - Nivel máximo: 100.
 - Combate exclusivamente PvP.
 - Evoluciones mediante objetos y puntos PvP.
@@ -12,14 +12,14 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 
 ## Estado de desarrollo — prototipo ampliado
 - Proyecto Android y pantalla inicial Compose.
-- Catálogo local ampliado a 72 criaturas originales, con identificadores únicos y parejas evolutivas verificadas, distribuidas en seis afinidades y seis islas.
+- Catálogo local ampliado a 100 criaturas originales, con identificadores únicos y parejas evolutivas verificadas, distribuidas en seis afinidades y seis islas.
 - Retratos 2D dibujados en tiempo real con siluetas, rasgos y paletas elementales para el bestiario.
 - Animación idle de las criaturas con flotación y balanceo sutil.
 - Guardado automático local en Android de nivel, experiencia, puntos PvP, inventario y criaturas vinculadas mediante almacenamiento privado de la app.
 - Arena individual local 3 contra 3 por turnos contra una IA rival determinista; incluye habilidades, guardia, cambios y pruebas unitarias de decisiones.
 - Integración continua para ejecutar pruebas unitarias en cada cambio. La generación del APK queda desactivada en pushes y solo se ejecuta manualmente cuando se decida cerrar una tanda de desarrollo.
 - Seis islas con niveles recomendados y expediciones diarias que entregan experiencia y fragmentos persistidos en el inventario.
-- Motor de descubrimiento por afinidad de isla y rareza (60 % común, 28 % rara, 10 % épica y 2 % legendaria), con exclusión de criaturas ya vinculadas; pendiente de integración completa en el flujo de expediciones.
+- Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias. La entrega de fragmentos por expedición sigue en revisión de integración y balance.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
 - Comprobación de requisitos de evolución: nivel, objeto, puntos PvP y criatura destino.
 - Refugio con entrenamiento diario (+50 XP) y misión diaria (+35 XP y material de evolución), con reclamaciones persistidas por fecha.
