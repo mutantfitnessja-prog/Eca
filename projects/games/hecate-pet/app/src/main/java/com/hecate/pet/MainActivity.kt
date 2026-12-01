@@ -82,7 +82,7 @@ fun HecatePetApp() {
                         ownedIds = ownedIds - creature.id + target.id
                     }
                 }
-                "Islas" -> IslandsPage(Modifier.padding(padding))
+                "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
                 "Arena" -> ArenaPage(Modifier.padding(padding), progress.pvpPoints)
                 else -> ShelterPage(Modifier.padding(padding), progress,
                     { progress = InventoryRules.grantTestBundle(progress) },
@@ -205,7 +205,7 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress
 }
 
 @Composable
-private fun IslandsPage(modifier: Modifier) {
+private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
@@ -213,9 +213,13 @@ private fun IslandsPage(modifier: Modifier) {
     ) {
         item { SectionLabel("ARCHIPIÉLAGO", "Seis dominios. Un destino.") }
         items(StarterCatalog.islands, key = { it.id }) { island ->
+            val unlocked = playerLevel >= island.unlockLevel
             PanelCard {
-                Text("◈  " + island.name.uppercase(), color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text("NIVEL RECOMENDADO · " + island.recommendedLevel, color = Violet, fontSize = 10.sp)
+                Text((if (unlocked) "◈  " else "🔒  ") + island.name.uppercase(),
+                    color = if (unlocked) Gold else Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(if (unlocked) "DESBLOQUEADA · NIVEL RECOMENDADO " + island.recommendedLevel
+                    else "BLOQUEADA · SE DESBLOQUEA EN NIVEL " + island.unlockLevel,
+                    color = if (unlocked) Violet else Gold, fontSize = 10.sp)
                 Text(island.description, color = Muted, fontSize = 12.sp)
             }
         }
