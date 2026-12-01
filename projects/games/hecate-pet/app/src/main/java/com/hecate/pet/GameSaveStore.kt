@@ -26,6 +26,20 @@ object GameSaveStore {
     private const val DAILY_TRAINING_KEY = "daily_training_date"
     private const val DAILY_MISSION_KEY = "daily_mission_date"
     private const val DAILY_EXPEDITION_PREFIX = "daily_expedition_"
+    private const val DEFEATED_GUARDIANS_KEY = "defeated_guardians"
+
+    fun hasDefeatedGuardian(context: Context, guardianId: String): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getStringSet(DEFEATED_GUARDIANS_KEY, emptySet())?.contains(guardianId) == true
+
+    /** Marca una victoria permanente; commit evita confirmar el premio si no se guardó. */
+    fun claimGuardianVictory(context: Context, guardianId: String): Boolean {
+        if (guardianId !in setOf("veil-watcher", "ash-colossus", "frost-matriarch", "eclipse-oracle", "thunder-leviathan", "black-crown")) return false
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val defeated = prefs.getStringSet(DEFEATED_GUARDIANS_KEY, emptySet()).orEmpty().toMutableSet()
+        if (!defeated.add(guardianId)) return false
+        return prefs.edit().putStringSet(DEFEATED_GUARDIANS_KEY, defeated).commit()
+    }
 
     fun claimDailyTraining(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
