@@ -9,7 +9,7 @@ class CatalogIntegrityTest {
     @Test
     fun creatureIdsAreUniqueAndCatalogHasExpandedRoster() {
         val creatures = StarterCatalog.creatures
-        assertEquals("El catálogo actual debe conservar las 72 criaturas diseñadas.", 72, creatures.size)
+        assertEquals("El catálogo actual debe conservar las 100 criaturas diseñadas.", 100, creatures.size)
         assertEquals(creatures.size, creatures.map { it.id }.distinct().size)
     }
 
