@@ -1,0 +1,34 @@
+package com.hecate.pet.domain
+
+object InventoryRules {
+    fun grantTestBundle(progress: PlayerProgress): PlayerProgress {
+        val items = StarterCatalog.creatures
+            .mapNotNull { it.evolutionItem }
+            .distinct()
+            .associateWith { 1 }
+        val updatedInventory = progress.inventory.toMutableMap()
+        items.forEach { (item, quantity) ->
+            updatedInventory[item] = (updatedInventory[item] ?: 0) + quantity
+        }
+        return progress.copy(
+            inventory = updatedInventory,
+            pvpPoints = progress.pvpPoints + 100
+        )
+    }
+
+    fun evolve(
+        progress: PlayerProgress,
+        creature: Creature,
+        target: Creature
+    ): PlayerProgress? {
+        if (!progress.canEvolve(creature, target)) return null
+        val item = creature.evolutionItem ?: return null
+        val remaining = (progress.inventory[item] ?: 0) - 1
+        val inventory = progress.inventory.toMutableMap()
+        if (remaining <= 0) inventory.remove(item) else inventory[item] = remaining
+        return progress.copy(
+            pvpPoints = progress.pvpPoints - creature.evolutionPvpPoints,
+            inventory = inventory
+        )
+    }
+}
