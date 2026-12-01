@@ -40,6 +40,7 @@ import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
+import com.hecate.pet.domain.IslandGuardianRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
@@ -83,6 +84,8 @@ fun HecatePetApp() {
         mutableStateOf(StarterCatalog.islands.associate { it.id to GameSaveStore.hasClaimedDailyExpedition(context, it.id) })
     }
     var expeditionMessage by remember { mutableStateOf<String?>(null) }
+    var selectedGuardianId by remember { mutableStateOf<String?>(null) }
+    var defeatedGuardians by remember { mutableStateOf(IslandGuardianRules.guardians.associate { it.id to GameSaveStore.hasDefeatedGuardian(context, it.id) }) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
     }
@@ -115,7 +118,8 @@ fun HecatePetApp() {
                     }
                 }
                 "Islas" -> IslandsPage(
-                    Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage
+                    Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage, defeatedGuardians,
+                    onChallengeGuardian = { guardian -> selectedGuardianId = guardian.id; tab = "Guardianes" }
                 ) { island ->
                     if (GameSaveStore.claimDailyExpedition(context, island.id)) {
                         expeditionClaimed = expeditionClaimed + (island.id to true)
@@ -132,6 +136,15 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
+                "Guardianes" -> {
+                    val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
+                    if (guardian != null) GuardianBattlePage(
+                        Modifier.padding(padding), guardian, ownedIds, progress,
+                        alreadyDefeated = defeatedGuardians[guardian.id] == true,
+                        onVictory = { updated -> progress = updated; defeatedGuardians = defeatedGuardians + (guardian.id to true) },
+                        onBack = { tab = "Islas" }
+                    ) else tab = "Islas"
+                }
                 else -> ShelterPage(
                     Modifier.padding(padding),
                     progress,
@@ -366,6 +379,8 @@ private fun IslandsPage(
     playerLevel: Int,
     expeditionClaimed: Map<String, Boolean>,
     expeditionMessage: String?,
+    defeatedGuardians: Map<String, Boolean>,
+    onChallengeGuardian: (IslandGuardianRules.Guardian) -> Unit,
     onExpedition: (com.hecate.pet.domain.Island) -> Unit
 ) {
     LazyColumn(
@@ -386,6 +401,17 @@ private fun IslandsPage(
                     else "BLOQUEADA · SE DESBLOQUEA EN NIVEL " + island.unlockLevel,
                     color = if (unlocked) Violet else Gold, fontSize = 10.sp)
                 Text(island.description, color = Muted, fontSize = 12.sp)
+                val guardian = IslandGuardianRules.guardians.firstOrNull { it.islandId == island.id }
+                if (unlocked && guardian != null) {
+                    Text("GUARDIÁN · " + guardian.name, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Jefe · Nivel requerido " + guardian.requiredLevel + " · Reliquia única", color = Muted, fontSize = 10.sp)
+                    Button(onClick = { onChallengeGuardian(guardian) },
+                        enabled = playerLevel >= guardian.requiredLevel && defeatedGuardians[guardian.id] != true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                        Text(if (defeatedGuardians[guardian.id] == true) "Guardián derrotado" else "Desafiar guardián")
+                    }
+                }
                 if (unlocked) {
                     Button(
                         onClick = { onExpedition(island) },
@@ -398,6 +424,79 @@ private fun IslandsPage(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun GuardianBattlePage(
+    modifier: Modifier,
+    guardian: IslandGuardianRules.Guardian,
+    ownedIds: Set<String>,
+    progress: PlayerProgress,
+    alreadyDefeated: Boolean,
+    onVictory: (PlayerProgress) -> Unit,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val roster = StarterCatalog.creatures.filter { it.id in ownedIds }.take(3)
+    var battle by remember(guardian.id) { mutableStateOf(BattleEngine.createGuardianMatch(roster, guardian)) }
+    var rewardMessage by remember(guardian.id) { mutableStateOf<String?>(null) }
+    var rewardHandled by remember(guardian.id) { mutableStateOf(alreadyDefeated) }
+    LaunchedEffect(battle.turn, battle.round, battle.winner) {
+        if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
+            delay(700)
+            battle = BattleEngine.act(battle, BattleSide.RIVAL, RivalAi.chooseAction(battle.rival))
+        }
+    }
+    LaunchedEffect(battle.winner) {
+        if (battle.winner == BattleSide.CHALLENGER && !rewardHandled) {
+            rewardHandled = true
+            val reward = IslandGuardianRules.rewardForVictory(guardian.id, progress.level, progress, true)
+            if (reward != null && GameSaveStore.claimGuardianVictory(context, guardian.id)) {
+                onVictory(reward.progress)
+                rewardMessage = "Victoria: +" + guardian.rewardExperience + " XP y reliquia " + guardian.rewardItem.replace('-', ' ') + "."
+            } else rewardMessage = "Victoria conseguida, pero la recompensa ya fue reclamada o no está disponible."
+        }
+    }
+    fun perform(action: BattleAction) {
+        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action)
+    }
+    LazyColumn(modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            SectionLabel("GUARDIÁN DE ISLA", guardian.name)
+            Text("Combate de jefe · Tu equipo 3 contra 1 · Nivel requerido " + guardian.requiredLevel, color = Muted, fontSize = 11.sp)
+            if (alreadyDefeated) Text("Este guardián ya fue derrotado y su reliquia reclamada.", color = Gold, fontSize = 12.sp)
+        }
+        item {
+            PanelCard {
+                Text("RONDA " + battle.round, color = Gold, fontSize = 10.sp)
+                Text(if (battle.winner == BattleSide.CHALLENGER) "VICTORIA" else if (battle.winner == BattleSide.RIVAL) "DERROTA" else "TURNO · " + battle.team(battle.turn).name,
+                    color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                val boss = battle.rival.active
+                Text(boss.name + " · " + boss.element.name, color = Violet, fontSize = 13.sp)
+                LinearProgressIndicator(progress = { boss.hp.toFloat() / boss.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge)
+                Text("HP jefe: " + boss.hp + " / " + boss.maxHp, color = Muted, fontSize = 11.sp)
+                battle.challenger.fighters.forEach { fighter ->
+                    Text(fighter.name + " · " + fighter.hp + "/" + fighter.maxHp + if (fighter.isKnockedOut) " · FUERA" else "",
+                        color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
+                }
+            }
+        }
+        if (battle.winner == null && battle.turn == BattleSide.CHALLENGER) item {
+            PanelCard {
+                Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Ataque básico") }
+                Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !battle.challenger.active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Habilidad elemental") }
+                OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender", color = Gold) }
+                val switchIndex = battle.challenger.fighters.indices.firstOrNull { it != battle.challenger.activeIndex && !battle.challenger.fighters[it].isKnockedOut }
+                if (switchIndex != null) OutlinedButton(onClick = { battle = BattleEngine.act(battle, BattleSide.CHALLENGER, BattleAction.SWITCH, switchIndex) }, modifier = Modifier.fillMaxWidth()) { Text("Cambiar criatura", color = Gold) }
+            }
+        }
+        if (rewardMessage != null) item { Text(rewardMessage!!, color = Gold, fontSize = 12.sp) }
+        item {
+            PanelCard { battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) } }
+            Button(onClick = onBack, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Volver a las islas") }
         }
     }
 }
