@@ -216,7 +216,7 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
             drawPath(flame, glow)
         }
         if (creature.element == com.hecate.pet.domain.Element.FROST) {
-            drawLine(glow,w*.12f.let{Offset(it,h*.34f)},Offset(w*.27f,h*.51f),w*.045f)
+            drawLine(glow,Offset(w*.12f,h*.34f),Offset(w*.27f,h*.51f),w*.045f)
             drawLine(glow,Offset(w*.12f,h*.34f),Offset(w*.08f,h*.16f),w*.035f)
         }
         if (creature.element == com.hecate.pet.domain.Element.NATURE) {
