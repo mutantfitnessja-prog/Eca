@@ -19,7 +19,7 @@ class CatalogIntegrityTest {
         StarterCatalog.creatures.filter { it.evolutionId != null }.forEach { creature ->
             assertNotNull("Falta evolución para ${creature.name}", byId[creature.evolutionId])
             assertNotNull("Falta material para ${creature.name}", creature.evolutionItem)
-            assertTrue(creature.evolutionLevel ?: 0 > 0)
+            assertTrue((creature.evolutionLevel ?: 0) > 0)
             assertTrue(creature.evolutionPvpPoints >= 0)
         }
     }
