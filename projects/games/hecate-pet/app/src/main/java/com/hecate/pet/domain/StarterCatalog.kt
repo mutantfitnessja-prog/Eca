@@ -52,7 +52,19 @@ object StarterCatalog {
         Creature("sunken-siren", "Sirena Hundida", Element.MOON, "Rara", 116, "abyssal-chorus", 32, "perla-del-abismo", 115),
         Creature("abyssal-chorus", "Coro Abisal", Element.MOON, "Épica", 192),
         Creature("obsidian-beetle", "Escarabajo Obsidiana", Element.FIRE, "Rara", 122, "obsidian-colossus", 36, "placa-obsidiana", 125),
-        Creature("obsidian-colossus", "Coloso de Obsidiana", Element.FIRE, "Épica", 202)
+        Creature("obsidian-colossus", "Coloso de Obsidiana", Element.FIRE, "Épica", 202),
+        Creature("dusk-wolf", "Lobo del Ocaso", Element.SHADOW, "Rara", 128, "dusk-direwolf", 42, "colmillo-del-ocaso", 145),
+        Creature("dusk-direwolf", "Huargo del Ocaso", Element.SHADOW, "Legendaria", 218),
+        Creature("moon-stag", "Ciervo de Plata Lunar", Element.MOON, "Rara", 126, "moon-celestial-stag", 43, "asta-de-plata", 150),
+        Creature("moon-celestial-stag", "Cérvido Celestial", Element.MOON, "Legendaria", 220),
+        Creature("ember-phoenix", "Fénix de Ascua", Element.FIRE, "Rara", 132, "eternal-phoenix", 45, "ceniza-inmortal", 155),
+        Creature("eternal-phoenix", "Fénix Inmortal", Element.FIRE, "Legendaria", 228),
+        Creature("rune-bear", "Oso de Runas Heladas", Element.FROST, "Rara", 130, "rune-titan-bear", 44, "runa-del-permafrost", 150),
+        Creature("rune-titan-bear", "Titán del Permafrost", Element.FROST, "Legendaria", 224),
+        Creature("ancient-ent", "Ent de Raíz Antigua", Element.NATURE, "Rara", 124, "worldheart-ent", 41, "corazon-arboreo", 140),
+        Creature("worldheart-ent", "Ent Corazón del Mundo", Element.NATURE, "Legendaria", 216),
+        Creature("storm-griffin", "Grifo de Tormenta", Element.STORM, "Rara", 136, "tempest-sovereign", 46, "pluma-del-ciclon", 160),
+        Creature("tempest-sovereign", "Soberano del Ciclón", Element.STORM, "Legendaria", 232)
     )
 
     val islands = listOf(
