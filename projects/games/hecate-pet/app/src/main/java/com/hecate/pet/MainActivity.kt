@@ -267,6 +267,39 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 drawLine(Color(0xFF9B70F5).copy(alpha = .8f), Offset(w * .22f, h * .64f), Offset(w * .78f, h * .64f), 3.dp.toPx())
                 drawCircle(Color(0xFF8C63D8).copy(alpha = .55f), 5.dp.toPx(), Offset(w * .30f, h * .68f))
                 drawCircle(Color(0xFFD8B66D).copy(alpha = .6f), 3.dp.toPx(), Offset(w * .72f, h * .69f))
+                // Sendero luminoso en perspectiva sobre la superficie de la isla.
+                val trail = Path().apply {
+                    moveTo(w * .43f, h * .65f)
+                    quadraticTo(w * .38f, h * .73f, w * .46f, h * .82f)
+                    quadraticTo(w * .52f, h * .88f, w * .47f, h * .94f)
+                }
+                drawPath(trail, Color(0xFF9B70F5).copy(alpha = .32f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
+                drawPath(trail, Color(0xFFFFE8B0).copy(alpha = .25f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+                // Árboles oscuros a distintas escalas para reforzar profundidad.
+                fun tree(x: Float, y: Float, scale: Float) {
+                    val trunk = Path().apply {
+                        moveTo(x - 3.dp.toPx() * scale, y)
+                        lineTo(x - 2.dp.toPx() * scale, y - 25.dp.toPx() * scale)
+                        lineTo(x + 2.dp.toPx() * scale, y - 25.dp.toPx() * scale)
+                        lineTo(x + 3.dp.toPx() * scale, y)
+                        close()
+                    }
+                    drawPath(trunk, Color(0xFF17111F))
+                    drawCircle(Color(0xFF302343), 13.dp.toPx() * scale, Offset(x, y - 31.dp.toPx() * scale))
+                    drawCircle(Color(0xFF49315F).copy(alpha = .8f), 8.dp.toPx() * scale, Offset(x - 5.dp.toPx() * scale, y - 37.dp.toPx() * scale))
+                }
+                tree(w * .22f, h * .70f, .72f)
+                tree(w * .79f, h * .71f, .88f)
+                tree(w * .15f, h * .76f, .54f)
+                // Rocas y cristales que marcan puntos de interés del escenario.
+                drawOval(Color(0xFF17111F), topLeft = Offset(w * .31f, h * .72f), size = androidx.compose.ui.geometry.Size(19.dp.toPx(), 9.dp.toPx()))
+                drawOval(Color(0xFF514064), topLeft = Offset(w * .32f, h * .71f), size = androidx.compose.ui.geometry.Size(15.dp.toPx(), 7.dp.toPx()))
+                val crystal = Path().apply {
+                    moveTo(w * .69f, h * .73f); lineTo(w * .715f, h * .66f)
+                    lineTo(w * .74f, h * .73f); lineTo(w * .72f, h * .78f); close()
+                }
+                drawPath(crystal, Color(0xFFBFA6FF).copy(alpha = .85f))
+                drawLine(Color(0xFFFFE8B0).copy(alpha = .7f), Offset(w * .715f, h * .67f), Offset(w * .715f, h * .75f), 1.dp.toPx())
                 // Criatura lunar: cuerpo, orejas, hocico y ojos
                 val cx = w * .49f + wander.dp.toPx() + manualOffset
                 val cy = h * .54f + drift.dp.toPx()
