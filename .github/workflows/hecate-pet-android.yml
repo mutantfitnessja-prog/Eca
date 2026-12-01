@@ -38,9 +38,11 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Build debug APK
+      - name: Build debug APK (manual release check only)
+        if: github.event_name == 'workflow_dispatch'
         run: gradle assembleDebug
-      - name: Upload debug APK
+      - name: Upload debug APK (manual release check only)
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: hecate-pet-debug-apk
