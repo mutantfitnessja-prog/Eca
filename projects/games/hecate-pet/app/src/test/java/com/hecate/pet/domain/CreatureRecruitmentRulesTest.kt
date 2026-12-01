@@ -48,4 +48,34 @@ class CreatureRecruitmentRulesTest {
         assertNull(CreatureRecruitmentRules.recruit(progress, emptySet(), creature, 0))
         assertNull(CreatureRecruitmentRules.recruit(progress, emptySet(), creature, 1, 0))
     }
+
+    @Test
+    fun recruitmentCostsAndLevelGatesScaleWithRarity() {
+        val common = StarterCatalog.creatures.first { it.rarity == "Común" }
+        val rare = StarterCatalog.creatures.first { it.rarity == "Rara" }
+        val epic = StarterCatalog.creatures.first { it.rarity == "Épica" }
+        val legendary = StarterCatalog.creatures.first { it.rarity == "Legendaria" }
+
+        assertEquals(3, CreatureRecruitmentRules.fragmentCostFor(common))
+        assertEquals(5, CreatureRecruitmentRules.fragmentCostFor(rare))
+        assertEquals(8, CreatureRecruitmentRules.fragmentCostFor(epic))
+        assertEquals(12, CreatureRecruitmentRules.fragmentCostFor(legendary))
+
+        assertEquals(1, CreatureRecruitmentRules.requiredLevelFor(common))
+        assertEquals(10, CreatureRecruitmentRules.requiredLevelFor(rare))
+        assertEquals(25, CreatureRecruitmentRules.requiredLevelFor(epic))
+        assertEquals(45, CreatureRecruitmentRules.requiredLevelFor(legendary))
+    }
+
+    @Test
+    fun rarityLevelGateIsEnforcedWhenRecruitingLegendaryCreature() {
+        val legendary = StarterCatalog.creatures.first { it.rarity == "Legendaria" }
+        val key = CreatureRecruitmentRules.fragmentKey(legendary.id)
+        val progress = PlayerProgress(level = 44, inventory = mapOf(key to 12))
+
+        assertNull(CreatureRecruitmentRules.recruit(
+            progress, emptySet(), legendary,
+            CreatureRecruitmentRules.requiredLevelFor(legendary)
+        ))
+    }
 }
