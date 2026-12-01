@@ -42,14 +42,18 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Build debug APK (manual release check only)
+      - name: Build beta APK and Play candidate AAB
         if: github.event_name == 'workflow_dispatch'
-        run: gradle assembleDebug
-      - name: Upload debug APK (manual release check only)
+        run: |
+          gradle assembleDebug
+          gradle bundleRelease
+      - name: Upload beta build artifacts
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: hecate-pet-debug-apk
-          path: projects/games/hecate-pet/app/build/outputs/apk/debug/app-debug.apk
+          name: hecate-pet-beta-0.2.0
+          path: |
+            projects/games/hecate-pet/app/build/outputs/apk/debug/app-debug.apk
+            projects/games/hecate-pet/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30

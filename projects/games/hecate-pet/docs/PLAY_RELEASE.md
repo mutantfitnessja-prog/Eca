@@ -1,36 +1,39 @@
-# Estado de producción y preparación para Google Play
+# HÉCATE PET — preparación de beta para Google Play
 
-## Prototipo Android actual
-- Aplicación nativa Kotlin + Jetpack Compose.
-- Inicio, Bestiario, Archipiélago, Arena y Refugio.
-- 30 criaturas definidas en el catálogo Android, con 15 parejas evolutivas.
-- Seis islas con desbloqueo por nivel.
-- Nivel máximo 100 y curva de experiencia.
-- Evoluciones condicionadas por nivel, material y puntos PvP.
-- Guardado automático local en almacenamiento privado Android: nivel, experiencia, puntos PvP, inventario y criaturas vinculadas.
-- Motor local determinista de combate 3 contra 3 por turnos.
-- Seis habilidades elementales, una activación por criatura; ataque, guardia y cambio.
-- Pruebas unitarias de combate añadidas para equipos, turnos, daño, guardia, habilidad única, caída y curación.
+## Identidad de compilación
+- Paquete Android: `com.hecate.pet`.
+- Versión candidata: `0.2.0-beta01` (`versionCode 2`).
+- Android nativo: Kotlin + Jetpack Compose.
+- SDK objetivo configurado: 36; mínimo: 26.
 
-## Límites actuales
-- La Arena es una prueba local; no hay cuentas, matchmaking, servidor PvP, clasificación ni sincronización online.
-- La obtención de criaturas y las recompensas competitivas aún no forman un ciclo completo.
-- El paquete de objetos y puntos de prueba del Refugio es una herramienta temporal de desarrollo, no una recompensa de producción.
-- El arte, efectos, animaciones y audio finales están pendientes.
-- El flujo de GitHub Actions está configurado para ejecutar pruebas y generar un APK debug; la compilación debe finalizar correctamente antes de considerar el APK verificado.
-- No existe un APK/AAB firmado ni una publicación en Google Play.
+## Estado funcional comprobado en el repositorio
+- Catálogo local de 100 criaturas con identificadores únicos.
+- Seis islas, desbloqueos por nivel, expediciones y guardianes.
+- Progresión hasta nivel 100, inventario, fragmentos y evolución condicionada.
+- Guardado local privado y recompensas diarias protegidas contra reclamaciones repetidas.
+- Combate local 3 contra 3 por turnos contra IA.
+- Pruebas unitarias ejecutadas en CI.
 
-## Antes de publicar
-- Confirmar que las tareas testDebugUnitTest y assembleDebug terminan correctamente en CI.
-- Instalar y probar el APK en un dispositivo Android real.
-- Implementar obtención de criaturas, recompensas PvP y selección/gestión de equipos sin ayudas de prueba.
-- Implementar backend autoritativo para PvP online; el cliente nunca debe decidir resultados competitivos.
-- Generar Android App Bundle (.aab) firmado con una clave de subida custodiada por el propietario.
-- No guardar claves, contraseñas ni tokens en Git.
-- Completar ficha de tienda, icono, capturas, descripción y clasificación de contenido.
-- Publicar política de privacidad y declarar correctamente los datos recopilados.
-- Completar formulario de seguridad de datos y clasificación IARC.
-- Verificar estabilidad, accesibilidad, permisos mínimos y consumo de batería.
-- Revisar políticas vigentes de Google Play antes del envío.
+## Límites que deben quedar claros en la beta
+- No hay cuentas, matchmaking, servidor, clasificación ni PvP online.
+- La Arena es local contra IA; no concede puntos competitivos reales.
+- Los retratos son arte vectorial de prototipo generado por la app, no ilustraciones finales.
+- No hay backend ni sincronización entre dispositivos.
+- No existe todavía una versión firmada o publicada en Google Play.
 
-La publicación requiere una cuenta Play Console del titular y su aprobación. El repositorio no contiene firma de producción ni credenciales.
+## Compilación candidata
+El workflow de GitHub Actions ejecuta las pruebas en cada push. Al ejecutarlo manualmente desde Actions, genera:
+- APK debug para instalación y pruebas internas.
+- Android App Bundle release (`.aab`) como candidato técnico de Play.
+
+El AAB generado por este workflow **no está firmado**. No se puede subir a Play Console hasta configurar una clave de subida y la firma de release de forma segura mediante GitHub Actions Secrets. Nunca se debe subir el keystore ni contraseñas al repositorio.
+
+## Requisitos pendientes antes de una prueba cerrada/abierta en Google Play
+1. Configurar y custodiar la clave de subida; firmar el AAB de release.
+2. Instalar y probar en dispositivos reales; revisar bloqueos, consumo, accesibilidad y guardado.
+3. Preparar icono definitivo, capturas, descripción, ficha y clasificación de contenido.
+4. Publicar una política de privacidad accesible y completar Seguridad de datos según el comportamiento real de la app.
+5. Revisar requisitos de cuenta de desarrollador, verificación y testing que muestre Play Console.
+6. Subir el AAB firmado a una pista de pruebas y completar los pasos que exija Play Console.
+
+La publicación y la creación de la pista de pruebas requieren acceso autorizado a la cuenta Play Console del titular. El repositorio no contiene credenciales de Play Console ni una clave de subida.
