@@ -440,8 +440,14 @@ private fun GuardianBattlePage(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val roster = StarterCatalog.creatures.filter { it.id in ownedIds }.take(3)
-    var battle by remember(guardian.id) { mutableStateOf(BattleEngine.createGuardianMatch(roster, guardian)) }
+    val ownedCreatures = StarterCatalog.creatures.filter { it.id in ownedIds }
+    var selectedIds by remember(guardian.id, ownedIds) {
+        mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id }))
+    }
+    val selectedRoster = ownedCreatures.filter { it.id in selectedIds }
+    var battle by remember(guardian.id, selectedIds) {
+        mutableStateOf(BattleEngine.createGuardianMatch(selectedRoster, guardian))
+    }
     var rewardMessage by remember(guardian.id) { mutableStateOf<String?>(null) }
     var rewardHandled by remember(guardian.id) { mutableStateOf(alreadyDefeated) }
     LaunchedEffect(battle.turn, battle.round, battle.winner) {
@@ -469,6 +475,29 @@ private fun GuardianBattlePage(
             SectionLabel("GUARDIÁN DE ISLA", guardian.name)
             Text("Combate de jefe · Tu equipo 3 contra 1 · Nivel requerido " + guardian.requiredLevel, color = Muted, fontSize = 11.sp)
             if (alreadyDefeated) Text("Este guardián ya fue derrotado y su reliquia reclamada.", color = Gold, fontSize = 12.sp)
+        }
+        item {
+            PanelCard {
+                Text("TU FORMACIÓN · ${selectedIds.size}/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Selecciona las tres criaturas para este guardián. Cambiar la formación reinicia el combate.",
+                    color = Muted, fontSize = 10.sp)
+                ownedCreatures.forEach { creature ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = creature.id in selectedIds,
+                            onCheckedChange = { checked ->
+                                selectedIds = TeamSelection.update(
+                                    selectedIds, creature.id, checked, ownedCreatures.map { it.id }
+                                )
+                            }
+                        )
+                        Column {
+                            Text(creature.name, color = Ink, fontSize = 12.sp)
+                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
         }
         item {
             PanelCard {
