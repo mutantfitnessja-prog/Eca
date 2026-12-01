@@ -1,5 +1,8 @@
 # Juegos HÉCATE
 
-Área para videojuegos del universo HÉCATE. Proyecto identificado: **Hécate Pet**, con objetivo Android primero y versión web.
+Área para videojuegos del universo HÉCATE.
 
-Mantener cada juego en su propio directorio o repositorio cuando el código y los recursos estén inventariados. No mezclar sus activos con los manuscritos editoriales.
+## Proyectos
+- **Hécate Pet**: juego Android nativo en Kotlin/Jetpack Compose, con versión web prevista. Código y documentación en [hecate-pet](./hecate-pet/).
+
+Cada juego mantiene sus propios recursos y ciclo de versiones. No mezclar activos de videojuegos con manuscritos editoriales.
