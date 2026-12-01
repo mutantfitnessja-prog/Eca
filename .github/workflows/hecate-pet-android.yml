@@ -21,6 +21,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: projects/games/hecate-pet
@@ -42,10 +43,10 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Build beta APK and Play candidate AAB
-        run: |
-          gradle assembleDebug
-          gradle bundleRelease
+      - name: Build beta APK
+        run: gradle assembleDebug --stacktrace
+      - name: Build Play candidate AAB
+        run: gradle bundleRelease --stacktrace
       - name: Upload beta build artifacts
         uses: actions/upload-artifact@v4
         with:
