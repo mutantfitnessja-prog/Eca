@@ -33,7 +33,26 @@ object StarterCatalog {
         Creature("astral-moth", "Polilla Astral", Element.MOON, "Común", 66, "dead-moon-butterfly", 22, "polvo-astral", 80),
         Creature("dead-moon-butterfly", "Mariposa de la Luna Muerta", Element.MOON, "Épica", 168),
         Creature("magma-hound", "Sabueso Magmático", Element.FIRE, "Rara", 125, "magma-cerberus", 38, "corazon-de-magma", 130),
-        Creature("magma-cerberus", "Cerbero de Magma", Element.FIRE, "Épica", 205)
+        Creature("magma-cerberus", "Cerbero de Magma", Element.FIRE, "Épica", 205),
+
+        Creature("grave-hare", "Liebre Sepulcral", Element.SHADOW, "Común", 74, "grave-stalker", 18, "hueso-de-niebla", 65),
+        Creature("grave-stalker", "Acechador Sepulcral", Element.SHADOW, "Épica", 166),
+        Creature("lunar-koi", "Koi de Luna", Element.MOON, "Común", 76, "tide-moon-dragon", 20, "escama-lunar", 70),
+        Creature("tide-moon-dragon", "Dragón de la Marea Lunar", Element.MOON, "Épica", 174),
+        Creature("coal-scorpion", "Escorpión de Carbón", Element.FIRE, "Común", 79, "inferno-emperor", 23, "aguijon-incandescente", 85),
+        Creature("inferno-emperor", "Emperador del Infierno", Element.FIRE, "Épica", 186),
+        Creature("rime-hare", "Liebre de Rima", Element.FROST, "Común", 71, "whiteout-beast", 18, "cristal-de-ventisca", 65),
+        Creature("whiteout-beast", "Bestia de la Ventisca", Element.FROST, "Épica", 169),
+        Creature("moss-turtle", "Tortuga Musgo", Element.NATURE, "Común", 77, "worldroot-tortoise", 21, "caparazon-viviente", 75),
+        Creature("worldroot-tortoise", "Tortuga Raíz del Mundo", Element.NATURE, "Épica", 179),
+        Creature("volt-jackal", "Chacal Voltio", Element.STORM, "Común", 84, "storm-harbinger", 24, "colmillo-electrico", 90),
+        Creature("storm-harbinger", "Heraldo de la Tormenta", Element.STORM, "Épica", 190),
+        Creature("night-heron", "Garza Nocturna", Element.SHADOW, "Rara", 110, "blackwater-warden", 29, "pluma-de-aguas-negras", 105),
+        Creature("blackwater-warden", "Guardián de Aguas Negras", Element.SHADOW, "Épica", 184),
+        Creature("sunken-siren", "Sirena Hundida", Element.MOON, "Rara", 116, "abyssal-chorus", 32, "perla-del-abismo", 115),
+        Creature("abyssal-chorus", "Coro Abisal", Element.MOON, "Épica", 192),
+        Creature("obsidian-beetle", "Escarabajo Obsidiana", Element.FIRE, "Rara", 122, "obsidian-colossus", 36, "placa-obsidiana", 125),
+        Creature("obsidian-colossus", "Coloso de Obsidiana", Element.FIRE, "Épica", 202)
     )
 
     val islands = listOf(
