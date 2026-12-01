@@ -1,0 +1,44 @@
+package com.hecate.pet.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TeamSelectionTest {
+    private val available = listOf("wolf", "raven", "lynx", "fox", "stag")
+
+    @Test
+    fun initialFormationContainsThreeUniqueCreatures() {
+        val team = TeamSelection.initial(available)
+        assertEquals(3, team.size)
+        assertTrue(team.all { it in available })
+    }
+
+    @Test
+    fun selectingFourthCreatureReplacesOneWithoutChangingTeamSize() {
+        val initial = TeamSelection.initial(available)
+        val updated = TeamSelection.update(initial, "fox", true, available)
+        assertEquals(3, updated.size)
+        assertTrue("fox" in updated)
+    }
+
+    @Test
+    fun uncheckingCreatureAutomaticallyFillsTheEmptySlot() {
+        val initial = TeamSelection.initial(available)
+        val updated = TeamSelection.update(initial, "raven", false, available)
+        assertEquals(3, updated.size)
+        assertTrue("raven" !in updated)
+        assertTrue("fox" in updated)
+    }
+
+    @Test
+    fun cannotSelectUnknownCreatureOrFormTooSmallRoster() {
+        assertThrows(IllegalArgumentException::class.java) {
+            TeamSelection.update(TeamSelection.initial(available), "dragon", true, available)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            TeamSelection.initial(listOf("wolf", "raven"))
+        }
+    }
+}
