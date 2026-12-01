@@ -426,6 +426,38 @@ private fun rarityColor(rarity: String): Color = when (rarity) {
 }
 
 @Composable
+private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
+    val palette = when (islandId) {
+        "ashes" -> Triple(Color(0xFF3B1825), Color(0xFFFF8A45), Color(0xFF170D1A))
+        "frost" -> Triple(Color(0xFF16334A), Color(0xFFBDEBFF), Color(0xFF101A2C))
+        "eclipse" -> Triple(Color(0xFF26143D), Color(0xFFD8B66D), Color(0xFF100D21))
+        "thunder" -> Triple(Color(0xFF24305B), Color(0xFFE9D9FF), Color(0xFF0D1021))
+        "crown" -> Triple(Color(0xFF241A35), Color(0xFF80C58D), Color(0xFF0B1119))
+        else -> Triple(Color(0xFF24183B), Color(0xFFB79AFF), Color(0xFF0C1420))
+    }
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(brush = Brush.verticalGradient(listOf(palette.first, palette.third)), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()))
+        for (i in 0 until 18) {
+            val x = w * ((i * 37 % 97) / 100f)
+            val y = h * ((i * 19 % 63) / 100f)
+            drawCircle(Color.White.copy(alpha = .35f + (i % 3) * .12f), radius = (i % 3 + 1).dp.toPx(), center = Offset(x, y))
+        }
+        drawCircle(palette.second.copy(alpha = .85f), radius = h * .19f, center = Offset(w * .78f, h * .27f))
+        val distant = Path().apply { moveTo(0f, h * .73f); quadraticTo(w * .23f, h * .48f, w * .46f, h * .70f); quadraticTo(w * .72f, h * .43f, w, h * .68f); lineTo(w, h); lineTo(0f, h); close() }
+        drawPath(distant, palette.second.copy(alpha = .28f))
+        val island = Path().apply { moveTo(w * .08f, h * .82f); quadraticTo(w * .28f, h * .52f, w * .50f, h * .70f); quadraticTo(w * .75f, h * .49f, w * .93f, h * .82f); lineTo(w * .84f, h * .96f); quadraticTo(w * .5f, h * 1.04f, w * .16f, h * .96f); close() }
+        drawPath(island, Color(0xFF171522))
+        drawPath(island, palette.second.copy(alpha = .36f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+        drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .43f, h * .48f), size = Size(w * .12f, h * .27f))
+        drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .40f, h * .43f), size = Size(w * .18f, h * .07f))
+        drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .61f, h * .59f), size = Size(w * .035f, h * .18f))
+        drawCircle(Color(0xFF090910), radius = h * .10f, center = Offset(w * .63f, h * .52f))
+        drawCircle(palette.second.copy(alpha = .7f), radius = h * .018f, center = Offset(w * .49f, h * .55f))
+    }
+}
+@Composable
 private fun IslandsPage(
     modifier: Modifier,
     playerLevel: Int,
@@ -448,6 +480,7 @@ private fun IslandsPage(
         items(StarterCatalog.islands, key = { it.id }) { island ->
             val unlocked = playerLevel >= island.unlockLevel
             PanelCard {
+                IslandArtwork(island.id, Modifier.fillMaxWidth().height(116.dp))
                 Text((if (unlocked) "◈  " else "🔒  ") + island.name.uppercase(),
                     color = if (unlocked) Gold else Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(if (unlocked) "DESBLOQUEADA · NIVEL RECOMENDADO " + island.recommendedLevel
