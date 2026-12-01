@@ -302,14 +302,52 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
         val h = size.height
         drawRoundRect(Color(0xFF21172E), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f))
         drawCircle(main.copy(alpha = .18f), radius = w * .43f, center = Offset(w * .5f, h * .53f))
+        // Siluetas distintas por familia: no todas las criaturas comparten el mismo cuerpo.
         val body = Path().apply {
-            moveTo(w*.22f,h*.70f); quadraticTo(w*.18f,h*.43f,w*.43f,h*.42f)
-            quadraticTo(w*.72f,h*.34f,w*.81f,h*.65f)
-            quadraticTo(w*.72f,h*.86f,w*.43f,h*.83f)
-            close()
+            when (variant) {
+                0 -> {
+                    moveTo(w*.20f,h*.69f); quadraticTo(w*.12f,h*.43f,w*.43f,h*.43f)
+                    quadraticTo(w*.82f,h*.32f,w*.84f,h*.67f); quadraticTo(w*.70f,h*.91f,w*.39f,h*.84f); close()
+                }
+                1 -> {
+                    moveTo(w*.28f,h*.78f); quadraticTo(w*.17f,h*.51f,w*.42f,h*.39f)
+                    lineTo(w*.47f,h*.28f); quadraticTo(w*.76f,h*.39f,w*.75f,h*.72f)
+                    quadraticTo(w*.57f,h*.91f,w*.28f,h*.78f); close()
+                }
+                2 -> {
+                    moveTo(w*.14f,h*.69f); quadraticTo(w*.26f,h*.39f,w*.57f,h*.48f)
+                    lineTo(w*.82f,h*.62f); lineTo(w*.77f,h*.82f); lineTo(w*.63f,h*.78f)
+                    lineTo(w*.59f,h*.91f); lineTo(w*.49f,h*.91f); lineTo(w*.46f,h*.76f)
+                    lineTo(w*.27f,h*.84f); close()
+                }
+                else -> {
+                    moveTo(w*.22f,h*.67f); quadraticTo(w*.22f,h*.40f,w*.48f,h*.40f)
+                    quadraticTo(w*.76f,h*.37f,w*.82f,h*.68f); lineTo(w*.70f,h*.86f)
+                    lineTo(w*.35f,h*.86f); close()
+                }
+            }
         }
         drawPath(body, main)
-        drawOval(main.copy(alpha=.9f), topLeft=Offset(w*.34f,h*.19f), size=Size(w*.39f,h*.39f))
+        if (variant == 2 || variant == 3) {
+            val leftWing = Path().apply {
+                moveTo(w*.34f,h*.51f); quadraticTo(w*.02f,h*.25f,w*.10f,h*.65f)
+                quadraticTo(w*.22f,h*.61f,w*.34f,h*.72f); close()
+            }
+            val rightWing = Path().apply {
+                moveTo(w*.68f,h*.51f); quadraticTo(w*.98f,h*.22f,w*.91f,h*.65f)
+                quadraticTo(w*.79f,h*.61f,w*.68f,h*.72f); close()
+            }
+            drawPath(leftWing, main.copy(alpha=.82f))
+            drawPath(rightWing, main.copy(alpha=.82f))
+        }
+        if (variant == 1) {
+            val tail = Path().apply {
+                moveTo(w*.25f,h*.68f); quadraticTo(w*.02f,h*.76f,w*.15f,h*.92f)
+                quadraticTo(w*.18f,h*.79f,w*.34f,h*.79f); close()
+            }
+            drawPath(tail, main)
+        }
+        drawOval(main.copy(alpha=.96f), topLeft=Offset(w*.34f,h*.19f), size=Size(w*.39f,h*.39f))
         if (variant == 0 || creature.element == com.hecate.pet.domain.Element.SHADOW) {
             val horns = Path().apply { moveTo(w*.38f,h*.30f); lineTo(w*.27f,h*.04f); lineTo(w*.48f,h*.22f); close()
                 moveTo(w*.66f,h*.29f); lineTo(w*.79f,h*.04f); lineTo(w*.57f,h*.22f); close() }
@@ -338,8 +376,14 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
             val bolt = Path().apply { moveTo(w*.77f,h*.39f); lineTo(w*.66f,h*.57f); lineTo(w*.78f,h*.55f); lineTo(w*.68f,h*.75f) }
             drawPath(bolt,glow,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.055f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
         }
-        drawCircle(Color(0xFFFFE7A5),w*.035f,Offset(w*.44f,h*.39f))
-        drawCircle(Color(0xFFFFE7A5),w*.035f,Offset(w*.62f,h*.39f))
+        val eyeSize = if (creature.rarity == "Legendaria") w*.048f else w*.035f
+        drawCircle(glow, eyeSize*2.0f, Offset(w*.44f,h*.39f))
+        drawCircle(glow, eyeSize*2.0f, Offset(w*.62f,h*.39f))
+        drawCircle(Color(0xFFFFF3D0), eyeSize, Offset(w*.44f,h*.39f))
+        drawCircle(Color(0xFFFFF3D0), eyeSize, Offset(w*.62f,h*.39f))
+        if (creature.rarity == "Legendaria") {
+            drawCircle(Gold.copy(alpha=.8f), w*.46f, Offset(w*.5f,h*.53f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.018f))
+        }
         drawLine(Color(0xFF241629),Offset(w*.47f,h*.53f),Offset(w*.58f,h*.53f),w*.025f)
         drawCircle(Gold,w*.035f,Offset(w*.5f,h*.91f))
     }
