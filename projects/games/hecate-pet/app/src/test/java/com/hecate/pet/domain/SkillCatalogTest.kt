@@ -32,12 +32,12 @@ class SkillCatalogTest {
             val teamCreatures = listOf(creature) + roster.filter { it.id != creature.id }.take(2)
             val rivalCreatures = roster.filter { it.id !in teamCreatures.map(Creature::id) }.take(3)
             val match = BattleEngine.createMatch(teamCreatures, rivalCreatures)
-            val enemyHp = match.rival.active.hp
+            val enemyHp = match.rival.fighters.sumOf { it.hp }
 
             val result = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
 
             assertTrue("${element} skill should be marked as used", result.challenger.active.skillUsed)
-            assertTrue("${element} skill should damage the rival", result.rival.active.hp < enemyHp)
+            assertTrue("${element} skill should damage the rival", result.rival.fighters.sumOf { it.hp } < enemyHp)
             assertNotNull(SkillCatalog.byElement[element])
         }
     }
