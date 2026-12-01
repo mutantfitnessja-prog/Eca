@@ -113,24 +113,32 @@ object BattleEngine {
             }
         }
 
-        val newChallenger = if (side == BattleSide.CHALLENGER) updatedTeam else updatedEnemy
-        val newRival = if (side == BattleSide.RIVAL) updatedTeam else updatedEnemy
+        val normalizedTeam = updatedTeam.withNextLivingActive()
+        val normalizedEnemy = updatedEnemy.withNextLivingActive()
+        val newChallenger = if (side == BattleSide.CHALLENGER) normalizedTeam else normalizedEnemy
+        val newRival = if (side == BattleSide.RIVAL) normalizedTeam else normalizedEnemy
         val defeated = if (newChallenger.isDefeated) BattleSide.RIVAL else if (newRival.isDefeated) BattleSide.CHALLENGER else null
         val nextSide = if (side == BattleSide.CHALLENGER) BattleSide.RIVAL else BattleSide.CHALLENGER
-        val nextTeam = if (nextSide == BattleSide.CHALLENGER) newChallenger else newRival
-        val nextTurn = if (nextTeam.active.isKnockedOut && !nextTeam.isDefeated) nextSide else nextSide
         val log = (state.log + message + if (defeated != null) "¡${if (defeated == BattleSide.CHALLENGER) "Tu equipo" else "El rival"} ha sido derrotado!" else "") .takeLast(8)
-        return BattleState(newChallenger, newRival, nextTurn, state.round + if (side == BattleSide.RIVAL) 1 else 0, log, defeated)
+        return BattleState(newChallenger, newRival, nextSide, state.round + if (side == BattleSide.RIVAL) 1 else 0, log, defeated)
+    }
+
+    private fun BattleTeam.withNextLivingActive(): BattleTeam {
+        if (active.isKnockedOut && !isDefeated) {
+            val next = fighters.indexOfFirst { !it.isKnockedOut }
+            if (next >= 0) return copy(activeIndex = next)
+        }
+        return this
     }
 
     private fun damage(attacker: BattleFighter, defender: BattleFighter, power: Int, multiplier: Double): Int {
         val elemental = when (attacker.element to defender.element) {
             Element.FIRE to Element.NATURE, Element.NATURE to Element.STORM,
             Element.STORM to Element.FROST, Element.FROST to Element.FIRE,
-            Element.SHADOW to Element.MOON, Element.MOON to Element.SHADOW -> 1.25
+            Element.SHADOW to Element.MOON -> 1.25
             Element.NATURE to Element.FIRE, Element.FROST to Element.STORM,
             Element.FIRE to Element.FROST, Element.STORM to Element.NATURE,
-            Element.MOON to Element.SHADOW, Element.SHADOW to Element.MOON -> 0.8
+            Element.MOON to Element.SHADOW -> 0.8
             else -> 1.0
         }
         val raw = (power * multiplier * elemental).toInt().coerceAtLeast(1)
