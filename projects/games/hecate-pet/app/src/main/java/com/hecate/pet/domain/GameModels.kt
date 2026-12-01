@@ -18,7 +18,8 @@ data class Island(
     val id: String,
     val name: String,
     val description: String,
-    val recommendedLevel: Int
+    val recommendedLevel: Int,
+    val unlockLevel: Int = recommendedLevel
 )
 
 data class PlayerProgress(
