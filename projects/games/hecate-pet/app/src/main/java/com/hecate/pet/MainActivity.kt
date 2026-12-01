@@ -39,6 +39,7 @@ import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
+import com.hecate.pet.domain.IslandExpeditionRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
@@ -78,6 +79,10 @@ fun HecatePetApp() {
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
+    var expeditionClaimed by remember {
+        mutableStateOf(StarterCatalog.islands.associate { it.id to GameSaveStore.hasClaimedDailyExpedition(context, it.id) })
+    }
+    var expeditionMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
     }
@@ -109,7 +114,23 @@ fun HecatePetApp() {
                         ownedIds = result.ownedCreatureIds
                     }
                 }
-                "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
+                "Islas" -> IslandsPage(
+                    Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage
+                ) { island ->
+                    if (GameSaveStore.claimDailyExpedition(context, island.id)) {
+                        val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
+                        if (result != null) {
+                            progress = result.progress
+                            expeditionMessage = "Expedición completada: +20 XP y 1 fragmento de " +
+                                (StarterCatalog.creatures.first { it.id == result.targetCreatureId }.name)
+                            expeditionClaimed = expeditionClaimed + (island.id to true)
+                        } else {
+                            expeditionMessage = "No quedan criaturas por descubrir en esta ruta."
+                        }
+                    } else {
+                        expeditionMessage = "Ya has explorado esta isla hoy."
+                    }
+                }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 else -> ShelterPage(
                     Modifier.padding(padding),
@@ -340,13 +361,22 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds
 }
 
 @Composable
-private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
+private fun IslandsPage(
+    modifier: Modifier,
+    playerLevel: Int,
+    expeditionClaimed: Map<String, Boolean>,
+    expeditionMessage: String?,
+    onExpedition: (com.hecate.pet.domain.Island) -> Unit
+) {
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { SectionLabel("ARCHIPIÉLAGO", "Seis dominios. Un destino.") }
+        item {
+            SectionLabel("ARCHIPIÉLAGO", "Seis dominios. Un destino.")
+            if (expeditionMessage != null) Text(expeditionMessage, color = Gold, fontSize = 11.sp)
+        }
         items(StarterCatalog.islands, key = { it.id }) { island ->
             val unlocked = playerLevel >= island.unlockLevel
             PanelCard {
@@ -356,6 +386,17 @@ private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
                     else "BLOQUEADA · SE DESBLOQUEA EN NIVEL " + island.unlockLevel,
                     color = if (unlocked) Violet else Gold, fontSize = 10.sp)
                 Text(island.description, color = Muted, fontSize = 12.sp)
+                if (unlocked) {
+                    Button(
+                        onClick = { onExpedition(island) },
+                        enabled = expeditionClaimed[island.id] != true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                    ) {
+                        Text(if (expeditionClaimed[island.id] == true) "Expedición completada hoy"
+                            else "Explorar · +20 XP y 1 fragmento")
+                    }
+                }
             }
         }
     }
