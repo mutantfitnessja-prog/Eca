@@ -8,15 +8,18 @@ object Progression {
 
     fun addExperience(progress: PlayerProgress, amount: Int): PlayerProgress {
         require(amount >= 0) { "La experiencia no puede ser negativa." }
+
         var level = progress.level.coerceIn(1, MAX_LEVEL)
-        var experience = progress.experience + amount
+        var experience = progress.experience.coerceAtLeast(0).toLong() + amount.toLong()
+
         while (level < MAX_LEVEL) {
             val required = experienceRequiredForNextLevel(level) ?: break
-            if (experience < required) break
-            experience -= required
+            if (experience < required.toLong()) break
+            experience -= required.toLong()
             level++
         }
-        if (level == MAX_LEVEL) experience = 0
-        return progress.copy(level = level, experience = experience)
+
+        if (level == MAX_LEVEL) experience = 0L
+        return progress.copy(level = level, experience = experience.toInt())
     }
 }
