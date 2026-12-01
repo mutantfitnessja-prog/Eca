@@ -14,15 +14,22 @@
 - El catálogo se implementará mediante datos, no clases individuales, para escalar por encima de 500 criaturas.
 
 ## PvP competitivo
-- No habrá combate PvE como sistema alternativo.
+- No habrá combate PvE como sistema alternativo del producto final.
 - El servidor será autoridad sobre emparejamiento, turnos, cálculo de daño, recompensas y clasificación.
 - El cliente Android solo mostrará estado y enviará acciones validadas.
 - Se diseñarán temporadas, protección contra desconexiones y medidas anti-trampas antes de activar partidas clasificatorias.
 
+## Prototipo de combate local
+- La Arena actual es un banco de pruebas individual con rival controlado por una política de IA determinista; no es un modo PvE definitivo ni concede puntos PvP.
+- Cada guardián forma un equipo de tres criaturas distintas a partir de sus criaturas vinculadas.
+- La selección mantiene siempre tres plazas ocupadas: al añadir una criatura con el equipo completo, sustituye la selección más antigua; al retirar una, se incorpora automáticamente otra disponible.
+- El motor alterna turnos, valida el lado activo, aplica guardias, habilidades de un solo uso, cambios y derrota total.
+- Las pruebas unitarias cubren decisiones del rival y reglas de formación. La IA local sirve únicamente para validar el motor hasta que exista el servidor PvP.
+
 ## Próximas fases
-1. Identidad visual, navegación y perfil local.
+1. Completar selección de equipo, balance y validaciones del motor.
 2. Modelo de criaturas, inventario, experiencia y requisitos de evolución.
-3. Backend de cuentas y guardado en nube.
-4. PvP online validado en servidor.
-5. Catálogo inicial, balance y pruebas cerradas.
+3. Backend de cuentas, guardado en nube y perfiles.
+4. PvP online validado en servidor con matchmaking, reconexión y clasificación.
+5. Ampliar el catálogo original de forma equilibrada hacia el objetivo de más de 500 criaturas.
 6. Cliente web compartiendo API y datos.
