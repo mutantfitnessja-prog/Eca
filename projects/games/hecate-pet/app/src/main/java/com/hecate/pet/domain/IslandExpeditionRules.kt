@@ -22,7 +22,9 @@ object IslandExpeditionRules {
 
         val key = CreatureRecruitmentRules.fragmentKey(target.id)
         val inventory = progress.inventory.toMutableMap()
-        inventory[key] = ((inventory[key] ?: 0) + 1).coerceAtMost(SaveRules.MAX_ITEM_STACK)
+        val currentFragments = inventory[key] ?: 0
+        if (currentFragments >= SaveRules.MAX_ITEM_STACK) return null
+        inventory[key] = currentFragments + 1
         return ExpeditionResult(
             progress = Progression.addExperience(progress.copy(inventory = inventory), 20),
             targetCreatureId = target.id,
