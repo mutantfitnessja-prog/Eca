@@ -9,7 +9,7 @@ class CatalogIntegrityTest {
     @Test
     fun creatureIdsAreUniqueAndCatalogHasExpandedRoster() {
         val creatures = StarterCatalog.creatures
-        assertTrue("El bestiario debe contener al menos 48 criaturas.", creatures.size >= 48)
+        assertTrue("El bestiario debe contener al menos 60 criaturas.", creatures.size >= 60)
         assertEquals(creatures.size, creatures.map { it.id }.distinct().size)
     }
 
@@ -22,6 +22,22 @@ class CatalogIntegrityTest {
             assertTrue((creature.evolutionLevel ?: 0) > 0)
             assertTrue(creature.evolutionPvpPoints >= 0)
         }
+    }
+
+    @Test
+    fun everyCreatureHasValidIdentityPowerAndRarity() {
+        val allowedRarities = setOf("Común", "Rara", "Épica", "Legendaria")
+        StarterCatalog.creatures.forEach { creature ->
+            assertTrue(creature.id.isNotBlank())
+            assertTrue(creature.name.isNotBlank())
+            assertTrue(creature.basePower > 0)
+            assertTrue("Rareza inválida: ${creature.rarity}", creature.rarity in allowedRarities)
+        }
+    }
+
+    @Test
+    fun everyCreatureElementHasCatalogRepresentation() {
+        assertEquals(Element.values().toSet(), StarterCatalog.creatures.map { it.element }.toSet())
     }
 
     @Test
