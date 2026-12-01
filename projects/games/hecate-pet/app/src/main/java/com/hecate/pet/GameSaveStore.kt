@@ -23,6 +23,7 @@ object GameSaveStore {
     private const val PREFS = "hecate_pet_save_v1"
     private const val SAVE_KEY = "local_save"
     private const val DAILY_TRAINING_KEY = "daily_training_date"
+    private const val DAILY_MISSION_KEY = "daily_mission_date"
 
     fun claimDailyTraining(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -30,6 +31,20 @@ object GameSaveStore {
         if (prefs.getString(DAILY_TRAINING_KEY, null) == today) return false
         prefs.edit().putString(DAILY_TRAINING_KEY, today).apply()
         return true
+    }
+
+    fun claimDailyMission(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (prefs.getString(DAILY_MISSION_KEY, null) == today) return false
+        prefs.edit().putString(DAILY_MISSION_KEY, today).apply()
+        return true
+    }
+
+    fun hasClaimedDailyMission(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        return prefs.getString(DAILY_MISSION_KEY, null) == today
     }
 
     fun hasClaimedDailyTraining(context: Context): Boolean {
