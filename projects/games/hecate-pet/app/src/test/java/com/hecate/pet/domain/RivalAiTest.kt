@@ -4,11 +4,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RivalAiTest {
-    private fun team(hp: Int, skillUsed: Boolean = false, guard: Int = 0): BattleTeam {
+    private fun team(
+        hp: Int,
+        element: Element = Element.FIRE,
+        skillUsed: Boolean = false,
+        guard: Int = 0
+    ): BattleTeam {
         val fighter = BattleFighter(
             creatureId = "rival",
             name = "Rival",
-            element = Element.FIRE,
+            element = element,
             power = 100,
             maxHp = 100,
             hp = hp,
@@ -20,7 +25,7 @@ class RivalAiTest {
 
     @Test
     fun usesGuardWhenHealthIsCriticalAndNoGuardIsActive() {
-        assertEquals(BattleAction.GUARD, RivalAi.chooseAction(team(hp = 20)))
+        assertEquals(BattleAction.GUARD, RivalAi.chooseAction(team(hp = 20, skillUsed = true)))
     }
 
     @Test
@@ -34,7 +39,26 @@ class RivalAiTest {
     }
 
     @Test
+    fun healingElementUsesSkillWhenHealthIsLow() {
+        assertEquals(
+            BattleAction.ELEMENTAL_SKILL,
+            RivalAi.chooseAction(team(hp = 65, element = Element.NATURE))
+        )
+    }
+
+    @Test
+    fun defensiveElementUsesSkillBeforeCriticalHealth() {
+        assertEquals(
+            BattleAction.ELEMENTAL_SKILL,
+            RivalAi.chooseAction(team(hp = 55, element = Element.FROST))
+        )
+    }
+
+    @Test
     fun doesNotWasteGuardWhenAlreadyGuarding() {
-        assertEquals(BattleAction.ELEMENTAL_SKILL, RivalAi.chooseAction(team(hp = 20, guard = 30)))
+        assertEquals(
+            BattleAction.ELEMENTAL_SKILL,
+            RivalAi.chooseAction(team(hp = 20, skillUsed = false, guard = 30))
+        )
     }
 }
