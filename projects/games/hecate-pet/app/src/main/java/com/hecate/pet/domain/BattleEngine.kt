@@ -8,12 +8,13 @@ data class CreatureSkill(
     val description: String,
     val powerMultiplier: Double,
     val heal: Int = 0,
-    val guardBonus: Int = 0
+    val guardBonus: Int = 0,
+    val guardPierce: Double = 0.0
 )
 
 object SkillCatalog {
     val byElement = mapOf(
-        Element.SHADOW to CreatureSkill("shadow-rend", "Desgarro umbrío", Element.SHADOW, "Golpe preciso que atraviesa parte de la guardia.", 1.35),
+        Element.SHADOW to CreatureSkill("shadow-rend", "Desgarro umbrío", Element.SHADOW, "Golpe preciso que atraviesa parte de la guardia.", 1.35, guardPierce = 0.5),
         Element.MOON to CreatureSkill("moon-pulse", "Pulso lunar", Element.MOON, "Daño moderado y recuperación de vitalidad.", 0.95, heal = 16),
         Element.FIRE to CreatureSkill("ember-storm", "Tormenta de brasas", Element.FIRE, "Ataque de gran potencia.", 1.55),
         Element.FROST to CreatureSkill("frost-wall", "Muralla glacial", Element.FROST, "Ataque ligero que refuerza la defensa.", 0.8, guardBonus = 22),
@@ -90,7 +91,7 @@ object BattleEngine {
             BattleAction.ELEMENTAL_SKILL -> {
                 require(!actor.skillUsed) { "La habilidad elemental ya se ha usado." }
                 val skill = SkillCatalog.byElement.getValue(actor.element)
-                val dealt = damage(actor, enemy.active, actor.power, skill.powerMultiplier)
+                val dealt = damage(actor, enemy.active, actor.power, skill.powerMultiplier, skill.guardPierce)
                 val healed = skill.heal
                 val fighter = actor.copy(hp = (actor.hp + healed).coerceAtMost(actor.maxHp), guard = skill.guardBonus, skillUsed = true)
                 updatedTeam = team.copy(fighters = team.fighters.replaceAt(team.activeIndex, fighter))
@@ -131,7 +132,7 @@ object BattleEngine {
         return this
     }
 
-    private fun damage(attacker: BattleFighter, defender: BattleFighter, power: Int, multiplier: Double): Int {
+    private fun damage(attacker: BattleFighter, defender: BattleFighter, power: Int, multiplier: Double, guardPierce: Double = 0.0): Int {
         val elemental = when (attacker.element to defender.element) {
             Element.FIRE to Element.NATURE, Element.NATURE to Element.STORM,
             Element.STORM to Element.FROST, Element.FROST to Element.FIRE,
@@ -142,7 +143,8 @@ object BattleEngine {
             else -> 1.0
         }
         val raw = (power * multiplier * elemental).toInt().coerceAtLeast(1)
-        return (raw - defender.guard).coerceAtLeast(1)
+        val effectiveGuard = (defender.guard * (1.0 - guardPierce.coerceIn(0.0, 1.0))).toInt()
+        return (raw - effectiveGuard).coerceAtLeast(1)
     }
 
     private fun <T> List<T>.replaceAt(index: Int, value: T): List<T> =
