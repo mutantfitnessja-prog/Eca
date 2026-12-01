@@ -10,14 +10,14 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Evoluciones mediante objetos y puntos PvP.
 - Diseño adaptable, accesible y optimizado para móvil.
 
-## Estado de desarrollo — candidata técnica beta 0.2.0
+## Estado de desarrollo — prototipo visual y jugable (objetivo: nivel 30)
 - Proyecto Android y pantalla inicial Compose.
 - Catálogo local de 100 criaturas originales, con identificadores únicos y parejas evolutivas verificadas, distribuidas en seis afinidades y seis islas.
 - Retratos 2D dibujados en tiempo real con siluetas, rasgos y paletas elementales para el bestiario.
 - Animación idle de las criaturas con flotación y balanceo sutil.
 - Guardado automático local en Android de nivel, experiencia, puntos PvP, inventario y criaturas vinculadas mediante almacenamiento privado de la app.
 - Arena individual local 3 contra 3 por turnos contra una IA rival determinista; incluye habilidades, guardia, cambios y pruebas unitarias de decisiones.
-- Integración continua para ejecutar pruebas unitarias en cada cambio. Al lanzar manualmente el workflow, genera un APK debug y un AAB release sin firma para validación técnica.
+- Integración continua limitada a pruebas unitarias. La generación de APK y AAB queda pausada hasta alcanzar el hito 30 de desarrollo y validar el prototipo visual/jugable en dispositivos.
 - Seis islas con niveles recomendados y expediciones diarias que entregan experiencia y fragmentos persistidos en el inventario.
 - Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias. Las expediciones ya entregan fragmentos de criaturas no descubiertas de la afinidad de cada isla y experiencia; el guardado de recompensa y marca diaria se confirma en una sola operación.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
@@ -25,7 +25,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Refugio con entrenamiento diario (+50 XP) y misión diaria (+35 XP y material de evolución), con reclamaciones persistidas por fecha.
 - Pruebas de integridad del catálogo, referencias evolutivas y política de IA rival.
 
-**Estado:** candidata técnica beta Android en desarrollo activo. El progreso y el equipo se guardan automáticamente en el almacenamiento privado del dispositivo. La ilustración 2D actual es arte vectorial de prototipo dibujado por la app, no ilustración final. La Arena actual es combate individual contra IA local; no es PvP online ni concede puntos competitivos reales. Las expediciones y guardianes sí entregan progreso local persistido. La compilación beta se lanza manualmente. El AAB de release aún necesita firma de subida y validación en dispositivos antes de poder enviarse a Google Play.
+**Estado:** prototipo en desarrollo activo; no se producirán nuevas APK ni AAB hasta alcanzar el nivel 30 de desarrollo y disponer de una primera experiencia 2D o 3D en movimiento, con calidad visual y jugabilidad validadas. El progreso y el equipo se guardan automáticamente en el almacenamiento privado del dispositivo. La ilustración 2D actual es arte vectorial de prototipo dibujado por la app, no ilustración final. La Arena actual es combate individual contra IA local; no es PvP online ni concede puntos competitivos reales. Las expediciones y guardianes sí entregan progreso local persistido. La compilación beta se lanza manualmente. El AAB de release aún necesita firma de subida y validación en dispositivos antes de poder enviarse a Google Play.
 
 ## Estructura
 - `app/`: aplicación Android.
