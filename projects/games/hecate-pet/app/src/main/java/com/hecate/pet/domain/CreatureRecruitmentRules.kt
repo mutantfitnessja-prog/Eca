@@ -18,8 +18,10 @@ object CreatureRecruitmentRules {
     ): RecruitmentResult? {
         if (StarterCatalog.creatures.none { it.id == creature.id }) return null
         if (creature.id in ownedCreatureIds) return null
-        if (requiredLevel !in 1..Progression.MAX_LEVEL || progress.level < requiredLevel) return null
-        if (fragmentCost <= 0) return null
+        if (requiredLevel !in 1..Progression.MAX_LEVEL) return null
+        val effectiveRequiredLevel = maxOf(requiredLevel, requiredLevelFor(creature))
+        if (progress.level < effectiveRequiredLevel) return null
+        if (fragmentCost < fragmentCostFor(creature)) return null
 
         val fragmentKey = fragmentKey(creature.id)
         val available = progress.inventory[fragmentKey] ?: 0
