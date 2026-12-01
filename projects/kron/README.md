@@ -3,11 +3,22 @@
 ## Libro I
 **LA SAGA DE KRON — LIBRO I: EL REINO DE LAS SOMBRAS**
 
-Estado editorial recuperado:
-- Manuscrito de control con prólogo, 24 capítulos y epílogo.
-- Galeradas de prepublicación v3.0 generadas en DOCX, PDF A5 y EPUB 3.
-- Recuento registrado: 45.803 palabras en v3.0.
-- No está aprobado para venta.
+Autor: **EL LOBO**  
+Firma editorial: **EL LOBO — SELLO HÉCATE**
+
+Estado editorial:
+- Manuscrito completo en estructura: prólogo, 24 capítulos y epílogo.
+- Galeradas anteriores: v4.1.
+- Nueva copia de trabajo corregida: `KRON_COPIA_TRABAJO_REVISION_EDITORIAL_v3.0.md`.
+- Nueva galerada corregida: `KRON_GALERADAS_REVISION_v4.2.docx`.
+- Los originales v2.9 y v4.1 se conservan intactos.
+- El libro todavía no está aprobado para venta.
+
+## Correcciones aplicadas en esta ronda
+- Capítulo XVII: eliminada la repetición del diálogo sobre entrar por la puerta.
+- Capítulo XVII: aclarada la conexión física entre la galería del campanario, la plataforma de servicio y el arco del acueducto.
+- Capítulo XVII: precisada la entrada de Kron y el rescate de Ysara.
+- Capítulo XVII: ajustada la continuidad de Ysara junto a Hécate y el corredor de refugiados.
 
 ## Canon que debe preservarse
 - Hécate pierde la voz en el capítulo II y la recupera en el XXIII por la Campana de Hueso.
@@ -16,9 +27,10 @@ Estado editorial recuperado:
 - No integrar ampliaciones candidatas sin cotejo con el manuscrito maestro.
 - La amenaza del epílogo no debe identificarse en el material promocional del Libro I.
 
-## Pendientes inmediatos
-- Corregir repetición y puente de continuidad del capítulo XVII.
-- Completar lectura literaria integral y matriz de continuidad.
-- Resolver Erevia antes de cerrar las escenas afectadas.
+## Pendientes editoriales
+- Completar lectura literaria integral y matriz de continuidad de los capítulos restantes.
+- Resolver los puntos abiertos de Erevia y la cámara de la Desmemoria.
+- Revisar la continuidad temporal de la muerte de Soren y la espada heredada por Hécate.
 - Aprobar cubierta respetando la referencia visual original de Hécate e incluyendo EL LOBO.
-- Verificar créditos y compatibilidad real de EPUB/PDF antes de publicación.
+- Verificar créditos, página legal, recuento final y compatibilidad real de EPUB/PDF antes de publicación.
+- Preparar ficha Shopify a 5,00 € únicamente cuando los archivos finales estén aprobados.
