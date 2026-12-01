@@ -75,7 +75,7 @@ fun HecatePetApp() {
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
-                "Bestiario" -> BestiaryPage(Modifier.padding(padding), owned, progress) { creature, target ->
+                "Bestiario" -> BestiaryPage(Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress) { creature, target ->
                     val changed = InventoryRules.evolve(progress, creature, target)
                     if (changed != null) {
                         progress = changed
@@ -160,8 +160,8 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
 }
 
 @Composable
-private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress: PlayerProgress,
-                         onEvolve: (Creature, Creature) -> Unit) {
+private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds: Set<String>,
+                         progress: PlayerProgress, onEvolve: (Creature, Creature) -> Unit) {
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
@@ -169,7 +169,7 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress
     ) {
         item {
             SectionLabel("BESTIARIO", "Tus criaturas vinculadas")
-            Text(creatures.size.toString() + " criaturas · Colección inicial", color = Muted, fontSize = 11.sp)
+            Text(creatures.size.toString() + " criaturas registradas · " + ownedIds.size + " vinculadas", color = Muted, fontSize = 11.sp)
         }
         items(creatures, key = { it.id }) { creature ->
             PanelCard {
@@ -184,7 +184,10 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress
                         Text("Poder base " + creature.basePower, color = Muted, fontSize = 11.sp)
                     }
                 }
-                if (creature.evolutionId != null) {
+                val owned = creature.id in ownedIds
+                Text(if (owned) "VINCULADA" else "AÚN NO DESCUBIERTA",
+                    color = if (owned) Gold else Muted, fontSize = 9.sp, letterSpacing = 1.sp)
+                if (owned && creature.evolutionId != null) {
                     val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
                     val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
                     Text("EVOLUCIÓN · NIVEL " + creature.evolutionLevel, color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
@@ -196,7 +199,7 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, progress
                             colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
                         ) { Text("Despertar " + target.name) }
                     }
-                } else {
+                } else if (owned) {
                     Text("FORMA DESPERTADA", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
                 }
             }
