@@ -121,16 +121,16 @@ fun HecatePetApp() {
                     Modifier.padding(padding), progress.level, ownedIds.size, expeditionClaimed, expeditionMessage, defeatedGuardians,
                     onChallengeGuardian = { guardian -> selectedGuardianId = guardian.id; tab = "Guardianes" }
                 ) { island ->
-                    if (GameSaveStore.claimDailyExpedition(context, island.id)) {
+                    val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
+                    if (result == null) {
+                        expeditionMessage = "No hay fragmentos disponibles en esta ruta o la mochila alcanzó el límite."
+                    } else if (GameSaveStore.claimDailyExpedition(context, island.id)) {
+                        progress = result.progress
                         expeditionClaimed = expeditionClaimed + (island.id to true)
-                        val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
-                        if (result != null) {
-                            progress = result.progress
-                            expeditionMessage = "Expedición completada: +20 XP y 1 fragmento de " +
-                                (StarterCatalog.creatures.first { it.id == result.targetCreatureId }.name)
-                        } else {
-                            expeditionMessage = "No quedan criaturas por descubrir en esta ruta."
-                        }
+                        val creatureName = StarterCatalog.creatures.first { it.id == result.targetCreatureId }.name
+                        val fragmentKey = com.hecate.pet.domain.CreatureRecruitmentRules.fragmentKey(result.targetCreatureId)
+                        val totalFragments = result.progress.inventory[fragmentKey] ?: result.fragmentsGranted
+                        expeditionMessage = "Expedición completada: +20 XP · +1 fragmento de $creatureName (total: $totalFragments)."
                     } else {
                         expeditionMessage = "Ya has explorado esta isla hoy."
                     }
