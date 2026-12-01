@@ -1,0 +1,142 @@
+package com.hecate.pet.domain
+
+/** Habilidades activas de las seis afinidades del archipiélago. */
+data class CreatureSkill(
+    val id: String,
+    val name: String,
+    val element: Element,
+    val description: String,
+    val powerMultiplier: Double,
+    val heal: Int = 0,
+    val guardBonus: Int = 0
+)
+
+object SkillCatalog {
+    val byElement = mapOf(
+        Element.SHADOW to CreatureSkill("shadow-rend", "Desgarro umbrío", Element.SHADOW, "Golpe preciso que atraviesa parte de la guardia.", 1.35),
+        Element.MOON to CreatureSkill("moon-pulse", "Pulso lunar", Element.MOON, "Daño moderado y recuperación de vitalidad.", 0.95, heal = 16),
+        Element.FIRE to CreatureSkill("ember-storm", "Tormenta de brasas", Element.FIRE, "Ataque de gran potencia.", 1.55),
+        Element.FROST to CreatureSkill("frost-wall", "Muralla glacial", Element.FROST, "Ataque ligero que refuerza la defensa.", 0.8, guardBonus = 22),
+        Element.NATURE to CreatureSkill("root-awakening", "Raíces del alba", Element.NATURE, "Ataque y recuperación equilibrados.", 1.0, heal = 22),
+        Element.STORM to CreatureSkill("thunder-crash", "Impacto celeste", Element.STORM, "Ataque veloz de potencia elevada.", 1.4)
+    )
+}
+
+data class BattleFighter(
+    val creatureId: String,
+    val name: String,
+    val element: Element,
+    val power: Int,
+    val maxHp: Int,
+    val hp: Int = maxHp,
+    val guard: Int = 0,
+    val skillUsed: Boolean = false
+) {
+    val isKnockedOut: Boolean get() = hp <= 0
+}
+
+data class BattleTeam(val name: String, val fighters: List<BattleFighter>, val activeIndex: Int = 0) {
+    val active: BattleFighter get() = fighters[activeIndex]
+    val isDefeated: Boolean get() = fighters.all { it.isKnockedOut }
+}
+
+enum class BattleSide { CHALLENGER, RIVAL }
+enum class BattleAction { BASIC_ATTACK, ELEMENTAL_SKILL, GUARD, SWITCH }
+
+data class BattleState(
+    val challenger: BattleTeam,
+    val rival: BattleTeam,
+    val turn: BattleSide = BattleSide.CHALLENGER,
+    val round: Int = 1,
+    val log: List<String> = listOf("¡Comienza el duelo!"),
+    val winner: BattleSide? = null
+) {
+    fun team(side: BattleSide): BattleTeam = if (side == BattleSide.CHALLENGER) challenger else rival
+}
+
+/** Motor determinista: el servidor podrá reutilizar estas reglas y validar cada acción. */
+object BattleEngine {
+    fun createTeam(name: String, creatures: List<Creature>): BattleTeam {
+        require(creatures.size == 3) { "Cada equipo debe tener exactamente tres criaturas." }
+        require(creatures.map { it.id }.distinct().size == 3) { "No se permiten criaturas repetidas en el equipo." }
+        return BattleTeam(name, creatures.map {
+            val hp = 90 + it.basePower / 2
+            BattleFighter(it.id, it.name, it.element, it.basePower, hp)
+        })
+    }
+
+    fun createMatch(challenger: List<Creature>, rival: List<Creature>): BattleState =
+        BattleState(createTeam("Tu equipo", challenger), createTeam("Rival local", rival))
+
+    fun act(state: BattleState, side: BattleSide, action: BattleAction, switchTo: Int? = null): BattleState {
+        require(state.winner == null) { "El combate ya ha terminado." }
+        require(state.turn == side) { "No es el turno de este equipo." }
+        val team = state.team(side)
+        val enemySide = if (side == BattleSide.CHALLENGER) BattleSide.RIVAL else BattleSide.CHALLENGER
+        val enemy = state.team(enemySide)
+        val actor = team.active
+        require(!actor.isKnockedOut) { "La criatura activa está fuera de combate." }
+
+        val updatedTeam: BattleTeam
+        val updatedEnemy: BattleTeam
+        val message: String
+        when (action) {
+            BattleAction.BASIC_ATTACK -> {
+                val damage = damage(actor, enemy.active, actor.power, 1.0)
+                updatedTeam = team.copy(fighters = team.fighters.replaceAt(team.activeIndex, actor.copy(guard = 0)))
+                updatedEnemy = enemy.copy(fighters = enemy.fighters.replaceAt(enemy.activeIndex, enemy.active.copy(hp = (enemy.active.hp - damage).coerceAtLeast(0), guard = 0)))
+                message = "${actor.name} golpea: ${damage} de daño."
+            }
+            BattleAction.ELEMENTAL_SKILL -> {
+                require(!actor.skillUsed) { "La habilidad elemental ya se ha usado." }
+                val skill = SkillCatalog.byElement.getValue(actor.element)
+                val dealt = damage(actor, enemy.active, actor.power, skill.powerMultiplier)
+                val healed = skill.heal
+                val fighter = actor.copy(hp = (actor.hp + healed).coerceAtMost(actor.maxHp), guard = skill.guardBonus, skillUsed = true)
+                updatedTeam = team.copy(fighters = team.fighters.replaceAt(team.activeIndex, fighter))
+                updatedEnemy = enemy.copy(fighters = enemy.fighters.replaceAt(enemy.activeIndex, enemy.active.copy(hp = (enemy.active.hp - dealt).coerceAtLeast(0), guard = 0)))
+                message = "${actor.name} usa ${skill.name}: ${dealt} de daño" +
+                    (if (healed > 0) " y recupera $healed HP." else ".")
+            }
+            BattleAction.GUARD -> {
+                updatedTeam = team.copy(fighters = team.fighters.replaceAt(team.activeIndex, actor.copy(guard = 30)))
+                updatedEnemy = enemy
+                message = "${actor.name} adopta guardia: reduce el próximo impacto."
+            }
+            BattleAction.SWITCH -> {
+                val target = switchTo ?: throw IllegalArgumentException("Elige una criatura para cambiar.")
+                require(target in team.fighters.indices && target != team.activeIndex) { "Cambio no válido." }
+                require(!team.fighters[target].isKnockedOut) { "No puedes cambiar a una criatura derrotada." }
+                updatedTeam = team.copy(activeIndex = target)
+                updatedEnemy = enemy
+                message = "${actor.name} deja el campo. Entra ${team.fighters[target].name}."
+            }
+        }
+
+        val newChallenger = if (side == BattleSide.CHALLENGER) updatedTeam else updatedEnemy
+        val newRival = if (side == BattleSide.RIVAL) updatedTeam else updatedEnemy
+        val defeated = if (newChallenger.isDefeated) BattleSide.RIVAL else if (newRival.isDefeated) BattleSide.CHALLENGER else null
+        val nextSide = if (side == BattleSide.CHALLENGER) BattleSide.RIVAL else BattleSide.CHALLENGER
+        val nextTeam = if (nextSide == BattleSide.CHALLENGER) newChallenger else newRival
+        val nextTurn = if (nextTeam.active.isKnockedOut && !nextTeam.isDefeated) nextSide else nextSide
+        val log = (state.log + message + if (defeated != null) "¡${if (defeated == BattleSide.CHALLENGER) "Tu equipo" else "El rival"} ha sido derrotado!" else "") .takeLast(8)
+        return BattleState(newChallenger, newRival, nextTurn, state.round + if (side == BattleSide.RIVAL) 1 else 0, log, defeated)
+    }
+
+    private fun damage(attacker: BattleFighter, defender: BattleFighter, power: Int, multiplier: Double): Int {
+        val elemental = when (attacker.element to defender.element) {
+            Element.FIRE to Element.NATURE, Element.NATURE to Element.STORM,
+            Element.STORM to Element.FROST, Element.FROST to Element.FIRE,
+            Element.SHADOW to Element.MOON, Element.MOON to Element.SHADOW -> 1.25
+            Element.NATURE to Element.FIRE, Element.FROST to Element.STORM,
+            Element.FIRE to Element.FROST, Element.STORM to Element.NATURE,
+            Element.MOON to Element.SHADOW, Element.SHADOW to Element.MOON -> 0.8
+            else -> 1.0
+        }
+        val raw = (power * multiplier * elemental).toInt().coerceAtLeast(1)
+        return (raw - defender.guard).coerceAtLeast(1)
+    }
+
+    private fun <T> List<T>.replaceAt(index: Int, value: T): List<T> =
+        mapIndexed { i, old -> if (i == index) value else old }
+}
