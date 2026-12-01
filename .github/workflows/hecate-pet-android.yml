@@ -43,16 +43,5 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Build beta APK
-        run: gradle assembleDebug --stacktrace
-      - name: Build Play candidate AAB
-        run: gradle bundleRelease --stacktrace
-      - name: Upload beta build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: hecate-pet-beta-0.2.0
-          path: |
-            projects/games/hecate-pet/app/build/outputs/apk/debug/app-debug.apk
-            projects/games/hecate-pet/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          retention-days: 30
+      # APK/AAB packaging is intentionally paused until development milestone 30:
+      # a polished, animated and playable 2D/3D prototype has passed device testing.
