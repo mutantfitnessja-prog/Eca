@@ -693,15 +693,31 @@ private fun BattleStage(battle: BattleState) {
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(116.dp).background(Violet.copy(alpha = glow * .18f), CircleShape))
+                    Box(Modifier.size(116.dp).background(Violet.copy(alpha = glow * .24f), CircleShape))
+                    Box(Modifier.size(96.dp).background(Violet.copy(alpha = glow * .12f), CircleShape))
                     playerCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
+                    if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
+                        Text("✦", Modifier.align(Alignment.TopEnd).padding(end = 12.dp), color = Gold.copy(alpha = glow + .3f), fontSize = 22.sp)
+                    }
                 }
-                Text("VS", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("⚡", color = Gold.copy(alpha = glow + .25f), fontSize = 19.sp)
+                    Text("VS", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text("✧", color = Violet.copy(alpha = glow + .25f), fontSize = 17.sp)
+                }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(116.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .16f), CircleShape))
+                    Box(Modifier.size(116.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .22f), CircleShape))
+                    Box(Modifier.size(96.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .12f), CircleShape))
                     rivalCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
+                    if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
+                        Text("✦", Modifier.align(Alignment.TopStart).padding(start = 12.dp), color = Color(0xFFFF9DBB).copy(alpha = glow + .3f), fontSize = 22.sp)
+                    }
                 }
             }
+            Box(
+                Modifier.fillMaxWidth().height(5.dp)
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Violet.copy(alpha = glow), Gold.copy(alpha = glow), Color.Transparent)), RoundedCornerShape(50))
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(player.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
