@@ -3,6 +3,9 @@ package com.hecate.pet
 import android.content.Context
 import com.hecate.pet.domain.PlayerProgress
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Local save slot for the Android prototype.
@@ -19,6 +22,21 @@ data class LocalGameSave(
 object GameSaveStore {
     private const val PREFS = "hecate_pet_save_v1"
     private const val SAVE_KEY = "local_save"
+    private const val DAILY_TRAINING_KEY = "daily_training_date"
+
+    fun claimDailyTraining(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (prefs.getString(DAILY_TRAINING_KEY, null) == today) return false
+        prefs.edit().putString(DAILY_TRAINING_KEY, today).apply()
+        return true
+    }
+
+    fun hasClaimedDailyTraining(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        return prefs.getString(DAILY_TRAINING_KEY, null) == today
+    }
 
     fun load(context: Context): LocalGameSave {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
