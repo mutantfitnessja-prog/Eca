@@ -79,6 +79,32 @@ object StarterCatalog {
         Creature("thorn-crown-guardian", "Guardián de la Corona Espinada", Element.NATURE, "Épica", 162),
         Creature("cloud-lynx", "Lince de las Nubes", Element.STORM, "Común", 86, "tempest-cloud-lord", 23, "bigote-de-rayo", 82),
         Creature("tempest-cloud-lord", "Señor de las Nubes Tempestuosas", Element.STORM, "Épica", 180)
+
+        // Expansión de alcance: 14 nuevas familias para completar 100 criaturas.
+        Creature("mire-wisp", "Fuego Fatuo del Pantano", Element.SHADOW, "Común", 82, "mire-wraith", 18, "luz-de-pantano", 62),
+        Creature("mire-wraith", "Espectro de la Ciénega", Element.SHADOW, "Épica", 166),
+        Creature("lunar-marten", "Marta de Luz Lunar", Element.MOON, "Común", 80, "silver-marten", 19, "pelaje-de-plata", 68),
+        Creature("silver-marten", "Marta Argéntea", Element.MOON, "Épica", 164),
+        Creature("cinder-newt", "Tritón de Carbón", Element.FIRE, "Común", 84, "blaze-salamander", 20, "brasa-viva", 72),
+        Creature("blaze-salamander", "Salamandra del Incendio", Element.FIRE, "Épica", 174),
+        Creature("snow-mole", "Topo de Nieve", Element.FROST, "Común", 78, "glacier-burrower", 18, "garra-de-escarcha", 64),
+        Creature("glacier-burrower", "Excavador Glacial", Element.FROST, "Épica", 168),
+        Creature("root-hare", "Liebre de Raíces", Element.NATURE, "Común", 80, "elder-hare", 19, "raiz-viviente", 68),
+        Creature("elder-hare", "Liebre del Bosque Primigenio", Element.NATURE, "Épica", 170),
+        Creature("gale-hawk", "Halcón de Vendaval", Element.STORM, "Común", 88, "tempest-hawk", 22, "pluma-de-vendaval", 78),
+        Creature("tempest-hawk", "Halcón de la Gran Tempestad", Element.STORM, "Épica", 182),
+        Creature("crypt-beetle", "Escarabajo de la Cripta", Element.SHADOW, "Rara", 118, "crypt-king", 32, "sello-de-la-cripta", 112),
+        Creature("crypt-king", "Rey de la Cripta", Element.SHADOW, "Legendaria", 212),
+        Creature("comet-fox", "Zorro Cometa", Element.MOON, "Rara", 120, "astral-fox", 34, "polvo-de-cometa", 118),
+        Creature("astral-fox", "Zorro Astral", Element.MOON, "Legendaria", 216),
+        Creature("magma-crab", "Cangrejo de Magma", Element.FIRE, "Rara", 124, "volcanic-titan", 36, "pinza-volcanica", 124),
+        Creature("volcanic-titan", "Titán Volcánico", Element.FIRE, "Legendaria", 220),
+        Creature("ice-mantis", "Mantis de Hielo", Element.FROST, "Rara", 122, "crystal-empress", 35, "filo-de-cristal", 120),
+        Creature("crystal-empress", "Emperatriz Cristalina", Element.FROST, "Legendaria", 218),
+        Creature("bloom-stag", "Ciervo en Flor", Element.NATURE, "Rara", 116, "verdant-king", 33, "corona-florecida", 114),
+        Creature("verdant-king", "Rey Verdante", Element.NATURE, "Legendaria", 214),
+        Creature("thunder-boar", "Jabalí del Trueno", Element.STORM, "Rara", 128, "stormbreaker-boar", 38, "colmillo-del-rayo", 132),
+        Creature("stormbreaker-boar", "Jabalí Rompetormentas", Element.STORM, "Legendaria", 226)
     )
 
     val islands = listOf(
