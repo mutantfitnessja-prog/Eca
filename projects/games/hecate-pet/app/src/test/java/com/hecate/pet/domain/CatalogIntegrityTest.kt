@@ -9,7 +9,7 @@ class CatalogIntegrityTest {
     @Test
     fun creatureIdsAreUniqueAndCatalogHasExpandedRoster() {
         val creatures = StarterCatalog.creatures
-        assertTrue("El bestiario debe contener al menos 60 criaturas.", creatures.size >= 60)
+        assertEquals("El catálogo actual debe conservar las 72 criaturas diseñadas.", 72, creatures.size)
         assertEquals(creatures.size, creatures.map { it.id }.distinct().size)
     }
 
@@ -21,6 +21,18 @@ class CatalogIntegrityTest {
             assertNotNull("Falta material para ${creature.name}", creature.evolutionItem)
             assertTrue((creature.evolutionLevel ?: 0) > 0)
             assertTrue(creature.evolutionPvpPoints >= 0)
+        }
+    }
+
+    @Test
+    fun evolutionFamiliesHaveUniqueTargetsAndNoSelfEvolution() {
+        val evolutions = StarterCatalog.creatures.filter { it.evolutionId != null }
+        val targets = evolutions.mapNotNull { it.evolutionId }
+        assertEquals("Cada forma evolucionada debe tener un único origen.", targets.size, targets.distinct().size)
+        evolutions.forEach { creature ->
+            assertTrue("Una criatura no puede evolucionar hacia sí misma.", creature.id != creature.evolutionId)
+            assertTrue("La evolución debe pertenecer a la misma afinidad.",
+                StarterCatalog.creatures.first { it.id == creature.evolutionId }.element == creature.element)
         }
     }
 
