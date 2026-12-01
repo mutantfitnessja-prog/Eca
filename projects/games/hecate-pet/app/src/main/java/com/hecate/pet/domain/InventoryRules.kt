@@ -16,6 +16,26 @@ object InventoryRules {
         )
     }
 
+    data class EvolutionResult(
+        val progress: PlayerProgress,
+        val ownedCreatureIds: Set<String>
+    )
+
+    fun evolveOwned(
+        progress: PlayerProgress,
+        ownedCreatureIds: Set<String>,
+        creature: Creature,
+        target: Creature
+    ): EvolutionResult? {
+        if (creature.id !in ownedCreatureIds) return null
+        if (target.id in ownedCreatureIds) return null
+        val updatedProgress = evolve(progress, creature, target) ?: return null
+        return EvolutionResult(
+            progress = updatedProgress,
+            ownedCreatureIds = ownedCreatureIds - creature.id + target.id
+        )
+    }
+
     fun evolve(
         progress: PlayerProgress,
         creature: Creature,
