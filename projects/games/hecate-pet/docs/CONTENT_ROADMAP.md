@@ -16,14 +16,14 @@ Estas cifras son contenido de prototipo integrado, no el catálogo comercial fin
 - Las islas muestran su estado bloqueado/desbloqueado según el nivel del jugador.
 - Datos separados de la interfaz para facilitar balance y futura sincronización con servidor.
 
-## Orden de producción
-1. Completar y equilibrar fichas de habilidades, estadísticas y lore de las 100 criaturas.
-2. Validar estadísticas y ventajas elementales mediante simulación y pruebas automatizadas.
-3. Implementar captura/obtención de criaturas, inventario persistente y recompensas verificadas.
-4. Diseñar navegación visual del mapa con rutas, puntos de interés y progreso por isla.
-5. Crear backend autoritativo y persistencia de cuentas.
-6. Implementar PvP asíncrono y después partidas en tiempo real si las pruebas lo justifican.
-7. Mantener el catálogo inicial en 100 criaturas y ampliar solo tras validar métricas de juego.
+## Hito de producción obligatorio: nivel 30\nNo generar APK ni AAB antes de completar este hito. La CI ejecutará pruebas unitarias, pero no empaquetará aplicaciones.\n\nCriterios de salida del nivel 30:\n- Escena 2D o 3D con cámara y profundidad visual.\n- Criaturas animadas en idle, desplazamiento y ataque; reacción visible al impacto y a la victoria.\n- Controles táctiles responsivos para explorar e interactuar.\n- Combate jugable con efectos, feedback claro y transiciones fluidas.\n- Rendimiento y legibilidad comprobados en un dispositivo Android real.\n\n## Orden de producción
+1. Construir el prototipo visual 2D/3D en movimiento: escena, cámara, locomoción y animaciones de criaturas.\n2. Implementar controles táctiles y un bucle jugable de exploración y combate.\n3. Añadir efectos de habilidades, impactos, estados y transiciones de victoria/derrota.\n4. Validar rendimiento, legibilidad y respuesta en Android real.\n5. Completar y equilibrar fichas de habilidades, estadísticas y lore de las 100 criaturas.
+6. Validar estadísticas y ventajas elementales mediante simulación y pruebas automatizadas.
+7. Implementar captura/obtención de criaturas, inventario persistente y recompensas verificadas.
+8. Diseñar navegación visual del mapa con rutas, puntos de interés y progreso por isla.
+9. Crear backend autoritativo y persistencia de cuentas.
+10. Implementar PvP asíncrono y después partidas en tiempo real si las pruebas lo justifican.
+11. Mantener el catálogo inicial en 100 criaturas y ampliar solo tras validar métricas de juego.
 
 No generar criaturas de relleno para alcanzar una cifra: cada una necesita identidad, rol, estadísticas, habilidades y evolución coherentes.
 
