@@ -21,6 +21,7 @@ class SkillCatalogTest {
             assertTrue(skill.powerMultiplier > 0.0)
             assertTrue(skill.heal >= 0)
             assertTrue(skill.guardBonus >= 0)
+            assertTrue(skill.guardPierce in 0.0..1.0)
         }
     }
 
@@ -53,5 +54,25 @@ class SkillCatalogTest {
         )
 
         assertEquals(22, result.challenger.active.guard)
+    } 
+    @Test
+    fun shadowSkillIgnoresHalfOfTheTargetGuard() {
+        val shadow = roster.first { it.element == Element.SHADOW }
+        val team = listOf(shadow) + roster.filter { it.id != shadow.id }.take(2)
+        val rivals = roster.filter { it.id !in team.map(Creature::id) }.take(3)
+        val match = BattleEngine.createMatch(team, rivals)
+        val guardedRival = match.rival.copy(
+            fighters = match.rival.fighters.toMutableList().also {
+                it[0] = it[0].copy(guard = 40)
+            }
+        )
+        val state = match.copy(rival = guardedRival)
+
+        val result = BattleEngine.act(state, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
+
+        val rawDamage = (match.challenger.active.power * 1.35 * 1.25).toInt()
+        val actualDamage = match.rival.active.hp - result.rival.active.hp
+        assertEquals((rawDamage - 20).coerceAtLeast(1), actualDamage)
     }
+
 }
