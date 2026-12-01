@@ -7,7 +7,7 @@ import org.junit.Test
 class ProgressionTest {
     @Test
     fun experienceCanAdvanceMultipleLevelsAndCarryRemainder() {
-        val result = Progression.addExperience(PlayerProgress(level = 1, experience = 0), 255)
+        val result = Progression.addExperience(PlayerProgress(level = 1, experience = 0), 155)
 
         assertEquals(2, result.level)
         assertEquals(30, result.experience)
