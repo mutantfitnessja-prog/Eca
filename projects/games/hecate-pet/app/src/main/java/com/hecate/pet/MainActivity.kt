@@ -73,6 +73,7 @@ fun HecatePetApp() {
     val loadedSave = remember { GameSaveStore.load(context) }
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
+    var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
     }
@@ -106,7 +107,16 @@ fun HecatePetApp() {
                 }
                 "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
-                else -> ShelterPage(Modifier.padding(padding), progress)
+                else -> ShelterPage(
+                    Modifier.padding(padding),
+                    progress,
+                    dailyTrainingClaimed
+                ) {
+                    if (GameSaveStore.claimDailyTraining(context)) {
+                        progress = Progression.addExperience(progress, 50)
+                        dailyTrainingClaimed = true
+                    }
+                }
             }
         }
     }
@@ -448,7 +458,12 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 }
 
 @Composable
-private fun ShelterPage(modifier: Modifier, progress: PlayerProgress) {
+private fun ShelterPage(
+    modifier: Modifier,
+    progress: PlayerProgress,
+    dailyTrainingClaimed: Boolean,
+    onDailyTraining: () -> Unit
+) {
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
@@ -456,6 +471,30 @@ private fun ShelterPage(modifier: Modifier, progress: PlayerProgress) {
             Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("Experiencia: " + progress.experience, color = Muted, fontSize = 11.sp)
             Text("Puntos PvP: " + progress.pvpPoints, color = Violet, fontSize = 12.sp)
+            val required = Progression.experienceRequiredForNextLevel(progress.level)
+            if (required != null) {
+                LinearProgressIndicator(
+                    progress = { progress.experience.toFloat() / required.toFloat() },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Gold,
+                    trackColor = Edge
+                )
+                Text("Siguiente nivel: " + progress.experience + " / " + required + " XP", color = Muted, fontSize = 10.sp)
+            } else {
+                Text("Nivel máximo alcanzado", color = Gold, fontSize = 10.sp)
+            }
+        }
+        PanelCard {
+            Text("ENTRENAMIENTO DIARIO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("Completa tu sesión de vínculo para ganar 50 XP. Se puede reclamar una vez al día.", color = Muted, fontSize = 11.sp)
+            Button(
+                onClick = onDailyTraining,
+                enabled = !dailyTrainingClaimed && progress.level < Progression.MAX_LEVEL,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) {
+                Text(if (dailyTrainingClaimed) "Sesión completada hoy" else "Completar entrenamiento · +50 XP")
+            }
         }
         PanelCard {
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
