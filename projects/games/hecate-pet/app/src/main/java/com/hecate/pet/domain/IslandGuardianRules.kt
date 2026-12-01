@@ -1,0 +1,47 @@
+package com.hecate.pet.domain
+
+/** Guardianes únicos del archipiélago. La recompensa solo se entrega tras una victoria real. */
+object IslandGuardianRules {
+    data class Guardian(
+        val id: String,
+        val islandId: String,
+        val name: String,
+        val element: Element,
+        val requiredLevel: Int,
+        val rewardExperience: Int,
+        val rewardItem: String,
+        val rewardQuantity: Int
+    )
+
+    data class VictoryReward(val progress: PlayerProgress, val guardianId: String)
+
+    val guardians = listOf(
+        Guardian("veil-watcher", "veil", "Vigía del Velo", Element.SHADOW, 5, 80, "ojo-del-velo", 1),
+        Guardian("ash-colossus", "ashes", "Coloso de las Cenizas", Element.FIRE, 20, 140, "corazon-de-brasa", 1),
+        Guardian("frost-matriarch", "frost", "Matriarca Boreal", Element.FROST, 35, 220, "nucleo-permafrost", 1),
+        Guardian("eclipse-oracle", "eclipse", "Oráculo del Eclipse", Element.MOON, 55, 320, "lagrima-eclipse", 1),
+        Guardian("thunder-leviathan", "thunder", "Leviatán del Trueno", Element.STORM, 75, 450, "escama-tempestad", 1),
+        Guardian("black-crown", "crown", "Soberano de la Corona Negra", Element.NATURE, 95, 600, "semilla-del-trono", 1)
+    )
+
+    fun rewardForVictory(
+        guardianId: String,
+        playerLevel: Int,
+        progress: PlayerProgress,
+        victory: Boolean
+    ): VictoryReward? {
+        val guardian = guardians.firstOrNull { it.id == guardianId } ?: return null
+        if (!victory || playerLevel < guardian.requiredLevel || progress.level < guardian.requiredLevel) return null
+
+        val inventory = progress.inventory.toMutableMap()
+        val current = inventory[guardian.rewardItem] ?: 0
+        if (current >= SaveRules.MAX_ITEM_STACK) return null
+        inventory[guardian.rewardItem] = (current + guardian.rewardQuantity)
+            .coerceAtMost(SaveRules.MAX_ITEM_STACK)
+
+        return VictoryReward(
+            progress = Progression.addExperience(progress.copy(inventory = inventory), guardian.rewardExperience),
+            guardianId = guardian.id
+        )
+    }
+}
