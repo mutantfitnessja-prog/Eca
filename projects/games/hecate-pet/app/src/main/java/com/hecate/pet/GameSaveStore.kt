@@ -85,14 +85,37 @@ object GameSaveStore {
     }
 
 
-    fun claimDailyExpedition(context: Context, islandId: String): Boolean {
+    /**
+     * Guarda el progreso de la expedición y su marca diaria en una sola transacción.
+     * Así un cierre inesperado no consume la expedición sin conservar su recompensa.
+     */
+    fun claimDailyExpedition(
+        context: Context,
+        islandId: String,
+        rewardedProgress: PlayerProgress,
+        ownedCreatureIds: Set<String>
+    ): Boolean {
         if (islandId !in setOf("veil", "ashes", "frost", "eclipse", "thunder", "crown")) return false
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val key = DAILY_EXPEDITION_PREFIX + islandId
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         if (prefs.getString(key, null) == today) return false
-        prefs.edit().putString(key, today).apply()
-        return true
+        val safeProgress = SaveRules.sanitizeProgress(rewardedProgress)
+        val safeOwnedIds = SaveRules.sanitizeOwnedCreatureIds(ownedCreatureIds)
+        val inventory = JSONObject()
+        safeProgress.inventory.forEach { (item, quantity) -> inventory.put(item, quantity) }
+        val owned = org.json.JSONArray()
+        safeOwnedIds.sorted().forEach(owned::put)
+        val save = JSONObject()
+            .put("level", safeProgress.level)
+            .put("experience", safeProgress.experience)
+            .put("pvpPoints", safeProgress.pvpPoints)
+            .put("inventory", inventory)
+            .put("owned", owned)
+        return prefs.edit()
+            .putString(SAVE_KEY, save.toString())
+            .putString(key, today)
+            .commit()
     }
 
     fun hasClaimedDailyExpedition(context: Context, islandId: String): Boolean {
