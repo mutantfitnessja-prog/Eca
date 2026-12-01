@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -68,8 +71,14 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HecatePetApp() {
     var tab by remember { mutableStateOf("Inicio") }
-    var progress by remember { mutableStateOf(PlayerProgress()) }
-    var ownedIds by remember { mutableStateOf(setOf("umbra-wolf", "moon-raven", "ash-kitten", "frost-lynx", "thorn-fawn", "storm-fox")) }
+    val context = LocalContext.current
+    var progress by remember { mutableStateOf(GameSaveStore.load(context).progress) }
+    var ownedIds by remember { mutableStateOf(GameSaveStore.load(context).ownedCreatureIds) }
+    LaunchedEffect(progress, ownedIds) {
+        withContext(Dispatchers.IO) {
+            GameSaveStore.save(context, progress, ownedIds)
+        }
+    }
     val owned = StarterCatalog.creatures.filter { it.id in ownedIds }
 
     MaterialTheme {
