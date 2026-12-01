@@ -26,8 +26,8 @@
 - El motor alterna turnos, valida el lado activo, aplica guardias, habilidades de un solo uso, cambios y derrota total.
 - Las pruebas unitarias cubren decisiones del rival y reglas de formación. La IA local sirve únicamente para validar el motor hasta que exista el servidor PvP.
 
-## Próximas fases
-1. Completar selección de equipo, balance y validaciones del motor.
+## Hito visual y jugable 30 — bloqueo de empaquetado\nNo generar APK ni AAB hasta que exista una primera versión 2D o 3D jugable en movimiento. Debe incluir cámara, entorno con profundidad, criaturas con animaciones idle/desplazamiento/ataque, respuesta a impactos, controles táctiles, efectos de habilidades y pruebas de rendimiento en Android real.\n\n## Próximas fases
+1. Prototipo visual 2D/3D en movimiento: escena, cámara, locomoción y animaciones.\n2. Controles táctiles y bucle jugable de exploración/combate.\n3. Efectos de ataque, impactos y estados de victoria/derrota.\n4. Pruebas de rendimiento y jugabilidad en Android real.\n5. Completar selección de equipo, balance y validaciones del motor.
 2. Modelo de criaturas, inventario, experiencia y requisitos de evolución.
 3. Backend de cuentas, guardado en nube y perfiles.
 4. PvP online validado en servidor con matchmaking, reconexión y clasificación.
