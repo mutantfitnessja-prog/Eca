@@ -143,7 +143,7 @@ fun HecatePetApp() {
                     val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
                     if (result == null) {
                         expeditionMessage = "No hay fragmentos disponibles en esta ruta o la mochila alcanzó el límite."
-                    } else if (GameSaveStore.claimDailyExpedition(context, island.id)) {
+                    } else if (GameSaveStore.claimDailyExpedition(context, island.id, result.progress, ownedIds)) {
                         progress = result.progress
                         expeditionClaimed = expeditionClaimed + (island.id to true)
                         val creatureName = StarterCatalog.creatures.first { it.id == result.targetCreatureId }.name
