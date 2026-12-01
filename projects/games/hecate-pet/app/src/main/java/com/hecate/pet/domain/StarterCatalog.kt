@@ -105,6 +105,11 @@ object StarterCatalog {
         Creature("verdant-king", "Rey Verdante", Element.NATURE, "Legendaria", 214),
         Creature("thunder-boar", "Jabalí del Trueno", Element.STORM, "Rara", 128, "stormbreaker-boar", 38, "colmillo-del-rayo", 132),
         Creature("stormbreaker-boar", "Jabalí Rompetormentas", Element.STORM, "Legendaria", 226)
+
+        Creature("shadow-lynx", "Lince de Sombra", Element.SHADOW, "Rara", 114, "nightmare-lynx", 31, "garra-de-pesadilla", 108),
+        Creature("nightmare-lynx", "Lince de la Pesadilla", Element.SHADOW, "Legendaria", 210),
+        Creature("sun-moth", "Polilla del Sol Velado", Element.MOON, "Rara", 112, "solar-oracle-moth", 30, "polvo-solar", 104),
+        Creature("solar-oracle-moth", "Oráculo Solar Alado", Element.MOON, "Legendaria", 208)
     )
 
     val islands = listOf(
