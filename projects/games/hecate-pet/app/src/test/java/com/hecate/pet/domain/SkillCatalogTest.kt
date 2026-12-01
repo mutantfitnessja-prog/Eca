@@ -58,8 +58,9 @@ class SkillCatalogTest {
     @Test
     fun shadowSkillIgnoresHalfOfTheTargetGuard() {
         val shadow = roster.first { it.element == Element.SHADOW }
-        val team = listOf(shadow) + roster.filter { it.id != shadow.id }.take(2)
-        val rivals = roster.filter { it.id !in team.map(Creature::id) }.take(3)
+        val moon = roster.first { it.element == Element.MOON }
+        val team = listOf(shadow) + roster.filter { it.element == Element.FIRE || it.element == Element.FROST }.take(2)
+        val rivals = listOf(moon) + roster.filter { it.id != moon.id && it.id !in team.map(Creature::id) }.take(2)
         val match = BattleEngine.createMatch(team, rivals)
         val guardedRival = match.rival.copy(
             fighters = match.rival.fighters.toMutableList().also {
