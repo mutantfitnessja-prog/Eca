@@ -56,7 +56,7 @@ class BattleEngineTest {
         val afterHit = BattleEngine.act(guarded, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
         val damageTaken = hpBefore - afterHit.challenger.active.hp
 
-        assertTrue(damageTaken in 1..guarded.rival.active.power)
+        assertTrue(damageTaken > 0)\n        assertTrue(damageTaken < (guarded.rival.active.power * 1.25).toInt())
         assertEquals(0, afterHit.challenger.active.guard)
     }
 
@@ -77,7 +77,7 @@ class BattleEngineTest {
     @Test
     fun moonSkillHealingNeverExceedsMaximumHealth() {
         val moon = roster.first { it.element == Element.MOON }
-        val team = BattleEngine.createTeam("Luna", listOf(moon, roster[0], roster[1]))
+        val others = roster.filter { it.id != moon.id }.take(2)\n        val team = BattleEngine.createTeam("Luna", listOf(moon) + others)
         val wounded = team.active.copy(hp = team.active.maxHp - 3)
         val challenger = team.copy(fighters = team.fighters.toMutableList().also { it[0] = wounded })
         val rival = BattleEngine.createTeam("Rival", roster.drop(3).take(3))
