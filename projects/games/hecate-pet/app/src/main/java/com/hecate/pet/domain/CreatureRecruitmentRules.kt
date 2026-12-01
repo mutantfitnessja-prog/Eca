@@ -14,7 +14,7 @@ object CreatureRecruitmentRules {
         ownedCreatureIds: Set<String>,
         creature: Creature,
         requiredLevel: Int,
-        fragmentCost: Int = DEFAULT_FRAGMENT_COST
+        fragmentCost: Int = fragmentCostFor(creature)
     ): RecruitmentResult? {
         if (StarterCatalog.creatures.none { it.id == creature.id }) return null
         if (creature.id in ownedCreatureIds) return null
@@ -33,6 +33,14 @@ object CreatureRecruitmentRules {
             progress = progress.copy(inventory = inventory),
             ownedCreatureIds = ownedCreatureIds + creature.id
         )
+    }
+
+    fun fragmentCostFor(creature: Creature): Int = when (creature.rarity) {
+        "Común" -> 3
+        "Rara" -> 5
+        "Épica" -> 8
+        "Legendaria" -> 12
+        else -> DEFAULT_FRAGMENT_COST
     }
 
     fun fragmentKey(creatureId: String): String = "fragmento-$creatureId"
