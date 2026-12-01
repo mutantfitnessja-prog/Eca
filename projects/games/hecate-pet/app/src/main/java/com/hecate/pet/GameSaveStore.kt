@@ -25,6 +25,7 @@ object GameSaveStore {
     private const val SAVE_KEY = "local_save"
     private const val DAILY_TRAINING_KEY = "daily_training_date"
     private const val DAILY_MISSION_KEY = "daily_mission_date"
+    private const val DAILY_EXPEDITION_PREFIX = "daily_expedition_"
 
     fun claimDailyTraining(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -52,6 +53,23 @@ object GameSaveStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         return prefs.getString(DAILY_TRAINING_KEY, null) == today
+    }
+
+
+    fun claimDailyExpedition(context: Context, islandId: String): Boolean {
+        if (islandId !in setOf("veil", "ashes", "frost", "eclipse", "thunder", "crown")) return false
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val key = DAILY_EXPEDITION_PREFIX + islandId
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (prefs.getString(key, null) == today) return false
+        prefs.edit().putString(key, today).apply()
+        return true
+    }
+
+    fun hasClaimedDailyExpedition(context: Context, islandId: String): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        return prefs.getString(DAILY_EXPEDITION_PREFIX + islandId, null) == today
     }
 
     fun load(context: Context): LocalGameSave {
