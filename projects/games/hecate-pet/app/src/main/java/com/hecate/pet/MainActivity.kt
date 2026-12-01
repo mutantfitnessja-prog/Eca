@@ -106,9 +106,7 @@ fun HecatePetApp() {
                 }
                 "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
-                else -> ShelterPage(Modifier.padding(padding), progress,
-                    { progress = InventoryRules.grantTestBundle(progress) },
-                    { progress = Progression.addExperience(progress, 150) })
+                else -> ShelterPage(Modifier.padding(padding), progress)
             }
         }
     }
@@ -450,7 +448,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 }
 
 @Composable
-private fun ShelterPage(modifier: Modifier, progress: PlayerProgress, claim: () -> Unit, train: () -> Unit) {
+private fun ShelterPage(modifier: Modifier, progress: PlayerProgress) {
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
@@ -458,9 +456,6 @@ private fun ShelterPage(modifier: Modifier, progress: PlayerProgress, claim: () 
             Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("Experiencia: " + progress.experience, color = Muted, fontSize = 11.sp)
             Text("Puntos PvP: " + progress.pvpPoints, color = Violet, fontSize = 12.sp)
-            Button(onClick = train, colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                Text("Prueba local: +150 experiencia")
-            }
         }
         PanelCard {
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
@@ -468,10 +463,7 @@ private fun ShelterPage(modifier: Modifier, progress: PlayerProgress, claim: () 
             progress.inventory.forEach { (item, amount) ->
                 Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
             }
-            Button(onClick = claim, colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                Text("Reclamar lote de prueba")
-            }
-            Text("Materiales y puntos simulados; no son recompensas online.", color = Muted, fontSize = 9.sp)
+            Text("Los materiales se obtienen mediante actividades y desafíos del juego.", color = Muted, fontSize = 9.sp)
         }
         FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
         FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
