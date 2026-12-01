@@ -363,9 +363,11 @@ private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
 @Composable
 private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     val roster = StarterCatalog.creatures
-    val playerTeam = roster.filter { it.id in ownedIds }.take(3)
-    val rivalTeam = roster.filter { it.id !in ownedIds }.take(3)
-    var battle by remember {
+    val ownedCreatures = roster.filter { it.id in ownedIds }
+    var selectedIds by remember(ownedIds) { mutableStateOf(ownedCreatures.take(3).map { it.id }.toSet()) }
+    val playerTeam = roster.filter { it.id in selectedIds }
+    val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
+    var battle by remember(selectedIds) {
         mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam))
     }
     val side = battle.turn
@@ -393,6 +395,29 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
         contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            PanelCard {
+                Text("FORMACIÓN · ${selectedIds.size}/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Elige las tres criaturas que llevarás al duelo. Cambiar la formación inicia una nueva partida.",
+                    color = Muted, fontSize = 10.sp)
+                ownedCreatures.forEach { creature ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = creature.id in selectedIds,
+                            onCheckedChange = { checked ->
+                                selectedIds = if (checked && selectedIds.size < 3) selectedIds + creature.id
+                                    else if (!checked) selectedIds - creature.id else selectedIds
+                            },
+                            enabled = creature.id in selectedIds || selectedIds.size < 3
+                        )
+                        Column {
+                            Text(creature.name, color = Ink, fontSize = 12.sp)
+                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
         item {
             SectionLabel("ARENA · 3 CONTRA 3", "Duelo local por turnos")
             Text("Duelo individual contra la IA local. La Arena online y el matchmaking llegarán con el servidor PvP.",
