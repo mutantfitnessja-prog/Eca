@@ -205,8 +205,12 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 
 @Composable
 private fun LivingIslandScene(onTap: () -> Unit) {
+    val context = LocalContext.current
     var manualOffset by remember { mutableStateOf(0f) }
     var lunarCrystalCollected by remember { mutableStateOf(false) }
+    var lunarCrystalTotal by remember {
+        mutableIntStateOf(GameSaveStore.load(context).progress.inventory["lunar-crystal"] ?: 0)
+    }
     val motion = rememberInfiniteTransition(label = "island-life")
     val drift by motion.animateFloat(
         initialValue = -7f, targetValue = 7f,
@@ -252,6 +256,16 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                             val dx = tap.x - crystalX
                             val dy = tap.y - crystalY
                             if (!lunarCrystalCollected && dx * dx + dy * dy <= hitRadius * hitRadius) {
+                                val currentSave = GameSaveStore.load(context)
+                                val updatedInventory = currentSave.progress.inventory.toMutableMap()
+                                updatedInventory["lunar-crystal"] =
+                                    ((updatedInventory["lunar-crystal"] ?: 0) + 1).coerceAtMost(9999)
+                                GameSaveStore.save(
+                                    context,
+                                    currentSave.progress.copy(inventory = updatedInventory),
+                                    currentSave.ownedCreatureIds
+                                )
+                                lunarCrystalTotal = updatedInventory["lunar-crystal"] ?: lunarCrystalTotal
                                 lunarCrystalCollected = true
                             } else if (tap.y < size.height * .58f) {
                                 onTap()
@@ -367,7 +381,7 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 border = BorderStroke(1.dp, if (lunarCrystalCollected) Gold else Violet.copy(alpha = .65f))
             ) {
                 Text(
-                    if (lunarCrystalCollected) "✦ CRISTAL +1" else "✧ CRISTAL LUNAR",
+                    if (lunarCrystalCollected) "✦ CRISTAL +1 · TOTAL $lunarCrystalTotal" else "✧ CRISTAL LUNAR · $lunarCrystalTotal",
                     Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                     color = if (lunarCrystalCollected) Gold else Ink,
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
