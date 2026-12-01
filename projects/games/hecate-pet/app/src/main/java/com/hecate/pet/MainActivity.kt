@@ -173,6 +173,11 @@ fun HecatePetApp() {
                     progress,
                     dailyTrainingClaimed,
                     dailyMissionClaimed,
+                    onCraftLunarAmulet = {
+                        val crafted = InventoryRules.craftLunarAmulet(progress)
+                        if (crafted != null) progress = crafted
+                        crafted != null
+                    },
                     onDailyMission = {
                         if (GameSaveStore.claimDailyMission(context)) {
                             val withExperience = Progression.addExperience(progress, 35)
@@ -1054,9 +1059,11 @@ private fun ShelterPage(
     progress: PlayerProgress,
     dailyTrainingClaimed: Boolean,
     dailyMissionClaimed: Boolean,
+    onCraftLunarAmulet: () -> Boolean,
     onDailyMission: () -> Unit,
     onDailyTraining: () -> Unit
-) {
+ ) {
+    var craftingMessage by remember { mutableStateOf<String?>(null) }
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
@@ -1109,6 +1116,17 @@ private fun ShelterPage(
                 Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
             }
             Text("Los materiales se obtienen mediante actividades y desafíos del juego.", color = Muted, fontSize = 9.sp)
+            Text("FORJA LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            Text("Amuleto lunar · requiere 3 cristales", color = Ink, fontSize = 11.sp)
+            Button(
+                onClick = {
+                    craftingMessage = if (onCraftLunarAmulet()) "Amuleto lunar fabricado y guardado." else "Necesitas 3 cristales lunares."
+                },
+                enabled = (progress.inventory["lunar-crystal"] ?: 0) >= 3,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Fabricar amuleto") }
+            craftingMessage?.let { Text(it, color = Gold, fontSize = 10.sp) }
         }
         FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
         FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
