@@ -103,10 +103,10 @@ fun HecatePetApp() {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
                 "Bestiario" -> BestiaryPage(Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress) { creature, target ->
-                    val changed = InventoryRules.evolve(progress, creature, target)
-                    if (changed != null) {
-                        progress = changed
-                        ownedIds = ownedIds - creature.id + target.id
+                    val result = InventoryRules.evolveOwned(progress, ownedIds, creature, target)
+                    if (result != null) {
+                        progress = result.progress
+                        ownedIds = result.ownedCreatureIds
                     }
                 }
                 "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
