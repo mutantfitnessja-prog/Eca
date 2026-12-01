@@ -74,6 +74,7 @@ fun HecatePetApp() {
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
+    var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
     }
@@ -110,7 +111,18 @@ fun HecatePetApp() {
                 else -> ShelterPage(
                     Modifier.padding(padding),
                     progress,
-                    dailyTrainingClaimed
+                    dailyTrainingClaimed,
+                    dailyMissionClaimed,
+                    onDailyMission = {
+                        if (GameSaveStore.claimDailyMission(context)) {
+                            val withExperience = Progression.addExperience(progress, 35)
+                            progress = withExperience.copy(
+                                inventory = withExperience.inventory +
+                                    ("semilla-ancestral" to ((withExperience.inventory["semilla-ancestral"] ?: 0) + 1))
+                            )
+                            dailyMissionClaimed = true
+                        }
+                    }
                 ) {
                     if (GameSaveStore.claimDailyTraining(context)) {
                         progress = Progression.addExperience(progress, 50)
@@ -462,6 +474,8 @@ private fun ShelterPage(
     modifier: Modifier,
     progress: PlayerProgress,
     dailyTrainingClaimed: Boolean,
+    dailyMissionClaimed: Boolean,
+    onDailyMission: () -> Unit,
     onDailyTraining: () -> Unit
 ) {
     Page(modifier) {
@@ -494,6 +508,19 @@ private fun ShelterPage(
                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
             ) {
                 Text(if (dailyTrainingClaimed) "Sesión completada hoy" else "Completar entrenamiento · +50 XP")
+            }
+        }
+        PanelCard {
+            Text("MISIÓN DIARIA · RASTROS DEL VELO", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
+            Text("Investiga las huellas junto al santuario y recupera una semilla ancestral.", color = Muted, fontSize = 11.sp)
+            Text("Recompensa: 35 XP + 1 semilla ancestral", color = Violet, fontSize = 10.sp)
+            Button(
+                onClick = onDailyMission,
+                enabled = !dailyMissionClaimed && progress.level < Progression.MAX_LEVEL,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) {
+                Text(if (dailyMissionClaimed) "Misión completada hoy" else "Reclamar recompensa de misión")
             }
         }
         PanelCard {
