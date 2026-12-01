@@ -12,7 +12,7 @@ object InventoryRules {
         }
         return progress.copy(
             inventory = updatedInventory,
-            pvpPoints = progress.pvpPoints + 100
+            pvpPoints = (progress.pvpPoints.toLong() + 100L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         )
     }
 
