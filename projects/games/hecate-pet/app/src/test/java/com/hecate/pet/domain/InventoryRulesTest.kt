@@ -44,4 +44,21 @@ class InventoryRulesTest {
 
         assertEquals(Int.MAX_VALUE, result.pvpPoints)
     }
+    @Test
+    fun lunarAmuletCraftConsumesThreeCrystalsAndAddsOneAmulet() {
+        val result = InventoryRules.craftLunarAmulet(
+            PlayerProgress(inventory = mapOf("lunar-crystal" to 5))
+        )
+        requireNotNull(result)
+        assertEquals(2, result.inventory["lunar-crystal"])
+        assertEquals(1, result.inventory["amuleto-lunar"])
+    }
+
+    @Test
+    fun lunarAmuletCraftFailsWithoutEnoughCrystals() {
+        assertNull(InventoryRules.craftLunarAmulet(
+            PlayerProgress(inventory = mapOf("lunar-crystal" to 2))
+        ))
+    }
+
 }
