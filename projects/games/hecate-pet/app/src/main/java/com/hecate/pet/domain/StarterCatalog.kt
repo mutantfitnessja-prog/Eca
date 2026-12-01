@@ -1,6 +1,6 @@
 package com.hecate.pet.domain
 
-/** Catálogo jugable: 72 criaturas originales con familias evolutivas. */
+/** Catálogo jugable: 100 criaturas originales con familias evolutivas. */
 object StarterCatalog {
     val creatures = listOf(
         Creature("umbra-wolf", "Lobo Umbrío", Element.SHADOW, "Rara", 120, "umbra-alpha", 20, "colmillo-lunar", 80),
@@ -78,7 +78,7 @@ object StarterCatalog {
         Creature("briar-hedgehog", "Erizo de Zarzas", Element.NATURE, "Común", 73, "thorn-crown-guardian", 18, "espina-de-corona", 66),
         Creature("thorn-crown-guardian", "Guardián de la Corona Espinada", Element.NATURE, "Épica", 162),
         Creature("cloud-lynx", "Lince de las Nubes", Element.STORM, "Común", 86, "tempest-cloud-lord", 23, "bigote-de-rayo", 82),
-        Creature("tempest-cloud-lord", "Señor de las Nubes Tempestuosas", Element.STORM, "Épica", 180)
+        Creature("tempest-cloud-lord", "Señor de las Nubes Tempestuosas", Element.STORM, "Épica", 180),
 
         // Expansión de alcance: 14 nuevas familias para completar 100 criaturas.
         Creature("mire-wisp", "Fuego Fatuo del Pantano", Element.SHADOW, "Común", 82, "mire-wraith", 18, "luz-de-pantano", 62),
@@ -104,7 +104,7 @@ object StarterCatalog {
         Creature("bloom-stag", "Ciervo en Flor", Element.NATURE, "Rara", 116, "verdant-king", 33, "corona-florecida", 114),
         Creature("verdant-king", "Rey Verdante", Element.NATURE, "Legendaria", 214),
         Creature("thunder-boar", "Jabalí del Trueno", Element.STORM, "Rara", 128, "stormbreaker-boar", 38, "colmillo-del-rayo", 132),
-        Creature("stormbreaker-boar", "Jabalí Rompetormentas", Element.STORM, "Legendaria", 226)
+        Creature("stormbreaker-boar", "Jabalí Rompetormentas", Element.STORM, "Legendaria", 226),
 
         Creature("shadow-lynx", "Lince de Sombra", Element.SHADOW, "Rara", 114, "nightmare-lynx", 31, "garra-de-pesadilla", 108),
         Creature("nightmare-lynx", "Lince de la Pesadilla", Element.SHADOW, "Legendaria", 210),
