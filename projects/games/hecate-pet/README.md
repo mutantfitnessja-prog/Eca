@@ -12,13 +12,16 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 
 ## Estado de desarrollo — 0.2.0
 - Proyecto Android y pantalla inicial Compose.
-- Catálogo local de 12 criaturas de muestra y seis líneas evolutivas.
+- Catálogo local de 30 criaturas originales en seis afinidades y seis islas.
+- Retratos 2D dibujados en tiempo real con siluetas, rasgos y paletas elementales para el bestiario.
+- Arena local de prueba 3 contra 3 por turnos con habilidades, guardia y cambios.
+- Flujo CI para ejecutar pruebas y compilar un APK debug descargable desde GitHub Actions.
 - Seis islas con niveles recomendados.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
 - Comprobación de requisitos de evolución: nivel, objeto, puntos PvP y criatura destino.
 - Pantalla de prototipo que presenta criaturas, islas y progreso local.
 
-**No es todavía una versión publicable:** PvP online, cuentas, sincronización, arte final, pruebas automatizadas, firma y revisión de Play Console siguen pendientes.
+**Estado:** prototipo Android en desarrollo. La ilustración 2D actual es arte vectorial de prototipo dibujado por la app, no ilustración final. El combate sigue siendo local y no representa PvP online. La compilación automática se ha configurado, pero todavía debe completarse correctamente para confirmar el APK.
 
 ## Estructura
 - `app/`: aplicación Android.
