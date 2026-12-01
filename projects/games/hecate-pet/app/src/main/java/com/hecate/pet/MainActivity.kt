@@ -118,12 +118,12 @@ fun HecatePetApp() {
                     Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage
                 ) { island ->
                     if (GameSaveStore.claimDailyExpedition(context, island.id)) {
+                        expeditionClaimed = expeditionClaimed + (island.id to true)
                         val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
                         if (result != null) {
                             progress = result.progress
                             expeditionMessage = "Expedición completada: +20 XP y 1 fragmento de " +
                                 (StarterCatalog.creatures.first { it.id == result.targetCreatureId }.name)
-                            expeditionClaimed = expeditionClaimed + (island.id to true)
                         } else {
                             expeditionMessage = "No quedan criaturas por descubrir en esta ruta."
                         }
