@@ -14,6 +14,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Proyecto Android y pantalla inicial Compose.
 - Catálogo local de 30 criaturas originales en seis afinidades y seis islas.
 - Retratos 2D dibujados en tiempo real con siluetas, rasgos y paletas elementales para el bestiario.
+- Animación idle de las criaturas con flotación y balanceo sutil.
 - Arena local de prueba 3 contra 3 por turnos con habilidades, guardia y cambios.
 - Flujo CI para ejecutar pruebas y compilar un APK debug descargable desde GitHub Actions.
 - Seis islas con niveles recomendados.
