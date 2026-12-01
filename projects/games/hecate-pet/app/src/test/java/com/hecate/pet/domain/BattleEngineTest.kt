@@ -76,6 +76,38 @@ class BattleEngineTest {
     }
 
     @Test
+    fun matchEndsWhenAllRivalCreaturesAreKnockedOutAndRejectsFurtherActions() {
+        val challenger = BattleEngine.createTeam("Tu equipo", roster.take(3))
+        val rivalBase = BattleEngine.createTeam("Rival", roster.drop(3).take(3))
+        val rival = rivalBase.copy(fighters = rivalBase.fighters.mapIndexed { index, fighter ->
+            if (index == 0) fighter.copy(hp = 1) else fighter.copy(hp = 0)
+        })
+        val match = BattleState(challenger, rival)
+
+        val finished = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+
+        assertEquals(BattleSide.CHALLENGER, finished.winner)
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(finished, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        }
+    }
+
+    @Test
+    fun switchingRejectsKnockedOutAndCurrentCreature() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.SWITCH, 0)
+        }
+        val knockedOut = match.challenger.copy(fighters = match.challenger.fighters.mapIndexed { index, fighter ->
+            if (index == 1) fighter.copy(hp = 0) else fighter
+        })
+        val state = match.copy(challenger = knockedOut)
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(state, BattleSide.CHALLENGER, BattleAction.SWITCH, 1)
+        }
+    }
+
+    @Test
     fun moonSkillHealingNeverExceedsMaximumHealth() {
         val moon = roster.first { it.element == Element.MOON }
         val others = roster.filter { it.id != moon.id }.take(2)
