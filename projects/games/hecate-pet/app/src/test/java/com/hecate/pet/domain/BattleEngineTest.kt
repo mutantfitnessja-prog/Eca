@@ -39,4 +39,50 @@ class BattleEngineTest {
             BattleEngine.act(second, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
         }
     }
+
+    @Test
+    fun wrongSideCannotTakeTheCurrentTurn() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(match, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        }
+    }
+
+    @Test
+    fun guardReducesTheNextIncomingHit() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val guarded = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.GUARD)
+        val hpBefore = guarded.challenger.active.hp
+        val afterHit = BattleEngine.act(guarded, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val damageTaken = hpBefore - afterHit.challenger.active.hp
+
+        assertTrue(damageTaken in 1..guarded.rival.active.power)
+        assertEquals(0, afterHit.challenger.active.guard)
+    }
+
+    @Test
+    fun knockedOutActiveCreatureIsReplacedAutomatically() {
+        val challenger = BattleEngine.createTeam("Tu equipo", roster.take(3))
+        val rival = BattleEngine.createTeam("Rival", roster.drop(3).take(3))
+            .copy(fighters = BattleEngine.createTeam("Rival", roster.drop(3).take(3)).fighters
+                .mapIndexed { index, fighter -> if (index == 0) fighter.copy(hp = 1) else fighter })
+        val match = BattleState(challenger, rival)
+
+        val after = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+
+        assertEquals(1, after.rival.activeIndex)
+        assertTrue(after.rival.active.hp > 0)
+    }
+
+    @Test
+    fun moonSkillHealingNeverExceedsMaximumHealth() {
+        val moon = roster.first { it.element == Element.MOON }
+        val team = BattleEngine.createTeam("Luna", listOf(moon, roster[0], roster[1]))
+        val wounded = team.active.copy(hp = team.active.maxHp - 3)
+        val challenger = team.copy(fighters = team.fighters.toMutableList().also { it[0] = wounded })
+        val rival = BattleEngine.createTeam("Rival", roster.drop(3).take(3))
+        val after = BattleEngine.act(BattleState(challenger, rival), BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
+
+        assertEquals(wounded.maxHp, after.challenger.active.hp)
+    }
 }
