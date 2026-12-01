@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
@@ -205,6 +206,7 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 @Composable
 private fun LivingIslandScene(onTap: () -> Unit) {
     var manualOffset by remember { mutableStateOf(0f) }
+    var lunarCrystalCollected by remember { mutableStateOf(false) }
     val motion = rememberInfiniteTransition(label = "island-life")
     val drift by motion.animateFloat(
         initialValue = -7f, targetValue = 7f,
@@ -235,12 +237,27 @@ private fun LivingIslandScene(onTap: () -> Unit) {
     ) {
         Box(Modifier.fillMaxSize()) {
             Canvas(
-                Modifier.fillMaxSize().pointerInput(Unit) {
-                    detectDragGestures { change, dragAmount ->
-                        change.consume()
-                        manualOffset = (manualOffset + dragAmount.x).coerceIn(-size.width * .22f, size.width * .22f)
+                Modifier.fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            manualOffset = (manualOffset + dragAmount.x).coerceIn(-size.width * .22f, size.width * .22f)
+                        }
                     }
-                }
+                    .pointerInput(lunarCrystalCollected) {
+                        detectTapGestures { tap ->
+                            val crystalX = size.width * .715f
+                            val crystalY = size.height * .72f
+                            val hitRadius = 38.dp.toPx()
+                            val dx = tap.x - crystalX
+                            val dy = tap.y - crystalY
+                            if (!lunarCrystalCollected && dx * dx + dy * dy <= hitRadius * hitRadius) {
+                                lunarCrystalCollected = true
+                            } else if (tap.y < size.height * .58f) {
+                                onTap()
+                            }
+                        }
+                    }
             ) {
                 val w = size.width
                 val h = size.height
@@ -294,12 +311,15 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 // Rocas y cristales que marcan puntos de interés del escenario.
                 drawOval(Color(0xFF17111F), topLeft = Offset(w * .31f, h * .72f), size = androidx.compose.ui.geometry.Size(19.dp.toPx(), 9.dp.toPx()))
                 drawOval(Color(0xFF514064), topLeft = Offset(w * .32f, h * .71f), size = androidx.compose.ui.geometry.Size(15.dp.toPx(), 7.dp.toPx()))
-                val crystal = Path().apply {
-                    moveTo(w * .69f, h * .73f); lineTo(w * .715f, h * .66f)
-                    lineTo(w * .74f, h * .73f); lineTo(w * .72f, h * .78f); close()
+                if (!lunarCrystalCollected) {
+                    drawCircle(Color(0xFFBFA6FF).copy(alpha = .20f + .18f * pulse), 19.dp.toPx(), Offset(w * .715f, h * .72f))
+                    val crystal = Path().apply {
+                        moveTo(w * .69f, h * .73f); lineTo(w * .715f, h * .66f)
+                        lineTo(w * .74f, h * .73f); lineTo(w * .72f, h * .78f); close()
+                    }
+                    drawPath(crystal, Color(0xFFBFA6FF).copy(alpha = .85f))
+                    drawLine(Color(0xFFFFE8B0).copy(alpha = .7f), Offset(w * .715f, h * .67f), Offset(w * .715f, h * .75f), 1.dp.toPx())
                 }
-                drawPath(crystal, Color(0xFFBFA6FF).copy(alpha = .85f))
-                drawLine(Color(0xFFFFE8B0).copy(alpha = .7f), Offset(w * .715f, h * .67f), Offset(w * .715f, h * .75f), 1.dp.toPx())
                 // Criatura lunar: cuerpo, orejas, hocico y ojos
                 val cx = w * .49f + wander.dp.toPx() + manualOffset
                 val cy = h * .54f + drift.dp.toPx()
@@ -342,11 +362,23 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 Text("Tu vínculo está despierto", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             }
             Surface(
+                Modifier.align(Alignment.TopEnd).padding(12.dp),
+                color = Color(0xCC160F25), shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, if (lunarCrystalCollected) Gold else Violet.copy(alpha = .65f))
+            ) {
+                Text(
+                    if (lunarCrystalCollected) "✦ CRISTAL +1" else "✧ CRISTAL LUNAR",
+                    Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    color = if (lunarCrystalCollected) Gold else Ink,
+                    fontSize = 9.sp, fontWeight = FontWeight.Bold
+                )
+            }
+            Surface(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
                 color = Color(0xCC160F25), shape = RoundedCornerShape(30.dp),
                 border = BorderStroke(1.dp, Violet.copy(alpha = .65f))
             ) {
-                Text("✦  ARRASTRA PARA MOVER · TOCA PARA ENTRAR  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text("✦  ARRASTRA PARA MOVER · TOCA EL CRISTAL  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
             }
         }
