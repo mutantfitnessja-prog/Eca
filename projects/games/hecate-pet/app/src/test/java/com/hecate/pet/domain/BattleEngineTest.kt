@@ -22,6 +22,32 @@ class BattleEngineTest {
     }
 
     @Test
+    fun defeatingTheGuardianEndsTheBossBattleImmediately() {
+        val guardian = IslandGuardianRules.guardians.first()
+        val match = BattleEngine.createGuardianMatch(roster.take(3), guardian)
+        val weakenedBoss = match.rival.active.copy(hp = 1)
+        val prepared = match.copy(rival = match.rival.copy(fighters = listOf(weakenedBoss)))
+
+        val finished = BattleEngine.act(prepared, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+
+        assertEquals(BattleSide.CHALLENGER, finished.winner)
+        assertTrue(finished.rival.isDefeated)
+    }
+
+    @Test
+    fun guardianCanUseItsElementalSkillAgainstThePlayer() {
+        val guardian = IslandGuardianRules.guardians.first()
+        val match = BattleEngine.createGuardianMatch(roster.take(3), guardian)
+        val afterPlayer = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.GUARD)
+        val afterGuardian = BattleEngine.act(
+            afterPlayer, BattleSide.RIVAL, BattleAction.ELEMENTAL_SKILL
+        )
+
+        assertTrue(afterGuardian.rival.active.skillUsed)
+        assertTrue(afterGuardian.challenger.active.hp < afterPlayer.challenger.active.hp)
+    }
+
+    @Test
     fun teamsMustContainThreeDistinctCreatures() {
         assertThrows(IllegalArgumentException::class.java) {
             BattleEngine.createTeam("Equipo incompleto", roster.take(2))
