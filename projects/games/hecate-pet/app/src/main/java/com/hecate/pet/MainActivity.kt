@@ -212,6 +212,16 @@ private fun LivingIslandScene(onTap: () -> Unit) {
         animationSpec = infiniteRepeatable(tween(1700), RepeatMode.Reverse),
         label = "moon-pulse"
     )
+    val wander by motion.animateFloat(
+        initialValue = -13f, targetValue = 13f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "pet-wander"
+    )
+    val step by motion.animateFloat(
+        initialValue = 0f, targetValue = 6.28318f,
+        animationSpec = infiniteRepeatable(tween(620, easing = LinearEasing), RepeatMode.Restart),
+        label = "pet-steps"
+    )
     Card(
         onClick = onTap,
         modifier = Modifier.fillMaxWidth().height(278.dp),
@@ -247,8 +257,13 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 drawCircle(Color(0xFF8C63D8).copy(alpha = .55f), 5.dp.toPx(), Offset(w * .30f, h * .68f))
                 drawCircle(Color(0xFFD8B66D).copy(alpha = .6f), 3.dp.toPx(), Offset(w * .72f, h * .69f))
                 // Criatura lunar: cuerpo, orejas, hocico y ojos
-                val cx = w * .49f
+                val cx = w * .49f + wander.dp.toPx()
                 val cy = h * .54f + drift.dp.toPx()
+                val stride = kotlin.math.sin(step).toFloat() * 4.dp.toPx()
+                // Sombra que acompaña el paseo y pequeñas huellas animadas.
+                drawOval(Color(0xFF080610).copy(alpha = .42f), topLeft = Offset(cx - 29.dp.toPx(), cy + 34.dp.toPx()), size = androidx.compose.ui.geometry.Size(58.dp.toPx(), 9.dp.toPx()))
+                drawOval(Color(0xFFBFA6FF).copy(alpha = .48f * pulse), topLeft = Offset(cx - 17.dp.toPx(), cy + 37.dp.toPx() + stride), size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 3.dp.toPx()))
+                drawOval(Color(0xFFFFE8B0).copy(alpha = .48f * pulse), topLeft = Offset(cx + 9.dp.toPx(), cy + 37.dp.toPx() - stride), size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 3.dp.toPx()))
                 drawCircle(Color(0xFF9B70F5).copy(alpha = .16f), 65.dp.toPx(), Offset(cx, cy + 7.dp.toPx()))
                 val ears = Path().apply {
                     moveTo(cx - 34.dp.toPx(), cy - 15.dp.toPx())
@@ -267,6 +282,13 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx - 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFFBFA6FF), 3.dp.toPx(), Offset(cx, cy + 13.dp.toPx()))
+                // Motas de energía que orbitan suavemente alrededor de la criatura.
+                for (i in 0 until 5) {
+                    val angle = step + i * 1.2566f
+                    val orbitX = cx + kotlin.math.cos(angle) * 53.dp.toPx()
+                    val orbitY = cy + kotlin.math.sin(angle) * 35.dp.toPx()
+                    drawCircle(Color(0xFFFFE8B0).copy(alpha = .38f + .35f * pulse), (2f + (i % 2)).dp.toPx(), Offset(orbitX, orbitY))
+                }
             }
             Column(
                 Modifier.align(Alignment.TopStart).padding(17.dp),
