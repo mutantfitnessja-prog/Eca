@@ -118,7 +118,7 @@ fun HecatePetApp() {
                     }
                 }
                 "Islas" -> IslandsPage(
-                    Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage, defeatedGuardians,
+                    Modifier.padding(padding), progress.level, ownedIds.size, expeditionClaimed, expeditionMessage, defeatedGuardians,
                     onChallengeGuardian = { guardian -> selectedGuardianId = guardian.id; tab = "Guardianes" }
                 ) { island ->
                     if (GameSaveStore.claimDailyExpedition(context, island.id)) {
@@ -377,6 +377,7 @@ private fun BestiaryPage(modifier: Modifier, creatures: List<Creature>, ownedIds
 private fun IslandsPage(
     modifier: Modifier,
     playerLevel: Int,
+    ownedCreatureCount: Int,
     expeditionClaimed: Map<String, Boolean>,
     expeditionMessage: String?,
     defeatedGuardians: Map<String, Boolean>,
@@ -406,10 +407,10 @@ private fun IslandsPage(
                     Text("GUARDIÁN · " + guardian.name, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text("Jefe · Nivel requerido " + guardian.requiredLevel + " · Reliquia única", color = Muted, fontSize = 10.sp)
                     Button(onClick = { onChallengeGuardian(guardian) },
-                        enabled = playerLevel >= guardian.requiredLevel && defeatedGuardians[guardian.id] != true,
+                        enabled = playerLevel >= guardian.requiredLevel && ownedCreatureCount >= 3 && defeatedGuardians[guardian.id] != true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                        Text(if (defeatedGuardians[guardian.id] == true) "Guardián derrotado" else "Desafiar guardián")
+                        Text(if (defeatedGuardians[guardian.id] == true) "Guardián derrotado" else if (ownedCreatureCount < 3) "Necesitas 3 criaturas vinculadas" else "Desafiar guardián")
                     }
                 }
                 if (unlocked) {
