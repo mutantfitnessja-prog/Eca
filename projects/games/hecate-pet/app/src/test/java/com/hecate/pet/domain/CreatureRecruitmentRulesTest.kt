@@ -77,5 +77,10 @@ class CreatureRecruitmentRulesTest {
             progress, emptySet(), legendary,
             CreatureRecruitmentRules.requiredLevelFor(legendary)
         ))
+        // El llamador no puede saltarse el nivel mínimo enviando un requisito menor.
+        assertNull(CreatureRecruitmentRules.recruit(progress, emptySet(), legendary, requiredLevel = 1))
+        // Tampoco puede reducir el coste de fragmentos de una criatura legendaria.
+        val highLevel = PlayerProgress(level = 100, inventory = mapOf(key to 11))
+        assertNull(CreatureRecruitmentRules.recruit(highLevel, emptySet(), legendary, requiredLevel = 1, fragmentCost = 1))
     }
 }
