@@ -20,7 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hecate.pet.domain.BattleAction
+import com.hecate.pet.domain.BattleEngine
+import com.hecate.pet.domain.BattleSide
+import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
+import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
@@ -83,7 +88,7 @@ fun HecatePetApp() {
                     }
                 }
                 "Islas" -> IslandsPage(Modifier.padding(padding), progress.level)
-                "Arena" -> ArenaPage(Modifier.padding(padding), progress.pvpPoints)
+                "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 else -> ShelterPage(Modifier.padding(padding), progress,
                     { progress = InventoryRules.grantTestBundle(progress) },
                     { progress = Progression.addExperience(progress, 150) })
@@ -230,21 +235,112 @@ private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
 }
 
 @Composable
-private fun ArenaPage(modifier: Modifier, points: Int) {
-    Page(modifier) {
-        SectionLabel("ARENA", "El poder se demuestra")
-        PanelCard {
-            Text("⚔", color = Gold, fontSize = 38.sp)
-            Text("ARENA PvP", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Black)
-            Text("Combates exclusivamente entre guardianes. Sin batallas PvE.", color = Muted, fontSize = 12.sp)
-            Text("PUNTOS PvP · " + points, color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Surface(shape = RoundedCornerShape(40.dp), color = VioletDeep.copy(alpha = .4f)) {
-                Text("MODO ONLINE EN DESARROLLO", color = Gold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+    val roster = StarterCatalog.creatures
+    val playerTeam = roster.filter { it.id in ownedIds }.take(3)
+    val rivalTeam = roster.filter { it.id !in ownedIds }.take(3)
+    var battle by remember {
+        mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam))
+    }
+    val side = battle.turn
+    val team = battle.team(side)
+    val active = team.active
+    val skill = SkillCatalog.byElement.getValue(active.element)
+    val switchIndex = team.fighters.indices.firstOrNull { it != team.activeIndex && !team.fighters[it].isKnockedOut }
+
+    fun perform(action: BattleAction, target: Int? = null) {
+        battle = BattleEngine.act(battle, side, action, target)
+    }
+
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            SectionLabel("ARENA · 3 CONTRA 3", "Duelo local por turnos")
+            Text("Partida de prueba en este dispositivo: los dos equipos juegan por turnos. No es matchmaking online.",
+                color = Muted, fontSize = 11.sp)
+        }
+        item {
+            PanelCard {
+                Text("RONDA " + battle.round, color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text(if (battle.winner != null) {
+                    if (battle.winner == BattleSide.CHALLENGER) "VICTORIA · TU EQUIPO" else "VICTORIA · RIVAL LOCAL"
+                } else "TURNO · " + team.name.uppercase(), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                Text("ACTIVA · " + active.name, color = Violet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(
+                    progress = { active.hp.toFloat() / active.maxHp.toFloat() },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = Gold,
+                    trackColor = Edge
+                )
+                Text("HP " + active.hp + " / " + active.maxHp + "   ·   " + active.element.name,
+                    color = Muted, fontSize = 10.sp)
             }
         }
-        PanelCard {
-            Text("CLASIFICACIÓN", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
-            Text("La tabla competitiva aparecerá al conectar el servidor PvP.", color = Muted, fontSize = 12.sp)
+        item {
+            PanelCard {
+                Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                battle.challenger.fighters.forEachIndexed { index, fighter ->
+                    Text((if (battle.challenger.activeIndex == index) "▶ " else "   ") +
+                        fighter.name + " · " + fighter.hp + "/" + fighter.maxHp +
+                        (if (fighter.isKnockedOut) " · FUERA" else ""),
+                        color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("RIVAL LOCAL", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                battle.rival.fighters.forEachIndexed { index, fighter ->
+                    Text((if (battle.rival.activeIndex == index) "▶ " else "   ") +
+                        fighter.name + " · " + fighter.hp + "/" + fighter.maxHp +
+                        (if (fighter.isKnockedOut) " · FUERA" else ""),
+                        color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
+                }
+            }
+        }
+        if (battle.winner == null) {
+            item {
+                PanelCard {
+                    Text("ACCIONES DE " + team.name.uppercase(), color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                        Text("Ataque básico")
+                    }
+                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) },
+                        enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                        Text(if (active.skillUsed) skill.name + " · USADA" else skill.name)
+                    }
+                    Text(skill.description, color = Muted, fontSize = 10.sp)
+                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Defender · reducir próximo daño", color = Gold)
+                    }
+                    if (switchIndex != null) {
+                        OutlinedButton(onClick = { perform(BattleAction.SWITCH, switchIndex) },
+                            modifier = Modifier.fillMaxWidth()) {
+                            Text("Cambiar criatura", color = Gold)
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                Button(onClick = {
+                    battle = BattleEngine.createMatch(playerTeam, rivalTeam)
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
+                    Text("Nueva partida de prueba")
+                }
+            }
+        }
+        item {
+            PanelCard {
+                Text("REGISTRO DEL DUELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) }
+            }
+        }
+        item {
+            Text("Reglas de prueba: 3 criaturas por equipo, una habilidad elemental por criatura, guardia y cambio. El combate online y las recompensas PvP reales aún requieren servidor.",
+                color = Muted, fontSize = 9.sp)
         }
     }
 }
