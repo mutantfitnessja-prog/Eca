@@ -246,7 +246,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item { SectionLabel("TU MUNDO", "Explora y fortalece tu vínculo") }
         item { FeatureCard("✧", "Bestiario", "Tus criaturas, rarezas y evoluciones", openBestiary) }
         item { FeatureCard("◈", "Archipiélago", "Seis territorios por descubrir", openIslands) }
-        item { FeatureCard("⚔", "Arena PvP", "Desafíos competitivos entre guardianes", openArena) }
+        item { FeatureCard("⚔", "Arena", "Duelo local 3 contra 3 · PvP online en desarrollo", openArena) }
         item {
             PanelCard {
                 Text("CRÓNICAS DEL VELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -665,6 +665,16 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
     var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
+    if (ownedCreatures.size < 3) {
+        Page(modifier) {
+            SectionLabel("ARENA", "Prepara tu primera formación")
+            PanelCard {
+                Text("Necesitas vincular al menos 3 criaturas para entrar en combate.", color = Ink, fontSize = 14.sp)
+                Text("Ahora tienes ${ownedCreatures.size}/3. Explora las islas, reúne fragmentos y recluta nuevas criaturas.", color = Muted, fontSize = 11.sp)
+            }
+        }
+        return
+    }
     val playerTeam = roster.filter { it.id in selectedIds }
     val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
     var battle by remember(selectedIds) {
@@ -720,8 +730,8 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         }
         item {
-            SectionLabel("ARENA · 3 CONTRA 3", "Duelo local por turnos")
-            Text("Duelo individual contra la IA local. La Arena online y el matchmaking llegarán con el servidor PvP.",
+            SectionLabel("ARENA · 3 CONTRA 3", "Combate local contra la IA")
+            Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.",
                 color = Muted, fontSize = 11.sp)
         }
         item {
@@ -730,7 +740,15 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
                 Text(if (battle.winner != null) {
                     if (battle.winner == BattleSide.CHALLENGER) "VICTORIA · TU EQUIPO" else "VICTORIA · RIVAL LOCAL"
                 } else "TURNO · " + team.name.uppercase(), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                Text("ACTIVA · " + active.name, color = Violet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StarterCatalog.creatures.firstOrNull { it.id == active.creatureId }?.let {
+                        CreaturePortrait(it, Modifier.size(92.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("ACTIVA · " + active.name, color = Violet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(active.element.name + " · PODER " + active.power, color = Muted, fontSize = 10.sp)
+                    }
+                }
                 LinearProgressIndicator(
                     progress = { active.hp.toFloat() / active.maxHp.toFloat() },
                     modifier = Modifier.fillMaxWidth(),
