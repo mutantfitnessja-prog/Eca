@@ -32,7 +32,7 @@ object TeamSelection {
         }
 
         while (selected.size < teamSize) {
-            val next = available.firstOrNull { it !in selected } ?: break
+            val next = available.firstOrNull { it !in selected && (checked || it != creatureId) } ?: break
             selected.add(next)
         }
         return selected.toSet()
