@@ -1,0 +1,81 @@
+package com.hecate.pet
+
+import android.content.Context
+import com.hecate.pet.domain.PlayerProgress
+import org.json.JSONObject
+
+/**
+ * Local save slot for the Android prototype.
+ * Stores only game progress and owned creature IDs; no account or network secrets.
+ */
+data class LocalGameSave(
+    val progress: PlayerProgress = PlayerProgress(),
+    val ownedCreatureIds: Set<String> = setOf(
+        "umbra-wolf", "moon-raven", "ash-kitten",
+        "frost-lynx", "thorn-fawn", "storm-fox"
+    )
+)
+
+object GameSaveStore {
+    private const val PREFS = "hecate_pet_save_v1"
+    private const val SAVE_KEY = "local_save"
+
+    fun load(context: Context): LocalGameSave {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(SAVE_KEY, null) ?: return LocalGameSave()
+        return runCatching {
+            val root = JSONObject(raw)
+            val inventoryJson = root.optJSONObject("inventory") ?: JSONObject()
+            val inventory = buildMap {
+                val keys = inventoryJson.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    put(key, inventoryJson.optInt(key, 0).coerceAtLeast(0))
+                }
+            }
+            val idsJson = root.optJSONArray("owned")
+            val owned = buildSet {
+                if (idsJson != null) {
+                    for (i in 0 until idsJson.length()) {
+                        idsJson.optString(i).takeIf { it.isNotBlank() }?.let(::add)
+                    }
+                }
+            }
+            LocalGameSave(
+                progress = PlayerProgress(
+                    level = root.optInt("level", 1).coerceIn(1, 100),
+                    experience = root.optInt("experience", 0).coerceAtLeast(0),
+                    pvpPoints = root.optInt("pvpPoints", 0).coerceAtLeast(0),
+                    inventory = inventory
+                ),
+                ownedCreatureIds = owned.ifEmpty { LocalGameSave().ownedCreatureIds }
+            )
+        }.getOrElse { LocalGameSave() }
+    }
+
+    fun save(context: Context, progress: PlayerProgress, ownedCreatureIds: Set<String>) {
+        val inventory = JSONObject()
+        progress.inventory.forEach { (item, quantity) ->
+            inventory.put(item, quantity.coerceAtLeast(0))
+        }
+        val owned = org.json.JSONArray()
+        ownedCreatureIds.sorted().forEach(owned::put)
+        val root = JSONObject()
+            .put("level", progress.level.coerceIn(1, 100))
+            .put("experience", progress.experience.coerceAtLeast(0))
+            .put("pvpPoints", progress.pvpPoints.coerceAtLeast(0))
+            .put("inventory", inventory)
+            .put("owned", owned)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(SAVE_KEY, root.toString())
+            .apply()
+    }
+
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(SAVE_KEY)
+            .apply()
+    }
+}
