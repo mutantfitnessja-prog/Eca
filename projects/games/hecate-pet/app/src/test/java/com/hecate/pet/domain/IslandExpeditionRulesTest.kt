@@ -9,7 +9,7 @@ class IslandExpeditionRulesTest {
     fun unlockedExpeditionGrantsExperienceAndFragmentForUnownedCreature() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
         val owned = setOf("umbra-wolf")
-        val result = IslandExpeditionRules.explore(island, 1, PlayerProgress(), owned)
+        val result = IslandExpeditionRules.explore(island, 1, PlayerProgress(), owned, rarityRoll = 0, creatureRoll = 0)
 
         requireNotNull(result)
         val target = StarterCatalog.creatures.first { it.id == result.targetCreatureId }
@@ -38,11 +38,16 @@ class IslandExpeditionRulesTest {
     @Test
     fun expeditionRejectsFragmentWhenStackIsAlreadyFull() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
-        val target = StarterCatalog.creatures.first { it.element == Element.SHADOW && it.id != "umbra-wolf" }
+        val target = StarterCatalog.creatures.filter {
+            it.element == Element.SHADOW && it.rarity == "Común"
+        }.sortedBy { it.id }.first()
         val key = CreatureRecruitmentRules.fragmentKey(target.id)
+        val owned = StarterCatalog.creatures.filter {
+            it.element == Element.SHADOW && it.id != target.id
+        }.map { it.id }.toSet()
         val result = IslandExpeditionRules.explore(
             island, 1, PlayerProgress(inventory = mapOf(key to SaveRules.MAX_ITEM_STACK)),
-            setOf("umbra-wolf")
+            owned, rarityRoll = 0, creatureRoll = 0
         )
         assertNull(result)
     }
