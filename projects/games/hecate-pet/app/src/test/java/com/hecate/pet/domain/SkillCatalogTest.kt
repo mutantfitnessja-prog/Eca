@@ -72,7 +72,7 @@ class SkillCatalogTest {
         val result = BattleEngine.act(state, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
 
         val rawDamage = (match.challenger.active.power * 1.35 * 1.25).toInt()
-        val actualDamage = match.rival.active.hp - result.rival.active.hp
+        val actualDamage = match.rival.fighters.sumOf { it.hp } - result.rival.fighters.sumOf { it.hp }
         assertEquals((rawDamage - 20).coerceAtLeast(1), actualDamage)
     }
 
