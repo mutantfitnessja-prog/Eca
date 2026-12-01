@@ -1,7 +1,16 @@
 package com.hecate.pet.domain
 
-/** Expediciones diarias: experiencia y fragmentos de una criatura aún no vinculada. */
+import kotlin.random.Random
+
+/** Expediciones diarias: fragmentos aleatorios ponderados por rareza y afinidad de isla. */
 object IslandExpeditionRules {
+    private val rarityWeights = linkedMapOf(
+        "Común" to 60,
+        "Rara" to 28,
+        "Épica" to 10,
+        "Legendaria" to 2
+    )
+
     data class ExpeditionResult(
         val progress: PlayerProgress,
         val targetCreatureId: String,
@@ -12,13 +21,36 @@ object IslandExpeditionRules {
         island: Island,
         playerLevel: Int,
         progress: PlayerProgress,
-        ownedCreatureIds: Set<String>
+        ownedCreatureIds: Set<String>,
+        rarityRoll: Int = Random.nextInt(100),
+        creatureRoll: Int = Random.nextInt(Int.MAX_VALUE)
     ): ExpeditionResult? {
         if (playerLevel < island.unlockLevel || progress.level < island.unlockLevel) return null
+        if (rarityRoll !in 0..99 || creatureRoll < 0) return null
         val element = elementForIsland(island.id) ?: return null
-        val target = StarterCatalog.creatures.firstOrNull {
+        val candidates = StarterCatalog.creatures.filter {
             it.element == element && it.id !in ownedCreatureIds
-        } ?: return null
+        }
+        if (candidates.isEmpty()) return null
+
+        // Si una rareza ya no tiene criaturas disponibles, su peso se redistribuye
+        // proporcionalmente entre las rarezas que aún quedan por descubrir.
+        val availableByRarity = candidates.groupBy { it.rarity }
+        val availableWeights = rarityWeights.filterKeys { availableByRarity[it]?.isNotEmpty() == true }
+        val totalWeight = availableWeights.values.sum()
+        if (totalWeight == 0) return null
+
+        var ticket = rarityRoll * totalWeight / 100
+        var selectedRarity = availableWeights.keys.last()
+        for ((rarity, weight) in availableWeights) {
+            if (ticket < weight) {
+                selectedRarity = rarity
+                break
+            }
+            ticket -= weight
+        }
+        val rarityPool = availableByRarity[selectedRarity].orEmpty().sortedBy { it.id }
+        val target = rarityPool[creatureRoll % rarityPool.size]
 
         val key = CreatureRecruitmentRules.fragmentKey(target.id)
         val inventory = progress.inventory.toMutableMap()
