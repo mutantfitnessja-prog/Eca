@@ -133,15 +133,7 @@ object BattleEngine {
     }
 
     private fun damage(attacker: BattleFighter, defender: BattleFighter, power: Int, multiplier: Double, guardPierce: Double = 0.0): Int {
-        val elemental = when (attacker.element to defender.element) {
-            Element.FIRE to Element.NATURE, Element.NATURE to Element.STORM,
-            Element.STORM to Element.FROST, Element.FROST to Element.FIRE,
-            Element.SHADOW to Element.MOON -> 1.25
-            Element.NATURE to Element.FIRE, Element.FROST to Element.STORM,
-            Element.FIRE to Element.FROST, Element.STORM to Element.NATURE,
-            Element.MOON to Element.SHADOW -> 0.8
-            else -> 1.0
-        }
+        val elemental = ElementMatchups.multiplier(attacker.element, defender.element)
         val raw = (power * multiplier * elemental).toInt().coerceAtLeast(1)
         val effectiveGuard = (defender.guard * (1.0 - guardPierce.coerceIn(0.0, 1.0))).toInt()
         return (raw - effectiveGuard).coerceAtLeast(1)
