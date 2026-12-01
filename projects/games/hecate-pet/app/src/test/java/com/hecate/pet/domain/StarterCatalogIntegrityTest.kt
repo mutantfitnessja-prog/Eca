@@ -15,7 +15,7 @@ class StarterCatalogIntegrityTest {
     fun everyEvolutionTargetExistsAndSharesTheCatalog() {
         val ids = StarterCatalog.creatures.map { it.id }.toSet()
         StarterCatalog.creatures.filter { it.evolutionId != null }.forEach {
-            assertTrue("Missing evolution target for ${it.id}", it.evolutionTargetId in ids)
+            assertTrue("Missing evolution target for ${it.id}", it.evolutionId in ids)
         }
     }
 }
