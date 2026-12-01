@@ -33,6 +33,7 @@ object GameSaveStore {
             .getStringSet(DEFEATED_GUARDIANS_KEY, emptySet())?.contains(guardianId) == true
 
     /** Marca una victoria permanente; commit evita confirmar el premio si no se guardó. */
+    @Synchronized
     fun claimGuardianVictory(context: Context, guardianId: String, rewardedProgress: PlayerProgress): Boolean {
         if (guardianId !in setOf("veil-watcher", "ash-colossus", "frost-matriarch", "eclipse-oracle", "thunder-leviathan", "black-crown")) return false
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -56,6 +57,7 @@ object GameSaveStore {
             .commit()
     }
 
+    @Synchronized
     fun claimDailyTraining(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -64,6 +66,7 @@ object GameSaveStore {
         return true
     }
 
+    @Synchronized
     fun claimDailyMission(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -89,6 +92,7 @@ object GameSaveStore {
      * Guarda el progreso de la expedición y su marca diaria en una sola transacción.
      * Así un cierre inesperado no consume la expedición sin conservar su recompensa.
      */
+    @Synchronized
     fun claimDailyExpedition(
         context: Context,
         islandId: String,
@@ -159,6 +163,7 @@ object GameSaveStore {
         }.getOrElse { LocalGameSave() }
     }
 
+    @Synchronized
     fun save(context: Context, progress: PlayerProgress, ownedCreatureIds: Set<String>) {
         val safeProgress = SaveRules.sanitizeProgress(progress)
         val safeOwnedIds = SaveRules.sanitizeOwnedCreatureIds(ownedCreatureIds)
@@ -180,6 +185,7 @@ object GameSaveStore {
             .apply()
     }
 
+    @Synchronized
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
