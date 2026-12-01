@@ -43,6 +43,7 @@ import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
+import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
 private val Void = Color(0xFF090710)
@@ -364,7 +365,7 @@ private fun IslandsPage(modifier: Modifier, playerLevel: Int) {
 private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
-    var selectedIds by remember(ownedIds) { mutableStateOf(ownedCreatures.take(3).map { it.id }.toSet()) }
+    var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
     val playerTeam = roster.filter { it.id in selectedIds }
     val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
     var battle by remember(selectedIds) {
@@ -405,10 +406,11 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
                         Checkbox(
                             checked = creature.id in selectedIds,
                             onCheckedChange = { checked ->
-                                selectedIds = if (checked && selectedIds.size < 3) selectedIds + creature.id
-                                    else if (!checked) selectedIds - creature.id else selectedIds
+                                selectedIds = TeamSelection.update(
+                                    selectedIds, creature.id, checked, ownedCreatures.map { it.id }
+                                )
                             },
-                            enabled = creature.id in selectedIds || selectedIds.size < 3
+                            enabled = true
                         )
                         Column {
                             Text(creature.name, color = Ink, fontSize = 12.sp)
