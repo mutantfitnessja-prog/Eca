@@ -69,6 +69,25 @@ object BattleEngine {
     fun createMatch(challenger: List<Creature>, rival: List<Creature>): BattleState =
         BattleState(createTeam("Tu equipo", challenger), createTeam("Rival local", rival))
 
+    /** Encuentro de jefe: equipo del jugador 3v1 contra el guardián de la isla. */
+    fun createGuardianMatch(challenger: List<Creature>, guardian: IslandGuardianRules.Guardian): BattleState {
+        val player = createTeam("Tu equipo", challenger)
+        val bossHp = 420 + guardian.requiredLevel * 18
+        val bossPower = 42 + guardian.requiredLevel * 2
+        val boss = BattleFighter(
+            creatureId = guardian.id,
+            name = guardian.name,
+            element = guardian.element,
+            power = bossPower,
+            maxHp = bossHp
+        )
+        return BattleState(
+            challenger = player,
+            rival = BattleTeam("Guardián", listOf(boss)),
+            log = listOf("¡${guardian.name} protege este territorio!")
+        )
+    }
+
     fun act(state: BattleState, side: BattleSide, action: BattleAction, switchTo: Int? = null): BattleState {
         require(state.winner == null) { "El combate ya ha terminado." }
         require(state.turn == side) { "No es el turno de este equipo." }
