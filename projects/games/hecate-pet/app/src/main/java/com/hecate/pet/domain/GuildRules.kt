@@ -81,7 +81,7 @@ object GuildRules {
             guild.treasury.toLong() + amount > MAX_TREASURY) return null
         return guild.copy(
             treasury = guild.treasury + amount,
-            members = guild.members.map { if (it.playerId == playerId) it.copy(contribution = (it.contribution + amount).coerceAtMost(Long.MAX_VALUE)) else it }
+            members = guild.members.map { if (it.playerId == playerId) it.copy(contribution = if (it.contribution > Long.MAX_VALUE - amount.toLong()) Long.MAX_VALUE else it.contribution + amount.toLong()) else it }
         )
     }
 
@@ -106,8 +106,8 @@ object GuildRules {
         if (validate(guild).isNotEmpty() || now <= 0 || now < guild.lastWarAt || reward < 0 ||
             guild.treasury.toLong() + reward > MAX_TREASURY) return null
         return guild.copy(
-            warWins = if (won) (guild.warWins + 1).coerceAtMost(Int.MAX_VALUE) else guild.warWins,
-            warLosses = if (!won) (guild.warLosses + 1).coerceAtMost(Int.MAX_VALUE) else guild.warLosses,
+            warWins = if (won && guild.warWins < Int.MAX_VALUE) guild.warWins + 1 else guild.warWins,
+            warLosses = if (!won && guild.warLosses < Int.MAX_VALUE) guild.warLosses + 1 else guild.warLosses,
             treasury = guild.treasury + reward,
             lastWarAt = now
         )
