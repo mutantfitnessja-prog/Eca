@@ -1055,7 +1055,9 @@ private fun TacticalDuelPanel() {
             OutlinedButton(
                 onClick = { selectedCardId = if (selectedCardId == id) null else id },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = outcome == TacticalWinner.NONE,
+                enabled = outcome == TacticalWinner.NONE &&
+                    card.energyCost <= state.energy &&
+                    (0..2).any { TacticalCardEngine.canTarget(state, card, it) },
                 border = BorderStroke(1.dp, if (selectedCardId == id) Gold else Edge)
             ) {
                 Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía · ${card.effect.displayName()} ${card.power}", color = if (selectedCardId == id) Gold else Ink, fontSize = 9.sp)
