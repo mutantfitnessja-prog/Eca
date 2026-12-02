@@ -45,6 +45,15 @@ class LiveOpsRulesTest {
         assertNull(CraftingRules.craft(mapOf("shard" to 1), valid))
     }
 
+    @Test fun craftingAndShopRejectCorruptInventoryWithoutNormalizingIt() {
+        val recipe = CraftingRules.Recipe("potion", mapOf("herb" to 1), "potion", 1)
+        assertNull(CraftingRules.craft(mapOf("herb" to -1), recipe))
+        assertNull(CraftingRules.craft(mapOf("" to 2, "herb" to 1), recipe))
+        val offer = ShopRules.Offer("skin", "skin", 5, 0, 1)
+        assertNull(ShopRules.purchase(mapOf("coins" to -5), offer))
+        assertNull(ShopRules.purchase(mapOf("coins" to 10, "" to 1), offer))
+    }
+
     @Test fun evolutionRequiresLevelPvpAndMaterials() {
         val player = EvolutionRules.Player(30, 100, mapOf("moonstone" to 2), setOf("wolf"))
         val req = EvolutionRules.Requirement(25, 80, mapOf("moonstone" to 2))
