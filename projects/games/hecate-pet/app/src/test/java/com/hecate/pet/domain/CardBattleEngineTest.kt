@@ -172,6 +172,21 @@ class CardBattleEngineTest {
         assertEquals(4, next.energy)
     }
     @Test
+    fun endTurnRejectsMalformedTurnLimitsWithoutMutation() {
+        val cards = deck(damageCard())
+        val valid = CardBattleState(
+            turn = 3, energy = 2, maxEnergy = 6, handLimit = 7,
+            hand = cards.take(2), drawPile = cards.drop(2),
+            allies = listOf(CardUnit("ally", "Aliada", 100)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(turn = 0)))
+        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(maxEnergy = 0)))
+        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(energy = 7)))
+        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(handLimit = 0)))
+    }
+
+    @Test
     fun poisonEndingBattleDoesNotDrawOrRegenerateEnergyAfterVictory() {
         val cards = deck(damageCard())
         val state = CardBattleState(
