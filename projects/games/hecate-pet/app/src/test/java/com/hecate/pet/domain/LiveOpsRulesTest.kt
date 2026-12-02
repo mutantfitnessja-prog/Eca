@@ -11,6 +11,12 @@ class LiveOpsRulesTest {
         assertEquals(EnergyRules.EnergyState(10, 2_000), EnergyRules.regenerate(EnergyRules.EnergyState(10, 100), 2_000, 10, 300))
     }
 
+    @Test fun energyRegenerationRejectsNegativeClockAndCorruptTimestamp() {
+        val corrupt = EnergyRules.EnergyState(4, Long.MIN_VALUE)
+        assertEquals(EnergyRules.EnergyState(4, 0), EnergyRules.regenerate(corrupt, -1, 10, 300))
+        assertEquals(EnergyRules.EnergyState(4, 0), EnergyRules.regenerate(corrupt, 10, 10, 300).copy(updatedAtEpochSeconds = 0))
+    }
+
     @Test fun energySpendingIsAtomicAndRejectsInvalidAmounts() {
         val state = EnergyRules.EnergyState(5, 100)
         assertEquals(2, EnergyRules.spend(state, 3)!!.value)
