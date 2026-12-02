@@ -73,6 +73,7 @@ import com.hecate.pet.domain.TacticalTeam
 import com.hecate.pet.domain.TacticalCollectionRules
 import com.hecate.pet.domain.TacticalCollectionCodec
 import com.hecate.pet.domain.TacticalCardShopRules
+import com.hecate.pet.domain.TacticalRewardClaim
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -194,7 +195,10 @@ fun HecatePetApp() {
                 }
                 "Arena" -> BattleArenaPage(
                     Modifier.padding(padding), ownedIds, progress,
-                    onPracticeReward = { progress = it }
+                    onPracticeReward = { claim ->
+                        progress = claim.progress
+                        tacticalCollection = claim.save
+                    }
                 )
                 "Cartas" -> TacticalCardsPage(
                     Modifier.padding(padding), tacticalCollection.ownedCardIds,
@@ -1013,7 +1017,7 @@ private fun GuardianBattlePage(
 
 
 @Composable
-private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (PlayerProgress) -> Unit) {
+private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (TacticalRewardClaim) -> Unit) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
     val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
@@ -1035,6 +1039,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
         )
     }
     var state by remember(playableDeck) { mutableStateOf(initial) }
+    var battleId by remember(playableDeck) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     val rivalInitial = remember(rivalDeck) {
         TacticalCardEngine.createBattle(
             allies = List(3) { TacticalFighter(maxHealth = 30) },
@@ -1085,9 +1090,17 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
             if (!rewardClaimed) {
                 Button(
                     onClick = {
-                        onPracticeReward(TacticalPracticeRewards.applyToProgress(progress, outcome))
-                        rewardClaimed = true
-                        message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas."
+                        val claim = TacticalCollectionRules.claimPracticeReward(
+                            TacticalCollectionSave(), progress, battleId, outcome, state.turn
+                        )
+                        if (claim != null) {
+                            onPracticeReward(claim)
+                            rewardClaimed = true
+                            message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas. Registro guardado."
+                        } else {
+                            rewardClaimed = true
+                            message = "Esta partida ya fue reclamada o no cumple los requisitos de recompensa."
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
@@ -1347,6 +1360,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                 onClick = {
                     state = initial
                     rivalState = rivalInitial
+                    battleId = java.util.UUID.randomUUID().toString()
                     selectedCardId = null
                     rewardClaimed = false
                     combatEvents = emptyList()
@@ -1369,7 +1383,7 @@ private fun BattleArenaPage(
     modifier: Modifier,
     ownedIds: Set<String>,
     progress: PlayerProgress,
-    onPracticeReward: (PlayerProgress) -> Unit
+    onPracticeReward: (TacticalRewardClaim) -> Unit
 ) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
