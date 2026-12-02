@@ -62,8 +62,7 @@ object GameSaveStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         if (prefs.getString(DAILY_TRAINING_KEY, null) == today) return false
-        prefs.edit().putString(DAILY_TRAINING_KEY, today).apply()
-        return true
+        return prefs.edit().putString(DAILY_TRAINING_KEY, today).commit()
     }
 
     @Synchronized
@@ -71,8 +70,7 @@ object GameSaveStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         if (prefs.getString(DAILY_MISSION_KEY, null) == today) return false
-        prefs.edit().putString(DAILY_MISSION_KEY, today).apply()
-        return true
+        return prefs.edit().putString(DAILY_MISSION_KEY, today).commit()
     }
 
     fun hasClaimedDailyMission(context: Context): Boolean {
