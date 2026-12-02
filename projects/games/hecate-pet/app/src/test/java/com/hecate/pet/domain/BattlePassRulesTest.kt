@@ -39,6 +39,13 @@ class BattlePassRulesTest {
         assertNull(BattlePassRules.claim(result.progress, xp, 10, BattlePassRules.Track.FREE, false, result.claimedRewardIds))
     }
 
+    @Test fun claimRejectsNegativeXpAndMalformedClaimLedger() {
+        val progress = PlayerProgress()
+        assertNull(BattlePassRules.claim(progress, -1, 1, BattlePassRules.Track.FREE, false, emptySet()))
+        assertNull(BattlePassRules.claim(progress, BattlePassRules.requiredXpForTier(1), 1,
+            BattlePassRules.Track.FREE, false, setOf("")))
+    }
+
     @Test fun premiumMilestoneGrantsUniqueSeasonRelic() {
         val reward = BattlePassRules.rewardFor(100, BattlePassRules.Track.PREMIUM)!!
         assertEquals("reliquia_temporada_100", reward.itemId)
