@@ -41,10 +41,14 @@ class TacticalDeckRulesTest {
         assertNull(TacticalDeckRules.remove(emptyList(), common.id))
     }
 
-    @Test fun addingCardRejectsBlankCardId() {
-        val invalid = common.copy(id = " ")
-        assertFalse(TacticalDeckRules.canAdd(emptyList(), invalid))
-        assertNull(TacticalDeckRules.add(emptyList(), invalid))
+    @Test fun cardModelRejectsBlankCardIdBeforeDeckEditing() {
+        var rejected = false
+        try {
+            common.copy(id = " ")
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
     }
 
     @Test fun addingCardRejectsDeckWithBlankLegacyId() {
