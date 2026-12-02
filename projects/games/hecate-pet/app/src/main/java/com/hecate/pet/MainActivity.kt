@@ -175,6 +175,9 @@ fun HecatePetApp() {
                         if (result != null) {
                             progress = result.progress
                             ownedIds = result.ownedCreatureIds
+                            tacticalCollection = TacticalCollectionRules.recordEvolution(
+                                tacticalCollection, creature.id, target.id, creature.evolutionItem
+                            ) ?: tacticalCollection
                             recruitmentMessage = "${target.name} ha despertado."
                         }
                     }
