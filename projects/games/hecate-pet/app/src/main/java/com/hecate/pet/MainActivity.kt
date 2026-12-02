@@ -72,6 +72,7 @@ import com.hecate.pet.domain.TacticalBattleEvent
 import com.hecate.pet.domain.TacticalTeam
 import com.hecate.pet.domain.TacticalCollectionRules
 import com.hecate.pet.domain.TacticalCollectionSave
+import com.hecate.pet.domain.CreatureMastery
 import com.hecate.pet.domain.TacticalCollectionCodec
 import com.hecate.pet.domain.TacticalCardShopRules
 import com.hecate.pet.domain.TacticalRewardClaim
@@ -155,6 +156,7 @@ fun HecatePetApp() {
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
+                    tacticalCollection.creatureMastery,
                     onRecruit = { creature ->
                         val result = CreatureRecruitmentRules.recruit(
                             progress, ownedIds, creature,
@@ -200,6 +202,9 @@ fun HecatePetApp() {
                     onPracticeReward = { claim ->
                         progress = claim.progress
                         tacticalCollection = claim.save
+                    },
+                    onRecordMastery = { creatureId ->
+                        TacticalCollectionRules.recordCreatureBattleUse(tacticalCollection, creatureId)?.let { tacticalCollection = it }
                     }
                 )
                 "Cartas" -> TacticalCardsPage(
@@ -664,6 +669,7 @@ private fun BestiaryPage(
     ownedIds: Set<String>,
     progress: PlayerProgress,
     recruitmentMessage: String?,
+    creatureMastery: Map<String, CreatureMastery>,
     onRecruit: (Creature) -> Unit,
     onEvolve: (Creature, Creature) -> Unit
 ) {
@@ -694,7 +700,14 @@ private fun BestiaryPage(
                 }
                 val owned = creature.id in ownedIds
                 if (owned) {
+                    val mastery = creatureMastery[creature.id] ?: CreatureMastery()
+                    val masteryLevel = TacticalCollectionRules.masteryLevel(mastery)
                     Text("✦ CRIATURA VINCULADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                    Text("MAESTRÍA $masteryLevel / 100 · ${mastery.experience} XP · ${mastery.battlesUsed} duelos", color = Violet, fontSize = 9.sp)
+                    LinearProgressIndicator(
+                        progress = { if (masteryLevel >= 100) 1f else (mastery.experience % 100) / 100f },
+                        modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Edge
+                    )
                     if (creature.evolutionId != null) {
                         val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
                         val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
@@ -1392,7 +1405,8 @@ private fun BattleArenaPage(
     ownedIds: Set<String>,
     progress: PlayerProgress,
     tacticalCollection: TacticalCollectionSave,
-    onPracticeReward: (TacticalRewardClaim) -> Unit
+    onPracticeReward: (TacticalRewardClaim) -> Unit,
+    onRecordMastery: (String) -> Unit
 ) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
@@ -1410,6 +1424,13 @@ private fun BattleArenaPage(
     val playerTeam = roster.filter { it.id in selectedIds }
     val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
     var battle by remember(selectedIds) { mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam)) }
+    var masteryRecorded by remember(selectedIds) { mutableStateOf(false) }
+    LaunchedEffect(battle.winner) {
+        if (battle.winner != null && !masteryRecorded) {
+            selectedIds.forEach(onRecordMastery)
+            masteryRecorded = true
+        }
+    }
     val team = battle.team(battle.turn)
     val active = team.active
     val skill = SkillCatalog.byElement.getValue(active.element)
@@ -1476,7 +1497,7 @@ private fun BattleArenaPage(
             }
         } else if (battle.winner != null) {
             item {
-                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
+                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam); masteryRecorded = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
             }
         }
         item {
