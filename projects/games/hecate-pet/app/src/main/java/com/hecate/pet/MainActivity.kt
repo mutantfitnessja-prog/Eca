@@ -70,6 +70,9 @@ import com.hecate.pet.domain.TacticalRarity
 import com.hecate.pet.domain.TacticalTarget
 import com.hecate.pet.domain.TacticalBattleEvent
 import com.hecate.pet.domain.TacticalTeam
+import com.hecate.pet.domain.TacticalCollectionRules
+import com.hecate.pet.domain.TacticalCollectionCodec
+import com.hecate.pet.domain.TacticalCardShopRules
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -103,6 +106,12 @@ fun HecatePetApp() {
     val loadedSave = remember { GameSaveStore.load(context) }
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
+    val tacticalPreferences = remember {
+        context.getSharedPreferences("hecate_tactical_collection", android.content.Context.MODE_PRIVATE)
+    }
+    var tacticalCollection by remember {
+        mutableStateOf(TacticalCollectionCodec.decode(tacticalPreferences.getString("collection_v2", null)))
+    }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
     var expeditionClaimed by remember {
@@ -114,6 +123,11 @@ fun HecatePetApp() {
     var defeatedGuardians by remember { mutableStateOf(IslandGuardianRules.guardians.associate { it.id to GameSaveStore.hasDefeatedGuardian(context, it.id) }) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
+    }
+    LaunchedEffect(tacticalCollection) {
+        tacticalPreferences.edit()
+            .putString("collection_v2", TacticalCollectionCodec.encode(tacticalCollection))
+            .apply()
     }
     val owned = StarterCatalog.creatures.filter { it.id in ownedIds }
 
@@ -182,8 +196,25 @@ fun HecatePetApp() {
                     Modifier.padding(padding), ownedIds, progress,
                     onPracticeReward = { progress = it }
                 )
-                "Cartas" -> TacticalCardsPage(Modifier.padding(padding))
-                "Mazos" -> TacticalDeckBuilderPage(Modifier.padding(padding))
+                "Cartas" -> TacticalCardsPage(
+                    Modifier.padding(padding), tacticalCollection.ownedCardIds,
+                    onUnlockCard = { cardId ->
+                        val purchase = TacticalCardShopRules.purchase(tacticalCollection, progress, cardId)
+                        if (purchase != null) {
+                            tacticalCollection = purchase.collection
+                            progress = purchase.progress
+                            true
+                        } else false
+                    }
+                )
+                "Mazos" -> TacticalDeckBuilderPage(
+                    Modifier.padding(padding), tacticalCollection.ownedCardIds, tacticalCollection.activeDeckIds,
+                    onSaveDeck = { deck ->
+                        val updated = TacticalCollectionRules.setActiveDeck(tacticalCollection, deck)
+                        if (updated != null) tacticalCollection = updated
+                        updated != null
+                    }
+                )
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -1570,7 +1601,11 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
 
 
 @Composable
-private fun TacticalCardsPage(modifier: Modifier) {
+private fun TacticalCardsPage(
+    modifier: Modifier,
+    ownedCardIds: Set<String>,
+    onUnlockCard: (String) -> Boolean
+) {
     var selectedFamily by remember { mutableStateOf<TacticalCardFamily?>(null) }
     val families = listOf(
         TacticalCardFamily.ASSAULT,
@@ -1580,10 +1615,16 @@ private fun TacticalCardsPage(modifier: Modifier) {
         TacticalCardFamily.RELIC
     )
     val visibleCards = TacticalCardCatalog.cards.filter { selectedFamily == null || it.family == selectedFamily }
+    var unlockMessage by remember { mutableStateOf<String?>(null) }
 
     Page(modifier) {
-        SectionLabel("ARCHIVO TÁCTICO", "Las 40 cartas del primer grimorio")
-        Text("Colección de prototipo · cartas tácticas para la Arena 3 contra 3", color = Muted, fontSize = 10.sp)
+        SectionLabel("ARCHIVO TÁCTICO", "Colección ${ownedCardIds.size} / ${TacticalCardCatalog.cards.size}")
+        Text("Desbloquea nuevas cartas con monedas lunares. Las cartas poseídas se pueden usar en la Forja.", color = Muted, fontSize = 10.sp)
+        LinearProgressIndicator(
+            progress = { ownedCardIds.size.toFloat() / TacticalCardCatalog.cards.size.toFloat() },
+            modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+        )
+        unlockMessage?.let { Text(it, color = Gold, fontSize = 10.sp) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             FilterChip(
                 selected = selectedFamily == null,
@@ -1608,6 +1649,8 @@ private fun TacticalCardsPage(modifier: Modifier) {
             }
         }
         visibleCards.forEach { card ->
+            val owned = card.id in ownedCardIds
+            val price = TacticalCardShopRules.price(card)
             PanelCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1621,9 +1664,18 @@ private fun TacticalCardsPage(modifier: Modifier) {
                 }
                 Text(card.effect.displayName() + " · potencia " + card.power, color = Muted, fontSize = 10.sp)
                 Text(if (card.target == TacticalTarget.ENEMY) "Objetivo: rival" else "Objetivo: aliado", color = Muted, fontSize = 9.sp)
+                if (owned) {
+                    Text("✦ CARTA POSEÍDA", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Button(
+                        onClick = { unlockMessage = if (onUnlockCard(card.id)) "${card.name} desbloqueada." else "Necesitas $price monedas lunares para desbloquearla." },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                    ) { Text("Desbloquear · $price monedas") }
+                }
             }
         }
-        Text("Las cartas ya se usan en la Arena táctica local y en la Forja de Mazos. La colección desbloqueable y el PvP online siguen pendientes.", color = Muted, fontSize = 9.sp)
+        Text("La propiedad y los desbloqueos se guardan en este dispositivo. El PvP online sigue pendiente.", color = Muted, fontSize = 9.sp)
     }
 }
 
@@ -1651,15 +1703,20 @@ private fun TacticalEffect.displayName(): String = when (this) {
 
 
 @Composable
-private fun TacticalDeckBuilderPage(modifier: Modifier) {
+private fun TacticalDeckBuilderPage(
+    modifier: Modifier,
+    ownedCardIds: Set<String>,
+    savedDeckIds: List<String>,
+    onSaveDeck: (List<String>) -> Boolean
+) {
     val context = LocalContext.current
     val deckPreferences = remember {
         context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE)
     }
     var deck by remember {
         mutableStateOf(
-            deckPreferences.getString("deck_ids", "")
-                .orEmpty().split(",").filter { it.isNotBlank() }
+            (savedDeckIds.ifEmpty { deckPreferences.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } })
+                .filter { it in ownedCardIds }
         )
     }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -1669,7 +1726,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
         deckPreferences.edit().putString("deck_ids", deck.joinToString(",")).apply()
     }
     val cards = TacticalCardCatalog.byId
-    val collection = TacticalCardCatalog.byId.keys
+    val collection = ownedCardIds
 
     val unknownDeckCards = deck.count { it !in cards }
     val deckSummary = TacticalDeckAnalysis.summarize(deck.filter { it in cards }, cards)
@@ -1722,7 +1779,11 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             Button(
                 onClick = {
                     val error = TacticalDeckRules.validationMessage(deck, collection, cards)
-                    feedback = error ?: "¡Mazo válido! Ya contiene 20 cartas."
+                    feedback = when {
+                        error != null -> error
+                        onSaveDeck(deck) -> "¡Mazo válido y guardado en tu colección!"
+                        else -> "No se pudo guardar el mazo."
+                    }
                 },
                 enabled = deck.size == TacticalCardEngine.DECK_SIZE,
                 modifier = Modifier.weight(1f),
@@ -1730,7 +1791,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             ) { Text("Validar mazo") }
         }
         feedback?.let { Text(it, color = Gold, fontSize = 10.sp) }
-        Text("Añade hasta 2 copias por carta; las legendarias solo permiten 1. En esta versión el catálogo completo está disponible para probar el constructor.", color = Muted, fontSize = 9.sp)
+        Text("Solo puedes añadir cartas poseídas. Máximo 2 copias por carta y 1 por legendaria.", color = Muted, fontSize = 9.sp)
         Text("MAZOS PREPARADOS", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Asalto", "Control").forEach { preset ->
@@ -1760,7 +1821,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             modifier = Modifier.fillMaxWidth().height(320.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(TacticalCardCatalog.cards, key = { it.id }) { card ->
+            items(TacticalCardCatalog.cards.filter { it.id in ownedCardIds }, key = { it.id }) { card ->
                 val copies = TacticalDeckRules.count(deck, card.id)
                 PanelCard {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
