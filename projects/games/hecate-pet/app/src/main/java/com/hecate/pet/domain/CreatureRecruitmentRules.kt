@@ -32,7 +32,7 @@ object CreatureRecruitmentRules {
         if (available < fragmentCost) return null
 
         val remaining = available - fragmentCost
-        val inventory = progress.inventory.toMutableMap()
+        val inventory = safeProgress.inventory.toMutableMap()
         if (remaining == 0) inventory.remove(fragmentKey) else inventory[fragmentKey] = remaining
 
         return RecruitmentResult(
