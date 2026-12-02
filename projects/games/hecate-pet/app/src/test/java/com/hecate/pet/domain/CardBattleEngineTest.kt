@@ -312,10 +312,10 @@ class CardBattleEngineTest {
         assertTrue(CompetitiveSystems.validateBattleState(state, competitive = true).isEmpty())
 
         val lostCard = state.copy(drawPile = state.drawPile.drop(1))
-        assertTrue(CompetitiveSystems.validateBattleState(lostCard).isNotEmpty())
+        assertTrue(CompetitiveSystems.validateBattleState(lostCard, competitive = true).isNotEmpty())
 
         val altered = state.copy(hand = state.hand.drop(1) + state.hand.first().copy(value = 9999))
-        assertTrue(CompetitiveSystems.validateBattleState(altered).isNotEmpty())
+        assertTrue(CompetitiveSystems.validateBattleState(altered, competitive = true).isNotEmpty())
 
         val badEnergy = state.copy(energy = state.maxEnergy + 1)
         assertTrue(CompetitiveSystems.validateBattleState(badEnergy).isNotEmpty())
