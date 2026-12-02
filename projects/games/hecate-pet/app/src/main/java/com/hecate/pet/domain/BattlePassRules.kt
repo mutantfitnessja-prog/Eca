@@ -32,7 +32,7 @@ object BattlePassRules {
     fun requiredXpForTier(tier: Int): Int {
         val safeTier = tier.coerceIn(1, TIER_COUNT)
         val n = safeTier - 1
-        return (1_000L * n + 25L * n * (n + 1)).coerceAtMost(MAX_TRACK_XP.toLong()).toInt()
+        return (1_000L * safeTier + 25L * n * (n + 1)).coerceAtMost(MAX_TRACK_XP.toLong()).toInt()
     }
 
     fun tierForXp(totalXp: Int): Int {
