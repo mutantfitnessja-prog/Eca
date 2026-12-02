@@ -233,3 +233,13 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Añadido `TacticalCollectionCodec` para serializar y recuperar el guardado versionado sin depender de APIs Android; incluye recuperación segura ante datos corruptos o versiones futuras.
 - Añadidas pruebas JUnit de propiedad, desbloqueo, límites de mazo, migración, doble reclamación, historial, maestría y codec.
 - El modelo y codec están implementados, pero aún falta conectarlos al constructor visual y al guardado real de SharedPreferences. No se presenta como integración completa de interfaz.
+
+
+## Integración de colección y tienda táctica
+- La pantalla de Cartas muestra la propiedad real sobre el catálogo global, progreso de colección y botón de desbloqueo por monedas lunares.
+- Precios por rareza: común 20, rara 35, épica 60 y legendaria 100 monedas lunares.
+- Compra atómica en `TacticalCardShopRules`: valida carta, propiedad y saldo antes de modificar colección y economía; rechaza duplicados y saldo insuficiente.
+- La colección se carga y persiste en SharedPreferences mediante el codec versionado.
+- La Forja solo permite añadir cartas poseídas, filtra los mazos preparados y guarda el mazo activo tras validar sus 20 cartas.
+- La Arena sigue leyendo el mazo táctico persistido anterior, por lo que la Forja conserva la compatibilidad con el prototipo local.
+- Pruebas nuevas para precios, compras, saldos exactos, propiedad y rechazos.
