@@ -84,6 +84,6 @@ object AchievementRules {
 
     fun completionPercent(definitions: List<Definition>, state: State): Int {
         if (definitions.isEmpty() || validate(definitions).isNotEmpty()) return 0
-        return (unlockedCount(definitions, state) * 100 / definitions.size).coerceIn(0, 100)
+        return ((unlockedCount(definitions, state).toLong() * 100L) / definitions.size.toLong()).coerceIn(0L, 100L).toInt()
     }
 }
