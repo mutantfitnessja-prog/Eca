@@ -103,7 +103,7 @@ object GuildRules {
     }
 
     fun recordWarResult(guild: Guild, won: Boolean, now: Long, reward: Int = 0): Guild? {
-        if (validate(guild).isNotEmpty() || now <= 0 || now < guild.lastWarAt || reward < 0 ||
+        if (!canStartWar(guild, now) || now <= 0 || reward < 0 ||
             guild.treasury.toLong() + reward > MAX_TREASURY) return null
         return guild.copy(
             warWins = if (won && guild.warWins < Int.MAX_VALUE) guild.warWins + 1 else guild.warWins,
