@@ -14,7 +14,7 @@ object CreatureRecruitmentRules {
         ownedCreatureIds: Set<String>,
         creature: Creature,
         requiredLevel: Int,
-        fragmentCost: Int = fragmentCostFor(officialCreature)
+        fragmentCost: Int = fragmentCostFor(creature)
     ): RecruitmentResult? {
         val officialCreature = StarterCatalog.creatures.firstOrNull { it.id == creature.id } ?: return null
         if (creature != officialCreature) return null
@@ -22,7 +22,7 @@ object CreatureRecruitmentRules {
         if (requiredLevel !in 1..Progression.MAX_LEVEL) return null
         val effectiveRequiredLevel = maxOf(requiredLevel, requiredLevelFor(officialCreature))
         if (progress.level < effectiveRequiredLevel) return null
-        if (fragmentCost < fragmentCostFor(creature)) return null
+        if (fragmentCost < fragmentCostFor(officialCreature)) return null
 
         val fragmentKey = fragmentKey(officialCreature.id)
         val available = progress.inventory[fragmentKey] ?: 0
