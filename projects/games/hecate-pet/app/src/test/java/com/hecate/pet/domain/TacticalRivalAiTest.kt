@@ -15,7 +15,7 @@ class TacticalRivalAiTest {
         assertNotNull(decision)
         val card = TacticalCardCatalog.byId.getValue(decision!!.cardId)
         assertEquals(true, card.energyCost <= state.energy)
-        val targets = if (card.target == TacticalTarget.ALLY) state.enemies else state.allies
+        val targets = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
         assertEquals(false, targets[decision.targetIndex].isDefeated)
     }
 
