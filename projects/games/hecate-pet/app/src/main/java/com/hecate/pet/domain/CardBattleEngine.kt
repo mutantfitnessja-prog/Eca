@@ -158,6 +158,11 @@ object CardBattleEngine {
 
     fun endTurn(state: CardBattleState): CardBattleState {
         if (state.finished) return state
+        // No normalizar silenciosamente un turno corrupto: rechazarlo evita que
+        // clientes distintos resuelvan la misma partida con estados diferentes.
+        if (state.turn < 1 || state.maxEnergy !in 1..20 ||
+            state.energy !in 0..state.maxEnergy || state.handLimit !in 1..20 ||
+            state.hand.size > state.handLimit) return state
         val safe = CompetitiveSystems.safeBattleState(state)
         // No avanzar turnos ni aplicar efectos sobre equipos o estadísticas corruptas.
         if (CompetitiveSystems.validateBattleUnits(safe.allies, safe.enemies).isNotEmpty()) return state
