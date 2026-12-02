@@ -33,7 +33,7 @@ class EvolutionRulesTest {
         assertNull(EvolutionRules.evolve(noLevel, owned, source.id))
         assertNull(EvolutionRules.evolve(noPoints, owned, source.id))
         assertNull(EvolutionRules.evolve(noItem, owned, source.id))
-        assertEquals(2, ready().inventory[source.evolutionItem])
+        assertEquals(2, ready().inventory[source.evolutionItem!!])
     }
 
     @Test fun rejectsMalformedOwnedIdsAndNeverCreatesNegativeBalances() {
