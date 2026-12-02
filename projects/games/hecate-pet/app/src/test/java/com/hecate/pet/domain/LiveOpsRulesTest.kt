@@ -82,6 +82,14 @@ class LiveOpsRulesTest {
         assertTrue(PvpIntegrityRules.validate(base.copy(surrenderedBy = "p2")).isNotEmpty())
     }
 
+    @Test fun losingPlayerCannotClaimWinnerRewardsFromOpponentVictory() {
+        val opponentWon = PvpIntegrityRules.MatchReport("m-loss", "p1", "p2", "p2", 5, 12)
+        assertTrue(PvpIntegrityRules.validate(opponentWon).isEmpty())
+        assertFalse(PvpIntegrityRules.isRewardEligible(opponentWon))
+        val playerWon = opponentWon.copy(winnerId = "p1")
+        assertTrue(PvpIntegrityRules.isRewardEligible(playerWon))
+    }
+
     @Test fun pvpReportRejectsImpossibleWinnerAndSelfMatch() {
         val valid = PvpIntegrityRules.MatchReport("m1", "p1", "p2", "p2", 5, 12)
         assertTrue(PvpIntegrityRules.validate(valid).isEmpty())
