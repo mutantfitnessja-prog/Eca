@@ -116,6 +116,7 @@ fun HecatePetApp() {
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" }, { tab = "Cartas" },
+                    dailyTrainingClaimed, dailyMissionClaimed, { tab = "Refugio" },
                     { updated -> progress = updated })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
@@ -410,7 +411,8 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
 @Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                      openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit,
-                     onCrystalCollected: (PlayerProgress) -> Unit) {
+                     dailyTrainingClaimed: Boolean, dailyMissionClaimed: Boolean,
+                     openShelter: () -> Unit, onCrystalCollected: (PlayerProgress) -> Unit) {
     val xpRequired = Progression.experienceRequiredForNextLevel(progress.level)
     val xpFraction = if (xpRequired == null) 1f else
         (progress.experience.toFloat() / xpRequired.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -464,6 +466,29 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                 StatCard("NIVEL", progress.level.toString(), Modifier.weight(1f))
                 StatCard("PUNTOS PvP", progress.pvpPoints.toString(), Modifier.weight(1f))
                 StatCard("CRIATURAS", count.toString(), Modifier.weight(1f))
+            }
+        }
+        item {
+            PanelCard {
+                Text("RITUALES DIARIOS", color = Gold, fontSize = 10.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Entrenamiento de vínculo", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Recompensa · 50 XP", color = Muted, fontSize = 9.sp)
+                    }
+                    Text(if (dailyTrainingClaimed) "✓ COMPLETADO" else "PENDIENTE",
+                        color = if (dailyTrainingClaimed) Gold else Violet, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
+                Divider(color = Edge)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Rastros del Velo", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Recompensa · 35 XP + semilla", color = Muted, fontSize = 9.sp)
+                    }
+                    Text(if (dailyMissionClaimed) "✓ COMPLETADA" else "PENDIENTE",
+                        color = if (dailyMissionClaimed) Gold else Violet, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = openShelter) { Text("Abrir refugio y reclamar", color = Gold) }
             }
         }
         item { SectionLabel("TU MUNDO", "Explora y fortalece tu vínculo") }
