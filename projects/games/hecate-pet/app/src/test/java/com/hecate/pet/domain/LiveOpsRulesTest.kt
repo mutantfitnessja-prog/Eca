@@ -1,0 +1,92 @@
+package com.hecate.pet.domain
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class LiveOpsRulesTest {
+    @Test fun energyRegenerationHandlesOfflineTimeAndClockRollback() {
+        val state = EnergyRules.EnergyState(2, 1_000)
+        assertEquals(EnergyRules.EnergyState(5, 1_900), EnergyRules.regenerate(state, 2_000, 10, 300))
+        assertEquals(state, EnergyRules.regenerate(state, 900, 10, 300))
+    }
+
+    @Test fun energySpendingIsAtomicAndRejectsInvalidAmounts() {
+        val state = EnergyRules.EnergyState(5, 100)
+        assertEquals(2, EnergyRules.spend(state, 3)!!.value)
+        assertNull(EnergyRules.spend(state, 0))
+        assertNull(EnergyRules.spend(state, 6))
+    }
+
+    @Test fun questProgressCapsAtTargetAndCannotBeClaimedTwice() {
+        val quest = DailyQuestRules.Quest("wins", 3, 50, 20)
+        val initial = DailyQuestRules.Progress("wins", 0, false)
+        val complete = DailyQuestRules.advance(quest, initial, 99)!!
+        assertEquals(3, complete.count)
+        val claimed = DailyQuestRules.markClaimed(quest, complete)!!
+        assertNull(DailyQuestRules.markClaimed(quest, claimed))
+    }
+
+    @Test fun craftingConsumesInputsAndAddsOutputAtomically() {
+        val recipe = CraftingRules.Recipe("amulet", mapOf("shard" to 3, "herb" to 2), "amulet", 1)
+        assertNull(CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), recipe))
+        val valid = recipe.copy(outputId = "lunar-amulet")
+        val result = CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), valid)!!
+        assertEquals(mapOf("lunar-amulet" to 1), result)
+        assertNull(CraftingRules.craft(mapOf("shard" to 1), valid))
+    }
+
+    @Test fun evolutionRequiresLevelPvpAndMaterials() {
+        val player = EvolutionRules.Player(30, 100, mapOf("moonstone" to 2), setOf("wolf"))
+        val req = EvolutionRules.Requirement(25, 80, mapOf("moonstone" to 2))
+        val evolved = EvolutionRules.evolve(player, "wolf", "dire-wolf", req)!!
+        assertEquals(setOf("dire-wolf"), evolved.ownedIds)
+        assertEquals(20, evolved.pvpPoints)
+        assertTrue(evolved.inventory.isEmpty())
+        assertNull(EvolutionRules.evolve(player, "wolf", "dire-wolf", req.copy(level = 31)))
+    }
+
+    @Test fun lootPityGuaranteesAfterConfiguredMisses() {
+        val drops = listOf(LootRules.Drop("common", 1, 90), LootRules.Drop("legendary", 1, 10))
+        assertEquals("common", LootRules.draw(drops, 0, 0, 3)!!.itemId)
+        assertEquals("legendary", LootRules.draw(drops, 0, 2, 3)!!.itemId)
+        assertNull(LootRules.draw(drops, 100, 0))
+    }
+
+    @Test fun shopDiscountAndPurchaseAreBoundedAndAtomic() {
+        val offer = ShopRules.Offer("sale", "skin", 101, 20, 1)
+        assertEquals(80, ShopRules.finalPrice(offer))
+        assertEquals(mapOf("coins" to 20, "skin" to 1), ShopRules.purchase(mapOf("coins" to 100), offer))
+        assertNull(ShopRules.purchase(mapOf("coins" to 79), offer))
+    }
+
+    @Test fun pvpReportRejectsImpossibleWinnerAndSelfMatch() {
+        val valid = PvpIntegrityRules.MatchReport("m1", "p1", "p2", "p2", 5, 12)
+        assertTrue(PvpIntegrityRules.validate(valid).isEmpty())
+        assertTrue(PvpIntegrityRules.isRewardEligible(valid))
+        val invalid = valid.copy(winnerId = "intruder")
+        assertTrue(PvpIntegrityRules.validate(invalid).isNotEmpty())
+        assertFalse(PvpIntegrityRules.isRewardEligible(invalid))
+    }
+
+    @Test fun seasonUsesHalfOpenTimeWindow() {
+        val season = SeasonRules.Season("s1", 100, 200)
+        assertFalse(SeasonRules.isActive(season, 99))
+        assertTrue(SeasonRules.isActive(season, 100))
+        assertFalse(SeasonRules.isActive(season, 200))
+        assertEquals(1, SeasonRules.daysRemaining(season, 199))
+    }
+
+    @Test fun rewardLedgerPreventsDuplicateAndDailyOverflow() {
+        val first = RewardLedgerRules.claim(RewardLedgerRules.Ledger(emptySet(), 0), "daily-1")!!
+        assertNull(RewardLedgerRules.claim(first, "daily-1"))
+        assertNull(RewardLedgerRules.claim(first.copy(totalClaimed = 10), "daily-2"))
+    }
+
+    @Test fun trainingConsumesPointsAndClampsStats() {
+        val creature = CreatureTrainingRules.CreatureStats(10, 5, 4, 100, 10)
+        val trained = CreatureTrainingRules.train(creature, "health", 3)!!
+        assertEquals(115, trained.health)
+        assertEquals(7, trained.trainingPoints)
+        assertNull(CreatureTrainingRules.train(creature, "unknown", 1))
+    }
+}
