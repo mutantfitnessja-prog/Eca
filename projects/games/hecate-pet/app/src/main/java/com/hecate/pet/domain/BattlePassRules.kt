@@ -87,6 +87,12 @@ object BattlePassRules {
         if (seasonXp < 0 || claimedRewardIds.any { it.isBlank() }) return null
         if (tierForXp(seasonXp) < tier) return null
         if (reward.id in claimedRewardIds) return null
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        val nextCoins = (safeProgress.inventory["coins"] ?: 0).toLong() + reward.coins.toLong()
+        val nextPvp = safeProgress.pvpPoints.toLong() + reward.pvpPoints.toLong()
+        if (nextCoins > SaveRules.MAX_ITEM_STACK || nextPvp > Int.MAX_VALUE) return null
+        if (reward.itemId != null &&
+            (safeProgress.inventory[reward.itemId] ?: 0).toLong() + reward.itemQuantity > SaveRules.MAX_ITEM_STACK) return null
 
         var updated = CompetitiveSystems.applyMatchReward(
             progress,
