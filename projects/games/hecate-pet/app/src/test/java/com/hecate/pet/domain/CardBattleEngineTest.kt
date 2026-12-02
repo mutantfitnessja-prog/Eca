@@ -119,7 +119,8 @@ class CardBattleEngineTest {
     @Test
     fun discardPileRecyclesOneCardAtATimeWithoutLosingRemainingCards() {
         val cards = deck(damageCard())
-        val discard = cards.take(3)
+        // El estado conserva las 20 cartas: todas están en el descarte.
+        val discard = cards
         val state = CardBattleState(
             hand = emptyList(),
             drawPile = emptyList(),
@@ -129,7 +130,7 @@ class CardBattleEngineTest {
         )
         val next = CardBattleEngine.endTurn(state)
         assertEquals(1, next.hand.size)
-        assertEquals(2, next.discardPile.size)
+        assertEquals(CardBattleEngine.DECK_SIZE - 1, next.discardPile.size)
         assertEquals(discard.drop(1), next.discardPile)
     }
 
