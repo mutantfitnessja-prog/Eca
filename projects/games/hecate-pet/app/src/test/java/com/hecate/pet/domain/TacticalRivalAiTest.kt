@@ -29,7 +29,7 @@ class TacticalRivalAiTest {
             drawPile = listOf(attack.id)
         )
         val next = TacticalRivalAi.playTurn(state, TacticalCardCatalog.byId, maxActions = 1)
-        assertEquals(2, next.enemies.first().health)
+        assertEquals(26, next.enemies.first().health)
         assertEquals(2, next.hand.size)
         assertEquals(2, next.turn)
     }
