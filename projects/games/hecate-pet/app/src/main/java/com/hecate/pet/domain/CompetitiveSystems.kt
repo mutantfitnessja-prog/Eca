@@ -162,7 +162,10 @@ object CompetitiveSystems {
 
     /** Compra atómica: no descuenta monedas si el artículo o el saldo no son válidos. */
     fun purchase(progress: PlayerProgress, item: ShopItem): PlayerProgress? {
-        if (item.id.isBlank() || item.id == "coins" || item.price <= 0 || item.quantity !in 1..SaveRules.MAX_ITEM_STACK) return null
+        if (item.id.isBlank() || item.id == "coins" || item.price <= 0 || item.quantity !in 1..SaveRules.MAX_ITEM_STACK ||
+            progress.inventory.any { (id, quantity) ->
+                id.isBlank() || quantity !in 0..SaveRules.MAX_ITEM_STACK
+            }) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val coins = safe.inventory["coins"] ?: 0
         if (coins < item.price) return null
