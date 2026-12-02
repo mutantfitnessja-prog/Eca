@@ -1023,8 +1023,10 @@ private fun TacticalDuelPanel() {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("ENERGÍA ${state.energy}/${TacticalCardEngine.MAX_ENERGY}", color = Violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("TURNO ${state.turn}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("TURNO ${state.turn}/${TacticalBattleOutcome.MAX_TURNS}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
+        Text("MANO ${state.hand.size}/${TacticalCardEngine.MAX_HAND} · MAZO ${state.drawPile.size} · DESCARTE ${state.discardPile.size}", color = Muted, fontSize = 9.sp)
+        Text("RIVAL · energía ${rivalState.energy}/${TacticalCardEngine.MAX_ENERGY} · mano ${rivalState.hand.size}", color = Muted, fontSize = 9.sp)
         Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
         state.allies.forEachIndexed { index, fighter ->
             Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
@@ -1079,7 +1081,7 @@ private fun TacticalDuelPanel() {
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP", fontSize = 10.sp) }
+                ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", fontSize = 10.sp) }
             }
         }
         Text(message, color = Gold, fontSize = 10.sp)
@@ -1114,7 +1116,7 @@ private fun TacticalDuelPanel() {
                 },
                 enabled = outcome == TacticalWinner.NONE,
                 modifier = Modifier.weight(1f)
-            ) { Text("Turno rival", fontSize = 10.sp) }
+            ) { Text("Finalizar turno", fontSize = 10.sp) }
             Button(
                 onClick = {
                     state = initial
