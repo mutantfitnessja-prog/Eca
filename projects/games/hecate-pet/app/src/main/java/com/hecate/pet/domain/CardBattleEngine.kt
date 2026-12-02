@@ -56,6 +56,23 @@ object CardBattleEngine {
         return errors
     }
 
+    /**
+     * Validador estricto para mazos competitivos: además de la estructura,
+     * exige que cada carta coincida exactamente con la definición oficial.
+     * El motor puro conserva validateDeck para fixtures y modos de prueba.
+     */
+    fun validateCompetitiveDeck(deck: List<TacticalCard>): List<String> {
+        val errors = validateDeck(deck).toMutableList()
+        val officialCards = CardCatalog.all.associateBy { it.id }
+        deck.forEach { card ->
+            val official = officialCards[card.id]
+            if (official == null || official != card) {
+                errors += "La carta ${card.id} no coincide con el catálogo oficial."
+            }
+        }
+        return errors.distinct()
+    }
+
     fun startBattle(deck: List<TacticalCard>, allies: List<CardUnit>, enemies: List<CardUnit>): CardBattleState? {
         if (validateDeck(deck).isNotEmpty() || CompetitiveSystems.validateBattleUnits(allies, enemies).isNotEmpty()) return null
         return CardBattleState(hand = deck.take(STARTING_HAND), drawPile = deck.drop(STARTING_HAND), allies = allies, enemies = enemies)
