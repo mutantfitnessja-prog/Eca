@@ -35,7 +35,11 @@ object TacticalRivalAi {
             if (card.power >= target.health + target.shield) 40 else 0
         TacticalEffect.PIERCING_DAMAGE -> minOf(card.power, target.health) * 3 +
             if (card.power >= target.health) 40 else 0
-        TacticalEffect.SHIELD -> minOf(card.power, (target.maxHealth - target.health) / 2 + 5)
+        TacticalEffect.SHIELD -> minOf(
+            card.power,
+            TacticalCardEngine.MAX_SHIELD - target.shield,
+            (target.maxHealth - target.health) / 2 + 5
+        )
         TacticalEffect.HEAL -> minOf(card.power, target.maxHealth - target.health) * 3
     }
 }
