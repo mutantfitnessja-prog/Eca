@@ -1007,6 +1007,13 @@ private fun TacticalDuelPanel() {
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
     val selectedCard = selectedCardId?.let { catalog[it] }
+    val selectionPulse = rememberInfiniteTransition(label = "selected-card-pulse")
+    val selectionScale by selectionPulse.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.025f,
+        animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "selected-card-scale"
+    )
 
     PanelCard {
         val outcome = TacticalBattleOutcome.winner(state)
@@ -1056,18 +1063,39 @@ private fun TacticalDuelPanel() {
                 Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
             }
         }
-        Text("TU MANO", color = Gold, fontSize = 9.sp)
+        Text("TU MANO · TOCA UNA CARTA PARA PREPARARLA", color = Gold, fontSize = 9.sp)
         state.hand.forEach { id ->
             val card = catalog[id] ?: return@forEach
             OutlinedButton(
                 onClick = { selectedCardId = if (selectedCardId == id) null else id },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().graphicsLayer {
+                    val scale = if (selectedCardId == id) selectionScale else 1f
+                    scaleX = scale
+                    scaleY = scale
+                },
                 enabled = outcome == TacticalWinner.NONE &&
                     card.energyCost <= state.energy &&
                     (0..2).any { TacticalCardEngine.canTarget(state, card, it) },
-                border = BorderStroke(1.dp, if (selectedCardId == id) Gold else Edge)
+                border = BorderStroke(1.dp, if (selectedCardId == id) Gold else rarityColor(card.rarity.displayName()).copy(alpha = .65f))
             ) {
-                Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía · ${card.effect.displayName()} ${card.power}", color = if (selectedCardId == id) Gold else Ink, fontSize = 9.sp)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía", color = if (selectedCardId == id) Gold else Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${card.family.displayName()} · ${card.rarity.displayName()} · ${card.affinity.uppercase()} · ${card.effect.displayName()} ${card.power}", color = Muted, fontSize = 8.sp)
+                }
+            }
+        }
+        selectedCard?.let { card ->
+            PanelCard {
+                Text("CARTA PREPARADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("${card.rarity.displayName()} · ${card.family.displayName()} · Afinidad ${card.affinity}", color = Muted, fontSize = 9.sp)
+                Text("Coste ${card.energyCost} energía · ${card.effect.displayName()} ${card.power} · " + (if (card.target == TacticalTarget.ALLY) "objetivo aliado" else "objetivo rival"), color = Violet, fontSize = 10.sp)
+                Text(
+                    if (card.energyCost > state.energy) "Energía insuficiente: necesitas ${card.energyCost - state.energy} más."
+                    else if ((0..2).none { TacticalCardEngine.canTarget(state, card, it) }) "No hay objetivos válidos para esta carta."
+                    else "Elige un objetivo válido para resolver el efecto.",
+                    color = Muted, fontSize = 9.sp
+                )
             }
         }
         if (selectedCard?.target == TacticalTarget.ALLY) {
