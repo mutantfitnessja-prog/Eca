@@ -338,7 +338,7 @@ class CardBattleEngineTest {
         assertEquals(falseFinished, CardBattleEngine.endTurn(falseFinished))
 
         val hiddenKnockout = state.copy(
-            enemies = state.enemies.mapIndexed { index, unit -> if (index == 0) unit.copy(health = 0) else unit },
+            enemies = state.enemies.map { unit -> unit.copy(health = 0) },
             finished = false
         )
         assertTrue(CompetitiveSystems.validateBattleState(hiddenKnockout, competitive = true).isNotEmpty())
