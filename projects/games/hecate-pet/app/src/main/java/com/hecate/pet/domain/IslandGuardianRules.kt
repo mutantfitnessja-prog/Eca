@@ -39,6 +39,7 @@ object IslandGuardianRules {
         if (playerLevel !in 1..100 ||
             defeatedGuardianIds.any { it.isBlank() } || guardianId in defeatedGuardianIds) return null
         val safeProgress = SaveRules.sanitizeProgress(progress)
+        if (playerLevel != safeProgress.level) return null
         val knownGuardianIds = guardians.map { it.id }.toSet()
         if (defeatedGuardianIds.any { it !in knownGuardianIds }) return null
         if (!victory || playerLevel < guardian.requiredLevel || safeProgress.level < guardian.requiredLevel) return null
@@ -49,7 +50,7 @@ object IslandGuardianRules {
         inventory[guardian.rewardItem] = current + guardian.rewardQuantity
 
         return VictoryReward(
-            progress = Progression.addExperience(progress.copy(inventory = inventory), guardian.rewardExperience),
+            progress = Progression.addExperience(safeProgress.copy(inventory = inventory), guardian.rewardExperience),
             guardianId = guardian.id,
             defeatedGuardianIds = defeatedGuardianIds + guardian.id
         )
