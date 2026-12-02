@@ -156,7 +156,8 @@ class CompetitiveSystemsTest {
         val selected = CompetitiveSystems.findOpponent(me, candidates, 0)
 
         assertEquals("rival", selected?.profile?.playerId)
-        assertEquals(50, selected?.ratingGap)
+        assertEquals(1, selected?.ratingGap)
+        assertEquals(selected, CompetitiveSystems.findOpponent(me, candidates.reversed(), 0))
         assertNull(CompetitiveSystems.findOpponent(
             CompetitiveSystems.MatchProfile("me", 1000, 0, "es"), candidates, 30
         ))
