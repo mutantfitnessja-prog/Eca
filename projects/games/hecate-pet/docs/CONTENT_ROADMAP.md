@@ -224,3 +224,12 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 ### Corrección de integración de Arena
 - Detectada y corregida la ubicación incorrecta del panel de cartas: ahora aparece dentro de la Arena principal 3v3 y ya no se muestra dentro del combate de guardianes de isla.
 - Se mantiene el combate de guardianes separado del entrenamiento táctico, evitando mezclar sus estados, recompensas y reinicios.
+
+
+## Nueva tanda 51–54 — colección, recibos y guardado
+- Añadido `TacticalCollectionRules`: propiedad de cartas separada del catálogo global, desbloqueo idempotente, validación del mazo activo contra cartas poseídas y saneamiento de datos antiguos.
+- Añadido guardado táctico versionado con historial local acotado, recibos por ID de batalla y progreso de maestría por criatura.
+- Las recompensas de entrenamiento se pueden reclamar mediante recibo único; el mismo ID de partida no puede abonar XP/monedas dos veces. Se mantienen los puntos PvP en cero.
+- Añadido `TacticalCollectionCodec` para serializar y recuperar el guardado versionado sin depender de APIs Android; incluye recuperación segura ante datos corruptos o versiones futuras.
+- Añadidas pruebas JUnit de propiedad, desbloqueo, límites de mazo, migración, doble reclamación, historial, maestría y codec.
+- El modelo y codec están implementados, pero aún falta conectarlos al constructor visual y al guardado real de SharedPreferences. No se presenta como integración completa de interfaz.
