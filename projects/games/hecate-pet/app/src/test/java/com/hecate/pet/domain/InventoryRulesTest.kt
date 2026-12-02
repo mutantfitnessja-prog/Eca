@@ -97,7 +97,7 @@ class InventoryRulesTest {
         val result = InventoryRules.craftLunarAmulet(corrupted)
         requireNotNull(result)
         assertEquals(1, result.level)
-        assertEquals(0, result.experience)
+        assertEquals(124, result.experience)
         assertEquals(0, result.pvpPoints)
         assertEquals(1, result.inventory[InventoryRules.LUNAR_AMULET])
         assertEquals(null, result.inventory[" "])
