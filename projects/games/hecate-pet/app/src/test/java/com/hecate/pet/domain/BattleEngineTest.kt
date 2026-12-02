@@ -160,6 +160,53 @@ class BattleEngineTest {
     }
 
     @Test
+    fun combatRejectsForgedHealthPowerAndDuplicateCreatureIdsBeforeAction() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val forgedHp = match.copy(challenger = match.challenger.copy(
+            fighters = match.challenger.fighters.mapIndexed { index, fighter ->
+                if (index == 0) fighter.copy(hp = fighter.maxHp + 1) else fighter
+            }
+        ))
+        val forgedPower = match.copy(rival = match.rival.copy(
+            fighters = match.rival.fighters.mapIndexed { index, fighter ->
+                if (index == 0) fighter.copy(power = fighter.power + 1) else fighter
+            }
+        ))
+        val duplicateIds = match.copy(rival = match.rival.copy(
+            fighters = match.rival.fighters.mapIndexed { index, fighter ->
+                if (index == 0) fighter.copy(creatureId = match.challenger.fighters[0].creatureId) else fighter
+            }
+        ))
+
+        listOf(forgedHp, forgedPower, duplicateIds).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) {
+                BattleEngine.act(invalid, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+            }
+        }
+    }
+
+    @Test
+    fun combatRejectsInvalidActiveIndexRoundAndForgedGuardian() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val invalidIndex = match.copy(challenger = match.challenger.copy(activeIndex = 3))
+        val invalidRound = match.copy(round = 0)
+        val guardian = IslandGuardianRules.guardians.first()
+        val bossMatch = BattleEngine.createGuardianMatch(roster.take(3), guardian)
+        val forgedBoss = bossMatch.copy(rival = bossMatch.rival.copy(
+            fighters = listOf(bossMatch.rival.active.copy(power = bossMatch.rival.active.power + 1))
+        ))
+
+        listOf(invalidIndex, invalidRound, forgedBoss).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) {
+                BattleEngine.act(invalid, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.createGuardianMatch(roster.take(3), guardian.copy(name = "Jefe falso"))
+        }
+    }
+
+    @Test
     fun teamsRejectForgedCreatureStatsAndUnknownCreatureIds() {
         val forged = roster.take(3).toMutableList().also { list ->
             list[0] = list[0].copy(basePower = 9999)

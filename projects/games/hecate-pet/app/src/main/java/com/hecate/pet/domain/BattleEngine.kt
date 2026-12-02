@@ -76,6 +76,9 @@ object BattleEngine {
 
     /** Encuentro de jefe: equipo del jugador 3v1 contra el guardián de la isla. */
     fun createGuardianMatch(challenger: List<Creature>, guardian: IslandGuardianRules.Guardian): BattleState {
+        require(IslandGuardianRules.guardians.any { it == guardian }) {
+            "El guardián no pertenece al catálogo oficial."
+        }
         val player = createTeam("Tu equipo", challenger)
         val bossHp = 420 + guardian.requiredLevel * 18
         val bossPower = 42 + guardian.requiredLevel * 2
@@ -94,6 +97,7 @@ object BattleEngine {
     }
 
     fun act(state: BattleState, side: BattleSide, action: BattleAction, switchTo: Int? = null): BattleState {
+        require(isValidState(state)) { "El estado del combate no es válido." }
         require(state.winner == null) { "El combate ya ha terminado." }
         require(state.turn == side) { "No es el turno de este equipo." }
         val team = state.team(side)
@@ -146,6 +150,54 @@ object BattleEngine {
         val nextSide = if (side == BattleSide.CHALLENGER) BattleSide.RIVAL else BattleSide.CHALLENGER
         val log = (state.log + message + if (defeated != null) "¡${if (defeated == BattleSide.CHALLENGER) "Tu equipo" else "El rival"} ha sido derrotado!" else "") .takeLast(8)
         return BattleState(newChallenger, newRival, nextSide, state.round + if (side == BattleSide.RIVAL) 1 else 0, log, defeated)
+    }
+
+    /** Rechaza equipos o estadísticas alterados antes de procesar cualquier acción. */
+    private fun isValidState(state: BattleState): Boolean {
+        if (state.round < 1) return false
+        if (!isValidTeam(state.challenger, allowGuardian = false)) return false
+        if (!isValidTeam(state.rival, allowGuardian = true)) return false
+        val ids = state.challenger.fighters.map { it.creatureId } +
+            state.rival.fighters.map { it.creatureId }
+        if (ids.any { it.isBlank() } || ids.distinct().size != ids.size) return false
+
+        val challengerDefeated = state.challenger.isDefeated
+        val rivalDefeated = state.rival.isDefeated
+        if (challengerDefeated && rivalDefeated) return false
+        val expectedWinner = when {
+            challengerDefeated -> BattleSide.RIVAL
+            rivalDefeated -> BattleSide.CHALLENGER
+            else -> null
+        }
+        return state.winner == expectedWinner
+    }
+
+    private fun isValidTeam(team: BattleTeam, allowGuardian: Boolean): Boolean {
+        if (team.name.isBlank() || team.activeIndex !in team.fighters.indices) return false
+        val isGuardianTeam = allowGuardian && team.fighters.size == 1
+        if (!isGuardianTeam && team.fighters.size != 3) return false
+        return team.fighters.all { fighter ->
+            if (fighter.creatureId.isBlank() || fighter.name.isBlank() ||
+                fighter.power <= 0 || fighter.maxHp <= 0 ||
+                fighter.hp !in 0..fighter.maxHp || fighter.guard !in 0..100) return@all false
+
+            val creature = StarterCatalog.creatures.firstOrNull { it.id == fighter.creatureId }
+            if (creature != null) {
+                fighter.name == creature.name &&
+                    fighter.element == creature.element &&
+                    fighter.power == creature.basePower &&
+                    fighter.maxHp == 90 + creature.basePower / 2
+            } else if (isGuardianTeam) {
+                val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == fighter.creatureId }
+                    ?: return@all false
+                fighter.name == guardian.name &&
+                    fighter.element == guardian.element &&
+                    fighter.power == 42 + guardian.requiredLevel * 2 &&
+                    fighter.maxHp == 420 + guardian.requiredLevel * 18
+            } else {
+                false
+            }
+        }
     }
 
     private fun BattleTeam.withNextLivingActive(): BattleTeam {
