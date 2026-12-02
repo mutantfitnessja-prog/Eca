@@ -138,6 +138,9 @@ class LiveOpsRulesTest {
         assertNull(RewardLedgerRules.claim(first.copy(totalClaimed = 10), "daily-2"))
         assertNull(RewardLedgerRules.claim(first.copy(claimedIds = first.claimedIds + ""), "daily-2"))
         assertNull(RewardLedgerRules.claim(first, "daily-2", dailyLimit = Int.MAX_VALUE))
+        assertNull(RewardLedgerRules.claim(first.copy(totalClaimed = 0), "daily-2"))
+        assertNull(RewardLedgerRules.claim(first.copy(totalClaimed = 2), "daily-2"))
+        assertNull(RewardLedgerRules.claim(first.copy(claimedIds = first.claimedIds + "forged-a" + "forged-b"), "daily-2"))
     }
 
     @Test fun trainingRejectsCorruptStatsAndLevelCapsAboveGameMaximum() {
