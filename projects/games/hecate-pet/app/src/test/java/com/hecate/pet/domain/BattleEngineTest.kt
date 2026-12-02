@@ -207,6 +207,66 @@ class BattleEngineTest {
     }
 
     @Test
+    fun elementalSkillCannotBeReusedAfterSwitchingAwayAndBack() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val used = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
+        val rivalTurn = BattleEngine.act(used, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val switched = BattleEngine.act(rivalTurn, BattleSide.CHALLENGER, BattleAction.SWITCH, 1)
+        val rivalReply = BattleEngine.act(switched, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val returned = BattleEngine.act(rivalReply, BattleSide.CHALLENGER, BattleAction.SWITCH, 0)
+        val finalRivalReply = BattleEngine.act(returned, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+
+        assertTrue(finalRivalReply.challenger.fighters[0].skillUsed)
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(finalRivalReply, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
+        }
+    }
+
+    @Test
+    fun guardIsConsumedByExactlyOneIncomingAttack() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val guarded = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.GUARD)
+        assertEquals(30, guarded.challenger.active.guard)
+
+        val firstHit = BattleEngine.act(guarded, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        assertEquals(0, firstHit.challenger.active.guard)
+
+        val secondGuard = BattleEngine.act(firstHit, BattleSide.CHALLENGER, BattleAction.GUARD)
+        val secondHit = BattleEngine.act(secondGuard, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        assertEquals(0, secondHit.challenger.active.guard)
+    }
+
+    @Test
+    fun roundCounterAdvancesOnlyAfterRivalTurnAndRejectsOverflow() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val afterChallenger = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+        assertEquals(1, afterChallenger.round)
+        val afterRival = BattleEngine.act(afterChallenger, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        assertEquals(2, afterRival.round)
+
+        val overflow = afterChallenger.copy(round = Int.MAX_VALUE)
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(overflow, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        }
+    }
+
+    @Test
+    fun combatRejectsWinnerFlagsThatDoNotMatchKnockoutState() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val falseWinner = match.copy(winner = BattleSide.CHALLENGER)
+        val bothDefeated = match.copy(
+            challenger = match.challenger.copy(fighters = match.challenger.fighters.map { it.copy(hp = 0) }),
+            rival = match.rival.copy(fighters = match.rival.fighters.map { it.copy(hp = 0) })
+        )
+
+        listOf(falseWinner, bothDefeated).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) {
+                BattleEngine.act(invalid, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK)
+            }
+        }
+    }
+
+    @Test
     fun teamsRejectForgedCreatureStatsAndUnknownCreatureIds() {
         val forged = roster.take(3).toMutableList().also { list ->
             list[0] = list[0].copy(basePower = 9999)

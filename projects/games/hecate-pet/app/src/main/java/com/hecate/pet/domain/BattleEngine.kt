@@ -100,6 +100,9 @@ object BattleEngine {
         require(isValidState(state)) { "El estado del combate no es válido." }
         require(state.winner == null) { "El combate ya ha terminado." }
         require(state.turn == side) { "No es el turno de este equipo." }
+        require(state.turn != BattleSide.RIVAL || state.round < Int.MAX_VALUE) {
+            "El contador de rondas ha alcanzado su límite."
+        }
         val team = state.team(side)
         val enemySide = if (side == BattleSide.CHALLENGER) BattleSide.RIVAL else BattleSide.CHALLENGER
         val enemy = state.team(enemySide)
