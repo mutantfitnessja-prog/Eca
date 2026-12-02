@@ -21,4 +21,12 @@ class TacticalBattleOutcomeTest {
     @Test fun matchContinuesWhileBothTeamsHaveSurvivors() {
         assertEquals(TacticalWinner.NONE, TacticalBattleOutcome.winner(state(10, 12)))
     }
+
+    @Test fun turnLimitAwardsWinToTeamWithMoreRemainingHealth() {
+        assertEquals(TacticalWinner.PLAYER, TacticalBattleOutcome.winner(state(20, 10).copy(turn = TacticalBattleOutcome.MAX_TURNS + 1)))
+    }
+
+    @Test fun turnLimitCanEndInDraw() {
+        assertEquals(TacticalWinner.DRAW, TacticalBattleOutcome.winner(state(15, 15).copy(turn = TacticalBattleOutcome.MAX_TURNS + 1)))
+    }
 }
