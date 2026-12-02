@@ -65,6 +65,21 @@ class TacticalCardEngineTest {
         assertFalse(result.defeatedTarget)
     }
 
+    @Test fun healingCannotTargetFullHealthCreature() {
+        val heal = TacticalCard(
+            id = "test_heal", name = "Luz sanadora",
+            family = TacticalCardFamily.BOND, rarity = TacticalRarity.COMMON,
+            affinity = "luna", energyCost = 1, target = TacticalTarget.ALLY,
+            effect = TacticalEffect.HEAL, power = 5
+        )
+        val state = TacticalCardEngine.createBattle(
+            allies = fighters(), enemies = fighters(),
+            orderedDeck = listOf(heal.id, strike.id, strike.id, strike.id, strike.id)
+        )
+        assertFalse(TacticalCardEngine.canTarget(state, heal, 0))
+        assertTrue(TacticalCardEngine.canTarget(state.copy(allies = listOf(TacticalFighter(30, 20), fighters()[1], fighters()[2])), heal, 0))
+    }
+
     @Test fun legendaryCardsAllowOnlyOneCopy() {
         val legendary = strike.copy(id = "eclipse", rarity = TacticalRarity.LEGENDARY)
         val fillers = (0 until 18).map { strike.copy(id = "filler_$it") }
