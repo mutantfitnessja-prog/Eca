@@ -91,4 +91,42 @@ class CompetitiveSystemsTest {
         assertEquals(4, safe.energy)
         assertEquals(2, safe.handLimit)
     }
+
+    @Test fun rankTiersHaveClearBoundariesAndClampExtremeRatings() {
+        assertEquals(CompetitiveSystems.RankTier.BRONZE, CompetitiveSystems.rankTier(1199))
+        assertEquals(CompetitiveSystems.RankTier.SILVER, CompetitiveSystems.rankTier(1200))
+        assertEquals(CompetitiveSystems.RankTier.GOLD, CompetitiveSystems.rankTier(1500))
+        assertEquals(CompetitiveSystems.RankTier.PLATINUM, CompetitiveSystems.rankTier(1800))
+        assertEquals(CompetitiveSystems.RankTier.DIAMOND, CompetitiveSystems.rankTier(2100))
+        assertEquals(CompetitiveSystems.RankTier.MYTHIC, CompetitiveSystems.rankTier(2400))
+        assertEquals(CompetitiveSystems.RankTier.BRONZE, CompetitiveSystems.rankTier(-100))
+    }
+
+    @Test fun seasonResetPreservesProgressButCompressesExtremeRatings() {
+        assertEquals(1000, CompetitiveSystems.seasonResetRating(1000))
+        assertEquals(1500, CompetitiveSystems.seasonResetRating(2000))
+        assertEquals(500, CompetitiveSystems.seasonResetRating(0))
+        assertEquals(3250, CompetitiveSystems.seasonResetRating(5500))
+    }
+
+    @Test fun leaderboardIsDeterministicAndRemovesInvalidOrDuplicatePlayers() {
+        val entries = listOf(
+            CompetitiveSystems.LeaderboardEntry("b", "Beta", 1500, 10, 3),
+            CompetitiveSystems.LeaderboardEntry("a", "Alpha", 1500, 12, 4),
+            CompetitiveSystems.LeaderboardEntry("b", "Beta duplicate", 1900, 99, 0),
+            CompetitiveSystems.LeaderboardEntry("", "Invalid", 3000, 1, 0),
+            CompetitiveSystems.LeaderboardEntry("c", "Gamma", -50, 0, 2)
+        )
+        val ranked = CompetitiveSystems.leaderboard(entries)
+        assertEquals(listOf("a", "b", "c"), ranked.map { it.playerId })
+        assertEquals(3, ranked.size)
+        assertEquals("a", CompetitiveSystems.leaderboard(entries, 1).single().playerId)
+        assertTrue(CompetitiveSystems.leaderboard(entries, 0).isEmpty())
+    }
+
+    @Test fun winStreakRewardsAreCappedAndNeverNegative() {
+        assertEquals(0, CompetitiveSystems.winStreakReward(-3).coins)
+        assertEquals(25, CompetitiveSystems.winStreakReward(5).coins)
+        assertEquals(25, CompetitiveSystems.winStreakReward(99).coins)
+    }
 }
