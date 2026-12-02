@@ -29,6 +29,30 @@ class IslandExpeditionRulesTest {
     }
 
     @Test
+    fun expeditionRejectsForgedIslandAndInvalidPlayerLevel() {
+        val island = StarterCatalog.islands.first { it.id == "ashes" }
+        val forged = island.copy(unlockLevel = 1)
+        assertNull(IslandExpeditionRules.explore(forged, 1, PlayerProgress(level = 100), emptySet(),
+            rarityRoll = 0, creatureRoll = 0))
+        assertNull(IslandExpeditionRules.explore(island, 101, PlayerProgress(level = 100), emptySet(),
+            rarityRoll = 0, creatureRoll = 0))
+    }
+
+    @Test
+    fun expeditionSanitizesInventoryBeforeGrantingFragments() {
+        val island = StarterCatalog.islands.first { it.id == "veil" }
+        val target = StarterCatalog.creatures.filter { it.element == Element.SHADOW && it.rarity == "Común" }
+            .sortedBy { it.id }.first()
+        val key = CreatureRecruitmentRules.fragmentKey(target.id)
+        val owned = StarterCatalog.creatures.filter { it.element == Element.SHADOW && it.id != target.id }
+            .map { it.id }.toSet()
+        val result = IslandExpeditionRules.explore(island, 1,
+            PlayerProgress(inventory = mapOf(key to -50)), owned, rarityRoll = 0, creatureRoll = 0)
+        requireNotNull(result)
+        assertEquals(1, result.progress.inventory[key])
+    }
+
+    @Test
     fun expeditionDoesNotAwardFragmentsForAlreadyOwnedCreatures() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
         val allShadow = StarterCatalog.creatures.filter { it.element == Element.SHADOW }.map { it.id }.toSet()
