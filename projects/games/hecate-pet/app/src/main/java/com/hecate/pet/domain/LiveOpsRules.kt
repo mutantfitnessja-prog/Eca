@@ -186,7 +186,8 @@ object RewardLedgerRules {
 
     fun claim(ledger: Ledger, rewardId: String, dailyLimit: Int = 10): Ledger? {
         if (rewardId.isBlank() || dailyLimit !in 1..100 || ledger.totalClaimed !in 0 until dailyLimit ||
-            ledger.claimedIds.any { it.isBlank() } || rewardId in ledger.claimedIds) return null
+            ledger.claimedIds.any { it.isBlank() } || ledger.totalClaimed != ledger.claimedIds.size ||
+            ledger.claimedIds.size >= dailyLimit || rewardId in ledger.claimedIds) return null
         return Ledger(ledger.claimedIds + rewardId, ledger.totalClaimed + 1)
     }
 }
