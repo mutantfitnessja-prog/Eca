@@ -75,3 +75,12 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Las jugadas consumen energía solo después de validar carta, coste y objetivo; las cartas usadas pasan al descarte.
 - Añadidas pruebas JUnit para inicio, robo, límite de energía, absorción de escudo, límite legendario y descarte.
 - **Pendiente:** ejecutar Gradle/ pruebas en Android, conectar el motor a la interfaz Compose, añadir catálogo de cartas y sincronización PvP autoritativa. Esta rama no acredita todavía PvP online ni una build instalable.
+
+
+## Segundo bloque implementado — catálogo táctico v0.1
+- Añadido `TacticalCardCatalog.kt` con 40 cartas originales: 10 Asalto, 10 Guardia, 8 Vínculo, 8 Ritual y 4 Reliquias.
+- Las cartas están distribuidas entre las seis afinidades: sombra, luna, fuego, hielo, naturaleza y tormenta.
+- Cada carta tiene ID estable, nombre, familia, rareza, afinidad, coste, objetivo, efecto y potencia.
+- El catálogo comprueba al inicializarse el total de 40 entradas, la unicidad de IDs y la distribución por familia.
+- Añadidas pruebas JUnit para integridad del catálogo, afinidades y registro por ID.
+- El set utiliza los cuatro efectos disponibles en el motor actual; estados alterados, robo extra, contraataques y efectos persistentes quedan para una siguiente versión del motor, no se simulan como si ya existieran.
