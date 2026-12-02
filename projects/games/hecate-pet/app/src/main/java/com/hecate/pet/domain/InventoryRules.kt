@@ -7,7 +7,8 @@ object InventoryRules {
 
     /** Fabrica un amuleto consumiendo tres cristales lunares; no permite saldo negativo. */
     fun craftLunarAmulet(progress: PlayerProgress): PlayerProgress? {
-        val safeInventory = SaveRules.sanitizeInventory(progress.inventory)
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        val safeInventory = safeProgress.inventory
         val crystals = safeInventory[LUNAR_CRYSTAL] ?: 0
         val amulets = safeInventory[LUNAR_AMULET] ?: 0
         if (crystals < LUNAR_AMULET_COST || amulets >= SaveRules.MAX_ITEM_STACK) return null
@@ -16,7 +17,7 @@ object InventoryRules {
         val remaining = crystals - LUNAR_AMULET_COST
         if (remaining == 0) inventory.remove(LUNAR_CRYSTAL) else inventory[LUNAR_CRYSTAL] = remaining
         inventory[LUNAR_AMULET] = amulets + 1
-        return progress.copy(inventory = inventory)
+        return safeProgress.copy(inventory = inventory)
     }
 
     fun grantTestBundle(progress: PlayerProgress): PlayerProgress {
@@ -46,6 +47,8 @@ object InventoryRules {
         creature: Creature,
         target: Creature
     ): EvolutionResult? {
+        val knownIds = StarterCatalog.creatures.map { it.id }.toSet()
+        if (ownedCreatureIds.any { it.isBlank() || it !in knownIds }) return null
         if (creature.id !in ownedCreatureIds) return null
         if (target.id in ownedCreatureIds) return null
         val updatedProgress = evolve(progress, creature, target) ?: return null
