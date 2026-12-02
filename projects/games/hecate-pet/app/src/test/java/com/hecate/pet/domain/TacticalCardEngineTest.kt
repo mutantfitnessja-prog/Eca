@@ -211,6 +211,91 @@ class TacticalCardEngineTest {
         assertTrue(rejected)
     }
 
+    @Test fun piercingDamageBypassesShield() {
+        val piercing = strike.copy(id = "pierce", effect = TacticalEffect.PIERCING_DAMAGE, power = 5)
+        val state = TacticalBattleState(
+            allies = fighters(),
+            enemies = listOf(TacticalFighter(30, shield = 4), fighters()[1], fighters()[2]),
+            energy = 3,
+            hand = listOf(piercing.id)
+        )
+        val result = TacticalCardEngine.play(state, piercing.id, 0, mapOf(piercing.id to piercing))
+        assertEquals(25, result.state.enemies[0].health)
+        assertEquals(4, result.state.enemies[0].shield)
+        assertEquals(5, result.appliedPower)
+    }
+
+    @Test fun healingIsCappedAndReportsActualAmount() {
+        val heal = TacticalDeckCard(
+            id = "test_heal_cap", name = "Luz sanadora",
+            family = TacticalCardFamily.BOND, rarity = TacticalRarity.COMMON,
+            affinity = "luna", energyCost = 1, target = TacticalTarget.ALLY,
+            effect = TacticalEffect.HEAL, power = 5
+        )
+        val state = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, 29), fighters()[1], fighters()[2]),
+            enemies = fighters(), energy = 3, hand = listOf(heal.id)
+        )
+        val result = TacticalCardEngine.play(state, heal.id, 0, mapOf(heal.id to heal))
+        assertEquals(30, result.state.allies[0].health)
+        assertEquals(1, result.appliedPower)
+    }
+
+    @Test fun lethalDamageReportsDefeatedTargetAndActualHealthLoss() {
+        val state = TacticalBattleState(
+            allies = fighters(),
+            enemies = listOf(TacticalFighter(30, 5), fighters()[1], fighters()[2]),
+            energy = 3, hand = listOf(strike.id)
+        )
+        val result = TacticalCardEngine.play(state, strike.id, 0, cards)
+        assertEquals(0, result.state.enemies[0].health)
+        assertEquals(5, result.appliedPower)
+        assertTrue(result.defeatedTarget)
+    }
+
+    @Test fun insufficientEnergyDoesNotChangeBattleState() {
+        val state = TacticalBattleState(
+            allies = fighters(), enemies = fighters(),
+            energy = 1, hand = listOf(strike.id)
+        )
+        var rejected = false
+        try {
+            TacticalCardEngine.play(state, strike.id, 0, cards)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+        assertEquals(1, state.energy)
+        assertEquals(listOf(strike.id), state.hand)
+    }
+
+    @Test fun fullHandDoesNotDrawButTurnAndEnergyStillAdvance() {
+        val hand = List(TacticalCardEngine.MAX_HAND) { strike.id }
+        val state = TacticalBattleState(
+            allies = fighters(), enemies = fighters(),
+            energy = 2, hand = hand, drawPile = listOf(ward.id)
+        )
+        val next = TacticalCardEngine.beginTurn(state)
+        assertEquals(hand, next.hand)
+        assertEquals(listOf(ward.id), next.drawPile)
+        assertEquals(3, next.energy)
+        assertEquals(2, next.turn)
+    }
+
+    @Test fun unknownCardCannotBePlayed() {
+        val state = TacticalBattleState(
+            allies = fighters(), enemies = fighters(),
+            energy = 3, hand = listOf("missing_card")
+        )
+        var rejected = false
+        try {
+            TacticalCardEngine.play(state, "missing_card", 0, cards)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
     @Test fun successfulPlayMovesCardToDiscardAndSpendsEnergy() {
         val initial = TacticalCardEngine.createBattle(
             fighters(), fighters(), listOf(strike.id, ward.id, strike.id, ward.id, strike.id)
