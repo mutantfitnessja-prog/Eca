@@ -77,6 +77,28 @@ class TacticalCollectionRulesTest {
         assertNull(TacticalCollectionRules.recordCreatureBattleUse(second, "unknown"))
     }
 
+
+    @Test fun evolutionHistoryOnlyAcceptsCataloguedEvolutionPaths() {
+        val base = StarterCatalog.creatures.first { it.evolutionId != null }
+        val evolvedId = base.evolutionId!!
+        val result = TacticalCollectionRules.recordEvolution(
+            TacticalCollectionSave(), base.id, evolvedId, base.evolutionItem
+        )!!
+        assertEquals(1, result.evolutionHistory.size)
+        assertEquals(base.id, result.evolutionHistory.single().baseCreatureId)
+        assertEquals(evolvedId, result.evolutionHistory.single().evolvedCreatureId)
+        assertNull(TacticalCollectionRules.recordEvolution(result, base.id, "not-an-evolution", null))
+    }
+
+    @Test fun evolutionHistoryIsDeduplicatedAndBounded() {
+        val base = StarterCatalog.creatures.first { it.evolutionId != null }
+        val evolvedId = base.evolutionId!!
+        val first = TacticalCollectionRules.recordEvolution(TacticalCollectionSave(), base.id, evolvedId, null)!!
+        val second = TacticalCollectionRules.recordEvolution(first, base.id, evolvedId, base.evolutionItem)!!
+        assertEquals(1, second.evolutionHistory.size)
+        assertEquals(base.evolutionItem, second.evolutionHistory.single().itemId)
+    }
+
     @Test fun historyIsUniqueAndBounded() {
         val records = (1..60).map { TacticalMatchRecord("b$it", TacticalWinner.PLAYER, 5) }
         val result = TacticalCollectionRules.sanitize(TacticalCollectionSave(matchHistory = records))
