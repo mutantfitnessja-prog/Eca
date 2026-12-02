@@ -607,6 +607,19 @@ private fun BestiaryPage(
     onRecruit: (Creature) -> Unit,
     onEvolve: (Creature, Creature) -> Unit
 ) {
+    var searchText by remember { mutableStateOf("") }
+    var ownershipFilter by remember { mutableStateOf("Todas") }
+    var rarityFilter by remember { mutableStateOf("Todas") }
+    var sortByPower by remember { mutableStateOf(false) }
+    val visibleCreatures = creatures.filter { creature ->
+        val matchesSearch = searchText.isBlank() || creature.name.contains(searchText, true) ||
+            creature.element.name.contains(searchText, true) || creature.rarity.contains(searchText, true)
+        val isOwned = creature.id in ownedIds
+        val matchesOwnership = ownershipFilter == "Todas" ||
+            (ownershipFilter == "Vinculadas" && isOwned) || (ownershipFilter == "Por descubrir" && !isOwned)
+        val matchesRarity = rarityFilter == "Todas" || creature.rarity == rarityFilter
+        matchesSearch && matchesOwnership && matchesRarity
+    }.let { list -> if (sortByPower) list.sortedByDescending { it.basePower } else list.sortedBy { it.name.lowercase() } }
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
@@ -619,9 +632,39 @@ private fun BestiaryPage(
                 progress = { ownedIds.size.toFloat() / creatures.size.coerceAtLeast(1).toFloat() },
                 modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                StatCard("VINCULADAS", ownedIds.size.toString(), Modifier.weight(1f))
+                StatCard("POR DESCUBRIR", (creatures.size - ownedIds.size).coerceAtLeast(0).toString(), Modifier.weight(1f))
+            }
+            OutlinedTextField(
+                value = searchText, onValueChange = { searchText = it },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("Buscar criatura, elemento o rareza") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Ink, unfocusedTextColor = Ink,
+                    focusedBorderColor = Gold, unfocusedBorderColor = Edge,
+                    focusedLabelColor = Gold, unfocusedLabelColor = Muted, cursorColor = Gold
+                )
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("Todas", "Vinculadas", "Por descubrir").forEach { filter ->
+                    FilterChip(selected = ownershipFilter == filter, onClick = { ownershipFilter = filter }, label = { Text(filter, fontSize = 9.sp) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("Todas", "Común", "Rara", "Épica", "Legendaria").forEach { filter ->
+                    FilterChip(selected = rarityFilter == filter, onClick = { rarityFilter = filter }, label = { Text(filter, fontSize = 9.sp) })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("${visibleCreatures.size} RESULTADOS", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
+                TextButton(onClick = { sortByPower = !sortByPower }) {
+                    Text(if (sortByPower) "Poder: mayor primero" else "Orden: nombre A–Z", color = Gold, fontSize = 10.sp)
+                }
+            }
             if (recruitmentMessage != null) Text(recruitmentMessage, color = Violet, fontSize = 11.sp)
         }
-        items(creatures, key = { it.id }) { creature ->
+        items(visibleCreatures, key = { it.id }) { creature ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CreaturePortrait(creature = creature, modifier = Modifier.size(104.dp))
@@ -1068,9 +1111,16 @@ private fun CardLibraryPage(modifier: Modifier) {
     )
     var selectedFamily by remember { mutableStateOf<com.hecate.pet.domain.CardFamily?>(null) }
     var selectedDeck by remember { mutableStateOf("agresion") }
+    var cardSearch by remember { mutableStateOf("") }
+    var cardRarity by remember { mutableStateOf("Todas") }
     val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
     val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
-    val cards = com.hecate.pet.domain.CardCatalog.all.filter { selectedFamily == null || it.family == selectedFamily }
+    val cards = com.hecate.pet.domain.CardCatalog.all.filter { card ->
+        (selectedFamily == null || card.family == selectedFamily) &&
+            (cardRarity == "Todas" || card.rarity.name == cardRarity) &&
+            (cardSearch.isBlank() || card.name.contains(cardSearch, true) ||
+                card.description.contains(cardSearch, true) || card.effect.name.contains(cardSearch, true))
+    }
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp),
@@ -1108,6 +1158,16 @@ private fun CardLibraryPage(modifier: Modifier) {
             }
         }
         item {
+            OutlinedTextField(
+                value = cardSearch, onValueChange = { cardSearch = it },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("Buscar carta o efecto") },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Ink, unfocusedTextColor = Ink,
+                    focusedBorderColor = Gold, unfocusedBorderColor = Edge,
+                    focusedLabelColor = Gold, unfocusedLabelColor = Muted, cursorColor = Gold
+                )
+            )
             Text("DISCIPLINAS", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
                 families.take(3).forEach { (name, family) ->
@@ -1119,8 +1179,16 @@ private fun CardLibraryPage(modifier: Modifier) {
                     FilterChip(selected = selectedFamily == family, onClick = { selectedFamily = family }, label = { Text(name, fontSize = 9.sp) })
                 }
             }
+            Text("RAREZA", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("Todas", "COMMON", "RARE", "EPIC", "LEGENDARY").forEach { rarity ->
+                    FilterChip(selected = cardRarity == rarity, onClick = { cardRarity = rarity }, label = {
+                        Text(when(rarity) { "COMMON" -> "Común"; "RARE" -> "Rara"; "EPIC" -> "Épica"; "LEGENDARY" -> "Legendaria"; else -> "Todas" }, fontSize = 8.sp)
+                    })
+                }
+            }
         }
-        item { Text("${cards.size} CARTAS DISPONIBLES", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp) }
+        item { Text("${cards.size} CARTAS ENCONTRADAS · 40 EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp) }
         items(cards, key = { it.id }) { card ->
             val accent = when (card.family) {
                 com.hecate.pet.domain.CardFamily.ASSAULT -> Color(0xFFC66A68)
