@@ -94,6 +94,8 @@ class LiveOpsRulesTest {
         val first = RewardLedgerRules.claim(RewardLedgerRules.Ledger(emptySet(), 0), "daily-1")!!
         assertNull(RewardLedgerRules.claim(first, "daily-1"))
         assertNull(RewardLedgerRules.claim(first.copy(totalClaimed = 10), "daily-2"))
+        assertNull(RewardLedgerRules.claim(first.copy(claimedIds = first.claimedIds + ""), "daily-2"))
+        assertNull(RewardLedgerRules.claim(first, "daily-2", dailyLimit = Int.MAX_VALUE))
     }
 
     @Test fun trainingConsumesPointsAndClampsStats() {
