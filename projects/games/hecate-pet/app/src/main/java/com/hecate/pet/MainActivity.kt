@@ -194,7 +194,7 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(
-                    Modifier.padding(padding), ownedIds, progress,
+                    Modifier.padding(padding), ownedIds, progress, tacticalCollection,
                     onPracticeReward = { claim ->
                         progress = claim.progress
                         tacticalCollection = claim.save
@@ -1017,7 +1017,11 @@ private fun GuardianBattlePage(
 
 
 @Composable
-private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (TacticalRewardClaim) -> Unit) {
+private fun TacticalDuelPanel(
+    progress: PlayerProgress,
+    collection: TacticalCollectionSave,
+    onPracticeReward: (TacticalRewardClaim) -> Unit
+) {
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
     val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
@@ -1091,7 +1095,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Tacti
                 Button(
                     onClick = {
                         val claim = TacticalCollectionRules.claimPracticeReward(
-                            TacticalCollectionSave(), progress, battleId, outcome, state.turn
+                            collection, progress, battleId, outcome, state.turn
                         )
                         if (claim != null) {
                             onPracticeReward(claim)
@@ -1383,6 +1387,7 @@ private fun BattleArenaPage(
     modifier: Modifier,
     ownedIds: Set<String>,
     progress: PlayerProgress,
+    tacticalCollection: TacticalCollectionSave,
     onPracticeReward: (TacticalRewardClaim) -> Unit
 ) {
     val roster = StarterCatalog.creatures
@@ -1441,7 +1446,7 @@ private fun BattleArenaPage(
             Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
         }
         item { BattleStage(battle) }
-        item { TacticalDuelPanel(progress, onPracticeReward) }
+        item { TacticalDuelPanel(progress, tacticalCollection, onPracticeReward) }
         item {
             PanelCard {
                 Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
