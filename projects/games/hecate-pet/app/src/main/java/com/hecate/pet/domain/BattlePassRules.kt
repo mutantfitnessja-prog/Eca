@@ -84,6 +84,7 @@ object BattlePassRules {
     ): ClaimResult? {
         val reward = rewardFor(tier, track) ?: return null
         if (track == Track.PREMIUM && !premiumOwned) return null
+        if (seasonXp < 0 || claimedRewardIds.any { it.isBlank() }) return null
         if (tierForXp(seasonXp) < tier) return null
         if (reward.id in claimedRewardIds) return null
 
