@@ -54,14 +54,23 @@ object CompetitiveSystems {
         candidates: List<MatchProfile>,
         waitSeconds: Int
     ): MatchCandidate? {
-        if (player.playerId.isBlank()) return null
+        fun valid(profile: MatchProfile): Boolean =
+            profile.playerId.isNotBlank() &&
+                profile.rating in MIN_RATING..MAX_RATING &&
+                profile.level in 1..100 &&
+                profile.region.isNotBlank()
+
+        if (!valid(player)) return null
         val window = matchmakingWindow(waitSeconds)
+        val playerRegion = player.region.trim().lowercase()
         return candidates.asSequence()
-            .filter { it.playerId.isNotBlank() && it.playerId != player.playerId }
+            .filter(::valid)
+            .distinctBy { it.playerId }
+            .filter { it.playerId != player.playerId }
             .filter { it.lastOpponentId != player.playerId }
             .filter { player.lastOpponentId != it.playerId }
-            .filter { it.region == player.region }
-            .map { it to kotlin.math.abs(it.rating.coerceIn(MIN_RATING, MAX_RATING) - player.rating.coerceIn(MIN_RATING, MAX_RATING)) }
+            .filter { it.region.trim().lowercase() == playerRegion }
+            .map { it to kotlin.math.abs(it.rating - player.rating) }
             .filter { (_, gap) -> gap <= window }
             .sortedWith(compareBy<Pair<MatchProfile, Int>> { it.second }.thenBy { it.first.playerId })
             .firstOrNull()
