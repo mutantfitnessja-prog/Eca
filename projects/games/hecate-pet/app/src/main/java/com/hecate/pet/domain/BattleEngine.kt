@@ -60,7 +60,12 @@ object BattleEngine {
     fun createTeam(name: String, creatures: List<Creature>): BattleTeam {
         require(creatures.size == 3) { "Cada equipo debe tener exactamente tres criaturas." }
         require(creatures.map { it.id }.distinct().size == 3) { "No se permiten criaturas repetidas en el equipo." }
-        return BattleTeam(name, creatures.map {
+        val officialCreatures = creatures.map { supplied ->
+            StarterCatalog.creatures.firstOrNull { it.id == supplied.id }
+                ?.takeIf { it == supplied }
+                ?: throw IllegalArgumentException("El equipo contiene una criatura no oficial o modificada.")
+        }
+        return BattleTeam(name, officialCreatures.map {
             val hp = 90 + it.basePower / 2
             BattleFighter(it.id, it.name, it.element, it.basePower, hp)
         })
