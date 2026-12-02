@@ -45,9 +45,10 @@ object GuildRules {
     }
 
     fun create(id: String, name: String, leader: Member): Guild? {
-        if (id.isBlank() || name.isBlank() || name.length > MAX_NAME_LENGTH ||
+        val safeName = name.trim()
+        if (id.isBlank() || safeName.isBlank() || safeName.length > MAX_NAME_LENGTH ||
             leader.playerId.isBlank() || leader.displayName.isBlank() || leader.contribution < 0 || leader.joinedAt < 0) return null
-        return Guild(id, name.trim(), leader.playerId, listOf(leader.copy(role = Role.LEADER))).takeIf { validate(it).isEmpty() }
+        return Guild(id, safeName, leader.playerId, listOf(leader.copy(role = Role.LEADER))).takeIf { validate(it).isEmpty() }
     }
 
     fun join(guild: Guild, member: Member): Guild? {
@@ -74,6 +75,7 @@ object GuildRules {
         if (validate(guild).isNotEmpty() || actorId != guild.leaderId || targetId == guild.leaderId ||
             newRole == Role.LEADER || guild.members.none { it.playerId == targetId }) return null
         return guild.copy(members = guild.members.map { if (it.playerId == targetId) it.copy(role = newRole) else it })
+            .takeIf { validate(it).isEmpty() }
     }
 
     fun donate(guild: Guild, playerId: String, amount: Int): Guild? {
