@@ -115,4 +115,29 @@ class AchievementRulesTest {
         assertTrue(AchievementRules.validate(listOf(first, first)).isNotEmpty())
         assertEquals(0, AchievementRules.unlockedCount(listOf(first, first), AchievementRules.State()))
     }
+
+    @Test
+    fun achievementClaimsRejectCorruptWalletsWithoutSanitizingOrConsuming() {
+        val state = AchievementRules.State(mapOf(first.metric to first.target))
+        val invalidInventories = listOf(
+            mapOf("coins" to -1),
+            mapOf("" to 5),
+            mapOf("coins" to SaveRules.MAX_ITEM_STACK + 1)
+        )
+        invalidInventories.forEachIndexed { index, inventory ->
+            val player = PlayerProgress(inventory = inventory)
+            assertNull("corrupt wallet rejected #$index", AchievementRules.claim(first, state, player))
+            assertEquals("input wallet remains untouched #$index", inventory, player.inventory)
+            assertFalse("achievement remains unclaimed #$index", first.id in state.claimedIds)
+        }
+    }
+
+    @Test
+    fun achievementClaimsRejectNegativePvpPointsWithoutMutation() {
+        val state = AchievementRules.State(mapOf(first.metric to first.target))
+        val player = PlayerProgress(pvpPoints = -1)
+        assertNull(AchievementRules.claim(first, state, player))
+        assertEquals(-1, player.pvpPoints)
+        assertFalse(first.id in state.claimedIds)
+    }
 }

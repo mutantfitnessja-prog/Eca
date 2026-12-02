@@ -63,7 +63,11 @@ object AchievementRules {
         progress: PlayerProgress
     ): ClaimResult? {
         val officialDefinition = catalogue.firstOrNull { it.id == definition.id }
-        if (officialDefinition != definition || validate(listOf(definition)).isNotEmpty() ||
+        // Never sanitize a corrupt wallet into a claimable state: reject it atomically.
+        val validProgress = progress.pvpPoints >= 0 && progress.inventory.all { (id, quantity) ->
+            id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
+        }
+        if (!validProgress || officialDefinition != definition || validate(listOf(definition)).isNotEmpty() ||
             definition.id in state.claimedIds || state.counters.values.any { it < 0 } ||
             state.claimedIds.any { it.isBlank() } || !isUnlocked(definition, state)) return null
         val safe = SaveRules.sanitizeProgress(progress)
