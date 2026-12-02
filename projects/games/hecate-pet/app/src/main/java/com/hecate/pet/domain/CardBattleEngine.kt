@@ -78,6 +78,22 @@ object CardBattleEngine {
         return CardBattleState(hand = deck.take(STARTING_HAND), drawPile = deck.drop(STARTING_HAND), allies = allies, enemies = enemies)
     }
 
+    /** Entrada exclusiva para cola competitiva: solo admite cartas oficiales sin modificaciones. */
+    fun startCompetitiveBattle(
+        deck: List<TacticalCard>,
+        allies: List<CardUnit>,
+        enemies: List<CardUnit>
+    ): CardBattleState? {
+        if (validateCompetitiveDeck(deck).isNotEmpty() ||
+            CompetitiveSystems.validateBattleUnits(allies, enemies).isNotEmpty()) return null
+        return CardBattleState(
+            hand = deck.take(STARTING_HAND),
+            drawPile = deck.drop(STARTING_HAND),
+            allies = allies,
+            enemies = enemies
+        )
+    }
+
     fun playCard(state: CardBattleState, cardId: String, targetId: String? = null): CardActionResult {
         if (state.finished) return CardActionResult(state, false, "El combate ya ha terminado.")
         val safeState = CompetitiveSystems.safeBattleState(state)
