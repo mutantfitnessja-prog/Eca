@@ -207,6 +207,23 @@ class CardBattleEngineTest {
     }
 
     @Test
+    fun competitiveDeckRequiresExactOfficialCardDefinitions() {
+        val officialDeck = CardCatalog.starterDecks.getValue("agresion")
+        assertTrue(CardBattleEngine.validateCompetitiveDeck(officialDeck).isEmpty())
+
+        val forged = officialDeck.toMutableList().also { cards ->
+            cards[0] = cards[0].copy(value = cards[0].value + 500)
+        }
+        assertTrue(CardBattleEngine.validateDeck(forged).isEmpty())
+        assertTrue(CardBattleEngine.validateCompetitiveDeck(forged).isNotEmpty())
+
+        val custom = officialDeck.toMutableList().also { cards ->
+            cards[0] = cards[0].copy(id = "carta-inventada")
+        }
+        assertTrue(CardBattleEngine.validateCompetitiveDeck(custom).isNotEmpty())
+    }
+
+    @Test
     fun endTurnRejectsInvalidBattleStateWithoutChangingIt() {
         val state = CardBattleState(
             turn = 4,
