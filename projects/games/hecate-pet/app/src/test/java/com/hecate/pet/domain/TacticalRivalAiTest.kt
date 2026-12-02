@@ -19,6 +19,21 @@ class TacticalRivalAiTest {
         assertEquals(false, targets[decision.targetIndex].isDefeated)
     }
 
+    @Test fun automatedTurnConsumesCardsAndUpdatesBattle() {
+        val attack = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.DAMAGE && it.energyCost <= 3 }
+        val state = TacticalBattleState(
+            allies = List(3) { TacticalFighter(30) },
+            enemies = List(3) { TacticalFighter(30) },
+            energy = 3,
+            hand = listOf(attack.id, attack.id),
+            drawPile = listOf(attack.id)
+        )
+        val next = TacticalRivalAi.playTurn(state, TacticalCardCatalog.byId, maxActions = 1)
+        assertEquals(2, next.enemies.first().health)
+        assertEquals(2, next.hand.size)
+        assertEquals(2, next.turn)
+    }
+
     @Test fun returnsNullWhenNoCardCanBePlayed() {
         val card = TacticalCardCatalog.cards.first { it.energyCost == 1 }
         val state = TacticalBattleState(
