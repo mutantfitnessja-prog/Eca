@@ -243,3 +243,6 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - La Forja solo permite añadir cartas poseídas, filtra los mazos preparados y guarda el mazo activo tras validar sus 20 cartas.
 - La Arena sigue leyendo el mazo táctico persistido anterior, por lo que la Forja conserva la compatibilidad con el prototipo local.
 - Pruebas nuevas para precios, compras, saldos exactos, propiedad y rechazos.
+
+- La Arena ahora genera un identificador de duelo, reclama recompensas mediante `TacticalCollectionRules.claimPracticeReward` y persiste el recibo/historial junto con la colección; el botón también tiene protección contra pulsaciones repetidas.
+- El archivo táctico muestra las cinco partidas locales más recientes. Estas recompensas son de entrenamiento local y nunca otorgan puntos PvP.
