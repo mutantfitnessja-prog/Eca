@@ -1174,6 +1174,7 @@ private fun CardLibraryPage(modifier: Modifier) {
     var selectedDeck by remember { mutableStateOf("agresion") }
     var cardSearch by remember { mutableStateOf("") }
     var cardRarity by remember { mutableStateOf("Todas") }
+    var cardSort by remember { mutableStateOf("cost") }
     var previewCard by remember { mutableStateOf<com.hecate.pet.domain.TacticalCard?>(null) }
     val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
     val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
@@ -1182,6 +1183,16 @@ private fun CardLibraryPage(modifier: Modifier) {
             (cardRarity == "Todas" || card.rarity.name == cardRarity) &&
             (cardSearch.isBlank() || card.name.contains(cardSearch, true) ||
                 card.description.contains(cardSearch, true) || card.effect.name.contains(cardSearch, true))
+    }.let { filtered ->
+        when (cardSort) {
+            "name" -> filtered.sortedBy { it.name.lowercase() }
+            "rarity" -> filtered.sortedWith(
+                compareByDescending<com.hecate.pet.domain.TacticalCard> { it.rarity.ordinal }.thenBy { it.energyCost }
+            )
+            else -> filtered.sortedWith(
+                compareBy<com.hecate.pet.domain.TacticalCard> { it.energyCost }.thenBy { it.name.lowercase() }
+            )
+        }
     }
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 16.dp),
@@ -1263,7 +1274,14 @@ private fun CardLibraryPage(modifier: Modifier) {
                 }
             }
         }
-        item { Text("${cards.size} CARTAS ENCONTRADAS · 40 EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp) }
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${cards.size} CARTAS ENCONTRADAS · 40 EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                TextButton(onClick = { cardSort = when (cardSort) { "cost" -> "rarity"; "rarity" -> "name"; else -> "cost" } }) {
+                    Text(when (cardSort) { "rarity" -> "Rareza"; "name" -> "Nombre"; else -> "Coste" }, color = Gold, fontSize = 10.sp)
+                }
+            }
+        }
         if (cards.isEmpty()) item {
             PanelCard {
                 Text("NINGUNA CARTA ENCONTRADA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
