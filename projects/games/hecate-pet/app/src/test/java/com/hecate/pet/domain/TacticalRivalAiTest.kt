@@ -58,6 +58,17 @@ class TacticalRivalAiTest {
         assertNull(TacticalRivalAi.choose(state, TacticalCardCatalog.byId))
     }
 
+    @Test fun rivalDoesNotChooseActionsAfterBattleEnds() {
+        val attack = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.DAMAGE }
+        val finished = TacticalBattleState(
+            allies = List(3) { TacticalFighter(30) },
+            enemies = List(3) { TacticalFighter(30, 0) },
+            energy = 6,
+            hand = listOf(attack.id)
+        )
+        assertNull(TacticalRivalAi.choose(finished, TacticalCardCatalog.byId))
+    }
+
     @Test fun malformedRegistryEntryIsIgnoredSafely() {
         val attack = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.DAMAGE }
         val state = TacticalBattleState(
