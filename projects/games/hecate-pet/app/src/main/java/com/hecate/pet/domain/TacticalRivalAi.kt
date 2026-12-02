@@ -5,6 +5,7 @@ object TacticalRivalAi {
     data class Decision(val cardId: String, val targetIndex: Int)
 
     fun choose(state: TacticalBattleState, cards: Map<String, TacticalDeckCard>): Decision? {
+        if (TacticalBattleOutcome.isFinished(state)) return null
         val options = state.hand.mapNotNull { id ->
             val card = cards[id] ?: return@mapNotNull null
             if (card.id != id) return@mapNotNull null
