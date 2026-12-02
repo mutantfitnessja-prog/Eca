@@ -58,6 +58,7 @@ import com.hecate.pet.domain.TacticalWinner
 import com.hecate.pet.domain.TacticalPracticeRewards
 import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalDeckAnalysis
+import com.hecate.pet.domain.TacticalDeckPresets
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
 import com.hecate.pet.domain.TacticalFighter
@@ -1505,6 +1506,31 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
         }
         feedback?.let { Text(it, color = Gold, fontSize = 10.sp) }
         Text("Añade hasta 2 copias por carta; las legendarias solo permiten 1. En esta versión el catálogo completo está disponible para probar el constructor.", color = Muted, fontSize = 9.sp)
+        Text("MAZOS PREPARADOS", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Asalto", "Control").forEach { preset ->
+                OutlinedButton(
+                    onClick = {
+                        deck = TacticalDeckPresets.get(preset).orEmpty()
+                        feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) { Text(preset, fontSize = 10.sp) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Defensa", "Luna").forEach { preset ->
+                OutlinedButton(
+                    onClick = {
+                        deck = TacticalDeckPresets.get(preset).orEmpty()
+                        feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) { Text(preset, fontSize = 10.sp) }
+            }
+        }
         LazyColumn(
             modifier = Modifier.fillMaxWidth().height(320.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
