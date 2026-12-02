@@ -160,7 +160,7 @@ object PvpIntegrityRules {
     }
 
     fun isRewardEligible(report: MatchReport): Boolean =
-        validate(report).isEmpty() && report.winnerId != null && report.turns >= 2 && report.actionCount >= 2 && report.surrenderedBy != report.playerId
+        validate(report).isEmpty() && report.winnerId == report.playerId && report.turns >= 2 && report.actionCount >= 2 && report.surrenderedBy != report.playerId
 }
 
 object SeasonRules {
