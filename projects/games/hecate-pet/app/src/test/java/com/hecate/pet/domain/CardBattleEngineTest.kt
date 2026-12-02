@@ -299,3 +299,28 @@ class CardBattleEngineTest {
         assertNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies, threeEnemies.take(2)))
         assertNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies + CardUnit("a4", "Aliada 4", 100), threeEnemies))
     }
+
+
+    @Test
+    fun battleStateRejectsLostDuplicatedAndTamperedCards() {
+        val deck = CardCatalog.starterDecks.getValue("agresion")
+        val allies = listOf(
+            CardUnit("a1", "Aliada 1", 100), CardUnit("a2", "Aliada 2", 100), CardUnit("a3", "Aliada 3", 100)
+        )
+        val enemies = listOf(
+            CardUnit("e1", "Rival 1", 100), CardUnit("e2", "Rival 2", 100), CardUnit("e3", "Rival 3", 100)
+        )
+        val state = CardBattleEngine.startCompetitiveBattle(deck, allies, enemies)!!
+        assertTrue(CompetitiveSystems.validateBattleState(state, competitive = true).isEmpty())
+
+        val lostCard = state.copy(drawPile = state.drawPile.drop(1))
+        assertTrue(CompetitiveSystems.validateBattleState(lostCard).isNotEmpty())
+
+        val altered = state.copy(hand = state.hand.drop(1) + state.hand.first().copy(value = 9999))
+        assertTrue(CompetitiveSystems.validateBattleState(altered).isNotEmpty())
+
+        val badEnergy = state.copy(energy = state.maxEnergy + 1)
+        assertTrue(CompetitiveSystems.validateBattleState(badEnergy).isNotEmpty())
+        assertFalse(CardBattleEngine.playCard(badEnergy, state.hand.first().id).accepted)
+        assertEquals(state, CardBattleEngine.endTurn(badEnergy))
+    }
