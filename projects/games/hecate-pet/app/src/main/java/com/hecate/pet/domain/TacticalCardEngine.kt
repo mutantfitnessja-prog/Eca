@@ -39,7 +39,7 @@ data class TacticalFighter(
     init {
         require(maxHealth > 0)
         require(health in 0..maxHealth)
-        require(shield >= 0)
+        require(shield in 0..TacticalCardEngine.MAX_SHIELD) { "El escudo debe estar entre 0 y ${TacticalCardEngine.MAX_SHIELD}." }
     }
 
     val isDefeated: Boolean get() = health <= 0
@@ -59,6 +59,9 @@ data class TacticalBattleState(
         require(energy in 0..6)
         require(hand.size <= 7)
         require(turn > 0)
+        require((hand + drawPile + discardPile).all { it.isNotBlank() }) {
+            "Las pilas no pueden contener identificadores vacíos."
+        }
     }
 }
 
@@ -97,6 +100,7 @@ object TacticalCardEngine {
     ): TacticalBattleState {
         require(allies.size == 3 && enemies.size == 3)
         require(orderedDeck.size >= STARTING_HAND)
+        require(orderedDeck.all { it.isNotBlank() }) { "El mazo contiene identificadores vacíos." }
         return TacticalBattleState(
             allies = allies,
             enemies = enemies,
@@ -108,6 +112,7 @@ object TacticalCardEngine {
 
     /** Inicio de turno: +1 energía (hasta 6), robo de una carta y mano máxima de 7. */
     fun beginTurn(state: TacticalBattleState): TacticalBattleState {
+        if (TacticalBattleOutcome.isFinished(state)) return state
         val nextEnergy = (state.energy + 1).coerceAtMost(MAX_ENERGY)
         if (state.hand.size >= MAX_HAND) {
             return state.copy(energy = nextEnergy, turn = state.turn + 1)
@@ -147,6 +152,7 @@ object TacticalCardEngine {
         targetIndex: Int,
         cards: Map<String, TacticalDeckCard>
     ): TacticalPlayResult {
+        require(!TacticalBattleOutcome.isFinished(state)) { "La partida ya ha terminado." }
         require(cardId in state.hand) { "La carta no está en la mano." }
         val card = cards[cardId] ?: throw IllegalArgumentException("Carta desconocida.")
         require(state.energy >= card.energyCost) { "Energía insuficiente." }
@@ -161,7 +167,7 @@ object TacticalCardEngine {
             TacticalEffect.DAMAGE -> {
                 val absorbed = minOf(target.shield, card.power)
                 val remaining = card.power - absorbed
-                applied = remaining
+                applied = absorbed + minOf(target.health, remaining)
                 target.copy(health = (target.health - remaining).coerceAtLeast(0), shield = target.shield - absorbed)
             }
             TacticalEffect.PIERCING_DAMAGE -> {
