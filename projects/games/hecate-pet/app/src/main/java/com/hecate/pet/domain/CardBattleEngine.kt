@@ -85,7 +85,7 @@ object CardBattleEngine {
         enemies: List<CardUnit>
     ): CardBattleState? {
         if (validateCompetitiveDeck(deck).isNotEmpty() ||
-            CompetitiveSystems.validateBattleUnits(allies, enemies).isNotEmpty()) return null
+            CompetitiveSystems.validateCompetitiveBattleUnits(allies, enemies).isNotEmpty()) return null
         return CardBattleState(
             hand = deck.take(STARTING_HAND),
             drawPile = deck.drop(STARTING_HAND),
