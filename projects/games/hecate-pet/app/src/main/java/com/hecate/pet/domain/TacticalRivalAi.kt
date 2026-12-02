@@ -1,0 +1,29 @@
+package com.hecate.pet.domain
+
+/** Rival determinista para partidas locales: prioriza rematar y después proteger/curar. */
+object TacticalRivalAi {
+    data class Decision(val cardId: String, val targetIndex: Int)
+
+    fun choose(state: TacticalBattleState, cards: Map<String, TacticalCard>): Decision? {
+        val options = state.hand.mapNotNull { id ->
+            val card = cards[id] ?: return@mapNotNull null
+            if (card.energyCost > state.energy) return@mapNotNull null
+            val targets = if (card.target == TacticalTarget.ALLY) state.enemies else state.allies
+            val index = targets.indices.filter { !targets[it].isDefeated }
+                .maxByOrNull { targetScore(card, targets[it]) } ?: return@mapNotNull null
+            Triple(card, index, targetScore(card, targets[index]))
+        }
+        val best = options.maxWithOrNull(compareBy<Triple<TacticalCard, Int, Int>> { it.third }
+            .thenBy { -it.first.energyCost }) ?: return null
+        return Decision(best.first.id, best.second)
+    }
+
+    private fun targetScore(card: TacticalCard, target: TacticalFighter): Int = when (card.effect) {
+        TacticalEffect.DAMAGE -> minOf(card.power, target.health + target.shield) * 3 +
+            if (card.power >= target.health + target.shield) 40 else 0
+        TacticalEffect.PIERCING_DAMAGE -> minOf(card.power, target.health) * 3 +
+            if (card.power >= target.health) 40 else 0
+        TacticalEffect.SHIELD -> minOf(card.power, (target.maxHealth - target.health) / 2 + 5)
+        TacticalEffect.HEAL -> minOf(card.power, target.maxHealth - target.health) * 3
+    }
+}
