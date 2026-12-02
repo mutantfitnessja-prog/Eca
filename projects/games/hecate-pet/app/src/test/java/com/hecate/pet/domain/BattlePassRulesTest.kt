@@ -61,7 +61,7 @@ class BattlePassRulesTest {
         ))
         assertNull(BattlePassRules.claim(
             PlayerProgress(pvpPoints = Int.MAX_VALUE),
-            xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+            xp, 10, BattlePassRules.Track.PREMIUM, true, emptySet()
         ))
     }
 
