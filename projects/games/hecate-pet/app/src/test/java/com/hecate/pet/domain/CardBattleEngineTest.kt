@@ -247,8 +247,16 @@ class CardBattleEngineTest {
     @Test
     fun competitiveBattleAcceptsOfficialDeckAndRejectsForgedOrCustomDecks() {
         val official = CardCatalog.starterDecks.getValue("agresion")
-        val allies = listOf(CardUnit("ally", "Aliada", 100))
-        val enemies = listOf(CardUnit("enemy", "Rival", 100))
+        val allies = listOf(
+            CardUnit("ally-1", "Aliada 1", 100),
+            CardUnit("ally-2", "Aliada 2", 100),
+            CardUnit("ally-3", "Aliada 3", 100)
+        )
+        val enemies = listOf(
+            CardUnit("enemy-1", "Rival 1", 100),
+            CardUnit("enemy-2", "Rival 2", 100),
+            CardUnit("enemy-3", "Rival 3", 100)
+        )
         assertNotNull(CardBattleEngine.startCompetitiveBattle(official, allies, enemies))
 
         val forged = official.toMutableList().also { it[0] = it[0].copy(value = it[0].value + 1) }
@@ -270,3 +278,24 @@ class CardBattleEngineTest {
     }
 
 }
+
+
+    @Test
+    fun competitiveBattleRequiresExactlyThreeUnitsOnBothTeams() {
+        val deck = CardCatalog.starterDecks.getValue("agresion")
+        val threeAllies = listOf(
+            CardUnit("a1", "Aliada 1", 100),
+            CardUnit("a2", "Aliada 2", 100),
+            CardUnit("a3", "Aliada 3", 100)
+        )
+        val threeEnemies = listOf(
+            CardUnit("e1", "Rival 1", 100),
+            CardUnit("e2", "Rival 2", 100),
+            CardUnit("e3", "Rival 3", 100)
+        )
+
+        assertNotNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies, threeEnemies))
+        assertNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies.take(2), threeEnemies))
+        assertNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies, threeEnemies.take(2)))
+        assertNull(CardBattleEngine.startCompetitiveBattle(deck, threeAllies + CardUnit("a4", "Aliada 4", 100), threeEnemies))
+    }
