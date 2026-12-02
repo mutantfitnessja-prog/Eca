@@ -8,6 +8,7 @@ class LiveOpsRulesTest {
         val state = EnergyRules.EnergyState(2, 1_000)
         assertEquals(EnergyRules.EnergyState(5, 1_900), EnergyRules.regenerate(state, 2_000, 10, 300))
         assertEquals(state, EnergyRules.regenerate(state, 900, 10, 300))
+        assertEquals(EnergyRules.EnergyState(10, 2_000), EnergyRules.regenerate(EnergyRules.EnergyState(10, 100), 2_000, 10, 300))
     }
 
     @Test fun energySpendingIsAtomicAndRejectsInvalidAmounts() {
@@ -46,7 +47,7 @@ class LiveOpsRulesTest {
     }
 
     @Test fun lootPityGuaranteesAfterConfiguredMisses() {
-        val drops = listOf(LootRules.Drop("common", 1, 90), LootRules.Drop("legendary", 1, 10))
+        val drops = listOf(LootRules.Drop("common", 1, 90), LootRules.Drop("legendary", 1, 10, pityPriority = 1))
         assertEquals("common", LootRules.draw(drops, 0, 0, 3)!!.itemId)
         assertEquals("legendary", LootRules.draw(drops, 0, 2, 3)!!.itemId)
         assertNull(LootRules.draw(drops, 100, 0))
