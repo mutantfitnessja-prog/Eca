@@ -14,16 +14,17 @@ object CreatureRecruitmentRules {
         ownedCreatureIds: Set<String>,
         creature: Creature,
         requiredLevel: Int,
-        fragmentCost: Int = fragmentCostFor(creature)
+        fragmentCost: Int = fragmentCostFor(officialCreature)
     ): RecruitmentResult? {
-        if (StarterCatalog.creatures.none { it.id == creature.id }) return null
+        val officialCreature = StarterCatalog.creatures.firstOrNull { it.id == creature.id } ?: return null
+        if (creature != officialCreature) return null
         if (creature.id in ownedCreatureIds) return null
         if (requiredLevel !in 1..Progression.MAX_LEVEL) return null
-        val effectiveRequiredLevel = maxOf(requiredLevel, requiredLevelFor(creature))
+        val effectiveRequiredLevel = maxOf(requiredLevel, requiredLevelFor(officialCreature))
         if (progress.level < effectiveRequiredLevel) return null
         if (fragmentCost < fragmentCostFor(creature)) return null
 
-        val fragmentKey = fragmentKey(creature.id)
+        val fragmentKey = fragmentKey(officialCreature.id)
         val available = progress.inventory[fragmentKey] ?: 0
         if (available < fragmentCost) return null
 
