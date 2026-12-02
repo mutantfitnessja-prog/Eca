@@ -142,6 +142,14 @@ object TacticalCollectionRules {
     fun masteryLevel(mastery: CreatureMastery): Int =
         (1 + (mastery.experience.coerceAtLeast(0) / 100)).coerceAtMost(100)
 
+    fun masteryTitle(mastery: CreatureMastery): String = when (masteryLevel(mastery)) {
+        in 50..99 -> "Ascendente"
+        100 -> "Leyenda"
+        in 25..49 -> "Despertado"
+        in 10..24 -> "Vinculado"
+        else -> "Novato"
+    }
+
     fun recordEvolution(
         save: TacticalCollectionSave,
         baseCreatureId: String,
