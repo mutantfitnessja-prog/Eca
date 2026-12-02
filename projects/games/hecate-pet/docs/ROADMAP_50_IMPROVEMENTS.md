@@ -2,7 +2,7 @@
 
 Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como aplicado lo que ya está escrito en la rama; los bloques pendientes no se presentan como funciones existentes.
 
-## Bloques 1–12 — aplicados
+## Bloques 1–13 — aplicados
 
 1. **Reglas de objetivo:** daño normal y perforante solo pueden apuntar a rivales.
 2. **Reglas de apoyo:** curación y escudo solo pueden apuntar a aliados.
@@ -16,10 +16,11 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 10. **HUD de Arena:** barras separadas de salud y escudo para los seis combatientes; estado del archivo de cartas corregido.
 11. **Recompensas aplicadas:** al finalizar un entrenamiento se pueden reclamar XP y monedas blandas guardadas en la mochila; nunca se conceden puntos PvP y se respeta el límite de inventario.
 12. **Feedback de combate:** el mensaje y registro identifican el efecto y potencia aplicada; los objetivos aliados muestran también su barra de escudo y la mochila nombra las monedas lunares.
+13. **Registro estructurado:** cada jugada emite evento con carta, efecto, equipo y objetivo, potencia real, salud y escudo antes/después y estado de derrota; la Arena presenta esos datos.
 
-## Bloques 13–22 — combate y legibilidad
+## Bloques 14–22 — combate y legibilidad
 
-13. Añadir registro estructurado de eventos con tipo, origen, objetivo y valor aplicado.
+14. Añadir animación de impacto al recibir daño.
 14. Añadir animación de impacto al recibir daño.
 15. Añadir efecto visual independiente al consumir escudo.
 16. Añadir efecto visual de curación con color y cifra flotante.
