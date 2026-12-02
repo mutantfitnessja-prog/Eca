@@ -60,6 +60,19 @@ class LiveOpsRulesTest {
         assertNull(ShopRules.purchase(mapOf("coins" to 79), offer))
     }
 
+    @Test fun shopCannotConvertCoinsIntoCoinsOrExceedSafeStackLimit() {
+        val coinOffer = ShopRules.Offer("coin-loop", "coins", 1, 0, 10)
+        assertNull(ShopRules.purchase(mapOf("coins" to 100), coinOffer))
+        val normalOffer = ShopRules.Offer("skin", "skin", 1, 0, 1)
+        assertNull(ShopRules.purchase(mapOf("coins" to 100), normalOffer, maxStack = Int.MAX_VALUE))
+    }
+
+    @Test fun surrenderedMatchRequiresAnExplicitWinnerAndDrawsAreNotRewardEligible() {
+        val base = PvpIntegrityRules.MatchReport("m2", "p1", "p2", null, 5, 12)
+        assertFalse(PvpIntegrityRules.isRewardEligible(base))
+        assertTrue(PvpIntegrityRules.validate(base.copy(surrenderedBy = "p2")).isNotEmpty())
+    }
+
     @Test fun pvpReportRejectsImpossibleWinnerAndSelfMatch() {
         val valid = PvpIntegrityRules.MatchReport("m1", "p1", "p2", "p2", 5, 12)
         assertTrue(PvpIntegrityRules.validate(valid).isEmpty())
