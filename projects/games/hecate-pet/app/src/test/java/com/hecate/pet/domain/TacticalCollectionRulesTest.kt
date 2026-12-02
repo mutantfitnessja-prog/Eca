@@ -67,6 +67,14 @@ class TacticalCollectionRulesTest {
         ))
     }
 
+    @Test fun masteryTitlesUnlockAtClearCosmeticMilestones() {
+        assertEquals("Novato", TacticalCollectionRules.masteryTitle(CreatureMastery(0, 0)))
+        assertEquals("Vinculado", TacticalCollectionRules.masteryTitle(CreatureMastery(900, 0)))
+        assertEquals("Despertado", TacticalCollectionRules.masteryTitle(CreatureMastery(2_400, 0)))
+        assertEquals("Ascendente", TacticalCollectionRules.masteryTitle(CreatureMastery(4_900, 0)))
+        assertEquals("Leyenda", TacticalCollectionRules.masteryTitle(CreatureMastery(9_900, 0)))
+    }
+
     @Test fun creatureMasteryAccumulatesAndCaps() {
         val first = TacticalCollectionRules.recordCreatureBattleUse(TacticalCollectionSave(), "umbra-wolf")!!
         val second = TacticalCollectionRules.recordCreatureBattleUse(first, "umbra-wolf", 95)!!
