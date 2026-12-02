@@ -5,7 +5,7 @@
 - **Cartas tácticas:** motor local conectado a la Arena principal 3v3, catálogo de 40 cartas, constructor de mazos, cuatro mazos de referencia e IA local.
 - **Reglas:** costes, mano, descarte, reciclaje determinista, límite de escudo, objetivos válidos y fin de partida comprobados en el dominio.
 - **Interfaz:** selección animada, previsualización, barras de salud y escudo, registro de acciones y controles de turno.
-- **Pruebas:** las nuevas pruebas unitarias se han añadido; la ejecución de GitHub Actions correspondiente a los últimos cambios debe terminar antes de darla por superada.
+- **Pruebas:** GitHub Actions completó correctamente las pruebas unitarias del último bloque de código (run 46903466160). La segunda comprobación Android del mismo commit está terminando; no empaqueta APK/AAB.
 - **Pendiente real:** prueba visual en Android físico, colección desbloqueable persistente, recompensas de combate abonadas al perfil, efectos visuales de impacto y servidor PvP autoritativo.
 - **Publicación:** no se genera APK/AAB hasta completar el hito visual jugable 30.
 
