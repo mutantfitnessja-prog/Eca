@@ -1,6 +1,7 @@
 package com.hecate.pet.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TacticalDeckAnalysisTest {
@@ -12,7 +13,7 @@ class TacticalDeckAnalysisTest {
         assertEquals(10, summary.assault)
         assertEquals(10, summary.guard)
         assertEquals(0, summary.legendary)
-        assert(summary.averageCost > 0.0)
+        assertTrue(summary.averageCost > 0.0)
     }
 
     @Test fun emptyDeckHasZeroAverageCost() {
