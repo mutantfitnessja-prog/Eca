@@ -27,6 +27,29 @@ class TacticalCardCatalogTest {
         }
     }
 
+    @Test fun allCardsUseOneOfSixApprovedAffinities() {
+        assertEquals(TacticalCardCatalog.allowedAffinities, TacticalCardCatalog.cards.map { it.affinity }.toSet())
+    }
+
+    @Test fun cardCostsAndPowerStayInsideBalanceLimits() {
+        TacticalCardCatalog.cards.forEach { card ->
+            assertTrue(card.energyCost in 0..TacticalCardEngine.MAX_ENERGY)
+            assertTrue(card.power in 1..15)
+            assertTrue(card.balanceVersion >= 1)
+        }
+    }
+
+    @Test fun offensiveAndSupportEffectsUseCorrectTargetSide() {
+        TacticalCardCatalog.cards.forEach { card ->
+            when (card.effect) {
+                TacticalEffect.DAMAGE, TacticalEffect.PIERCING_DAMAGE ->
+                    assertEquals(TacticalTarget.ENEMY, card.target)
+                TacticalEffect.SHIELD, TacticalEffect.HEAL ->
+                    assertEquals(TacticalTarget.ALLY, card.target)
+            }
+        }
+    }
+
     @Test fun registryMapsEveryStableIdToItsCard() {
         TacticalCardCatalog.cards.forEach { card ->
             assertEquals(card, TacticalCardCatalog.byId[card.id])
