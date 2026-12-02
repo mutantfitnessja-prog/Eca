@@ -141,4 +141,23 @@ class CompetitiveSystemsTest {
         ).isNotEmpty())
     }
 
+    @Test fun matchmakingRejectsInvalidProfilesAndDeduplicatesCandidates() {
+        val me = CompetitiveSystems.MatchProfile("me", 1000, 10, " ES ")
+        val candidates = listOf(
+            CompetitiveSystems.MatchProfile("bad-level", 1000, 101, "es"),
+            CompetitiveSystems.MatchProfile("bad-rating", 10001, 10, "es"),
+            CompetitiveSystems.MatchProfile("bad-region", 1000, 10, " "),
+            CompetitiveSystems.MatchProfile("rival", 1050, 20, "es"),
+            CompetitiveSystems.MatchProfile("rival", 1001, 20, "es")
+        )
+
+        val selected = CompetitiveSystems.findOpponent(me, candidates, 0)
+
+        assertEquals("rival", selected?.profile?.playerId)
+        assertEquals(50, selected?.ratingGap)
+        assertNull(CompetitiveSystems.findOpponent(
+            CompetitiveSystems.MatchProfile("me", 1000, 0, "es"), candidates, 30
+        ))
+    }
+
 }
