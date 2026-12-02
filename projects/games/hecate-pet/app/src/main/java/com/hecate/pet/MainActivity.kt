@@ -66,7 +66,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -159,6 +159,7 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
+                "Cartas" -> CardLibraryPage(Modifier.padding(padding))
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -453,6 +454,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item { FeatureCard("✧", "Bestiario", "Tus criaturas, rarezas y evoluciones", openBestiary) }
         item { FeatureCard("◈", "Archipiélago", "Seis territorios por descubrir", openIslands) }
         item { FeatureCard("⚔", "Arena", "Duelo local 3 contra 3 · PvP online en desarrollo", openArena) }
+        item { FeatureCard("▤", "Archivo de cartas", "40 cartas tácticas · 4 mazos iniciales", { /* navigation supplied below */ }) }
         item {
             PanelCard {
                 Text("CRÓNICAS DEL VELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -1049,6 +1051,121 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
         }
         item {
             Text("La IA rival decide automáticamente entre habilidad elemental, ataque y defensa. Cada criatura conserva su habilidad de un solo uso. El PvP competitivo y sus recompensas requieren servidor.", color = Muted, fontSize = 9.sp)
+        }
+    }
+}
+
+
+@Composable
+private fun CardLibraryPage(modifier: Modifier) {
+    val families = listOf(
+        "Todas" to null,
+        "Asalto" to com.hecate.pet.domain.CardFamily.ASSAULT,
+        "Guardia" to com.hecate.pet.domain.CardFamily.GUARD,
+        "Vínculo" to com.hecate.pet.domain.CardFamily.BOND,
+        "Ritual" to com.hecate.pet.domain.CardFamily.RITUAL,
+        "Reliquia" to com.hecate.pet.domain.CardFamily.RELIC
+    )
+    var selectedFamily by remember { mutableStateOf<com.hecate.pet.domain.CardFamily?>(null) }
+    var selectedDeck by remember { mutableStateOf("agresion") }
+    val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
+    val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
+    val cards = com.hecate.pet.domain.CardCatalog.all.filter { selectedFamily == null || it.family == selectedFamily }
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            SectionLabel("ARCHIVO ARCANO", "Construye tu estrategia")
+            Text("40 cartas · 5 disciplinas · 4 mazos de inicio", color = Muted, fontSize = 11.sp)
+        }
+        item {
+            PanelCard {
+                Text("MAZO EQUIPADO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text(deckNames[selectedDeck] ?: "Mazo inicial", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    StatCard("CARTAS", deck.size.toString(), Modifier.weight(1f))
+                    StatCard("ENERGÍA", "3–6", Modifier.weight(1f))
+                    StatCard("LÍMITE", "20", Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
+                        FilterChip(
+                            selected = selectedDeck == id,
+                            onClick = { selectedDeck = id },
+                            label = { Text(when(id) { "agresion" -> "Asalto"; "control" -> "Control"; "defensa" -> "Defensa"; else -> "Vínculo" }, fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = VioletDeep, selectedLabelColor = Ink)
+                        )
+                    }
+                }
+                Text(
+                    if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) "✦ MAZO VÁLIDO · LISTO PARA EQUIPAR"
+                    else "MAZO NO VÁLIDO · REVISA SU COMPOSICIÓN",
+                    color = if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) Gold else Color(0xFFFF8B8B),
+                    fontSize = 9.sp, fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        item {
+            Text("DISCIPLINAS", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                families.take(3).forEach { (name, family) ->
+                    FilterChip(selected = selectedFamily == family, onClick = { selectedFamily = family }, label = { Text(name, fontSize = 9.sp) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
+                families.drop(3).forEach { (name, family) ->
+                    FilterChip(selected = selectedFamily == family, onClick = { selectedFamily = family }, label = { Text(name, fontSize = 9.sp) })
+                }
+            }
+        }
+        item { Text("${cards.size} CARTAS DISPONIBLES", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp) }
+        items(cards, key = { it.id }) { card ->
+            val accent = when (card.family) {
+                com.hecate.pet.domain.CardFamily.ASSAULT -> Color(0xFFC66A68)
+                com.hecate.pet.domain.CardFamily.GUARD -> Color(0xFF76A6C8)
+                com.hecate.pet.domain.CardFamily.BOND -> Color(0xFF75A987)
+                com.hecate.pet.domain.CardFamily.RITUAL -> Color(0xFFAC83D6)
+                com.hecate.pet.domain.CardFamily.RELIC -> Gold
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, accent.copy(alpha = .65f)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF171221))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(66.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = .42f), Color(0xFF100B1C))), RoundedCornerShape(12.dp)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(card.energyCost.toString(), color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                            Text("ENERGÍA", color = Muted, fontSize = 7.sp, letterSpacing = 1.sp)
+                        }
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(card.family.name + " · " + card.rarity.name, color = accent, fontSize = 8.sp, letterSpacing = .8.sp)
+                        Text(card.description, color = Muted, fontSize = 10.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            when(card.effect) {
+                                com.hecate.pet.domain.CardEffect.DAMAGE -> "⚔"
+                                com.hecate.pet.domain.CardEffect.SHIELD -> "⬡"
+                                com.hecate.pet.domain.CardEffect.HEAL -> "✚"
+                                com.hecate.pet.domain.CardEffect.POISON -> "☠"
+                                com.hecate.pet.domain.CardEffect.DRAW -> "▤"
+                                com.hecate.pet.domain.CardEffect.ENERGY -> "✧"
+                            }, color = accent, fontSize = 20.sp
+                        )
+                        Text(card.value.toString(), color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
         }
     }
 }
