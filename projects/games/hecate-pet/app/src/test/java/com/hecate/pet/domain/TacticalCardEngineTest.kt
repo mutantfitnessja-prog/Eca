@@ -91,6 +91,30 @@ class TacticalCardEngineTest {
         assertFalse(TacticalCardEngine.canTarget(state, strike, 3))
     }
 
+    @Test fun exhaustedDrawPileRecyclesDiscardDeterministically() {
+        val state = TacticalBattleState(
+            allies = fighters(), enemies = fighters(), energy = 3,
+            hand = emptyList(), drawPile = emptyList(),
+            discardPile = listOf(strike.id, ward.id)
+        )
+        val next = TacticalCardEngine.beginTurn(state)
+        assertEquals(listOf(ward.id), next.hand)
+        assertEquals(listOf(strike.id), next.drawPile)
+        assertTrue(next.discardPile.isEmpty())
+    }
+
+    @Test fun shieldHasHardCapAndReportsOnlyAppliedAmount() {
+        val state = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, shield = 29), fighters()[1], fighters()[2]),
+            enemies = fighters(), energy = 3, hand = listOf(ward.id)
+        )
+        assertTrue(TacticalCardEngine.canTarget(state, ward, 0))
+        val result = TacticalCardEngine.play(state, ward.id, 0, cards)
+        assertEquals(30, result.state.allies[0].shield)
+        assertEquals(1, result.appliedPower)
+        assertFalse(TacticalCardEngine.canTarget(result.state, ward, 0))
+    }
+
     @Test fun legendaryCardsAllowOnlyOneCopy() {
         val legendary = strike.copy(id = "eclipse", rarity = TacticalRarity.LEGENDARY)
         val fillers = (0 until 18).map { strike.copy(id = "filler_$it") }
