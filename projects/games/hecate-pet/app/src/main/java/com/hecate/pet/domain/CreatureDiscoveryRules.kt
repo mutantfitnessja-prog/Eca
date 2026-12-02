@@ -39,6 +39,8 @@ object CreatureDiscoveryRules {
         val route = routes[islandId] ?: return null
         if (playerLevel < route.requiredLevel || playerLevel !in 1..Progression.MAX_LEVEL) return null
         if (creatureRoll < 0) return null
+        val officialIds = StarterCatalog.creatures.map { it.id }.toSet()
+        if (ownedCreatureIds.any { it.isBlank() || it !in officialIds }) return null
         val rarity = rarityFor(rarityRoll) ?: return null
 
         // Solo aparecen formas iniciales; las evoluciones se consiguen mediante el sistema de evolución.
