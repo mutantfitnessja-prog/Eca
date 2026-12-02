@@ -25,9 +25,12 @@ object IslandExpeditionRules {
         rarityRoll: Int = Random.nextInt(100),
         creatureRoll: Int = Random.nextInt(Int.MAX_VALUE)
     ): ExpeditionResult? {
-        if (playerLevel < island.unlockLevel || progress.level < island.unlockLevel) return null
+        val officialIsland = StarterCatalog.islands.firstOrNull { it.id == island.id } ?: return null
+        if (island != officialIsland || playerLevel !in 1..Progression.MAX_LEVEL) return null
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        if (playerLevel < officialIsland.unlockLevel || safeProgress.level < officialIsland.unlockLevel) return null
         if (rarityRoll !in 0..99 || creatureRoll < 0) return null
-        val element = elementForIsland(island.id) ?: return null
+        val element = elementForIsland(officialIsland.id) ?: return null
         val candidates = StarterCatalog.creatures.filter {
             it.element == element && it.id !in ownedCreatureIds
         }
@@ -53,12 +56,12 @@ object IslandExpeditionRules {
         val target = rarityPool[creatureRoll % rarityPool.size]
 
         val key = CreatureRecruitmentRules.fragmentKey(target.id)
-        val inventory = progress.inventory.toMutableMap()
+        val inventory = safeProgress.inventory.toMutableMap()
         val currentFragments = inventory[key] ?: 0
         if (currentFragments >= SaveRules.MAX_ITEM_STACK) return null
         inventory[key] = currentFragments + 1
         return ExpeditionResult(
-            progress = Progression.addExperience(progress.copy(inventory = inventory), 20),
+            progress = Progression.addExperience(safeProgress.copy(inventory = inventory), 20),
             targetCreatureId = target.id,
             fragmentsGranted = 1
         )
