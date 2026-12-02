@@ -78,10 +78,14 @@ class GuildRulesTest {
     }
 
     @Test fun warResultsUpdateRecordAndRejectTimeRollbackOrOverflow() {
-        val result = GuildRules.recordWarResult(guild(), false, 100)!!
+        val three = GuildRules.join(GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!,
+            GuildRules.Member("p3", "P3"))!!
+        val result = GuildRules.recordWarResult(three, false, 100)!!
         assertEquals(1, result.warLosses)
+        assertNull(GuildRules.recordWarResult(result, true, 100))
         assertNull(GuildRules.recordWarResult(result, true, 99))
-        assertNull(GuildRules.recordWarResult(result.copy(treasury = GuildRules.MAX_TREASURY), true, 101, 1))
+        val fullTreasury = result.copy(treasury = GuildRules.MAX_TREASURY)
+        assertNull(GuildRules.recordWarResult(fullTreasury, true, 86_500, 1))
     }
 
     @Test fun corruptedGuildsAreRejectedBeforeMutation() {
