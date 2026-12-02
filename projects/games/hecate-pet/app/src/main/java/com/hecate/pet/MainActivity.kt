@@ -1043,7 +1043,7 @@ private fun TacticalDuelPanel() {
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
                 },
-                enabled = outcome == TacticalWinner.NONE && !fighter.isDefeated && selectedCard?.target == TacticalTarget.ENEMY,
+                enabled = outcome == TacticalWinner.NONE && selectedCard != null && selectedCard.target == TacticalTarget.ENEMY && TacticalCardEngine.canTarget(state, selectedCard, index),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
@@ -1074,7 +1074,7 @@ private fun TacticalDuelPanel() {
                                 battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
-                    enabled = outcome == TacticalWinner.NONE && !fighter.isDefeated,
+                    enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP", fontSize = 10.sp) }
             }
