@@ -54,6 +54,19 @@ class CompetitiveSystemsTest {
         ))
     }
 
+    @Test fun purchaseRejectsCorruptInventoryInsteadOfSilentlySanitizingIt() {
+        val offer = CompetitiveSystems.ShopItem("skin", 5, 1)
+        assertNull(CompetitiveSystems.purchase(
+            PlayerProgress(inventory = mapOf("coins" to -1, "skin" to 0)), offer
+        ))
+        assertNull(CompetitiveSystems.purchase(
+            PlayerProgress(inventory = mapOf("coins" to 10, "" to 1)), offer
+        ))
+        assertNull(CompetitiveSystems.purchase(
+            PlayerProgress(inventory = mapOf("coins" to 10, "shard" to SaveRules.MAX_ITEM_STACK + 1)), offer
+        ))
+    }
+
     @Test fun inventoryGrantsAndSpendingNeverCreateNegativeBalances() {
         assertNull(CompetitiveSystems.grantItem(progress(), "shard", -1))
         assertNull(CompetitiveSystems.spendItem(progress(), "missing", 1))
