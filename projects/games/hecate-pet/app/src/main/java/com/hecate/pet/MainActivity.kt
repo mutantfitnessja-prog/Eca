@@ -1084,6 +1084,11 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
         }
         Text("RIVALES · TOCA PARA ELEGIR OBJETIVO", color = Gold, fontSize = 9.sp)
         state.enemies.forEachIndexed { index, fighter ->
+            val targetPulse by animateFloatAsState(
+                targetValue = if (lastCombatEvent?.team == TacticalTeam.ENEMIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f,
+                animationSpec = tween(160),
+                label = "enemy-impact-$index"
+            )
             OutlinedButton(
                 onClick = {
                     val card = selectedCard
@@ -1107,9 +1112,8 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                 },
                 enabled = outcome == TacticalWinner.NONE && selectedCard != null && selectedCard.target == TacticalTarget.ENEMY && TacticalCardEngine.canTarget(state, selectedCard, index),
                 modifier = Modifier.fillMaxWidth().graphicsLayer {
-                    val pulse = if (lastCombatEvent?.team == TacticalTeam.ENEMIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f
-                    scaleX = pulse
-                    scaleY = pulse
+                    scaleX = targetPulse
+                    scaleY = targetPulse
                 }
             ) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1171,6 +1175,11 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
         if (selectedCard?.target == TacticalTarget.ALLY) {
             Text("Selecciona una criatura aliada para aplicar el efecto:", color = Muted, fontSize = 9.sp)
             state.allies.forEachIndexed { index, fighter ->
+                val targetPulse by animateFloatAsState(
+                    targetValue = if (lastCombatEvent?.team == TacticalTeam.ALLIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f,
+                    animationSpec = tween(160),
+                    label = "ally-impact-$index"
+                )
                 OutlinedButton(
                     onClick = {
                         runCatching { TacticalCardEngine.play(state, selectedCard.id, index, catalog) }
@@ -1191,9 +1200,8 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
                     modifier = Modifier.fillMaxWidth().graphicsLayer {
-                        val pulse = if (lastCombatEvent?.team == TacticalTeam.ALLIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f
-                        scaleX = pulse
-                        scaleY = pulse
+                        scaleX = targetPulse
+                        scaleY = targetPulse
                     }
                 ) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
