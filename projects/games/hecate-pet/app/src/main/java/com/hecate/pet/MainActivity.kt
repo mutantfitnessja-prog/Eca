@@ -115,7 +115,8 @@ fun HecatePetApp() {
         ) { padding ->
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
-                    { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" }, { tab = "Cartas" })
+                    { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" }, { tab = "Cartas" },
+                    { updated -> progress = updated })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
                     onRecruit = { creature ->
@@ -210,7 +211,7 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 }
 
 @Composable
-private fun LivingIslandScene(onTap: () -> Unit) {
+private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
     var manualOffset by remember { mutableStateOf(0f) }
     var lunarCrystalCollected by remember { mutableStateOf(GameSaveStore.hasClaimedDailyCrystal(context)) }
@@ -268,6 +269,7 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                                     ((updatedInventory["lunar-crystal"] ?: 0) + 1).coerceAtMost(9999)
                                 val rewardedProgress = currentSave.progress.copy(inventory = updatedInventory)
                                 if (GameSaveStore.claimDailyCrystal(context, rewardedProgress, currentSave.ownedCreatureIds)) {
+                                    onCrystalCollected(rewardedProgress)
                                     lunarCrystalTotal = updatedInventory["lunar-crystal"] ?: lunarCrystalTotal
                                     lunarCrystalCollected = true
                                 } else {
@@ -407,7 +409,8 @@ private fun LivingIslandScene(onTap: () -> Unit) {
 
 @Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
-                     openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit) {
+                     openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit,
+                     onCrystalCollected: (PlayerProgress) -> Unit) {
     val xpRequired = Progression.experienceRequiredForNextLevel(progress.level)
     val xpFraction = if (xpRequired == null) 1f else
         (progress.experience.toFloat() / xpRequired.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -428,7 +431,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
             }
             Text("EL ARCHIPIÉLAGO DESPIERTA", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
         }
-        item { LivingIslandScene(openBestiary) }
+        item { LivingIslandScene(openBestiary, onCrystalCollected) }
         item {
             Card(
                 shape = RoundedCornerShape(24.dp),
