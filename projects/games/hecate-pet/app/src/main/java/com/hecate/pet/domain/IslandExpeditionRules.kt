@@ -30,6 +30,8 @@ object IslandExpeditionRules {
         val safeProgress = SaveRules.sanitizeProgress(progress)
         // El nivel enviado por la interfaz no puede contradecir el guardado autoritativo.
         if (playerLevel != safeProgress.level || playerLevel < officialIsland.unlockLevel) return null
+        val officialCreatureIds = StarterCatalog.creatures.map { it.id }.toSet()
+        if (ownedCreatureIds.any { it.isBlank() || it !in officialCreatureIds }) return null
         if (rarityRoll !in 0..99 || creatureRoll < 0) return null
         val element = elementForIsland(officialIsland.id) ?: return null
         val candidates = StarterCatalog.creatures.filter {
