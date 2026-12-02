@@ -182,18 +182,17 @@ fun HecatePetApp() {
                         crafted != null
                     },
                     onDailyMission = {
-                        if (GameSaveStore.claimDailyMission(context)) {
-                            val withExperience = Progression.addExperience(progress, 35)
-                            progress = withExperience.copy(
-                                inventory = withExperience.inventory +
-                                    ("semilla-ancestral" to ((withExperience.inventory["semilla-ancestral"] ?: 0) + 1))
-                            )
+                        val withExperience = Progression.addExperience(progress, 35)
+                        val rewarded = InventoryRules.grantItem(withExperience, "semilla-ancestral", 1)
+                        if (rewarded != null && GameSaveStore.claimDailyMission(context, rewarded, ownedIds)) {
+                            progress = rewarded
                             dailyMissionClaimed = true
                         }
                     }
                 ) {
-                    if (GameSaveStore.claimDailyTraining(context)) {
-                        progress = Progression.addExperience(progress, 50)
+                    val rewarded = Progression.addExperience(progress, 50)
+                    if (GameSaveStore.claimDailyTraining(context, rewarded, ownedIds)) {
+                        progress = rewarded
                         dailyTrainingClaimed = true
                     }
                 }
