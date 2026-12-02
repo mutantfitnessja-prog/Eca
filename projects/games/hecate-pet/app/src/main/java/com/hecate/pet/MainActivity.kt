@@ -71,6 +71,7 @@ import com.hecate.pet.domain.TacticalTarget
 import com.hecate.pet.domain.TacticalBattleEvent
 import com.hecate.pet.domain.TacticalTeam
 import com.hecate.pet.domain.TacticalCollectionRules
+import com.hecate.pet.domain.TacticalCollectionSave
 import com.hecate.pet.domain.TacticalCollectionCodec
 import com.hecate.pet.domain.TacticalCardShopRules
 import com.hecate.pet.domain.TacticalRewardClaim
