@@ -69,6 +69,21 @@ class ProgressionSaveHardeningTest {
     }
 
     @Test
+    fun experienceGrantDoesNotRestoreCorruptedInventoryOrNegativePvpPoints() {
+        val corrupted = PlayerProgress(
+            level = 4,
+            experience = 0,
+            pvpPoints = -50,
+            inventory = mapOf("coins" to Int.MAX_VALUE, " " to 100, "shard" to 0)
+        )
+        val updated = Progression.addExperience(corrupted, 10)
+        assertEquals(4, updated.level)
+        assertEquals(10, updated.experience)
+        assertEquals(0, updated.pvpPoints)
+        assertEquals(mapOf("coins" to SaveRules.MAX_ITEM_STACK), updated.inventory)
+    }
+
+    @Test
     fun everyExperienceThresholdIsPositiveAndMaximumLevelHasNoNextStep() {
         for (level in 1 until Progression.MAX_LEVEL) {
             val required = Progression.experienceRequiredForNextLevel(level)
