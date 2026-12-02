@@ -69,4 +69,30 @@ class BattlePassRulesTest {
         assertNull(BattlePassRules.rewardFor(0, BattlePassRules.Track.FREE))
         assertNull(BattlePassRules.rewardFor(101, BattlePassRules.Track.PREMIUM))
     }
+
+    @Test fun freeAndPremiumTracksHaveIndependentSingleClaimKeys() {
+        val xp = BattlePassRules.requiredXpForTier(10)
+        val free = BattlePassRules.claim(
+            PlayerProgress(), xp, 10, BattlePassRules.Track.FREE, false, emptySet()
+        )!!
+        val premium = BattlePassRules.claim(
+            free.progress, xp, 10, BattlePassRules.Track.PREMIUM, true, free.claimedRewardIds
+        )
+        assertNotNull(premium)
+        assertNotEquals(free.reward.id, premium!!.reward.id)
+        assertEquals(2, premium.claimedRewardIds.size)
+        assertNull(BattlePassRules.claim(
+            premium.progress, xp, 10, BattlePassRules.Track.PREMIUM, true, premium.claimedRewardIds
+        ))
+    }
+
+    @Test fun itemStackOverflowRejectsClaimWithoutConsumingLedgerKey() {
+        val xp = BattlePassRules.requiredXpForTier(10)
+        val itemId = BattlePassRules.rewardFor(10, BattlePassRules.Track.FREE)!!.itemId!!
+        val progress = PlayerProgress(inventory = mapOf(itemId to SaveRules.MAX_ITEM_STACK))
+        val claimed = BattlePassRules.claim(
+            progress, xp, 10, BattlePassRules.Track.FREE, false, emptySet()
+        )
+        assertNull(claimed)
+    }
 }
