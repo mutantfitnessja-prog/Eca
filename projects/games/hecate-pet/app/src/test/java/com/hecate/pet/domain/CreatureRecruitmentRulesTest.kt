@@ -43,6 +43,14 @@ class CreatureRecruitmentRulesTest {
     }
 
     @Test
+    fun rejectsForgedCreatureWithModifiedRarityOrRecruitmentData() {
+        val forged = creature.copy(rarity = "Común")
+        val key = CreatureRecruitmentRules.fragmentKey(creature.id)
+        val progress = PlayerProgress(level = 100, inventory = mapOf(key to 999))
+        assertNull(CreatureRecruitmentRules.recruit(progress, emptySet(), forged, requiredLevel = 1))
+    }
+
+    @Test
     fun rejectsInvalidFragmentCostAndLevelRequirement() {
         val progress = PlayerProgress(level = 100)
         assertNull(CreatureRecruitmentRules.recruit(progress, emptySet(), creature, 0))
