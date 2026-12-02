@@ -1,0 +1,53 @@
+package com.hecate.pet.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CardCatalogTest {
+    @Test
+    fun catalogContainsFortyStableUniqueCardsInApprovedFamilies() {
+        assertEquals(40, CardCatalog.all.size)
+        assertEquals(40, CardCatalog.all.map { it.id }.distinct().size)
+        assertEquals(10, CardCatalog.all.count { it.family == CardFamily.ASSAULT })
+        assertEquals(10, CardCatalog.all.count { it.family == CardFamily.GUARD })
+        assertEquals(8, CardCatalog.all.count { it.family == CardFamily.BOND })
+        assertEquals(8, CardCatalog.all.count { it.family == CardFamily.RITUAL })
+        assertEquals(4, CardCatalog.all.count { it.family == CardFamily.RELIC })
+    }
+
+    @Test
+    fun everyCardHasValidRulesAndTargeting() {
+        assertTrue(CardBattleEngine.validateDeck(CardCatalog.all.take(20)).isEmpty())
+        CardCatalog.all.forEach { card ->
+            assertTrue(card.id.isNotBlank())
+            assertTrue(card.name.isNotBlank())
+            assertTrue(card.description.isNotBlank())
+            assertTrue(card.energyCost in 0..6)
+            assertTrue(card.value >= 0)
+            when (card.effect) {
+                CardEffect.DAMAGE, CardEffect.POISON -> {
+                    assertTrue(card.requiresEnemyTarget)
+                    assertTrue(!card.requiresAllyTarget)
+                }
+                CardEffect.SHIELD, CardEffect.HEAL -> {
+                    assertTrue(card.requiresAllyTarget)
+                    assertTrue(!card.requiresEnemyTarget)
+                }
+                CardEffect.DRAW, CardEffect.ENERGY -> {
+                    assertTrue(!card.requiresAllyTarget && !card.requiresEnemyTarget)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun fourStarterDecksAreCompleteAndPassDeckValidation() {
+        assertEquals(setOf("agresion", "control", "defensa", "sinergia"), CardCatalog.starterDecks.keys)
+        CardCatalog.starterDecks.values.forEach { deck ->
+            assertEquals(CardBattleEngine.DECK_SIZE, deck.size)
+            assertTrue(CardBattleEngine.validateDeck(deck).isEmpty())
+            assertEquals(deck.size, deck.map { it.id }.distinct().size)
+        }
+    }
+}
