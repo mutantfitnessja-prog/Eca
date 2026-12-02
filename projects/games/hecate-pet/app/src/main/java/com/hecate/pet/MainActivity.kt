@@ -1107,6 +1107,9 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 
 
 @Composable
+private const val CardBattleDeckSize = 20
+
+@Composable
 private fun CardLibraryPage(modifier: Modifier) {
     val families = listOf(
         "Todas" to null,
@@ -1120,6 +1123,7 @@ private fun CardLibraryPage(modifier: Modifier) {
     var selectedDeck by remember { mutableStateOf("agresion") }
     var cardSearch by remember { mutableStateOf("") }
     var cardRarity by remember { mutableStateOf("Todas") }
+    var previewCard by remember { mutableStateOf<com.hecate.pet.domain.TacticalCard?>(null) }
     val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
     val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
     val cards = com.hecate.pet.domain.CardCatalog.all.filter { card ->
@@ -1162,6 +1166,19 @@ private fun CardLibraryPage(modifier: Modifier) {
                     color = if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) Gold else Color(0xFFFF8B8B),
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
                 )
+                Text("COMPOSICIÓN DEL MAZO", color = Gold, fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+                com.hecate.pet.domain.CardFamily.values().forEach { family ->
+                    val count = deck.count { it.family == family }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(family.name, color = Muted, fontSize = 8.sp, modifier = Modifier.width(72.dp))
+                        LinearProgressIndicator(
+                            progress = { count.toFloat() / CardBattleDeckSize.toFloat() },
+                            modifier = Modifier.weight(1f).height(5.dp),
+                            color = Violet, trackColor = Edge
+                        )
+                        Text(count.toString(), color = Ink, fontSize = 9.sp)
+                    }
+                }
             }
         }
         item {
@@ -1212,6 +1229,7 @@ private fun CardLibraryPage(modifier: Modifier) {
                 com.hecate.pet.domain.CardFamily.RELIC -> Gold
             }
             Card(
+                onClick = { previewCard = card },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(17.dp),
                 border = BorderStroke(1.dp, accent.copy(alpha = .65f)),
@@ -1249,6 +1267,33 @@ private fun CardLibraryPage(modifier: Modifier) {
                 }
             }
         }
+    }
+    previewCard?.let { card ->
+        AlertDialog(
+            onDismissRequest = { previewCard = null },
+            containerColor = Night,
+            titleContentColor = Gold,
+            textContentColor = Ink,
+            title = { Text(card.name, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(card.family.name + " · " + card.rarity.name, color = Violet, fontSize = 10.sp)
+                    Text(card.description, color = Ink, fontSize = 13.sp)
+                    Text("Coste: ${card.energyCost} de energía", color = Gold, fontSize = 11.sp)
+                    Text("Efecto: ${card.effect.name} · Valor: ${card.value}", color = Muted, fontSize = 10.sp)
+                    Text(
+                        when {
+                            card.requiresEnemyTarget -> "Objetivo: criatura rival"
+                            card.requiresAllyTarget -> "Objetivo: criatura aliada"
+                            else -> "Objetivo: efecto propio"
+                        }, color = Muted, fontSize = 10.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { previewCard = null }) { Text("Cerrar", color = Gold) }
+            }
+        )
     }
 }
 
