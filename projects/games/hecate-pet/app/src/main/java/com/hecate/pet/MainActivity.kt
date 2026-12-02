@@ -1060,7 +1060,15 @@ private fun TacticalDuelPanel() {
                 enabled = outcome == TacticalWinner.NONE && selectedCard != null && selectedCard.target == TacticalTarget.ENEMY && TacticalCardEngine.canTarget(state, selectedCard, index),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                    LinearProgressIndicator(
+                        progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = Color(0xFFE06A9B),
+                        trackColor = Edge
+                    )
+                }
             }
         }
         Text("TU MANO · TOCA UNA CARTA PARA PREPARARLA", color = Gold, fontSize = 9.sp)
@@ -1113,7 +1121,17 @@ private fun TacticalDuelPanel() {
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", fontSize = 10.sp) }
+                ) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", fontSize = 10.sp)
+                        LinearProgressIndicator(
+                            progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = Gold,
+                            trackColor = Edge
+                        )
+                    }
+                }
             }
         }
         Text(message, color = Gold, fontSize = 10.sp)
