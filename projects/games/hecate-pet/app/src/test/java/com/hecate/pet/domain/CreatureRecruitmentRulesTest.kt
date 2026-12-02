@@ -58,6 +58,22 @@ class CreatureRecruitmentRulesTest {
     }
 
     @Test
+    fun recruitmentRejectsUnknownOwnedIdsAndUsesSanitizedProgress() {
+        val key = CreatureRecruitmentRules.fragmentKey(creature.id)
+        val validProgress = PlayerProgress(level = 100, inventory = mapOf(key to 5))
+        assertNull(CreatureRecruitmentRules.recruit(
+            validProgress, setOf("forged-creature"), creature, requiredLevel = 1
+        ))
+        val corruptedInventory = PlayerProgress(level = 100, inventory = mapOf(key to Int.MAX_VALUE))
+        val result = CreatureRecruitmentRules.recruit(
+            corruptedInventory, emptySet(), creature, requiredLevel = 1
+        )
+        requireNotNull(result)
+        assertEquals(SaveRules.MAX_ITEM_STACK - CreatureRecruitmentRules.fragmentCostFor(creature),
+            result.progress.inventory[key])
+    }
+
+    @Test
     fun recruitmentCostsAndLevelGatesScaleWithRarity() {
         val common = StarterCatalog.creatures.first { it.rarity == "Común" }
         val rare = StarterCatalog.creatures.first { it.rarity == "Rara" }
