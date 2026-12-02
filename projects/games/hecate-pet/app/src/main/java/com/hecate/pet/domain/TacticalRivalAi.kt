@@ -18,6 +18,18 @@ object TacticalRivalAi {
         return Decision(best.first.id, best.second)
     }
 
+    /** Ejecuta hasta tres cartas en un turno rival, respetando energía y objetivos. */
+    fun playTurn(state: TacticalBattleState, cards: Map<String, TacticalCard>, maxActions: Int = 3): TacticalBattleState {
+        require(maxActions in 1..6)
+        var current = TacticalCardEngine.beginTurn(state)
+        repeat(maxActions) {
+            if (TacticalBattleOutcome.isFinished(current)) return current
+            val decision = choose(current, cards) ?: return current
+            current = TacticalCardEngine.play(current, decision.cardId, decision.targetIndex, cards).state
+        }
+        return current
+    }
+
     private fun targetScore(card: TacticalCard, target: TacticalFighter): Int = when (card.effect) {
         TacticalEffect.DAMAGE -> minOf(card.power, target.health + target.shield) * 3 +
             if (card.power >= target.health + target.shield) 40 else 0
