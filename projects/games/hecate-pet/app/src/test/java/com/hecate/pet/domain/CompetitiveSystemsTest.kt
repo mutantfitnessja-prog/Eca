@@ -257,4 +257,33 @@ class CompetitiveSystemsTest {
         assertEquals(100, cases)
     }
 
+
+    @Test
+    fun itemGrantAndSpendRejectCorruptInventoryWithoutSanitizingIt() {
+        val corruptInventories = listOf(
+            mapOf("coins" to -1),
+            mapOf("" to 1),
+            mapOf("shard" to SaveRules.MAX_ITEM_STACK + 1)
+        )
+        corruptInventories.forEachIndexed { index, inventory ->
+            val corrupt = PlayerProgress(inventory = inventory)
+            assertNull("grant rejects corrupt inventory #$index",
+                CompetitiveSystems.grantItem(corrupt, "shard", 1))
+            assertNull("spend rejects corrupt inventory #$index",
+                CompetitiveSystems.spendItem(corrupt, "shard", 1))
+            assertNull("daily claim rejects corrupt inventory #$index",
+                CompetitiveSystems.claimDailyReward(corrupt, 0, 0, 1))
+            assertEquals("source inventory unchanged #$index", inventory, corrupt.inventory)
+        }
+    }
+
+    @Test
+    fun dailyRewardWithZeroCoinsStillGrantsExperienceAndEnforcesDailyLimit() {
+        val result = requireNotNull(CompetitiveSystems.claimDailyReward(progress(), 0, 0, 25))
+        assertEquals(1, result.claimedCount)
+        assertEquals(100, result.progress.inventory["coins"])
+        assertEquals(25, result.progress.experience)
+        assertNull(CompetitiveSystems.claimDailyReward(result.progress, 10, 0, 25))
+    }
+
 }
