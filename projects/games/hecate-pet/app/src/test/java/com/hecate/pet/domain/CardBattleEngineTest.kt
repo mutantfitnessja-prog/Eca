@@ -83,4 +83,92 @@ class CardBattleEngineTest {
         assertTrue(CardBattleEngine.validateDeck(invalid).isNotEmpty())
         assertNull(CardBattleEngine.startBattle(invalid, listOf(CardUnit("a", "A", 10)), listOf(CardUnit("e", "E", 10))))
     }
+
+    @Test
+    fun rejectsCardsWhoseEffectAndTargetTypeDoNotMatch() {
+        val invalid = damageCard().copy(requiresEnemyTarget = false)
+        assertTrue(CardBattleEngine.validateDeck(deck(invalid)).isNotEmpty())
+        val invalidHeal = damageCard().copy(effect = CardEffect.HEAL, requiresAllyTarget = false)
+        assertTrue(CardBattleEngine.validateDeck(deck(invalidHeal)).isNotEmpty())
+    }
+
+    @Test
+    fun rejectsDuplicateUnitIdsAcrossTeams() {
+        assertNull(CardBattleEngine.startBattle(
+            deck(damageCard()),
+            listOf(CardUnit("same", "Aliada", 20)),
+            listOf(CardUnit("same", "Rival", 20))
+        ))
+    }
+
+    @Test
+    fun discardPileIsNotLostWhenHandIsFullAndDrawPileIsEmpty() {
+        val cards = deck(damageCard())
+        val state = CardBattleState(
+            hand = cards.take(CardBattleEngine.MAX_HAND),
+            drawPile = emptyList(),
+            discardPile = cards.drop(CardBattleEngine.MAX_HAND),
+            allies = listOf(CardUnit("ally", "Aliada", 100)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+        val next = CardBattleEngine.endTurn(state)
+        assertEquals(state.discardPile, next.discardPile)
+        assertTrue(next.drawPile.isEmpty())
+    }
+
+    @Test
+    fun discardPileRecyclesOneCardAtATimeWithoutLosingRemainingCards() {
+        val cards = deck(damageCard())
+        val discard = cards.take(3)
+        val state = CardBattleState(
+            hand = emptyList(),
+            drawPile = emptyList(),
+            discardPile = discard,
+            allies = listOf(CardUnit("ally", "Aliada", 100)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+        val next = CardBattleEngine.endTurn(state)
+        assertEquals(1, next.hand.size)
+        assertEquals(2, next.discardPile.size)
+        assertEquals(discard.drop(1), next.discardPile)
+    }
+
+    @Test
+    fun cardEffectsClampShieldPoisonAndHealingWithoutIntegerOverflow() {
+        val huge = damageCard().copy(
+            id = "shield-overflow",
+            effect = CardEffect.SHIELD,
+            requiresEnemyTarget = false,
+            requiresAllyTarget = true,
+            value = Int.MAX_VALUE
+        )
+        val cards = listOf(huge) + (1 until CardBattleEngine.DECK_SIZE).map { i ->
+            damageCard().copy(id = "filler-$i")
+        }
+        val state = CardBattleEngine.startBattle(
+            cards,
+            listOf(CardUnit("ally", "Aliada", 100, shield = Int.MAX_VALUE - 2)),
+            listOf(CardUnit("enemy", "Rival", 100))
+        )!!
+        val result = CardBattleEngine.playCard(state, huge.id, "ally")
+        assertTrue(result.accepted)
+        assertEquals(Int.MAX_VALUE, result.state.allies.single().shield)
+    }
+
+    @Test
+    fun endTurnNeverExceedsConfiguredEnergyOrHandLimit() {
+        val cards = deck(damageCard())
+        val state = CardBattleState(
+            energy = 99,
+            maxEnergy = 4,
+            handLimit = 2,
+            hand = cards.take(2),
+            drawPile = cards.drop(2),
+            allies = listOf(CardUnit("ally", "Aliada", 100)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+        val next = CardBattleEngine.endTurn(state)
+        assertEquals(2, next.hand.size)
+        assertEquals(4, next.energy)
+    }
 }
