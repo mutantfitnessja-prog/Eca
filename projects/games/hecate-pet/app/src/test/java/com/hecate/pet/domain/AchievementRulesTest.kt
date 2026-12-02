@@ -46,6 +46,13 @@ class AchievementRulesTest {
             AchievementRules.State(mapOf(first.metric to 1)), progress()))
     }
 
+    @Test fun claimRejectsForgedRewardsEvenWhenAmountsAreWithinLimits() {
+        val forged = first.copy(rewardCoins = 1, rewardPvpPoints = 1, rewardExperience = 1)
+        val state = AchievementRules.State(mapOf(first.metric to first.target))
+        assertNull(AchievementRules.claim(forged, state, progress()))
+        assertTrue(state.claimedIds.isEmpty())
+    }
+
     @Test fun rewardOverflowRejectsClaimWithoutMutatingOriginalState() {
         val state = AchievementRules.State(mapOf(first.metric to 1))
         val player = progress(SaveRules.MAX_ITEM_STACK)
