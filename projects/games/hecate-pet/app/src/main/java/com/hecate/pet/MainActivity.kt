@@ -1104,6 +1104,10 @@ private fun TacticalDuelPanel() {
                     else "Elige un objetivo válido para resolver el efecto.",
                     color = Muted, fontSize = 9.sp
                 )
+                OutlinedButton(
+                    onClick = { selectedCardId = null },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Cancelar selección", fontSize = 9.sp) }
             }
         }
         if (selectedCard?.target == TacticalTarget.ALLY) {
