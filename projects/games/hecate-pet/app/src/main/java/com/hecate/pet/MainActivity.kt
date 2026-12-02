@@ -52,6 +52,10 @@ import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TacticalCardCatalog
 import com.hecate.pet.domain.TacticalCardEngine
+import com.hecate.pet.domain.TacticalRivalAi
+import com.hecate.pet.domain.TacticalBattleOutcome
+import com.hecate.pet.domain.TacticalWinner
+import com.hecate.pet.domain.TacticalPracticeRewards
 import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
@@ -985,13 +989,35 @@ private fun TacticalDuelPanel() {
         )
     }
     var state by remember(playableDeck) { mutableStateOf(initial) }
+    val rivalInitial = remember(playableDeck) {
+        TacticalCardEngine.createBattle(
+            allies = List(3) { TacticalFighter(maxHealth = 30) },
+            enemies = List(3) { TacticalFighter(maxHealth = 30) },
+            orderedDeck = playableDeck
+        )
+    }
+    var rivalState by remember(playableDeck) { mutableStateOf(rivalInitial) }
     var selectedCardId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     val selectedCard = selectedCardId?.let { catalog[it] }
 
     PanelCard {
+        val outcome = TacticalBattleOutcome.winner(state)
+        val reward = TacticalPracticeRewards.forResult(outcome)
         Text("ARENA TÁCTICA · CARTAS 3V3", color = Gold, fontSize = 10.sp, letterSpacing = 1.7.sp)
-        Text("Prototipo local de reglas. No es todavía una partida PvP online.", color = Muted, fontSize = 9.sp)
+        Text("Rival automático local · sin conexión PvP online.", color = Muted, fontSize = 9.sp)
+        if (outcome != TacticalWinner.NONE) {
+            Text(
+                when (outcome) {
+                    TacticalWinner.PLAYER -> "VICTORIA · +${reward.experience} XP · +${reward.coins} monedas de práctica"
+                    TacticalWinner.RIVAL -> "DERROTA · +${reward.experience} XP · +${reward.coins} monedas de práctica"
+                    TacticalWinner.DRAW -> "EMPATE · +${reward.experience} XP · +${reward.coins} monedas de práctica"
+                    TacticalWinner.NONE -> ""
+                },
+                color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold
+            )
+            Text("Los puntos PvP competitivos no se entregan en entrenamiento local.", color = Muted, fontSize = 9.sp)
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("ENERGÍA ${state.energy}/${TacticalCardEngine.MAX_ENERGY}", color = Violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("TURNO ${state.turn}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1026,6 +1052,7 @@ private fun TacticalDuelPanel() {
             OutlinedButton(
                 onClick = { selectedCardId = if (selectedCardId == id) null else id },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = outcome == TacticalWinner.NONE,
                 border = BorderStroke(1.dp, if (selectedCardId == id) Gold else Edge)
             ) {
                 Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía · ${card.effect.displayName()} ${card.power}", color = if (selectedCardId == id) Gold else Ink, fontSize = 9.sp)
@@ -1043,7 +1070,7 @@ private fun TacticalDuelPanel() {
                                 message = "Efecto aplicado: ${result.appliedPower}."
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
-                    enabled = !fighter.isDefeated,
+                    enabled = outcome == TacticalWinner.NONE && !fighter.isDefeated,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP", fontSize = 10.sp) }
             }
@@ -1052,15 +1079,30 @@ private fun TacticalDuelPanel() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {
-                    state = TacticalCardEngine.beginTurn(state)
+                    if (TacticalBattleOutcome.isFinished(state)) {
+                        message = "La partida terminó. Reinicia para jugar otra."
+                    } else {
+                        rivalState = TacticalRivalAi.playTurn(rivalState, catalog)
+                        state = state.copy(
+                            allies = rivalState.enemies,
+                            enemies = rivalState.allies
+                        )
+                        if (!TacticalBattleOutcome.isFinished(state)) {
+                            state = TacticalCardEngine.beginTurn(state)
+                            message = "El rival ha actuado. Tu turno: energía recuperada y carta robada."
+                        } else {
+                            message = "El duelo ha terminado."
+                        }
+                    }
                     selectedCardId = null
-                    message = "Nuevo turno: +1 energía y robo de carta."
                 },
+                enabled = outcome == TacticalWinner.NONE,
                 modifier = Modifier.weight(1f)
-            ) { Text("Nuevo turno", fontSize = 10.sp) }
+            ) { Text("Turno rival", fontSize = 10.sp) }
             Button(
                 onClick = {
                     state = initial
+                    rivalState = rivalInitial
                     selectedCardId = null
                     message = "Duelo táctico reiniciado."
                 },
