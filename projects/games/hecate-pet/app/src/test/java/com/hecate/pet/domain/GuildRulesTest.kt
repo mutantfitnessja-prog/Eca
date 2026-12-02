@@ -108,6 +108,36 @@ class GuildRulesTest {
         assertNull(GuildRules.spendTreasury(promoted, "leader", 101))
     }
 
+    @Test
+    fun fiftyDonationAmountsPreserveTreasuryAndContributionExactly() {
+        (1..50).forEach { amount ->
+            val start = guild()
+            val result = GuildRules.donate(start, "leader", amount)
+            requireNotNull(result)
+            assertEquals("treasury for donation $amount", amount, result.treasury)
+            assertEquals("contribution for donation $amount", amount.toLong(),
+                result.members.single().contribution)
+            assertTrue("guild remains valid after donation $amount",
+                GuildRules.validate(result).isEmpty())
+            assertEquals("source guild remains unchanged for $amount", 0, start.treasury)
+        }
+    }
+
+    @Test
+    fun fiftyTreasurySpendsEnforceExactBalanceAndRejectUnauthorizedActors() {
+        (1..50).forEach { amount ->
+            val funded = guild().copy(treasury = amount + 50)
+            val result = GuildRules.spendTreasury(funded, "leader", amount)
+            requireNotNull(result)
+            assertEquals("remaining treasury after spend $amount", 50, result.treasury)
+            assertNull("outsider cannot spend for amount $amount",
+                GuildRules.spendTreasury(funded, "outsider", amount))
+            assertNull("zero spend is rejected for amount $amount",
+                GuildRules.spendTreasury(funded, "leader", 0))
+            assertEquals("source treasury unchanged for amount $amount", amount + 50, funded.treasury)
+        }
+    }
+
     @Test fun warStartRejectsNegativeTimeAndInvalidCooldown() {
         val three = GuildRules.join(GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!,
             GuildRules.Member("p3", "P3"))!!
