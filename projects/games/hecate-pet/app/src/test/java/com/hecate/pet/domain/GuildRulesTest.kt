@@ -97,4 +97,22 @@ class GuildRulesTest {
         assertNull(GuildRules.join(invalid, GuildRules.Member("p2", "P2")))
         assertTrue(GuildRules.contributionLeaderboard(invalid).isEmpty())
     }
+
+    @Test fun onlyLeaderAndOfficersCanSpendTreasury() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("officer", "Oficial"))!!
+        val funded = GuildRules.donate(joined, "leader", 100)!!
+        assertNull(GuildRules.spendTreasury(funded, "officer", 10))
+        val promoted = GuildRules.changeRole(funded, "leader", "officer", GuildRules.Role.OFFICER)!!
+        assertEquals(90, GuildRules.spendTreasury(promoted, "officer", 10)!!.treasury)
+        assertNull(GuildRules.spendTreasury(promoted, "member-not-in-guild", 1))
+        assertNull(GuildRules.spendTreasury(promoted, "leader", 101))
+    }
+
+    @Test fun warStartRejectsNegativeTimeAndInvalidCooldown() {
+        val three = GuildRules.join(GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!,
+            GuildRules.Member("p3", "P3"))!!
+        assertFalse(GuildRules.canStartWar(three, -1))
+        assertFalse(GuildRules.canStartWar(three, 100, -1))
+        assertNull(GuildRules.recordWarResult(three, true, -1))
+    }
 }
