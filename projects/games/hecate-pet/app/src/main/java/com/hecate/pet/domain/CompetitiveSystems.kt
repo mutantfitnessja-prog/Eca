@@ -286,6 +286,9 @@ object CompetitiveSystems {
                     copies.size > (if (copies.first().rarity == CardRarity.LEGENDARY) 1 else 2) ||
                         copies.any { it != copies.first() }
                 }) errors += "Hay copias de cartas incompatibles o por encima del límite."
+            if (CardBattleEngine.validateDeck(cards).isNotEmpty()) {
+                errors += "La composición de cartas del combate no cumple las reglas del mazo."
+            }
         }
         errors += validateBattleUnits(state.allies, state.enemies, allowKnockout = true)
         val alliesKnockedOut = state.allies.none { it.health > 0 }

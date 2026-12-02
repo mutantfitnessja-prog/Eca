@@ -321,6 +321,14 @@ class CardBattleEngineTest {
         assertTrue(CompetitiveSystems.validateBattleState(badEnergy).isNotEmpty())
         assertFalse(CardBattleEngine.playCard(badEnergy, state.hand.first().id).accepted)
         assertEquals(badEnergy, CardBattleEngine.endTurn(badEnergy))
+
+        val malformedDrawCard = state.copy(
+            drawPile = state.drawPile.toMutableList().also { cards ->
+                cards[0] = cards[0].copy(requiresEnemyTarget = false, requiresAllyTarget = true)
+            }
+        )
+        assertTrue(CompetitiveSystems.validateBattleState(malformedDrawCard).isNotEmpty())
+        assertEquals(malformedDrawCard, CardBattleEngine.endTurn(malformedDrawCard))
     }
 
     @Test
