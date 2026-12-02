@@ -213,7 +213,7 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 private fun LivingIslandScene(onTap: () -> Unit) {
     val context = LocalContext.current
     var manualOffset by remember { mutableStateOf(0f) }
-    var lunarCrystalCollected by remember { mutableStateOf(false) }
+    var lunarCrystalCollected by remember { mutableStateOf(GameSaveStore.hasClaimedDailyCrystal(context)) }
     var lunarCrystalTotal by remember {
         mutableIntStateOf(GameSaveStore.load(context).progress.inventory["lunar-crystal"] ?: 0)
     }
@@ -266,13 +266,13 @@ private fun LivingIslandScene(onTap: () -> Unit) {
                                 val updatedInventory = currentSave.progress.inventory.toMutableMap()
                                 updatedInventory["lunar-crystal"] =
                                     ((updatedInventory["lunar-crystal"] ?: 0) + 1).coerceAtMost(9999)
-                                GameSaveStore.save(
-                                    context,
-                                    currentSave.progress.copy(inventory = updatedInventory),
-                                    currentSave.ownedCreatureIds
-                                )
-                                lunarCrystalTotal = updatedInventory["lunar-crystal"] ?: lunarCrystalTotal
-                                lunarCrystalCollected = true
+                                val rewardedProgress = currentSave.progress.copy(inventory = updatedInventory)
+                                if (GameSaveStore.claimDailyCrystal(context, rewardedProgress, currentSave.ownedCreatureIds)) {
+                                    lunarCrystalTotal = updatedInventory["lunar-crystal"] ?: lunarCrystalTotal
+                                    lunarCrystalCollected = true
+                                } else {
+                                    lunarCrystalCollected = true
+                                }
                             } else if (tap.y < size.height * .58f) {
                                 onTap()
                             }
