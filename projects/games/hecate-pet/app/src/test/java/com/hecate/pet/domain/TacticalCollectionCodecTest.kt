@@ -5,12 +5,14 @@ import org.junit.Test
 
 class TacticalCollectionCodecTest {
     @Test fun roundTripPreservesCollectionDeckReceiptsHistoryAndMastery() {
+        val base = StarterCatalog.creatures.first { it.evolutionId != null }
         val original = TacticalCollectionSave(
             ownedCardIds = TacticalCollectionRules.STARTER_CARD_IDS + "last_moon",
             activeDeckIds = listOf("ash_fang", "ash_fang"),
             claimedBattleIds = setOf("battle-1", "battle-2"),
             matchHistory = listOf(TacticalMatchRecord("battle-1", TacticalWinner.PLAYER, 9)),
-            creatureMastery = mapOf("umbra-wolf" to CreatureMastery(240, 12))
+            creatureMastery = mapOf("umbra-wolf" to CreatureMastery(240, 12)),
+            evolutionHistory = listOf(CreatureEvolutionRecord(base.id, base.evolutionId!!, base.evolutionItem))
         )
         val decoded = TacticalCollectionCodec.decode(TacticalCollectionCodec.encode(original))
         assertEquals(original.ownedCardIds, decoded.ownedCardIds)
@@ -18,6 +20,7 @@ class TacticalCollectionCodecTest {
         assertEquals(original.claimedBattleIds, decoded.claimedBattleIds)
         assertEquals(original.matchHistory, decoded.matchHistory)
         assertEquals(original.creatureMastery, decoded.creatureMastery)
+        assertEquals(original.evolutionHistory, decoded.evolutionHistory)
     }
 
     @Test fun corruptOrUnknownDataFallsBackToSafeStarterSave() {
