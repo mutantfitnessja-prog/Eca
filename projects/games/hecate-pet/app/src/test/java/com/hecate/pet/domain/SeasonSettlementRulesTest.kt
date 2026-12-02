@@ -63,6 +63,17 @@ class SeasonSettlementRulesTest {
         assertNull(SeasonSettlementRules.claim(settlement, SeasonSettlementRules.ClaimState(setOf("")), PlayerProgress()))
     }
 
+    @Test fun claimKeysCannotCollideWhenIdsContainSeparators() {
+        val first = SeasonSettlementRules.Settlement(
+            "season:alpha", "player", 1, SeasonSettlementRules.rewardForPlacement(1)!!
+        )
+        val second = SeasonSettlementRules.Settlement(
+            "season", "alpha:player", 1, SeasonSettlementRules.rewardForPlacement(1)!!
+        )
+        val firstClaim = SeasonSettlementRules.claim(first, SeasonSettlementRules.ClaimState(), PlayerProgress())!!
+        assertNotNull(SeasonSettlementRules.claim(second, firstClaim.first, firstClaim.second))
+    }
+
     @Test fun claimRejectsCurrencyOverflowWithoutChangingClaimState() {
         val settlement = SeasonSettlementRules.settle("s1", listOf(result("p", 2000))).single()
         val state = SeasonSettlementRules.ClaimState()
