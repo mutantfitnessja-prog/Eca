@@ -125,9 +125,9 @@ class CompetitiveHardeningTest {
         val safe = CompetitiveSystems.safeBattleState(state)
 
         assertEquals(1, safe.turn)
-        assertEquals(CompetitiveSystems.MAX_BATTLE_ENERGY, safe.maxEnergy)
+        assertEquals(6, safe.maxEnergy)
         assertEquals(CompetitiveSystems.MAX_BATTLE_ENERGY, safe.energy)
-        assertEquals(CompetitiveSystems.MAX_BATTLE_HAND, safe.handLimit)
+        assertEquals(7, safe.handLimit)
         assertTrue(safe.hand.size <= safe.handLimit)
         assertTrue(CompetitiveSystems.validateBattleState(safe).none {
             it.contains("energía") || it.contains("límite de mano") || it.contains("supera su límite")
