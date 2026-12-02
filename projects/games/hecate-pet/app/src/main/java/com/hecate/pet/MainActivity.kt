@@ -1276,8 +1276,21 @@ private fun TacticalEffect.displayName(): String = when (this) {
 
 @Composable
 private fun TacticalDeckBuilderPage(modifier: Modifier) {
-    var deck by remember { mutableStateOf(emptyList<String>()) }
+    val context = LocalContext.current
+    val deckPreferences = remember {
+        context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE)
+    }
+    var deck by remember {
+        mutableStateOf(
+            deckPreferences.getString("deck_ids", "")
+                .orEmpty().split(",").filter { it.isNotBlank() }
+        )
+    }
     var feedback by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(deck) {
+        deckPreferences.edit().putString("deck_ids", deck.joinToString(",")).apply()
+    }
     val cards = TacticalCardCatalog.byId
     val collection = TacticalCardCatalog.byId.keys
 
