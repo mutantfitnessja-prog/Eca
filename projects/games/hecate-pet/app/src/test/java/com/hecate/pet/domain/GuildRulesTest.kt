@@ -9,6 +9,8 @@ class GuildRulesTest {
 
     @Test fun createRejectsInvalidIdentityAndCreatesSingleLeader() {
         assertNull(GuildRules.create("", "Clan", leader()))
+        assertNull(GuildRules.create("g-space", "   ", leader()))
+        assertNull(GuildRules.create("g-long", "  " + "x".repeat(24) + "  ", leader()))
         assertNull(GuildRules.create("g", "x".repeat(25), leader()))
         assertEquals(GuildRules.Role.LEADER, guild().members.single().role)
         assertTrue(GuildRules.validate(guild()).isEmpty())
@@ -42,6 +44,7 @@ class GuildRulesTest {
         assertNull(GuildRules.changeRole(joined, "p2", "leader", GuildRules.Role.OFFICER))
         assertNull(GuildRules.changeRole(joined, "leader", "p2", GuildRules.Role.LEADER))
         assertEquals(GuildRules.Role.OFFICER, GuildRules.changeRole(joined, "leader", "p2", GuildRules.Role.OFFICER)!!.members.last().role)
+        assertNull(GuildRules.changeRole(joined, "leader", "missing", GuildRules.Role.MEMBER))
     }
 
     @Test fun donationsAreAtomicAndTrackContribution() {
