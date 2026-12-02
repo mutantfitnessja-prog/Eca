@@ -206,4 +206,17 @@ class CardBattleEngineTest {
         }
     }
 
+    @Test
+    fun endTurnRejectsInvalidBattleStateWithoutChangingIt() {
+        val state = CardBattleState(
+            turn = 4,
+            energy = 2,
+            hand = emptyList(),
+            drawPile = deck(damageCard()),
+            allies = listOf(CardUnit("ally", "Aliada", 100, health = 0)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+        assertEquals(state, CardBattleEngine.endTurn(state))
+    }
+
 }
