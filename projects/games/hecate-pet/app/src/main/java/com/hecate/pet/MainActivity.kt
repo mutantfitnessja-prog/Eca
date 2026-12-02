@@ -1036,7 +1036,7 @@ private fun TacticalDuelPanel() {
             Text("TURNO ${state.turn}/${TacticalBattleOutcome.MAX_TURNS}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Text("MANO ${state.hand.size}/${TacticalCardEngine.MAX_HAND} · MAZO ${state.drawPile.size} · DESCARTE ${state.discardPile.size}", color = Muted, fontSize = 9.sp)
-        Text("RIVAL · energía ${rivalState.energy}/${TacticalCardEngine.MAX_ENERGY} · mano ${rivalState.hand.size}", color = Muted, fontSize = 9.sp)
+        Text("RIVAL · energía ${rivalState.energy}/${TacticalCardEngine.MAX_ENERGY} · mano ${rivalState.hand.size} · mazo ${rivalState.drawPile.size} · descarte ${rivalState.discardPile.size}", color = Muted, fontSize = 9.sp)
         Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
         state.allies.forEachIndexed { index, fighter ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1066,7 +1066,7 @@ private fun TacticalDuelPanel() {
                                 state = result.state
                                 selectedCardId = null
                                 message = "Carta resuelta: potencia aplicada ${result.appliedPower}."
-                                battleLog = (battleLog + "Has usado ${card.name} sobre Rival ${index + 1}.") .takeLast(5)
+                                battleLog = (battleLog + "Has usado ${card.name} sobre Rival ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · rival derrotado" else ""}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
                 },
@@ -1139,7 +1139,7 @@ private fun TacticalDuelPanel() {
                                 state = result.state
                                 selectedCardId = null
                                 message = "Efecto aplicado: ${result.appliedPower}."
-                                battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}.").takeLast(5)
+                                battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · aliado derrotado" else ""}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
