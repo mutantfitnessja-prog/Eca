@@ -118,9 +118,11 @@ class CompetitiveSystemsTest {
             CompetitiveSystems.LeaderboardEntry("c", "Gamma", -50, 0, 2)
         )
         val ranked = CompetitiveSystems.leaderboard(entries)
-        assertEquals(listOf("a", "b", "c"), ranked.map { it.playerId })
+        assertEquals(listOf("b", "a", "c"), ranked.map { it.playerId })
+        assertEquals(1900, ranked.first().rating)
         assertEquals(3, ranked.size)
-        assertEquals("a", CompetitiveSystems.leaderboard(entries, 1).single().playerId)
+        assertEquals(ranked, CompetitiveSystems.leaderboard(entries.reversed()))
+        assertEquals("b", CompetitiveSystems.leaderboard(entries, 1).single().playerId)
         assertTrue(CompetitiveSystems.leaderboard(entries, 0).isEmpty())
     }
 
