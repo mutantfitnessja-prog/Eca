@@ -238,6 +238,34 @@ object CompetitiveSystems {
         return errors
     }
 
+
+    /**
+     * Comprueba la integridad del estado completo: las cartas no pueden aparecer,
+     * desaparecer ni cambiar de definición al pasar entre mano, robo y descarte.
+     */
+    fun validateBattleState(state: CardBattleState, competitive: Boolean = false): List<String> {
+        val errors = mutableListOf<String>()
+        if (state.turn < 1) errors += "El turno debe ser positivo."
+        if (state.maxEnergy !in 1..MAX_BATTLE_ENERGY) errors += "La energía máxima está fuera de rango."
+        if (state.energy !in 0..state.maxEnergy) errors += "La energía actual está fuera de rango."
+        if (state.handLimit !in 1..MAX_BATTLE_HAND) errors += "El límite de mano está fuera de rango."
+        if (state.hand.size > state.handLimit) errors += "La mano supera su límite."
+        if (state.drawPile.size + state.hand.size + state.discardPile.size != CardBattleEngine.DECK_SIZE) {
+            errors += "El total de cartas del combate no coincide con el mazo inicial."
+        }
+        val cards = state.hand + state.drawPile + state.discardPile
+        errors += CardBattleEngine.validateDeck(cards)
+        if (competitive && CardBattleEngine.validateCompetitiveDeck(cards).isNotEmpty()) {
+            errors += "El combate contiene cartas no oficiales."
+        }
+        errors += validateBattleUnits(state.allies, state.enemies)
+        if (competitive) errors += validateCompetitiveBattleUnits(state.allies, state.enemies)
+        return errors.distinct()
+    }
+
+    private const val MAX_BATTLE_ENERGY = 6
+    private const val MAX_BATTLE_HAND = 7
+
     fun safeBattleState(state: CardBattleState): CardBattleState {
         val maxEnergy = state.maxEnergy.coerceIn(1, 20)
         return state.copy(
