@@ -71,7 +71,8 @@ object SeasonSettlementRules {
         if (settlement.seasonId.isBlank() || settlement.playerId.isBlank() ||
             settlement.placement <= 0 || rewardForPlacement(settlement.placement) != settlement.reward ||
             state.claimedKeys.any { it.isBlank() }) return null
-        val key = "${settlement.seasonId}:${settlement.playerId}"
+        // Length-prefixing prevents collisions when IDs themselves contain separators.
+        val key = "${settlement.seasonId.length}:${settlement.seasonId}${settlement.playerId.length}:${settlement.playerId}"
         if (key in state.claimedKeys) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val coins = (safe.inventory["coins"] ?: 0).toLong() + settlement.reward.coins
