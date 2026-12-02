@@ -5,6 +5,7 @@ object TacticalDeckRules {
     fun count(deck: List<String>, cardId: String): Int = deck.count { it == cardId }
 
     fun canAdd(deck: List<String>, card: TacticalDeckCard): Boolean {
+        if (card.id.isBlank() || deck.any { it.isBlank() }) return false
         if (deck.size >= TacticalCardEngine.DECK_SIZE) return false
         val copyLimit = if (card.rarity == TacticalRarity.LEGENDARY) 1 else 2
         return count(deck, card.id) < copyLimit
@@ -14,6 +15,7 @@ object TacticalDeckRules {
         if (canAdd(deck, card)) deck + card.id else null
 
     fun remove(deck: List<String>, cardId: String): List<String>? {
+        if (cardId.isBlank()) return null
         val index = deck.indexOfLast { it == cardId }
         if (index < 0) return null
         return deck.toMutableList().also { it.removeAt(index) }
