@@ -249,3 +249,7 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 
 - La Arena de criaturas registra maestría para las tres criaturas participantes al terminar un combate de prueba; el registro se ejecuta una sola vez por partida y se reinicia al iniciar la siguiente.
 - El Bestiario muestra nivel de maestría, XP acumulada, duelos utilizados y barra de progreso individual.
+
+- El guardado táctico sube a esquema v3 e incorpora un historial acotado de evoluciones validadas, con migración compatible desde versiones anteriores.
+- Cada evolución completada desde el Bestiario registra criatura base, forma despertada y material asociado; el Bestiario muestra el hito en la ficha.
+- Pruebas de codec, migración, rutas válidas de evolución y deduplicación del historial.
