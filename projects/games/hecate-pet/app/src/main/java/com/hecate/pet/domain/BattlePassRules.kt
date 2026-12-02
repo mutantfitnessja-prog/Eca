@@ -84,7 +84,8 @@ object BattlePassRules {
     ): ClaimResult? {
         val reward = rewardFor(tier, track) ?: return null
         if (track == Track.PREMIUM && !premiumOwned) return null
-        if (seasonXp < 0 || claimedRewardIds.any { it.isBlank() }) return null
+        if (seasonXp < 0 || claimedRewardIds.any { it.isBlank() } || progress.pvpPoints < 0 ||
+            progress.inventory.any { (id, quantity) -> id.isBlank() || quantity !in 0..SaveRules.MAX_ITEM_STACK }) return null
         if (tierForXp(seasonXp) < tier) return null
         if (reward.id in claimedRewardIds) return null
         val safeProgress = SaveRules.sanitizeProgress(progress)
