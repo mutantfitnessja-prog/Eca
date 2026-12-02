@@ -74,6 +74,7 @@ object TacticalCardEngine {
     const val MAX_HAND = 7
     const val MAX_ENERGY = 6
     const val STARTING_ENERGY = 3
+    const val MAX_SHIELD = 30
 
     /** Máximo dos copias por carta no legendaria; una por carta legendaria. */
     fun validateDeck(deck: List<String>, collection: Set<String>, cards: Map<String, TacticalDeckCard>) {
@@ -108,13 +109,22 @@ object TacticalCardEngine {
     /** Inicio de turno: +1 energía (hasta 6), robo de una carta y mano máxima de 7. */
     fun beginTurn(state: TacticalBattleState): TacticalBattleState {
         val nextEnergy = (state.energy + 1).coerceAtMost(MAX_ENERGY)
-        if (state.hand.size >= MAX_HAND || state.drawPile.isEmpty()) {
+        if (state.hand.size >= MAX_HAND) {
+            return state.copy(energy = nextEnergy, turn = state.turn + 1)
+        }
+        // Cuando se agota el mazo, recicla el descarte en orden inverso.
+        // La aleatoriedad se aplica antes de crear la batalla; esta regla mantiene
+        // las repeticiones y pruebas completamente deterministas.
+        val recycledDiscard = state.drawPile.isEmpty() && state.discardPile.isNotEmpty()
+        val availablePile = if (recycledDiscard) state.discardPile.asReversed() else state.drawPile
+        if (availablePile.isEmpty()) {
             return state.copy(energy = nextEnergy, turn = state.turn + 1)
         }
         return state.copy(
             energy = nextEnergy,
-            hand = state.hand + state.drawPile.first(),
-            drawPile = state.drawPile.drop(1),
+            hand = state.hand + availablePile.first(),
+            drawPile = availablePile.drop(1),
+            discardPile = if (recycledDiscard) emptyList() else state.discardPile,
             turn = state.turn + 1
         )
     }
@@ -126,6 +136,7 @@ object TacticalCardEngine {
         val target = targetTeam[targetIndex]
         if (target.isDefeated) return false
         if (card.effect == TacticalEffect.HEAL && target.health >= target.maxHealth) return false
+        if (card.effect == TacticalEffect.SHIELD && target.shield >= MAX_SHIELD) return false
         return true
     }
 
@@ -158,8 +169,8 @@ object TacticalCardEngine {
                 target.copy(health = (target.health - card.power).coerceAtLeast(0))
             }
             TacticalEffect.SHIELD -> {
-                applied = card.power
-                target.copy(shield = target.shield + card.power)
+                applied = minOf(card.power, MAX_SHIELD - target.shield)
+                target.copy(shield = target.shield + applied)
             }
             TacticalEffect.HEAL -> {
                 applied = minOf(card.power, target.maxHealth - target.health)
