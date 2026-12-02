@@ -51,6 +51,7 @@ import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TacticalCardCatalog
+import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
 import com.hecate.pet.domain.TacticalRarity
@@ -71,7 +72,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Mazos", "▣"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -165,6 +166,7 @@ fun HecatePetApp() {
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> TacticalCardsPage(Modifier.padding(padding))
+                "Mazos" -> TacticalDeckBuilderPage(Modifier.padding(padding))
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -1268,4 +1270,88 @@ private fun TacticalEffect.displayName(): String = when (this) {
     TacticalEffect.PIERCING_DAMAGE -> "Daño perforante"
     TacticalEffect.SHIELD -> "Escudo"
     TacticalEffect.HEAL -> "Curación"
+}
+
+
+@Composable
+private fun TacticalDeckBuilderPage(modifier: Modifier) {
+    var deck by remember { mutableStateOf(emptyList<String>()) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    val cards = TacticalCardCatalog.byId
+    val collection = TacticalCardCatalog.byId.keys
+
+    Page(modifier) {
+        SectionLabel("FORJA DE MAZOS", "Prepara tu estrategia")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("CARTAS EN EL MAZO", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            Text("${deck.size} / ${TacticalCardEngine.DECK_SIZE}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        LinearProgressIndicator(
+            progress = { deck.size.toFloat() / TacticalCardEngine.DECK_SIZE.toFloat() },
+            modifier = Modifier.fillMaxWidth(),
+            color = Gold,
+            trackColor = Edge
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    deck = emptyList()
+                    feedback = "Mazo vaciado."
+                },
+                enabled = deck.isNotEmpty(),
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Vaciar") }
+            Button(
+                onClick = {
+                    val error = TacticalDeckRules.validationMessage(deck, collection, cards)
+                    feedback = error ?: "¡Mazo válido! Ya contiene 20 cartas."
+                },
+                enabled = deck.size == TacticalCardEngine.DECK_SIZE,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Validar mazo") }
+        }
+        feedback?.let { Text(it, color = Gold, fontSize = 10.sp) }
+        Text("Añade hasta 2 copias por carta; las legendarias solo permiten 1. En esta versión el catálogo completo está disponible para probar el constructor.", color = Muted, fontSize = 9.sp)
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().height(430.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(TacticalCardCatalog.cards, key = { it.id }) { card ->
+                val copies = TacticalDeckRules.count(deck, card.id)
+                PanelCard {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(card.name, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(card.family.displayName() + " · " + card.rarity.displayName() + " · " + card.affinity, color = Gold, fontSize = 9.sp)
+                            Text(card.effect.displayName() + " " + card.power + " · coste " + card.energyCost, color = Muted, fontSize = 9.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("×$copies", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        deck = TacticalDeckRules.remove(deck, card.id) ?: deck
+                                        feedback = null
+                                    },
+                                    enabled = copies > 0,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                                ) { Text("−") }
+                                Button(
+                                    onClick = {
+                                        deck = TacticalDeckRules.add(deck, card) ?: deck
+                                        feedback = null
+                                    },
+                                    enabled = TacticalDeckRules.canAdd(deck, card),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                                ) { Text("+") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
