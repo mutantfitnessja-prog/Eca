@@ -153,15 +153,19 @@ object CompetitiveSystems {
         return if (won) MatchReward(35, 12, 45) else MatchReward(12, 3, 18)
     }
 
+    /** Aplica una recompensa PvP verificada solo si cartera y cantidades son íntegros. */
     fun applyMatchReward(progress: PlayerProgress, reward: MatchReward): PlayerProgress {
+        if (!hasValidInventory(progress) || progress.pvpPoints < 0 ||
+            reward.coins < 0 || reward.pvpPoints < 0 || reward.experience < 0) return progress
         val safe = SaveRules.sanitizeProgress(progress)
-        val coins = (safe.inventory["coins"] ?: 0).toLong() + reward.coins.coerceAtLeast(0)
-        val pvp = safe.pvpPoints.toLong() + reward.pvpPoints.coerceAtLeast(0)
+        val coins = (safe.inventory["coins"] ?: 0).toLong() + reward.coins.toLong()
+        val pvp = safe.pvpPoints.toLong() + reward.pvpPoints.toLong()
+        if (coins > SaveRules.MAX_ITEM_STACK || pvp > Int.MAX_VALUE) return progress
         val updated = safe.inventory.toMutableMap()
-        if (coins > 0) updated["coins"] = coins.coerceAtMost(SaveRules.MAX_ITEM_STACK.toLong()).toInt()
+        if (coins > 0) updated["coins"] = coins.toInt()
         return Progression.addExperience(
-            safe.copy(inventory = updated, pvpPoints = pvp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),
-            reward.experience.coerceAtLeast(0)
+            safe.copy(inventory = updated, pvpPoints = pvp.toInt()),
+            reward.experience
         )
     }
 

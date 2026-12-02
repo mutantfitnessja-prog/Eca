@@ -336,4 +336,48 @@ class CompetitiveSystemsTest {
         assertEquals(expected, CompetitiveSystems.findOpponent(player, candidates.reversed(), 0))
     }
 
+    @Test
+    fun matchRewardApplicationRejectsCorruptWalletsAndNegativeRewardsAtomically() {
+        val invalidStates = listOf(
+            PlayerProgress(inventory = mapOf("coins" to -1)),
+            PlayerProgress(inventory = mapOf("" to 1)),
+            PlayerProgress(inventory = mapOf("coins" to SaveRules.MAX_ITEM_STACK + 1)),
+            PlayerProgress(pvpPoints = -1)
+        )
+        invalidStates.forEach { invalid ->
+            val result = CompetitiveSystems.applyMatchReward(
+                invalid, CompetitiveSystems.MatchReward(10, 2, 5)
+            )
+            assertEquals(invalid, result)
+        }
+        val valid = progress(100)
+        val negativeReward = CompetitiveSystems.MatchReward(-1, 2, 5)
+        assertEquals(valid, CompetitiveSystems.applyMatchReward(valid, negativeReward))
+    }
+
+    @Test
+    fun matchRewardApplicationRejectsCurrencyAndPvpOverflowWithoutPartialMutation() {
+        val coinOverflow = PlayerProgress(inventory = mapOf("coins" to SaveRules.MAX_ITEM_STACK - 1))
+        assertEquals(coinOverflow, CompetitiveSystems.applyMatchReward(
+            coinOverflow, CompetitiveSystems.MatchReward(2, 0, 10)
+        ))
+        val pvpOverflow = PlayerProgress(pvpPoints = Int.MAX_VALUE)
+        assertEquals(pvpOverflow, CompetitiveSystems.applyMatchReward(
+            pvpOverflow, CompetitiveSystems.MatchReward(0, 1, 10)
+        ))
+    }
+
+    @Test
+    fun validMatchRewardsApplyAllCurrenciesAndExperienceTogether() {
+        val before = PlayerProgress(inventory = mapOf("coins" to 100), pvpPoints = 20)
+        val after = CompetitiveSystems.applyMatchReward(
+            before, CompetitiveSystems.MatchReward(35, 12, 45)
+        )
+        assertEquals(135, after.inventory["coins"])
+        assertEquals(32, after.pvpPoints)
+        assertEquals(45, after.experience)
+        assertEquals(100, before.inventory["coins"])
+        assertEquals(20, before.pvpPoints)
+    }
+
 }
