@@ -103,3 +103,14 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - El mazo seleccionado se guarda localmente en SharedPreferences del dispositivo y se recupera al volver a abrir la pantalla.
 - **Alcance actual:** el catálogo completo se ofrece como colección de pruebas; todavía no está conectado a propiedad/desbloqueo de cartas, selección de mazo activo en la Arena, ni sincronización en la nube.
 - **Pendiente de validación:** ejecutar Gradle y las pruebas JUnit, comprobar persistencia en dispositivo y revisar el ajuste de pantalla en diferentes tamaños.
+
+
+## Quinto bloque implementado — Arena táctica local v0.1
+- Integrado un panel de duelo táctico 3v3 dentro de la pantalla Arena existente.
+- El panel carga el mazo guardado de Android cuando contiene exactamente 20 cartas y supera las reglas de validación.
+- Si no hay un mazo válido, utiliza un mazo de demostración de 20 cartas distintas no legendarias del catálogo.
+- Muestra energía, turno, tres aliados, tres rivales y la mano actual.
+- Permite seleccionar cartas, elegir objetivo aliado/enemigo y resolver los efectos del motor: daño, daño perforante, escudo y curación.
+- Añadido avance manual de turno y reinicio del duelo de prueba.
+- **Límite actual:** el rival táctico todavía no ejecuta su propio turno ni existe matchmaking, sincronización o autoridad de servidor. Este panel es una prueba local del motor de cartas, separada del combate clásico contra IA.
+- **Pendiente de validación:** compilación Android/Compose, ejecución de pruebas JUnit y pruebas funcionales en dispositivo. No se ha generado APK.
