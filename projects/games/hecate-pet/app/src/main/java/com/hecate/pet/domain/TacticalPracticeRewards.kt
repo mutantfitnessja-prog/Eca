@@ -13,14 +13,15 @@ object TacticalPracticeRewards {
 
     /** Abona solo XP y moneda blanda local; nunca concede puntos PvP competitivos. */
     fun applyToProgress(progress: PlayerProgress, winner: TacticalWinner): PlayerProgress {
+        val safeProgress = SaveRules.sanitizeProgress(progress)
         val reward = forResult(winner)
-        if (winner == TacticalWinner.NONE) return progress
-        val withExperience = Progression.addExperience(progress, reward.experience)
-        val currentCoins = withExperience.inventory["moon-coins"] ?: 0
+        if (winner == TacticalWinner.NONE) return safeProgress
+        val withExperience = Progression.addExperience(safeProgress, reward.experience)
+        val currentCoins = (withExperience.inventory["moon-coins"] ?: 0).coerceAtLeast(0)
         val nextCoins = (currentCoins.toLong() + reward.coins.toLong())
             .coerceAtMost(SaveRules.MAX_ITEM_STACK.toLong()).toInt()
         return withExperience.copy(
-            pvpPoints = progress.pvpPoints,
+            pvpPoints = safeProgress.pvpPoints,
             inventory = withExperience.inventory + ("moon-coins" to nextCoins)
         )
     }
