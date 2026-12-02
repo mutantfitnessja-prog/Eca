@@ -139,7 +139,7 @@ object CompetitiveSystems {
     ): DailyClaim? {
         if (alreadyClaimedToday !in 0 until MAX_DAILY_REWARDS) return null
         if (rewardCoins < 0 || rewardExperience < 0) return null
-        val granted = grantItem(progress, "coins", rewardCoins) ?: return null
+        val granted = if (rewardCoins == 0) SaveRules.sanitizeProgress(progress) else grantItem(progress, "coins", rewardCoins) ?: return null
         return DailyClaim(
             Progression.addExperience(granted, rewardExperience),
             alreadyClaimedToday + 1
