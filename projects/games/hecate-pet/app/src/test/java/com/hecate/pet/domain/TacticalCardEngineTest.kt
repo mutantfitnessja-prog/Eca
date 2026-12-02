@@ -296,6 +296,58 @@ class TacticalCardEngineTest {
         assertTrue(rejected)
     }
 
+    @Test fun damagePlayEmitsStructuredEventWithActualHealthAndShieldChanges() {
+        val state = TacticalBattleState(
+            allies = fighters(),
+            enemies = listOf(TacticalFighter(30, health = 25, shield = 3), fighters()[1], fighters()[2]),
+            energy = 3, hand = listOf(strike.id)
+        )
+        val result = TacticalCardEngine.play(state, strike.id, 0, cards)
+        val event = result.event
+        assertEquals(strike.id, event.cardId)
+        assertEquals(TacticalEffect.DAMAGE, event.effect)
+        assertEquals(TacticalTeam.ENEMIES, event.team)
+        assertEquals(0, event.targetIndex)
+        assertEquals(7, event.appliedPower)
+        assertEquals(25, event.healthBefore)
+        assertEquals(21, event.healthAfter)
+        assertEquals(3, event.shieldBefore)
+        assertEquals(0, event.shieldAfter)
+        assertEquals(TacticalEventKind.DAMAGE, event.kind)
+        assertFalse(event.defeatedTarget)
+    }
+
+    @Test fun healingPlayEmitsRestorationEvent() {
+        val heal = TacticalDeckCard(
+            id = "event_heal", name = "Luz sanadora",
+            family = TacticalCardFamily.BOND, rarity = TacticalRarity.COMMON,
+            affinity = "luna", energyCost = 1, target = TacticalTarget.ALLY,
+            effect = TacticalEffect.HEAL, power = 5
+        )
+        val state = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, health = 20), fighters()[1], fighters()[2]),
+            enemies = fighters(), energy = 3, hand = listOf(heal.id)
+        )
+        val event = TacticalCardEngine.play(state, heal.id, 0, mapOf(heal.id to heal)).event
+        assertEquals(TacticalEventKind.HEALTH_RESTORED, event.kind)
+        assertEquals(TacticalTeam.ALLIES, event.team)
+        assertEquals(20, event.healthBefore)
+        assertEquals(25, event.healthAfter)
+        assertEquals(5, event.appliedPower)
+    }
+
+    @Test fun shieldPlayEmitsShieldGainEvent() {
+        val state = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, shield = 27), fighters()[1], fighters()[2]),
+            enemies = fighters(), energy = 3, hand = listOf(ward.id)
+        )
+        val event = TacticalCardEngine.play(state, ward.id, 0, cards).event
+        assertEquals(TacticalEventKind.SHIELD_GAINED, event.kind)
+        assertEquals(27, event.shieldBefore)
+        assertEquals(30, event.shieldAfter)
+        assertEquals(3, event.appliedPower)
+    }
+
     @Test fun successfulPlayMovesCardToDiscardAndSpendsEnergy() {
         val initial = TacticalCardEngine.createBattle(
             fighters(), fighters(), listOf(strike.id, ward.id, strike.id, ward.id, strike.id)
