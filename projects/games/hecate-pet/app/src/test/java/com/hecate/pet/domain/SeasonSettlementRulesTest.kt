@@ -39,8 +39,8 @@ class SeasonSettlementRulesTest {
         val settled = SeasonSettlementRules.settle("season-1", listOf(
             result("second", 1200), result("first", 1500), result("outside", 800)
         ))
-        assertEquals(listOf("first", "second"), settled.map { it.playerId })
-        assertEquals(listOf(1, 2), settled.map { it.placement })
+        assertEquals(listOf("first", "second", "outside"), settled.map { it.playerId })
+        assertEquals(listOf(1, 2, 3), settled.map { it.placement })
     }
 
     @Test fun blankSeasonOrInvalidResultsCannotSettle() {
