@@ -98,18 +98,20 @@ object CompetitiveSystems {
         if (limit <= 0) return emptyList()
         return entries.asSequence()
             .filter { it.playerId.isNotBlank() && it.displayName.isNotBlank() }
-            .distinctBy { it.playerId }
             .map { it.copy(
                 rating = it.rating.coerceIn(MIN_RATING, MAX_RATING),
                 wins = it.wins.coerceAtLeast(0),
                 losses = it.losses.coerceAtLeast(0)
             ) }
+            // Ordenar antes de deduplicar evita que el orden de llegada decida qué perfil sobrevive.
             .sortedWith(
                 compareByDescending<LeaderboardEntry> { it.rating }
                     .thenByDescending { it.wins }
                     .thenBy { it.losses }
+                    .thenBy { it.displayName.lowercase() }
                     .thenBy { it.playerId }
             )
+            .distinctBy { it.playerId }
             .take(limit)
             .toList()
     }
