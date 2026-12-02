@@ -134,6 +134,14 @@ class LiveOpsRulesTest {
         assertNull(RewardLedgerRules.claim(first, "daily-2", dailyLimit = Int.MAX_VALUE))
     }
 
+    @Test fun trainingRejectsCorruptStatsAndLevelCapsAboveGameMaximum() {
+        val valid = CreatureTrainingRules.CreatureStats(10, 5, 4, 100, 10)
+        assertNull(CreatureTrainingRules.train(valid, "attack", 1, maxLevel = 101))
+        assertNull(CreatureTrainingRules.train(valid.copy(attack = 1_000_001), "attack", 1))
+        assertNull(CreatureTrainingRules.train(valid.copy(trainingPoints = -1), "health", 1))
+        assertNull(CreatureTrainingRules.train(valid.copy(health = 0), "health", 1))
+    }
+
     @Test fun trainingConsumesPointsAndClampsStats() {
         val creature = CreatureTrainingRules.CreatureStats(10, 5, 4, 100, 10)
         val trained = CreatureTrainingRules.train(creature, "health", 3)!!
