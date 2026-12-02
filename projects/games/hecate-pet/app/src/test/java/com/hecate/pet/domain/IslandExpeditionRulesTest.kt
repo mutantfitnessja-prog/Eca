@@ -68,6 +68,15 @@ class IslandExpeditionRulesTest {
     }
 
     @Test
+    fun expeditionRejectsForgedOwnedCreatureIdentifiers() {
+        val island = StarterCatalog.islands.first { it.id == "veil" }
+        assertNull(IslandExpeditionRules.explore(
+            island, 1, PlayerProgress(), setOf("umbra-wolf", "forged-creature"),
+            rarityRoll = 0, creatureRoll = 0
+        ))
+    }
+
+    @Test
     fun expeditionRejectsFragmentWhenStackIsAlreadyFull() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
         val target = StarterCatalog.creatures.filter {
