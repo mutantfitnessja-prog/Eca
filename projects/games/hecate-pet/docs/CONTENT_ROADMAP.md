@@ -149,3 +149,12 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - No hay ejecución de workflow CI registrada para los commits de este bloque.
 - Falta compilar y probar en Android real/emulador, integrar recompensas con el guardado del jugador, animar efectos y construir un backend autoritativo para PvP online.
 - El combate táctico continúa siendo entrenamiento local; no anunciarlo como PvP online ni como APK lista.
+
+
+## Bloques 11–13 — pulido y validación continua
+- La Arena ahora baraja por separado el mazo del jugador y el del rival al iniciar cada duelo.
+- Añadido registro de las últimas cinco acciones para que los turnos automáticos y las cartas jugadas sean legibles.
+- El análisis de mazos tolera identificadores antiguos/desconocidos mientras el jugador los retira, en lugar de bloquear la pantalla.
+- La barra de progreso del constructor queda acotada al intervalo 0–100 % incluso si el guardado contiene datos antiguos.
+- Añadida una acción de GitHub para ejecutar la tarea :app:testDebugUnitTest con Java 17 y Gradle 8.13. No genera APK/AAB y solo se activa ante cambios del proyecto o del propio workflow.
+- Pendiente de ejecución: el workflow se acaba de incorporar y todavía no hay resultado de CI que certifique compilación o pruebas.
