@@ -16,8 +16,22 @@ Estas cifras son contenido de prototipo integrado, no el catálogo comercial fin
 - Las islas muestran su estado bloqueado/desbloqueado según el nivel del jugador.
 - Datos separados de la interfaz para facilitar balance y futura sincronización con servidor.
 
-## Hito de producción obligatorio: nivel 30\nNo generar APK ni AAB antes de completar este hito. La CI ejecutará pruebas unitarias, pero no empaquetará aplicaciones.\n\nCriterios de salida del nivel 30:\n- Escena 2D o 3D con cámara y profundidad visual.\n- Criaturas animadas en idle, desplazamiento y ataque; reacción visible al impacto y a la victoria.\n- Controles táctiles responsivos para explorar e interactuar.\n- Combate jugable con efectos, feedback claro y transiciones fluidas.\n- Rendimiento y legibilidad comprobados en un dispositivo Android real.\n\n## Orden de producción
-1. Construir el prototipo visual 2D/3D en movimiento: escena, cámara, locomoción y animaciones de criaturas.\n2. Implementar controles táctiles y un bucle jugable de exploración y combate.\n3. Añadir efectos de habilidades, impactos, estados y transiciones de victoria/derrota.\n4. Validar rendimiento, legibilidad y respuesta en Android real.\n5. Completar y equilibrar fichas de habilidades, estadísticas y lore de las 100 criaturas.
+## Hito de producción obligatorio: nivel 30
+No generar APK ni AAB antes de completar este hito. La CI ejecutará pruebas unitarias, pero no empaquetará aplicaciones.
+
+Criterios de salida del nivel 30:
+- Escena 2D o 3D con cámara y profundidad visual.
+- Criaturas animadas en idle, desplazamiento y ataque; reacción visible al impacto y a la victoria.
+- Controles táctiles responsivos para explorar e interactuar.
+- Combate jugable con efectos, feedback claro y transiciones fluidas.
+- Rendimiento y legibilidad comprobados en un dispositivo Android real.
+
+## Orden de producción
+1. Construir el prototipo visual 2D/3D en movimiento: escena, cámara, locomoción y animaciones de criaturas.
+2. Implementar controles táctiles y un bucle jugable de exploración y combate.
+3. Añadir efectos de habilidades, impactos, estados y transiciones de victoria/derrota.
+4. Validar rendimiento, legibilidad y respuesta en Android real.
+5. Completar y equilibrar fichas de habilidades, estadísticas y lore de las 100 criaturas.
 6. Validar estadísticas y ventajas elementales mediante simulación y pruebas automatizadas.
 7. Implementar captura/obtención de criaturas, inventario persistente y recompensas verificadas.
 8. Diseñar navegación visual del mapa con rutas, puntos de interés y progreso por isla.
@@ -25,7 +39,30 @@ Estas cifras son contenido de prototipo integrado, no el catálogo comercial fin
 10. Implementar PvP asíncrono y después partidas en tiempo real si las pruebas lo justifican.
 11. Mantener el catálogo inicial en 100 criaturas y ampliar solo tras validar métricas de juego.
 
-No generar criaturas de relleno para alcanzar una cifra: cada una necesita identidad, rol, estadísticas, habilidades y evolución coherentes.
+## Nuevo bloque: cartas tácticas PvP
+### Prototipo funcional
+- Crear un primer conjunto de 40 cartas originales: 10 de asalto, 10 de guardia, 8 de vínculo, 8 de ritual y 4 reliquias.
+- Definir para cada carta: ID, nombre, rareza, afinidad, coste de energía, objetivo, efecto, límites y texto breve de reglas.
+- Crear 4 mazos de prueba con estilos distintos: agresión, control, defensa y sinergia de afinidad.
+- Implementar mazo de 20, mano de 5, robo de 1 por turno, máximo de mano 7 y energía inicial 3 con máximo 6.
+- Integrar cartas con el combate de equipos de tres criaturas; no crear un segundo modo de batalla.
+- Añadir previsualización de objetivos, confirmación de acción, registro de efectos y respuesta visual táctil.
+- Guardar colección y mazos localmente con migración de versión y recuperación ante datos inválidos.
+
+### Validación y expansión
+- Pruebas unitarias de coste, robo, tamaño de mano, objetivos, límites de copia y orden de resolución.
+- Simular enfrentamientos entre los cuatro mazos de prueba y detectar cartas dominantes.
+- Ajustar valores antes de crear más contenido; no inflar el catálogo con cartas repetitivas.
+- Tras validar el prototipo, preparar el servicio de colección y mazos en backend para el futuro PvP online.
+- Objetivo posterior: ampliar el conjunto de cartas por temporadas, manteniendo cartas gratuitas competitivamente viables.
+
+## Modelo comercial
+- Monetización inicial solo cosmética: aspectos de criatura, marcos, reversos de cartas, efectos de entrada y animaciones de victoria.
+- Pase de temporada con ruta gratuita y ruta prémium; la ruta gratuita debe ofrecer progreso y recompensas utilizables.
+- Fabricación de cartas y materiales mediante actividad del juego, sin vender cartas exclusivas de poder.
+- No vender energía competitiva, estadísticas superiores ni acceso de pago a ventajas clasificatorias.
+- Mostrar precios, contenido y probabilidades de cualquier recompensa aleatoria de forma clara antes de la compra.
+- Medir retención, equilibrio y satisfacción antes de activar compras reales.
 
 ## Pendiente de verificación
-La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en esta sesión. El PvP online, la persistencia, la captura real, el arte final y las animaciones siguen pendientes.
+La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en esta sesión. El PvP online, la persistencia, la captura real, el arte final y las animaciones siguen pendientes. El sistema de cartas está especificado para el siguiente prototipo, pero todavía no está implementado en el cliente Android.
