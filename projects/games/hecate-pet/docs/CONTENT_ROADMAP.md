@@ -114,3 +114,38 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Añadido avance manual de turno y reinicio del duelo de prueba.
 - **Límite actual:** el rival táctico todavía no ejecuta su propio turno ni existe matchmaking, sincronización o autoridad de servidor. Este panel es una prueba local del motor de cartas, separada del combate clásico contra IA.
 - **Pendiente de validación:** compilación Android/Compose, ejecución de pruebas JUnit y pruebas funcionales en dispositivo. No se ha generado APK.
+
+
+## Sexto bloque — IA táctica rival
+- Nueva IA determinista que evalúa cartas asequibles y elige objetivos vivos.
+- Prioriza daño letal, daño efectivo, curación y defensa; en empates prefiere menor coste.
+- Puede ejecutar hasta tres acciones por turno y respeta energía, mano y reglas del motor.
+- Pruebas para elección de cartas, objetivo válido, ausencia de energía y ejecución de turno.
+
+## Séptimo bloque — Resultado de partida
+- Nuevo evaluador de victoria, derrota, empate o partida en curso para equipos 3v3.
+- Detecta el final cuando uno o ambos equipos se quedan sin criaturas activas.
+- Pruebas de los cuatro estados de resultado.
+
+## Octavo bloque — Recompensas de entrenamiento
+- Tabla determinista de recompensas orientativas: victoria 25 XP/15 monedas; derrota 8 XP/4 monedas; empate 12 XP/7 monedas.
+- Las partidas locales conceden cero puntos PvP competitivos.
+- Las cifras se muestran como **recompensa prevista**; todavía no se abonan al perfil ni a una cartera de monedas.
+
+## Noveno bloque — Composición de mazos
+- Nuevo analizador de mazos con coste medio, distribución por familias y número de legendarias.
+- Resumen visual integrado en la Forja de Mazos.
+- Pruebas para mazos completos y vacíos.
+
+## Décimo bloque — Integración de Arena táctica
+- El panel de Arena incorpora turno automático del rival y botón de avance de turno.
+- El rival mantiene mano/energía independientes y sus HP/escudos se sincronizan con el estado del jugador antes de actuar.
+- Se muestran victoria/derrota/empate y recompensa prevista; se bloquean acciones tras finalizar.
+- El reinicio restaura ambos estados de combate.
+- Se corrigió la selección de objetivos de la IA para que las cartas de aliado actúen sobre su equipo y las cartas enemigas sobre el contrario.
+
+### Verificación y límites
+- Se añadieron pruebas JUnit para IA, resultados, recompensas y análisis de mazos; **no se han ejecutado** en este entorno.
+- No hay ejecución de workflow CI registrada para los commits de este bloque.
+- Falta compilar y probar en Android real/emulador, integrar recompensas con el guardado del jugador, animar efectos y construir un backend autoritativo para PvP online.
+- El combate táctico continúa siendo entrenamiento local; no anunciarlo como PvP online ni como APK lista.
