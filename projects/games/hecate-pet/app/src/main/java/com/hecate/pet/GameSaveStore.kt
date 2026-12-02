@@ -247,11 +247,16 @@ object GameSaveStore {
             .apply()
     }
 
+    /**
+     * Reinicia por completo la partida local: progreso, guardianes derrotados y
+     * marcas de recompensas diarias. Evita que una partida nueva herede bloqueos
+     * o victorias de la partida anterior.
+     */
     @Synchronized
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
-            .remove(SAVE_KEY)
+            .clear()
             .apply()
     }
 }
