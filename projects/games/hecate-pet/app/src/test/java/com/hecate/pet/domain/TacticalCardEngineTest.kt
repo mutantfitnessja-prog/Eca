@@ -32,6 +32,26 @@ class TacticalCardEngineTest {
 
     private fun fighters() = List(3) { TacticalFighter(maxHealth = 30) }
 
+    @Test fun cardRejectsEffectTargetMismatch() {
+        var rejected = false
+        try {
+            strike.copy(target = TacticalTarget.ALLY)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
+    @Test fun cardRejectsHealingAgainstEnemyTarget() {
+        var rejected = false
+        try {
+            ward.copy(effect = TacticalEffect.HEAL, target = TacticalTarget.ENEMY)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
     @Test fun battleStartsWithFiveCardsAndThreeEnergy() {
         val deck = listOf(strike.id, ward.id, strike.id, ward.id, strike.id, ward.id)
         val state = TacticalCardEngine.createBattle(fighters(), fighters(), deck)
