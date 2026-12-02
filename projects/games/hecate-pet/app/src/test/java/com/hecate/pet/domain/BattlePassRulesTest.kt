@@ -121,4 +121,25 @@ class BattlePassRulesTest {
         )
         assertNull(claimed)
     }
+
+    @Test
+    fun claimRejectsCorruptWalletWithoutSanitizingOrConsumingReward() {
+        val xp = BattlePassRules.requiredXpForTier(1)
+        val invalidInventories = listOf(
+            mapOf("coins" to -1),
+            mapOf("" to 5),
+            mapOf("coins" to SaveRules.MAX_ITEM_STACK + 1)
+        )
+        invalidInventories.forEachIndexed { index, inventory ->
+            val progress = PlayerProgress(inventory = inventory)
+            assertNull("corrupt wallet rejected #$index", BattlePassRules.claim(
+                progress, xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+            ))
+            assertEquals("wallet remains untouched #$index", inventory, progress.inventory)
+        }
+        assertNull(BattlePassRules.claim(
+            PlayerProgress(pvpPoints = -1), xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+        ))
+    }
+
 }
