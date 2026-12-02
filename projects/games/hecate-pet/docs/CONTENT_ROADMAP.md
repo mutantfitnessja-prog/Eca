@@ -166,3 +166,21 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - La IA y los controles de Arena comparten esa validación; se evita que el rival o el jugador desperdicien una acción de curación.
 - Añadidas pruebas de objetivos curables y de IA que descarta curaciones inútiles.
 - La compilación inicial de CI detectó la colisión de modelos; el cambio de nombre está aplicado y una nueva ejecución de pruebas está en curso.
+
+
+## Bloque de mejora — estabilidad y variedad táctica (10 mejoras)
+1. El mazo roba del descarte cuando se agota, evitando que el duelo se quede sin cartas de forma prematura.
+2. El reciclaje del descarte es determinista y reproducible para poder depurar partidas.
+3. Se fija un máximo de 30 puntos de escudo por criatura.
+4. La interfaz y el motor impiden seguir acumulando escudo por encima del límite.
+5. La potencia aplicada del escudo refleja el valor realmente añadido, no el valor nominal de la carta.
+6. La IA valora la defensa teniendo en cuenta el escudo que ya tiene el objetivo y el límite máximo.
+7. Se añade un límite de 40 turnos para impedir partidas locales interminables.
+8. Al alcanzar el límite, vence el equipo con más salud y escudo restante; si empatan, la partida termina en empate.
+9. Se incorporan cuatro mazos de referencia legales: Asalto, Control, Defensa y Luna, con pruebas de integridad y límites de copias.
+10. El rival local elige su propio arquetipo de mazo independiente del mazo del jugador; el HUD muestra mano, mazo, descarte, energía y límite de turnos.
+
+### Pruebas añadidas
+- Reciclaje de descarte, límite de escudo, objetivo de escudo agotado, mazos preconfigurados y desempate al turno 40.
+- Corregida una expectativa de prueba que comprobaba el lado incorrecto del objetivo de la IA.
+- Las nuevas pruebas se ejecutan mediante GitHub Actions; se debe esperar el resultado de la última ejecución antes de declarar esta tanda verificada.
