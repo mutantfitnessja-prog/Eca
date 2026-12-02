@@ -54,6 +54,15 @@ class IslandGuardianRulesTest {
     }
 
     @Test
+    fun guardianRewardRejectsUnknownDefeatedIds() {
+        val guardian = IslandGuardianRules.guardians.first()
+        assertNull(IslandGuardianRules.rewardForVictory(
+            guardian.id, guardian.requiredLevel,
+            PlayerProgress(level = guardian.requiredLevel), true, setOf("unknown-guardian")
+        ))
+    }
+
+    @Test
     fun fullRelicStackDoesNotOverflowOrGrantReward() {
         val guardian = IslandGuardianRules.guardians.first()
         val progress = PlayerProgress(inventory = mapOf(guardian.rewardItem to SaveRules.MAX_ITEM_STACK))
