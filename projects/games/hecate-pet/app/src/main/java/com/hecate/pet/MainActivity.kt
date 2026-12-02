@@ -1449,20 +1449,29 @@ private fun ShelterPage(
             }
         }
         PanelCard {
+            val seedCount = progress.inventory["semilla-ancestral"] ?: 0
+            val canStoreSeed = seedCount < SaveRules.MAX_ITEM_STACK
             Text("MISIÓN DIARIA · RASTROS DEL VELO", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
             Text("Investiga las huellas junto al santuario y recupera una semilla ancestral.", color = Muted, fontSize = 11.sp)
             Text("Recompensa: 35 XP + 1 semilla ancestral", color = Violet, fontSize = 10.sp)
             Button(
                 onClick = onDailyMission,
-                enabled = !dailyMissionClaimed && progress.level < Progression.MAX_LEVEL,
+                enabled = !dailyMissionClaimed && progress.level < Progression.MAX_LEVEL && canStoreSeed,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
             ) {
-                Text(if (dailyMissionClaimed) "Misión completada hoy" else "Reclamar recompensa de misión")
+                Text(when {
+                    dailyMissionClaimed -> "Misión completada hoy"
+                    progress.level >= Progression.MAX_LEVEL -> "Nivel máximo alcanzado"
+                    !canStoreSeed -> "Mochila llena · libera espacio"
+                    else -> "Reclamar recompensa de misión"
+                })
             }
         }
         PanelCard {
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("${progress.inventory.count { it.value > 0 }} tipos de objeto · ${progress.inventory.values.sumOf { it.toLong() }} unidades",
+                color = Muted, fontSize = 9.sp)
             if (progress.inventory.isEmpty()) Text("Tu mochila está vacía.", color = Muted, fontSize = 12.sp)
             val itemNames = mapOf(
                 "lunar-crystal" to "Cristal lunar",
