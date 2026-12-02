@@ -133,4 +133,30 @@ class CompetitiveHardeningTest {
             it.contains("energía") || it.contains("límite de mano") || it.contains("supera su límite")
         })
     }
+
+    @Test
+    fun pvpReportsRejectForgedWinnerSelfMatchesAndImpossibleSurrenders() {
+        val valid = PvpIntegrityRules.MatchReport(
+            matchId = "m-1", playerId = "p1", opponentId = "p2",
+            winnerId = "p1", turns = 3, actionCount = 5
+        )
+        assertTrue(PvpIntegrityRules.validate(valid).isEmpty())
+        assertTrue(PvpIntegrityRules.isRewardEligible(valid))
+        assertFalse(PvpIntegrityRules.isRewardEligible(valid.copy(winnerId = "p2")))
+        assertTrue(PvpIntegrityRules.validate(valid.copy(winnerId = "intruder")).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(opponentId = "p1")).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(surrenderedBy = "p1")).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(surrenderedBy = "intruder")).isNotEmpty())
+        assertFalse(PvpIntegrityRules.isRewardEligible(valid.copy(turns = 1)))
+        assertFalse(PvpIntegrityRules.isRewardEligible(valid.copy(actionCount = 1)))
+    }
+
+    @Test
+    fun pvpReportsRejectOutOfRangeCountersAndSurrenderWinnerConflict() {
+        val valid = PvpIntegrityRules.MatchReport("m", "p1", "p2", "p1", 2, 2)
+        assertTrue(PvpIntegrityRules.validate(valid.copy(turns = 501)).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(actionCount = 5001)).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(winnerId = "p1", surrenderedBy = "p1")).isNotEmpty())
+        assertTrue(PvpIntegrityRules.validate(valid.copy(winnerId = null, surrenderedBy = "p2")).isNotEmpty())
+    }
 }
