@@ -100,14 +100,15 @@ object EvolutionRules {
 
 object LootRules {
     data class Drop(val itemId: String, val quantity: Int, val weight: Int, val pityPriority: Int = 0)
-    data class Result(val itemId: String, val pityCounter: Int)
+    data class Result(val itemId: String, val pityCounter: Int, val quantity: Int = 1)
 
     /** roll debe proceder del servidor; rango [0,totalWeight). */
     fun draw(drops: List<Drop>, roll: Int, pityCounter: Int, guaranteedEvery: Int = 20): Result? {
-        if (drops.isEmpty() || drops.any { it.itemId.isBlank() || it.quantity <= 0 || it.weight <= 0 }) return null
+        if (drops.isEmpty() || pityCounter < 0 || guaranteedEvery < 0 ||
+            drops.any { it.itemId.isBlank() || it.quantity !in 1..9999 || it.weight <= 0 }) return null
         val total = drops.sumOf { it.weight.toLong() }
         if (total <= 0 || total > Int.MAX_VALUE || roll !in 0 until total.toInt()) return null
-        val safePity = pityCounter.coerceAtLeast(0)
+        val safePity = pityCounter
         val guaranteed = guaranteedEvery > 0 && safePity >= guaranteedEvery - 1
         val selected = if (guaranteed) drops.maxWithOrNull(
             compareBy<Drop> { it.pityPriority }.thenBy { it.weight }
@@ -115,7 +116,7 @@ object LootRules {
             var cursor = roll
             drops.first { drop -> cursor -= drop.weight; cursor < 0 }
         }
-        return Result(selected.itemId, if (guaranteed) 0 else if (safePity == Int.MAX_VALUE) Int.MAX_VALUE else safePity + 1)
+        return Result(selected.itemId, if (guaranteed) 0 else if (safePity == Int.MAX_VALUE) Int.MAX_VALUE else safePity + 1, selected.quantity)
     }
 }
 
