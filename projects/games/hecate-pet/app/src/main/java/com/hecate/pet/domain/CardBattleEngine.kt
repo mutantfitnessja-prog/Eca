@@ -96,6 +96,9 @@ object CardBattleEngine {
 
     fun playCard(state: CardBattleState, cardId: String, targetId: String? = null): CardActionResult {
         if (state.finished) return CardActionResult(state, false, "El combate ya ha terminado.")
+        if (CompetitiveSystems.validateBattleState(state).isNotEmpty()) {
+            return CardActionResult(state, false, "La integridad del combate no es válida.")
+        }
         val safeState = CompetitiveSystems.safeBattleState(state)
         if (CompetitiveSystems.validateBattleUnits(safeState.allies, safeState.enemies).isNotEmpty()) {
             return CardActionResult(state, false, "El estado del combate no es válido.")
@@ -176,9 +179,7 @@ object CardBattleEngine {
         if (state.finished) return state
         // No normalizar silenciosamente un turno corrupto: rechazarlo evita que
         // clientes distintos resuelvan la misma partida con estados diferentes.
-        if (state.turn < 1 || state.maxEnergy !in 1..20 ||
-            state.energy !in 0..state.maxEnergy || state.handLimit !in 1..20 ||
-            state.hand.size > state.handLimit) return state
+        if (CompetitiveSystems.validateBattleState(state).isNotEmpty()) return state
         val safe = CompetitiveSystems.safeBattleState(state)
         // No avanzar turnos ni aplicar efectos sobre equipos o estadísticas corruptas.
         if (CompetitiveSystems.validateBattleUnits(safe.allies, safe.enemies).isNotEmpty()) return state
