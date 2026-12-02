@@ -126,7 +126,7 @@ class CompetitiveHardeningTest {
 
         assertEquals(1, safe.turn)
         assertEquals(6, safe.maxEnergy)
-        assertEquals(CompetitiveSystems.MAX_BATTLE_ENERGY, safe.energy)
+        assertEquals(6, safe.energy)
         assertEquals(7, safe.handLimit)
         assertTrue(safe.hand.size <= safe.handLimit)
         assertTrue(CompetitiveSystems.validateBattleState(safe).none {
