@@ -74,6 +74,7 @@ import com.hecate.pet.domain.TacticalCollectionRules
 import com.hecate.pet.domain.TacticalCollectionCodec
 import com.hecate.pet.domain.TacticalCardShopRules
 import com.hecate.pet.domain.TacticalRewardClaim
+import com.hecate.pet.domain.TacticalMatchRecord
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -201,7 +202,7 @@ fun HecatePetApp() {
                     }
                 )
                 "Cartas" -> TacticalCardsPage(
-                    Modifier.padding(padding), tacticalCollection.ownedCardIds,
+                    Modifier.padding(padding), tacticalCollection.ownedCardIds, tacticalCollection.matchHistory,
                     onUnlockCard = { cardId ->
                         val purchase = TacticalCardShopRules.purchase(tacticalCollection, progress, cardId)
                         if (purchase != null) {
@@ -1623,6 +1624,7 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
 private fun TacticalCardsPage(
     modifier: Modifier,
     ownedCardIds: Set<String>,
+    matchHistory: List<TacticalMatchRecord>,
     onUnlockCard: (String) -> Boolean
 ) {
     var selectedFamily by remember { mutableStateOf<TacticalCardFamily?>(null) }
@@ -1644,6 +1646,20 @@ private fun TacticalCardsPage(
             modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
         )
         unlockMessage?.let { Text(it, color = Gold, fontSize = 10.sp) }
+        if (matchHistory.isNotEmpty()) {
+            PanelCard {
+                Text("HISTORIAL RECIENTE", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                matchHistory.takeLast(5).asReversed().forEach { record ->
+                    val resultLabel = when (record.winner) {
+                        TacticalWinner.PLAYER -> "Victoria"
+                        TacticalWinner.RIVAL -> "Derrota"
+                        TacticalWinner.DRAW -> "Empate"
+                        TacticalWinner.NONE -> "En curso"
+                    }
+                    Text("$resultLabel · ${record.turns} turnos · ${record.battleId.take(8)}", color = Ink, fontSize = 9.sp)
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             FilterChip(
                 selected = selectedFamily == null,
