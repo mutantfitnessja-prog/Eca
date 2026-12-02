@@ -7,27 +7,31 @@ object InventoryRules {
 
     /** Fabrica un amuleto consumiendo tres cristales lunares; no permite saldo negativo. */
     fun craftLunarAmulet(progress: PlayerProgress): PlayerProgress? {
-        val crystals = progress.inventory[LUNAR_CRYSTAL] ?: 0
-        if (crystals < LUNAR_AMULET_COST) return null
-        val inventory = progress.inventory.toMutableMap()
+        val safeInventory = SaveRules.sanitizeInventory(progress.inventory)
+        val crystals = safeInventory[LUNAR_CRYSTAL] ?: 0
+        val amulets = safeInventory[LUNAR_AMULET] ?: 0
+        if (crystals < LUNAR_AMULET_COST || amulets >= SaveRules.MAX_ITEM_STACK) return null
+
+        val inventory = safeInventory.toMutableMap()
         val remaining = crystals - LUNAR_AMULET_COST
         if (remaining == 0) inventory.remove(LUNAR_CRYSTAL) else inventory[LUNAR_CRYSTAL] = remaining
-        inventory[LUNAR_AMULET] = ((inventory[LUNAR_AMULET] ?: 0) + 1).coerceAtMost(SaveRules.MAX_ITEM_STACK)
+        inventory[LUNAR_AMULET] = amulets + 1
         return progress.copy(inventory = inventory)
     }
 
     fun grantTestBundle(progress: PlayerProgress): PlayerProgress {
+        val safe = SaveRules.sanitizeProgress(progress)
         val items = StarterCatalog.creatures
             .mapNotNull { it.evolutionItem }
             .distinct()
-            .associateWith { 1 }
-        val updatedInventory = progress.inventory.toMutableMap()
-        items.forEach { (item, quantity) ->
-            updatedInventory[item] = (updatedInventory[item] ?: 0) + quantity
+        val updatedInventory = safe.inventory.toMutableMap()
+        items.forEach { item ->
+            updatedInventory[item] = ((updatedInventory[item] ?: 0).toLong() + 1L)
+                .coerceAtMost(SaveRules.MAX_ITEM_STACK.toLong()).toInt()
         }
-        return progress.copy(
+        return safe.copy(
             inventory = updatedInventory,
-            pvpPoints = (progress.pvpPoints.toLong() + 100L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            pvpPoints = (safe.pvpPoints.toLong() + 100L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         )
     }
 
@@ -56,13 +60,18 @@ object InventoryRules {
         creature: Creature,
         target: Creature
     ): PlayerProgress? {
-        if (!progress.canEvolve(creature, target)) return null
-        val item = creature.evolutionItem ?: return null
-        val remaining = (progress.inventory[item] ?: 0) - 1
-        val inventory = progress.inventory.toMutableMap()
-        if (remaining <= 0) inventory.remove(item) else inventory[item] = remaining
-        return progress.copy(
-            pvpPoints = progress.pvpPoints - creature.evolutionPvpPoints,
+        val officialCreature = StarterCatalog.creatures.firstOrNull { it.id == creature.id } ?: return null
+        val officialTarget = StarterCatalog.creatures.firstOrNull { it.id == target.id } ?: return null
+        if (creature != officialCreature || target != officialTarget) return null
+
+        val safe = SaveRules.sanitizeProgress(progress)
+        if (!safe.canEvolve(officialCreature, officialTarget)) return null
+        val item = officialCreature.evolutionItem ?: return null
+        val remaining = (safe.inventory[item] ?: 0) - 1
+        val inventory = safe.inventory.toMutableMap()
+        if (remaining == 0) inventory.remove(item) else inventory[item] = remaining
+        return safe.copy(
+            pvpPoints = safe.pvpPoints - officialCreature.evolutionPvpPoints,
             inventory = inventory
         )
     }
