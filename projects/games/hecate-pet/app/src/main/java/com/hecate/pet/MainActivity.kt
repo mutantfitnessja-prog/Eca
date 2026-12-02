@@ -626,7 +626,7 @@ private fun BestiaryPage(
     var searchText by remember { mutableStateOf("") }
     var ownershipFilter by remember { mutableStateOf("Todas") }
     var rarityFilter by remember { mutableStateOf("Todas") }
-    var sortByPower by remember { mutableStateOf(false) }
+    var sortMode by remember { mutableStateOf("name") }
     val visibleCreatures = creatures.filter { creature ->
         val matchesSearch = searchText.isBlank() || creature.name.contains(searchText, true) ||
             creature.element.name.contains(searchText, true) || creature.rarity.contains(searchText, true)
@@ -635,7 +635,15 @@ private fun BestiaryPage(
             (ownershipFilter == "Vinculadas" && isOwned) || (ownershipFilter == "Por descubrir" && !isOwned)
         val matchesRarity = rarityFilter == "Todas" || creature.rarity == rarityFilter
         matchesSearch && matchesOwnership && matchesRarity
-    }.let { list -> if (sortByPower) list.sortedByDescending { it.basePower } else list.sortedBy { it.name.lowercase() } }
+    }.let { list ->
+        when (sortMode) {
+            "power" -> list.sortedByDescending { it.basePower }
+            "rarity" -> list.sortedByDescending {
+                when (it.rarity) { "Legendaria" -> 4; "Épica" -> 3; "Rara" -> 2; else -> 1 }
+            }
+            else -> list.sortedBy { it.name.lowercase() }
+        }
+    }
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
@@ -674,8 +682,8 @@ private fun BestiaryPage(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text("${visibleCreatures.size} RESULTADOS", color = Muted, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                TextButton(onClick = { sortByPower = !sortByPower }) {
-                    Text(if (sortByPower) "Poder: mayor primero" else "Orden: nombre A–Z", color = Gold, fontSize = 10.sp)
+                TextButton(onClick = { sortMode = when (sortMode) { "name" -> "power"; "power" -> "rarity"; else -> "name" } }) {
+                    Text(when (sortMode) { "power" -> "Orden: poder"; "rarity" -> "Orden: rareza"; else -> "Orden: nombre" }, color = Gold, fontSize = 10.sp)
                 }
             }
             if (recruitmentMessage != null) Text(recruitmentMessage, color = Violet, fontSize = 11.sp)
@@ -684,7 +692,7 @@ private fun BestiaryPage(
             PanelCard {
                 Text("NINGUNA CRIATURA ENCONTRADA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text("Prueba otra búsqueda o restablece los filtros del bestiario.", color = Muted, fontSize = 11.sp)
-                TextButton(onClick = { searchText = ""; ownershipFilter = "Todas"; rarityFilter = "Todas"; sortByPower = false }) { Text("Restablecer filtros", color = Gold) }
+                TextButton(onClick = { searchText = ""; ownershipFilter = "Todas"; rarityFilter = "Todas"; sortMode = "name" }) { Text("Restablecer filtros", color = Gold) }
             }
         }
         items(visibleCreatures, key = { it.id }) { creature ->
