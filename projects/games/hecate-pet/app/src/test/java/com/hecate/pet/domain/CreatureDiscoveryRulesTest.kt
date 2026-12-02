@@ -53,6 +53,13 @@ class CreatureDiscoveryRulesTest {
     }
 
     @Test
+    fun discoveryRejectsForgedOwnedCreatureIdentifiers() {
+        assertNull(CreatureDiscoveryRules.discover(
+            "veil", 1, setOf("umbra-wolf", "not-in-catalog"), 0, 0
+        ))
+    }
+
+    @Test
     fun evolvedFormsAreNotDirectDiscoveryRewards() {
         val found = CreatureDiscoveryRules.discover("thunder", 70, emptySet(), 10, 0)
         assertNotNull(found)
