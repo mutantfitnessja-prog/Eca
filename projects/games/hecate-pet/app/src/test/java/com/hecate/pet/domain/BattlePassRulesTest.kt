@@ -65,6 +65,32 @@ class BattlePassRulesTest {
         ))
     }
 
+    @Test
+    fun oneHundredTrackTierRewardCasesAreValidUniqueAndDeterministic() {
+        val cases = (1..50).flatMap { tier ->
+            listOf(BattlePassRules.Track.FREE, BattlePassRules.Track.PREMIUM)
+                .map { track -> tier to track }
+        }
+        assertEquals(100, cases.size)
+        val ids = mutableSetOf<String>()
+        cases.forEach { (tier, track) ->
+            val reward = requireNotNull(BattlePassRules.rewardFor(tier, track))
+            val repeated = requireNotNull(BattlePassRules.rewardFor(tier, track))
+            assertEquals("stable reward id tier=$tier track=$track", reward.id, repeated.id)
+            assertTrue("unique reward id tier=$tier track=$track", ids.add(reward.id))
+            assertEquals(tier, reward.tier)
+            assertEquals(track, reward.track)
+            assertEquals(BattlePassRules.requiredXpForTier(tier), reward.requiredXp)
+            assertTrue("non-negative coins tier=$tier track=$track", reward.coins >= 0)
+            assertTrue("non-negative PvP points tier=$tier track=$track", reward.pvpPoints >= 0)
+            assertTrue("non-negative experience tier=$tier track=$track", reward.experience >= 0)
+            assertTrue("valid item quantity tier=$tier track=$track",
+                (reward.itemId == null && reward.itemQuantity == 0) ||
+                    (!reward.itemId.isNullOrBlank() && reward.itemQuantity in 1..SaveRules.MAX_ITEM_STACK))
+        }
+        assertEquals(100, ids.size)
+    }
+
     @Test fun invalidTierCannotProduceReward() {
         assertNull(BattlePassRules.rewardFor(0, BattlePassRules.Track.FREE))
         assertNull(BattlePassRules.rewardFor(101, BattlePassRules.Track.PREMIUM))
