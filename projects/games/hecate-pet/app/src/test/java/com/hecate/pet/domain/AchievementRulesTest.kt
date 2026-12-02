@@ -75,6 +75,42 @@ class AchievementRulesTest {
         ))
     }
 
+    @Test
+    fun oneHundredMetricProgressCasesRespectThresholdsAndSaturateSafely() {
+        val amounts = listOf(1L, 2L, 3L, 7L, 10L, 99L, 1_000L, 1_000_000L, Long.MAX_VALUE - 1, Long.MAX_VALUE)
+        AchievementRules.Metric.values().forEach { metric ->
+            amounts.forEach { amount ->
+                val state = AchievementRules.State()
+                val updated = requireNotNull(AchievementRules.addProgress(state, metric, amount))
+                assertEquals("metric=$metric amount=$amount", amount, updated.counters[metric])
+                assertTrue("progress cannot unlock unrelated achievements for $metric/$amount",
+                    AchievementRules.catalogue.filter { it.metric != metric }
+                        .none { AchievementRules.isUnlocked(it, updated) })
+                assertTrue("original state remains unchanged for $metric/$amount", state.counters.isEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun allOfficialAchievementsCanBeClaimedOnceWithoutChangingTheirDefinitions() {
+        var state = AchievementRules.State()
+        var player = PlayerProgress()
+        AchievementRules.catalogue.forEach { definition ->
+            val unlocked = AchievementRules.State(counters = mapOf(definition.metric to definition.target))
+            val before = player
+            val result = requireNotNull(AchievementRules.claim(definition, unlocked, player))
+            assertTrue("claim ledger contains ${definition.id}", definition.id in result.state.claimedIds)
+            assertEquals("definition remains official ${definition.id}",
+                definition, AchievementRules.catalogue.first { it.id == definition.id })
+            assertNull("duplicate claim rejected ${definition.id}",
+                AchievementRules.claim(definition, result.state, result.progress))
+            assertEquals("input player remains immutable ${definition.id}", before, player)
+            player = result.progress
+            state = state.copy(claimedIds = state.claimedIds + result.state.claimedIds)
+        }
+        assertEquals(AchievementRules.catalogue.map { it.id }.toSet(), state.claimedIds)
+    }
+
     @Test fun invalidDuplicateDefinitionsAreRejected() {
         assertTrue(AchievementRules.validate(listOf(first, first)).isNotEmpty())
         assertEquals(0, AchievementRules.unlockedCount(listOf(first, first), AchievementRules.State()))
