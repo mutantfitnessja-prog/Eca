@@ -389,7 +389,7 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 border = BorderStroke(1.dp, if (lunarCrystalCollected) Gold else Violet.copy(alpha = .65f))
             ) {
                 Text(
-                    if (lunarCrystalCollected) "✦ CRISTAL +1 · TOTAL $lunarCrystalTotal" else "✧ CRISTAL LUNAR · $lunarCrystalTotal",
+                    if (lunarCrystalCollected) "✦ RECOGIDO HOY · TOTAL $lunarCrystalTotal" else "✧ CRISTAL DIARIO · TOTAL $lunarCrystalTotal",
                     Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                     color = if (lunarCrystalCollected) Gold else Ink,
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
