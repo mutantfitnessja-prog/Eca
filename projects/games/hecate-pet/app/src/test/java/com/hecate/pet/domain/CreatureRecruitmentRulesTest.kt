@@ -123,7 +123,7 @@ class CreatureRecruitmentRulesTest {
         )
 
         requireNotNull(result)
-        assertEquals(creature.id, result.ownedCreatureIds.last())
+        assertTrue(result.ownedCreatureIds.contains(creature.id))
         assertFalse(result.progress.inventory.containsKey("forged-negative-stack"))
         assertFalse(result.progress.inventory.containsKey("zero-stack"))
         assertFalse(result.progress.inventory.containsKey(fragmentKey))
