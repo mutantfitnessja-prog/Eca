@@ -17,6 +17,9 @@ object TacticalCollectionCodec {
             },
             "M" + FIELD_SEPARATOR + safe.creatureMastery.toSortedMap().entries.joinToString(";") {
                 listOf(it.key, it.value.experience, it.value.battlesUsed).joinToString("~")
+            },
+            "E" + FIELD_SEPARATOR + safe.evolutionHistory.joinToString(";") {
+                listOf(it.baseCreatureId, it.evolvedCreatureId, it.itemId.orEmpty()).joinToString("~")
             }
         ).joinToString("\n")
     }
@@ -46,6 +49,10 @@ object TacticalCollectionCodec {
                     parts[0] to CreatureMastery(parts[1].toInt(), parts[2].toInt())
                 }.getOrNull()
             }.toMap()
+            val evolutions = fields["E"].orEmpty().split(";").filter { it.isNotBlank() }.mapNotNull { row ->
+                val parts = row.split("~")
+                if (parts.size != 3) null else CreatureEvolutionRecord(parts[0], parts[1], parts[2].ifBlank { null })
+            }
             TacticalCollectionRules.sanitize(
                 TacticalCollectionSave(
                     schemaVersion = version,
@@ -53,7 +60,8 @@ object TacticalCollectionCodec {
                     activeDeckIds = fields["D"].orEmpty().split(",").filter { it.isNotBlank() },
                     claimedBattleIds = ids("C"),
                     matchHistory = history,
-                    creatureMastery = mastery
+                    creatureMastery = mastery,
+                    evolutionHistory = evolutions
                 )
             )
         }.getOrElse { TacticalCollectionRules.sanitize(TacticalCollectionSave()) }
