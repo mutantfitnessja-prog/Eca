@@ -68,3 +68,18 @@ Este segundo paquete amplía el plan inicial. Son objetivos de implementación; 
 - Los recibos locales reducen duplicados, pero no sustituyen la idempotencia del servidor.
 - No anunciar funciones online hasta desplegar y probar el backend autoritativo.
 - No generar APK/AAB antes de superar el hito visual jugable 30.
+
+
+## Estado de implementación — 2 de diciembre de 2026
+
+### Completados en la rama
+- **51–60:** guardado versionado, migración, colección separada del catálogo, desbloqueos, validación de mazo poseído, saneamiento, historial, recibos, protección de doble recompensa y pruebas.
+- **61–63:** maestría por criatura, XP/nivel, límites y pruebas.
+- **64:** distintivos cosméticos de maestría por hitos (Novato, Vinculado, Despertado, Ascendente y Leyenda).
+- **65:** ficha de Bestiario con maestría, XP, duelos y distintivo.
+- **66–67:** historial versionado de evoluciones validadas, integración con el despertar desde Bestiario y pruebas de codec/reglas.
+- Integración adicional: tienda de cartas con monedas lunares, Forja limitada a propiedad real, mazo activo persistente e historial de partidas en Archivo Táctico.
+
+### Pendiente de validar
+- La última tanda de cambios está en GitHub Actions. No se marcará como validada hasta que terminen las pruebas unitarias y Android.
+- Los bloques 68–100 siguen pendientes.
