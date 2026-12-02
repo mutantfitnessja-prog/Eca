@@ -93,19 +93,33 @@ object GameSaveStore {
     }
 
     @Synchronized
-    fun claimDailyTraining(context: Context): Boolean {
+    fun claimDailyTraining(
+        context: Context,
+        rewardedProgress: PlayerProgress,
+        ownedCreatureIds: Set<String>
+    ): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         if (prefs.getString(DAILY_TRAINING_KEY, null) == today) return false
-        return prefs.edit().putString(DAILY_TRAINING_KEY, today).commit()
+        return prefs.edit()
+            .putString(SAVE_KEY, serializeSave(rewardedProgress, ownedCreatureIds))
+            .putString(DAILY_TRAINING_KEY, today)
+            .commit()
     }
 
     @Synchronized
-    fun claimDailyMission(context: Context): Boolean {
+    fun claimDailyMission(
+        context: Context,
+        rewardedProgress: PlayerProgress,
+        ownedCreatureIds: Set<String>
+    ): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         if (prefs.getString(DAILY_MISSION_KEY, null) == today) return false
-        return prefs.edit().putString(DAILY_MISSION_KEY, today).commit()
+        return prefs.edit()
+            .putString(SAVE_KEY, serializeSave(rewardedProgress, ownedCreatureIds))
+            .putString(DAILY_MISSION_KEY, today)
+            .commit()
     }
 
     fun hasClaimedDailyMission(context: Context): Boolean {
@@ -159,6 +173,21 @@ object GameSaveStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         return prefs.getString(DAILY_EXPEDITION_PREFIX + islandId, null) == today
+    }
+
+    private fun serializeSave(progress: PlayerProgress, ownedCreatureIds: Set<String>): String {
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        val inventory = JSONObject()
+        safeProgress.inventory.forEach { (item, quantity) -> inventory.put(item, quantity) }
+        val owned = org.json.JSONArray()
+        SaveRules.sanitizeOwnedCreatureIds(ownedCreatureIds).sorted().forEach(owned::put)
+        return JSONObject()
+            .put("level", safeProgress.level)
+            .put("experience", safeProgress.experience)
+            .put("pvpPoints", safeProgress.pvpPoints)
+            .put("inventory", inventory)
+            .put("owned", owned)
+            .toString()
     }
 
     fun load(context: Context): LocalGameSave {
