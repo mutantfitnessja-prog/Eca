@@ -119,6 +119,16 @@ object TacticalCardEngine {
         )
     }
 
+    /** Comprueba si una carta tiene un objetivo vivo y útil. */
+    fun canTarget(state: TacticalBattleState, card: TacticalCard, targetIndex: Int): Boolean {
+        val targetTeam = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
+        if (targetIndex !in targetTeam.indices) return false
+        val target = targetTeam[targetIndex]
+        if (target.isDefeated) return false
+        if (card.effect == TacticalEffect.HEAL && target.health >= target.maxHealth) return false
+        return true
+    }
+
     /** Resuelve una carta de forma determinista. Las acciones inválidas no modifican el estado. */
     fun play(
         state: TacticalBattleState,
@@ -133,7 +143,7 @@ object TacticalCardEngine {
         val targetTeam = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
         require(targetIndex in targetTeam.indices) { "Objetivo no válido." }
         val target = targetTeam[targetIndex]
-        require(!target.isDefeated) { "No se puede seleccionar una criatura derrotada." }
+        require(canTarget(state, card, targetIndex)) { "Ese objetivo no puede recibir este efecto." }
 
         var applied = 0
         val updatedTarget = when (card.effect) {
