@@ -18,13 +18,21 @@ object SaveRules {
             .mapValues { (_, quantity) -> quantity.coerceIn(0, MAX_ITEM_STACK) }
             .filterValues { it > 0 }
 
-    fun sanitizeProgress(progress: PlayerProgress): PlayerProgress =
-        progress.copy(
-            level = progress.level.coerceIn(1, Progression.MAX_LEVEL),
-            experience = progress.experience.coerceAtLeast(0),
+    fun sanitizeProgress(progress: PlayerProgress): PlayerProgress {
+        val level = progress.level.coerceIn(1, Progression.MAX_LEVEL)
+        val experience = if (level == Progression.MAX_LEVEL) {
+            0
+        } else {
+            val maximum = (Progression.experienceRequiredForNextLevel(level) ?: 1) - 1
+            progress.experience.coerceIn(0, maximum)
+        }
+        return progress.copy(
+            level = level,
+            experience = experience,
             pvpPoints = progress.pvpPoints.coerceAtLeast(0),
             inventory = sanitizeInventory(progress.inventory)
         )
+    }
 
     const val MAX_ITEM_STACK = 9999
 }
