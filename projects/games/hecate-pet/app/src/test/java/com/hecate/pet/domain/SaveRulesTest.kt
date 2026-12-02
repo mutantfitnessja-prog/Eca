@@ -30,6 +30,14 @@ class SaveRulesTest {
     }
 
     @Test
+    fun experienceIsClampedBelowNextLevelAndClearedAtMaximumLevel() {
+        val belowCap = SaveRules.sanitizeProgress(PlayerProgress(level = 1, experience = Int.MAX_VALUE))
+        assertEquals(124, belowCap.experience)
+        val maxLevel = SaveRules.sanitizeProgress(PlayerProgress(level = Progression.MAX_LEVEL, experience = 5000))
+        assertEquals(0, maxLevel.experience)
+    }
+
+    @Test
     fun progressIsClampedToValidGameBounds() {
         val result = SaveRules.sanitizeProgress(
             PlayerProgress(level = 999, experience = -5, pvpPoints = -10)
