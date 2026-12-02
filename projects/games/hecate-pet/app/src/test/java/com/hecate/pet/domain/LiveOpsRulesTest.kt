@@ -91,7 +91,7 @@ class LiveOpsRulesTest {
     }
 
     @Test fun pvpReportRejectsImpossibleWinnerAndSelfMatch() {
-        val valid = PvpIntegrityRules.MatchReport("m1", "p1", "p2", "p2", 5, 12)
+        val valid = PvpIntegrityRules.MatchReport("m1", "p1", "p2", "p1", 5, 12)
         assertTrue(PvpIntegrityRules.validate(valid).isEmpty())
         assertTrue(PvpIntegrityRules.isRewardEligible(valid))
         val invalid = valid.copy(winnerId = "intruder")
