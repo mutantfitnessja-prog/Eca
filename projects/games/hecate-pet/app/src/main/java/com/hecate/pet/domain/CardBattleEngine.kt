@@ -142,6 +142,8 @@ object CardBattleEngine {
     fun endTurn(state: CardBattleState): CardBattleState {
         if (state.finished) return state
         val safe = CompetitiveSystems.safeBattleState(state)
+        // No avanzar turnos ni aplicar efectos sobre equipos o estadísticas corruptas.
+        if (CompetitiveSystems.validateBattleUnits(safe.allies, safe.enemies).isNotEmpty()) return state
         val enemies = safe.enemies.map { unit ->
             if (unit.health <= 0 || unit.poison <= 0) unit
             else unit.copy(health = (unit.health - unit.poison).coerceAtLeast(0), poison = (unit.poison - 1).coerceAtLeast(0))
