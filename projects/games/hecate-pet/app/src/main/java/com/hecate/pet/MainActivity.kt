@@ -55,6 +55,7 @@ import com.hecate.pet.domain.TacticalCardEngine
 import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
+import com.hecate.pet.domain.TacticalFighter
 import com.hecate.pet.domain.TacticalRarity
 import com.hecate.pet.domain.TacticalTarget
 import com.hecate.pet.domain.TeamSelection
