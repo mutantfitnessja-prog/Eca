@@ -34,6 +34,19 @@ class TacticalRivalAiTest {
         assertEquals(2, next.turn)
     }
 
+    @Test fun allyCardsTargetRivalsOwnTeam() {
+        val heal = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.HEAL }
+        val state = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, 8), TacticalFighter(30), TacticalFighter(30)),
+            enemies = List(3) { TacticalFighter(30) },
+            energy = 3,
+            hand = listOf(heal.id)
+        )
+        val decision = TacticalRivalAi.choose(state, TacticalCardCatalog.byId)
+        assertNotNull(decision)
+        assertEquals(0, decision!!.targetIndex)
+    }
+
     @Test fun returnsNullWhenNoCardCanBePlayed() {
         val card = TacticalCardCatalog.cards.first { it.energyCost == 1 }
         val state = TacticalBattleState(
