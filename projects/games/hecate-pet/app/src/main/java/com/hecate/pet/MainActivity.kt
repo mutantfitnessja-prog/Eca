@@ -42,6 +42,7 @@ import com.hecate.pet.domain.BattleSide
 import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.CreatureRecruitmentRules
+import com.hecate.pet.domain.EvolutionRules
 import com.hecate.pet.domain.CompetitiveSystems
 import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
@@ -135,11 +136,12 @@ fun HecatePetApp() {
                         }
                     },
                     onEvolve = { creature, target ->
-                        val result = InventoryRules.evolveOwned(progress, ownedIds, creature, target)
+                        val result = EvolutionRules.evolve(progress, ownedIds, creature.id)
+                            ?.takeIf { it.evolvedCreature.id == target.id }
                         if (result != null) {
                             progress = result.progress
                             ownedIds = result.ownedCreatureIds
-                            recruitmentMessage = "${target.name} ha despertado."
+                            recruitmentMessage = "${result.evolvedCreature.name} ha despertado."
                         }
                     }
                 )
