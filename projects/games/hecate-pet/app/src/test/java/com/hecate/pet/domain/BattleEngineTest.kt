@@ -158,4 +158,21 @@ class BattleEngineTest {
 
         assertEquals(wounded.maxHp, after.challenger.active.hp)
     }
+
+    @Test
+    fun teamsRejectForgedCreatureStatsAndUnknownCreatureIds() {
+        val forged = roster.take(3).toMutableList().also { list ->
+            list[0] = list[0].copy(basePower = 9999)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.createTeam("Equipo manipulado", forged)
+        }
+        val unknown = roster.take(3).toMutableList().also { list ->
+            list[0] = list[0].copy(id = "creature-admin")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.createTeam("Equipo falso", unknown)
+        }
+    }
+
 }
