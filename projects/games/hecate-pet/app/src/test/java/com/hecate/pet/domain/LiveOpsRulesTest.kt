@@ -71,6 +71,16 @@ class LiveOpsRulesTest {
         assertNull(LootRules.draw(drops, 100, 0))
     }
 
+    @Test fun lootReturnsConfiguredQuantityAndRejectsCorruptDropData() {
+        val drops = listOf(LootRules.Drop("shard", 4, 100))
+        val result = LootRules.draw(drops, 0, 0)!!
+        assertEquals("shard", result.itemId)
+        assertEquals(4, result.quantity)
+        assertNull(LootRules.draw(listOf(LootRules.Drop("shard", 0, 100)), 0, 0))
+        assertNull(LootRules.draw(drops, 0, -1))
+        assertNull(LootRules.draw(drops, 0, 0, -1))
+    }
+
     @Test fun shopDiscountAndPurchaseAreBoundedAndAtomic() {
         val offer = ShopRules.Offer("sale", "skin", 101, 20, 1)
         assertEquals(80, ShopRules.finalPrice(offer))
