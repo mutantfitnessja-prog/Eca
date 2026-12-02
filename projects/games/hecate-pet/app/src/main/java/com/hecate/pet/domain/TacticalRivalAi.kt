@@ -9,7 +9,7 @@ object TacticalRivalAi {
             val card = cards[id] ?: return@mapNotNull null
             if (card.energyCost > state.energy) return@mapNotNull null
             val targets = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
-            val index = targets.indices.filter { !targets[it].isDefeated }
+            val index = targets.indices.filter { TacticalCardEngine.canTarget(state, card, it) }
                 .maxByOrNull { targetScore(card, targets[it]) } ?: return@mapNotNull null
             Triple(card, index, targetScore(card, targets[index]))
         }
