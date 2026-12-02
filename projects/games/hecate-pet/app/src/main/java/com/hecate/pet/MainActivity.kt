@@ -1662,6 +1662,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
         )
     }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var matchupResults by remember { mutableStateOf<List<com.hecate.pet.domain.TacticalDeckBalanceSimulator.Matchup>>(emptyList()) }
 
     LaunchedEffect(deck) {
         deckPreferences.edit().putString("deck_ids", deck.joinToString(",")).apply()
@@ -1679,6 +1680,23 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             Text("Coste medio: ${"%.1f".format(deckSummary.averageCost)} energía · Legendarias: ${deckSummary.legendary}", color = Ink, fontSize = 11.sp)
             Text("Asalto ${deckSummary.assault} · Guardia ${deckSummary.guard} · Vínculo ${deckSummary.bond}", color = Muted, fontSize = 10.sp)
             Text("Ritual ${deckSummary.ritual} · Reliquias ${deckSummary.relic}", color = Muted, fontSize = 10.sp)
+            Button(
+                onClick = {
+                    matchupResults = runCatching { TacticalDeckBalanceSimulator.simulateAll() }.getOrDefault(emptyList())
+                    feedback = if (matchupResults.isNotEmpty()) "Simulación terminada: 12 enfrentamientos, dos órdenes de salida por pareja." else "No se pudo completar la simulación."
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Simular balance de los 4 mazos") }
+            if (matchupResults.isNotEmpty()) {
+                Text("RESULTADOS · 12 PARTIDAS", color = Gold, fontSize = 9.sp)
+                matchupResults.forEach { result ->
+                    Text(
+                        "${result.firstDeck} vs ${result.secondDeck} · ${result.firstWins}-${result.secondWins}-${result.draws} · ${result.totalTurns} turnos",
+                        color = Ink, fontSize = 9.sp
+                    )
+                }
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("CARTAS EN EL MAZO", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
