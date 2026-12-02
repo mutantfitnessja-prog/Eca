@@ -178,8 +178,13 @@ object CompetitiveSystems {
         return safe.copy(inventory = inventory)
     }
 
+    private fun hasValidInventory(progress: PlayerProgress): Boolean =
+        progress.inventory.all { (id, quantity) ->
+            id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
+        }
+
     fun grantItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
-        if (itemId.isBlank() || quantity <= 0) return null
+        if (!hasValidInventory(progress) || itemId.isBlank() || quantity <= 0) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val current = safe.inventory[itemId] ?: 0
         if (current.toLong() + quantity > SaveRules.MAX_ITEM_STACK) return null
@@ -187,7 +192,7 @@ object CompetitiveSystems {
     }
 
     fun spendItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
-        if (itemId.isBlank() || quantity <= 0) return null
+        if (!hasValidInventory(progress) || itemId.isBlank() || quantity <= 0) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val current = safe.inventory[itemId] ?: 0
         if (current < quantity) return null
@@ -206,6 +211,7 @@ object CompetitiveSystems {
         rewardExperience: Int
     ): DailyClaim? {
         if (alreadyClaimedToday !in 0 until MAX_DAILY_REWARDS) return null
+        if (!hasValidInventory(progress) || progress.pvpPoints < 0) return null
         if (rewardCoins < 0 || rewardExperience < 0) return null
         val granted = if (rewardCoins == 0) SaveRules.sanitizeProgress(progress) else grantItem(progress, "coins", rewardCoins) ?: return null
         return DailyClaim(
