@@ -184,3 +184,21 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Reciclaje de descarte, límite de escudo, objetivo de escudo agotado, mazos preconfigurados y desempate al turno 40.
 - Corregida una expectativa de prueba que comprobaba el lado incorrecto del objetivo de la IA.
 - Las nuevas pruebas se ejecutan mediante GitHub Actions; se debe esperar el resultado de la última ejecución antes de declarar esta tanda verificada.
+
+
+## Siguiente bloque — robustez del motor y presentación de cartas
+1. El estado de criatura rechaza escudos negativos o superiores al límite de 30, evitando partidas con valores imposibles.
+2. El estado táctico rechaza identificadores vacíos en mano, mazo y descarte.
+3. La creación de una batalla rechaza mazos con identificadores vacíos antes de repartir la mano.
+4. El motor bloquea el robo y la recuperación de energía cuando la partida ya terminó.
+5. El motor impide jugar cartas después de victoria, derrota, empate o límite de turnos.
+6. El cálculo de potencia aplicada en daño normal incluye tanto el escudo absorbido como la salud realmente perdida.
+7. La validación del mazo comprueba que las claves del catálogo coincidan con los IDs internos de cada carta.
+8. La selección de carta tiene una animación de pulso sutil y marcos según rareza.
+9. Cada carta de mano muestra familia, rareza, afinidad, coste y efecto; se añade una ficha de previsualización antes de elegir objetivo.
+10. La selección de objetivos muestra barras de salud en aliados y rivales, e incluye una acción explícita para cancelar la carta preparada.
+
+### Pruebas añadidas
+- Escudos fuera de rango, identificadores vacíos, catálogos con IDs inconsistentes y bloqueo de acciones tras finalizar.
+- Actualizada la prueba de daño para contar el escudo absorbido dentro del total de daño aplicado.
+- Pendiente de resultado CI de esta revisión; las mejoras visuales Compose requieren además prueba en dispositivo Android.
