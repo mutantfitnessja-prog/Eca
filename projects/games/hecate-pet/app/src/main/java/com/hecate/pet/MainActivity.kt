@@ -1194,7 +1194,7 @@ private fun CardLibraryPage(modifier: Modifier) {
         }
         item {
             PanelCard {
-                Text("MAZO EQUIPADO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Text("MAZO EN VISTA", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
                 Text(deckNames[selectedDeck] ?: "Mazo inicial", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     StatCard("CARTAS", deck.size.toString(), Modifier.weight(1f))
@@ -1212,7 +1212,7 @@ private fun CardLibraryPage(modifier: Modifier) {
                     }
                 }
                 Text(
-                    if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) "✦ MAZO VÁLIDO · LISTO PARA EQUIPAR"
+                    if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) "✦ COMPOSICIÓN VÁLIDA · VISTA PREVIA"
                     else "MAZO NO VÁLIDO · REVISA SU COMPOSICIÓN",
                     color = if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) Gold else Color(0xFFFF8B8B),
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
