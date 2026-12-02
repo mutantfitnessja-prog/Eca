@@ -27,6 +27,15 @@ class LiveOpsRulesTest {
         assertNull(DailyQuestRules.markClaimed(quest, claimed))
     }
 
+    @Test fun dailyQuestRejectsCorruptProgressAndRequiresExactCompletion() {
+        val quest = DailyQuestRules.Quest("wins", 3, 50, 20)
+        assertNull(DailyQuestRules.advance(quest, DailyQuestRules.Progress("wins", -1, false), 1))
+        assertNull(DailyQuestRules.advance(quest, DailyQuestRules.Progress("wins", 4, false), 1))
+        assertFalse(DailyQuestRules.canClaim(quest, DailyQuestRules.Progress("wins", 4, false)))
+        assertTrue(DailyQuestRules.canClaim(quest, DailyQuestRules.Progress("wins", 3, false)))
+        assertNull(DailyQuestRules.markClaimed(quest, DailyQuestRules.Progress("wins", 3, true)))
+    }
+
     @Test fun craftingConsumesInputsAndAddsOutputAtomically() {
         val recipe = CraftingRules.Recipe("amulet", mapOf("shard" to 3, "herb" to 2), "shard", 1)
         assertNull(CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), recipe))
