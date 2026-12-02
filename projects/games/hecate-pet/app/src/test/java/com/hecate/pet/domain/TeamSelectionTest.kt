@@ -24,6 +24,16 @@ class TeamSelectionTest {
     }
 
     @Test
+    fun replacementUsesRosterOrderRegardlessOfSetInsertionOrder() {
+        val firstOrder = linkedSetOf("wolf", "raven", "lynx")
+        val reverseOrder = linkedSetOf("lynx", "raven", "wolf")
+        val a = TeamSelection.update(firstOrder, "fox", true, available)
+        val b = TeamSelection.update(reverseOrder, "fox", true, available)
+        assertEquals(a, b)
+        assertEquals(setOf("raven", "lynx", "fox"), a)
+    }
+
+    @Test
     fun uncheckingCreatureAutomaticallyFillsTheEmptySlot() {
         val initial = TeamSelection.initial(available)
         val updated = TeamSelection.update(initial, "raven", false, available)
