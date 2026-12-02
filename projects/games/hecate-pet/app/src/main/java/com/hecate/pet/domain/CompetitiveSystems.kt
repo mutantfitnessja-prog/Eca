@@ -230,6 +230,14 @@ object CompetitiveSystems {
         return errors
     }
 
+    /** La cola clasificada de cartas es exclusivamente 3 contra 3. */
+    fun validateCompetitiveBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>): List<String> {
+        val errors = validateBattleUnits(allies, enemies).toMutableList()
+        if (allies.size != 3) errors += "La Arena competitiva exige exactamente 3 criaturas aliadas."
+        if (enemies.size != 3) errors += "La Arena competitiva exige exactamente 3 criaturas rivales."
+        return errors
+    }
+
     fun safeBattleState(state: CardBattleState): CardBattleState {
         val maxEnergy = state.maxEnergy.coerceIn(1, 20)
         return state.copy(
