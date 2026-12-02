@@ -11,8 +11,11 @@ object EnergyRules {
         val safeCap = cap.coerceIn(1, 10_000)
         val current = state.value.coerceIn(0, safeCap)
         val interval = secondsPerPoint.coerceAtLeast(1)
-        if (current >= safeCap || nowEpochSeconds <= state.updatedAtEpochSeconds) {
+        if (nowEpochSeconds <= state.updatedAtEpochSeconds) {
             return EnergyState(current, state.updatedAtEpochSeconds.coerceAtLeast(0))
+        }
+        if (current >= safeCap) {
+            return EnergyState(current, nowEpochSeconds.coerceAtLeast(0))
         }
         val elapsed = nowEpochSeconds - state.updatedAtEpochSeconds.coerceAtLeast(0)
         val gained = min((elapsed / interval).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), safeCap - current)
@@ -87,7 +90,7 @@ object EvolutionRules {
 }
 
 object LootRules {
-    data class Drop(val itemId: String, val quantity: Int, val weight: Int)
+    data class Drop(val itemId: String, val quantity: Int, val weight: Int, val pityPriority: Int = 0)
     data class Result(val itemId: String, val pityCounter: Int)
 
     /** roll debe proceder del servidor; rango [0,totalWeight). */
@@ -97,7 +100,9 @@ object LootRules {
         if (total <= 0 || total > Int.MAX_VALUE || roll !in 0 until total.toInt()) return null
         val safePity = pityCounter.coerceAtLeast(0)
         val guaranteed = guaranteedEvery > 0 && safePity + 1 >= guaranteedEvery
-        val selected = if (guaranteed) drops.maxByOrNull { it.weight }!! else {
+        val selected = if (guaranteed) drops.maxWithOrNull(
+            compareBy<Drop> { it.pityPriority }.thenBy { it.weight }
+        )!! else {
             var cursor = roll
             drops.first { drop -> cursor -= drop.weight; cursor < 0 }
         }
@@ -159,7 +164,8 @@ object SeasonRules {
     fun daysRemaining(season: Season, now: Long): Int {
         if (!isActive(season, now)) return 0
         val seconds = season.endsAt - now
-        return ((seconds + 86_399L) / 86_400L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val days = seconds / 86_400L + if (seconds % 86_400L == 0L) 0L else 1L
+        return days.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 }
 
