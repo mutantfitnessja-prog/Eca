@@ -202,3 +202,8 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Escudos fuera de rango, identificadores vacíos, catálogos con IDs inconsistentes y bloqueo de acciones tras finalizar.
 - Actualizada la prueba de daño para contar el escudo absorbido dentro del total de daño aplicado.
 - Pendiente de resultado CI de esta revisión; las mejoras visuales Compose requieren además prueba en dispositivo Android.
+
+
+### Corrección de integración de Arena
+- Detectada y corregida la ubicación incorrecta del panel de cartas: ahora aparece dentro de la Arena principal 3v3 y ya no se muestra dentro del combate de guardianes de isla.
+- Se mantiene el combate de guardianes separado del entrenamiento táctico, evitando mezclar sus estados, recompensas y reinicios.
