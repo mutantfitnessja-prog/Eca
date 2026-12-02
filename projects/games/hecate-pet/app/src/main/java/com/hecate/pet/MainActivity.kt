@@ -986,7 +986,7 @@ private fun TacticalDuelPanel() {
         TacticalCardEngine.createBattle(
             allies = List(3) { TacticalFighter(maxHealth = 30) },
             enemies = List(3) { TacticalFighter(maxHealth = 30) },
-            orderedDeck = playableDeck
+            orderedDeck = playableDeck.shuffled()
         )
     }
     var state by remember(playableDeck) { mutableStateOf(initial) }
@@ -994,12 +994,13 @@ private fun TacticalDuelPanel() {
         TacticalCardEngine.createBattle(
             allies = List(3) { TacticalFighter(maxHealth = 30) },
             enemies = List(3) { TacticalFighter(maxHealth = 30) },
-            orderedDeck = playableDeck
+            orderedDeck = playableDeck.shuffled()
         )
     }
     var rivalState by remember(playableDeck) { mutableStateOf(rivalInitial) }
     var selectedCardId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
+    var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
     val selectedCard = selectedCardId?.let { catalog[it] }
 
     PanelCard {
@@ -1038,6 +1039,7 @@ private fun TacticalDuelPanel() {
                                 state = result.state
                                 selectedCardId = null
                                 message = "Carta resuelta: potencia aplicada ${result.appliedPower}."
+                                battleLog = (battleLog + "Has usado ${card.name} sobre Rival ${index + 1}.") .takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
                 },
@@ -1069,6 +1071,7 @@ private fun TacticalDuelPanel() {
                                 state = result.state
                                 selectedCardId = null
                                 message = "Efecto aplicado: ${result.appliedPower}."
+                                battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
                     enabled = outcome == TacticalWinner.NONE && !fighter.isDefeated,
@@ -1077,6 +1080,10 @@ private fun TacticalDuelPanel() {
             }
         }
         Text(message, color = Gold, fontSize = 10.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("REGISTRO DEL DUELO", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+            battleLog.forEach { entry -> Text("• $entry", color = Muted, fontSize = 9.sp) }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = {
@@ -1085,7 +1092,10 @@ private fun TacticalDuelPanel() {
                     } else {
                         // Sincroniza los HP y escudos tras las acciones del jugador antes de simular al rival.
                         rivalState = rivalState.copy(allies = state.enemies, enemies = state.allies)
+                        val previousDiscardCount = rivalState.discardPile.size
                         rivalState = TacticalRivalAi.playTurn(rivalState, catalog)
+                        val rivalPlayed = rivalState.discardPile.drop(previousDiscardCount).mapNotNull { catalog[it]?.name }
+                        battleLog = (battleLog + rivalPlayed.map { "El rival juega $it." }).takeLast(5)
                         state = state.copy(
                             allies = rivalState.enemies,
                             enemies = rivalState.allies
@@ -1108,6 +1118,7 @@ private fun TacticalDuelPanel() {
                     rivalState = rivalInitial
                     selectedCardId = null
                     message = "Duelo táctico reiniciado."
+                    battleLog = listOf("Nuevo duelo: la arena vuelve a estar preparada.")
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
