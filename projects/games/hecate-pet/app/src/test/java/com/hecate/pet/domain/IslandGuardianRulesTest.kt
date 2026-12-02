@@ -33,6 +33,27 @@ class IslandGuardianRulesTest {
     }
 
     @Test
+    fun defeatedGuardianCannotGrantTheSameRewardAgain() {
+        val guardian = IslandGuardianRules.guardians.first()
+        val progress = PlayerProgress(level = guardian.requiredLevel)
+        val first = IslandGuardianRules.rewardForVictory(guardian.id, guardian.requiredLevel, progress, true)
+        requireNotNull(first)
+        assertTrue(guardian.id in first.defeatedGuardianIds)
+        assertNull(IslandGuardianRules.rewardForVictory(
+            guardian.id, guardian.requiredLevel, first.progress, true, first.defeatedGuardianIds
+        ))
+    }
+
+    @Test
+    fun invalidPlayerLevelAndMalformedDefeatLedgerAreRejected() {
+        val guardian = IslandGuardianRules.guardians.first()
+        assertNull(IslandGuardianRules.rewardForVictory(guardian.id, 101,
+            PlayerProgress(level = 100), true))
+        assertNull(IslandGuardianRules.rewardForVictory(guardian.id, guardian.requiredLevel,
+            PlayerProgress(level = guardian.requiredLevel), true, setOf("")))
+    }
+
+    @Test
     fun fullRelicStackDoesNotOverflowOrGrantReward() {
         val guardian = IslandGuardianRules.guardians.first()
         val progress = PlayerProgress(inventory = mapOf(guardian.rewardItem to SaveRules.MAX_ITEM_STACK))
