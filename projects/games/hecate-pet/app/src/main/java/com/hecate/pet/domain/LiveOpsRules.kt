@@ -17,9 +17,12 @@ object EnergyRules {
         if (current >= safeCap) {
             return EnergyState(current, nowEpochSeconds.coerceAtLeast(0))
         }
-        val elapsed = nowEpochSeconds - state.updatedAtEpochSeconds.coerceAtLeast(0)
+        val baseTimestamp = state.updatedAtEpochSeconds.coerceAtLeast(0)
+        val elapsed = nowEpochSeconds - baseTimestamp
         val gained = min((elapsed / interval).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), safeCap - current)
-        return EnergyState(current + gained, state.updatedAtEpochSeconds + gained.toLong() * interval)
+        val maxAdvance = Long.MAX_VALUE - baseTimestamp
+        val advance = if (gained.toLong() > maxAdvance / interval) maxAdvance else gained.toLong() * interval
+        return EnergyState(current + gained, baseTimestamp + advance)
     }
 
     fun spend(state: EnergyState, amount: Int, cap: Int = 100): EnergyState? {
@@ -34,7 +37,7 @@ object DailyQuestRules {
 
     fun advance(quest: Quest, progress: Progress, amount: Int): Progress? {
         if (quest.id.isBlank() || progress.questId != quest.id || quest.target <= 0 || amount <= 0 || progress.claimed) return null
-        return progress.copy(count = (progress.count.toLong() + amount).coerceAtMost(quest.target.toLong()).toInt())
+        return progress.copy(count = (progress.count.coerceAtLeast(0).toLong() + amount).coerceAtMost(quest.target.toLong()).toInt())
     }
 
     fun canClaim(quest: Quest, progress: Progress): Boolean =
@@ -73,7 +76,9 @@ object EvolutionRules {
     fun evolve(player: Player, fromId: String, toId: String, requirement: Requirement): Player? {
         if (fromId.isBlank() || toId.isBlank() || fromId == toId || fromId !in player.ownedIds ||
             toId in player.ownedIds || requirement.level !in 1..100 || requirement.pvpPoints < 0 ||
-            requirement.items.any { (id, qty) -> id.isBlank() || qty <= 0 }) return null
+            requirement.items.any { (id, qty) -> id.isBlank() || qty <= 0 } ||
+            player.level !in 1..100 || player.pvpPoints < 0 || player.inventory.any { (id, qty) -> id.isBlank() || qty < 0 } ||
+            player.ownedIds.any { it.isBlank() }) return null
         if (player.level < requirement.level || player.pvpPoints < requirement.pvpPoints) return null
         if (requirement.items.any { (id, qty) -> (player.inventory[id] ?: 0) < qty }) return null
         val inventory = player.inventory.toMutableMap()
@@ -99,14 +104,14 @@ object LootRules {
         val total = drops.sumOf { it.weight.toLong() }
         if (total <= 0 || total > Int.MAX_VALUE || roll !in 0 until total.toInt()) return null
         val safePity = pityCounter.coerceAtLeast(0)
-        val guaranteed = guaranteedEvery > 0 && safePity + 1 >= guaranteedEvery
+        val guaranteed = guaranteedEvery > 0 && safePity >= guaranteedEvery - 1
         val selected = if (guaranteed) drops.maxWithOrNull(
             compareBy<Drop> { it.pityPriority }.thenBy { it.weight }
         )!! else {
             var cursor = roll
             drops.first { drop -> cursor -= drop.weight; cursor < 0 }
         }
-        return Result(selected.itemId, if (guaranteed) 0 else safePity + 1)
+        return Result(selected.itemId, if (guaranteed) 0 else if (safePity == Int.MAX_VALUE) Int.MAX_VALUE else safePity + 1)
     }
 }
 
