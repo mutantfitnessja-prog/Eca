@@ -58,6 +58,17 @@ class TacticalRivalAiTest {
         assertNull(TacticalRivalAi.choose(state, TacticalCardCatalog.byId))
     }
 
+    @Test fun malformedRegistryEntryIsIgnoredSafely() {
+        val attack = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.DAMAGE }
+        val state = TacticalBattleState(
+            allies = List(3) { TacticalFighter(30) },
+            enemies = List(3) { TacticalFighter(30) },
+            energy = 6,
+            hand = listOf(attack.id)
+        )
+        assertNull(TacticalRivalAi.choose(state, mapOf(attack.id to attack.copy(id = "wrong_id"))))
+    }
+
     @Test fun returnsNullWhenNoCardCanBePlayed() {
         val card = TacticalCardCatalog.cards.first { it.energyCost == 1 }
         val state = TacticalBattleState(
