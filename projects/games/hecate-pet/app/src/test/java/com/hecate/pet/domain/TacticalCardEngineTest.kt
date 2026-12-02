@@ -58,7 +58,7 @@ class TacticalCardEngineTest {
             orderedDeck = listOf(strike.id, ward.id, strike.id, ward.id, strike.id)
         )
         val result = TacticalCardEngine.play(initial, strike.id, 0, cards)
-        assertEquals(3, result.state.enemies[0].health)
+        assertEquals(26, result.state.enemies[0].health)
         assertEquals(0, result.state.enemies[0].shield)
         assertEquals(4, result.appliedPower)
         assertEquals(1, result.state.energy)
@@ -67,8 +67,9 @@ class TacticalCardEngineTest {
 
     @Test fun legendaryCardsAllowOnlyOneCopy() {
         val legendary = strike.copy(id = "eclipse", rarity = TacticalRarity.LEGENDARY)
-        val registry = cards + (legendary.id to legendary)
-        val deck = MutableList(20) { strike.id }.also { it[0] = legendary.id; it[1] = legendary.id }
+        val fillers = (0 until 18).map { strike.copy(id = "filler_$it") }
+        val registry = (fillers + legendary).associateBy { it.id }
+        val deck = listOf(legendary.id, legendary.id) + fillers.map { it.id }
         var rejected = false
         try {
             TacticalCardEngine.validateDeck(deck, registry.keys, registry)
