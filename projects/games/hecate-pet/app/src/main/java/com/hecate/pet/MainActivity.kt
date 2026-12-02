@@ -164,7 +164,8 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
-                "Cartas" -> CardLibraryPage(Modifier.padding(padding))
+                "Cartas" -> CardLibraryPage(Modifier.padding(padding)) { tab = "Duelo" }
+                "Duelo" -> CardDuelPage(Modifier.padding(padding)) { tab = "Cartas" }
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -1207,7 +1208,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 private const val CardBattleDeckSize = 20
 
 @Composable
-private fun CardLibraryPage(modifier: Modifier) {
+private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
     val families = listOf(
         "Todas" to null,
         "Asalto" to com.hecate.pet.domain.CardFamily.ASSAULT,
@@ -1252,6 +1253,7 @@ private fun CardLibraryPage(modifier: Modifier) {
         item {
             PanelCard {
                 Text("MAZO EN VISTA", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                Button(onClick = onStartPractice, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Entrenar con este mazo") }
                 Text(deckNames[selectedDeck] ?: "Mazo inicial", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     StatCard("CARTAS", deck.size.toString(), Modifier.weight(1f))
