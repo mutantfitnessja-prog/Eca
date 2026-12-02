@@ -65,7 +65,6 @@ object CompetitiveSystems {
         val playerRegion = player.region.trim().lowercase()
         return candidates.asSequence()
             .filter(::valid)
-            .distinctBy { it.playerId }
             .filter { it.playerId != player.playerId }
             .filter { it.lastOpponentId != player.playerId }
             .filter { player.lastOpponentId != it.playerId }
@@ -73,6 +72,8 @@ object CompetitiveSystems {
             .map { it to kotlin.math.abs(it.rating - player.rating) }
             .filter { (_, gap) -> gap <= window }
             .sortedWith(compareBy<Pair<MatchProfile, Int>> { it.second }.thenBy { it.first.playerId })
+            // Si llegan perfiles duplicados, conservar el más cercano, no el primero recibido.
+            .distinctBy { it.first.playerId }
             .firstOrNull()
             ?.let { MatchCandidate(it.first, it.second, window) }
     }
