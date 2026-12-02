@@ -36,8 +36,7 @@ object IslandGuardianRules {
         defeatedGuardianIds: Set<String> = emptySet()
     ): VictoryReward? {
         val guardian = guardians.firstOrNull { it.id == guardianId } ?: return null
-        if (guardian != guardians.firstOrNull { it.id == guardianId } ||
-            playerLevel !in 1..Progression.MAX_LEVEL ||
+        if (playerLevel !in 1..100 ||
             defeatedGuardianIds.any { it.isBlank() } || guardianId in defeatedGuardianIds) return null
         val safeProgress = SaveRules.sanitizeProgress(progress)
         if (!victory || playerLevel < guardian.requiredLevel || safeProgress.level < guardian.requiredLevel) return null
