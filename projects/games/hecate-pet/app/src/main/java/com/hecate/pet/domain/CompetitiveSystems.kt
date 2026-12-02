@@ -264,7 +264,7 @@ object CompetitiveSystems {
                 errors += "Hay cartas con datos no válidos."
             }
             if (cards.groupBy { it.id }.any { (_, copies) ->
-                    copies.size > if (copies.first().rarity == CardRarity.LEGENDARY) 1 else 2 ||
+                    copies.size > (if (copies.first().rarity == CardRarity.LEGENDARY) 1 else 2) ||
                         copies.any { it != copies.first() }
                 }) errors += "Hay copias de cartas incompatibles o por encima del límite."
         }
