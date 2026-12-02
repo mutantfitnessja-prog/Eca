@@ -62,9 +62,10 @@ object AchievementRules {
         state: State,
         progress: PlayerProgress
     ): ClaimResult? {
-        if (validate(listOf(definition)).isNotEmpty() || definition.id in state.claimedIds ||
-            state.counters.values.any { it < 0 } || state.claimedIds.any { it.isBlank() } ||
-            !isUnlocked(definition, state)) return null
+        val officialDefinition = catalogue.firstOrNull { it.id == definition.id }
+        if (officialDefinition != definition || validate(listOf(definition)).isNotEmpty() ||
+            definition.id in state.claimedIds || state.counters.values.any { it < 0 } ||
+            state.claimedIds.any { it.isBlank() } || !isUnlocked(definition, state)) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val currentCoins = safe.inventory["coins"] ?: 0
         val nextCoins = currentCoins.toLong() + definition.rewardCoins
