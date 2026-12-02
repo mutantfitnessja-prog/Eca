@@ -974,7 +974,7 @@ private fun GuardianBattlePage(
     val team = battle.team(battle.turn)
     val active = team.active
     val skill = SkillCatalog.byElement.getValue(active.element)
-    val switchIndex = team.fighters.indices.firstOrNull { it != team.activeIndex && !team.fighters[it].isKnockedOut }
+    val switchOptions = team.fighters.indices.filter { it != team.activeIndex && !team.fighters[it].isKnockedOut }
 
     LaunchedEffect(battle.turn, battle.round, battle.winner) {
         if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
@@ -1030,7 +1030,18 @@ private fun GuardianBattlePage(
                     Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text(if (active.skillUsed) skill.name + " · USADA" else skill.name) }
                     Text(skill.description, color = Muted, fontSize = 10.sp)
                     OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender", color = Gold) }
-                    if (switchIndex != null) OutlinedButton(onClick = { perform(BattleAction.SWITCH, switchIndex) }, modifier = Modifier.fillMaxWidth()) { Text("Cambiar criatura", color = Gold) }
+                    if (switchOptions.isNotEmpty()) {
+                        Text("CAMBIAR CRIATURA", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                        switchOptions.forEach { index ->
+                            val fighter = team.fighters[index]
+                            OutlinedButton(
+                                onClick = { perform(BattleAction.SWITCH, index) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("${fighter.name} · ${fighter.hp}/${fighter.maxHp} HP", color = Gold)
+                            }
+                        }
+                    }
                 }
                 if (rewardMessage != null) Text(rewardMessage!!, color = Gold, fontSize = 11.sp)
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Volver a las islas") }
