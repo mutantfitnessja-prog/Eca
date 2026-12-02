@@ -4,7 +4,7 @@ package com.hecate.pet.domain
  * Motor determinista de cartas tácticas para la Arena 3 contra 3.
  * No concede recompensas competitivas: el servidor deberá validar las partidas online.
  */
-enum class TacticalDeckCardFamily { ASSAULT, GUARD, BOND, RITUAL, RELIC }
+enum class TacticalCardFamily { ASSAULT, GUARD, BOND, RITUAL, RELIC }
 enum class TacticalRarity { COMMON, RARE, EPIC, LEGENDARY }
 enum class TacticalTarget { ALLY, ENEMY }
 enum class TacticalEffect { DAMAGE, PIERCING_DAMAGE, SHIELD, HEAL }
@@ -12,7 +12,7 @@ enum class TacticalEffect { DAMAGE, PIERCING_DAMAGE, SHIELD, HEAL }
 data class TacticalDeckCard(
     val id: String,
     val name: String,
-    val family: TacticalDeckCardFamily,
+    val family: TacticalCardFamily,
     val rarity: TacticalRarity,
     val affinity: String,
     val energyCost: Int,
@@ -68,7 +68,7 @@ data class TacticalPlayResult(
     val defeatedTarget: Boolean
 )
 
-object TacticalDeckCardEngine {
+object TacticalCardEngine {
     const val DECK_SIZE = 20
     const val STARTING_HAND = 5
     const val MAX_HAND = 7
