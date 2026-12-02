@@ -1,0 +1,94 @@
+package com.hecate.pet.domain
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class CompetitiveSystemsTest {
+    private fun progress(coins: Int = 100) = PlayerProgress(inventory = mapOf("coins" to coins))
+
+    @Test fun matchmakingWidensGraduallyAndSelectsClosestEligibleRival() {
+        val me = CompetitiveSystems.MatchProfile("me", 1000, 10)
+        val candidates = listOf(
+            CompetitiveSystems.MatchProfile("far", 1500, 10),
+            CompetitiveSystems.MatchProfile("near", 1040, 10)
+        )
+        assertEquals("near", CompetitiveSystems.findOpponent(me, candidates, 0)?.profile?.playerId)
+        assertNull(CompetitiveSystems.findOpponent(me, candidates, 0)?.takeIf { it.profile.playerId == "far" })
+        assertEquals(600, CompetitiveSystems.matchmakingWindow(30))
+    }
+
+    @Test fun matchmakingAvoidsImmediateRematchesAndOtherRegions() {
+        val me = CompetitiveSystems.MatchProfile("me", 1000, 5, "es", "rival")
+        val candidates = listOf(
+            CompetitiveSystems.MatchProfile("rival", 1000, 5, "es"),
+            CompetitiveSystems.MatchProfile("other-region", 1000, 5, "us")
+        )
+        assertNull(CompetitiveSystems.findOpponent(me, candidates, 60))
+    }
+
+    @Test fun ratingChangesAreBoundedAndDrawsAreSupported() {
+        assertTrue(CompetitiveSystems.calculateRating(1000, 1000, true) > 1000)
+        assertTrue(CompetitiveSystems.calculateRating(1000, 1000, false) < 1000)
+        assertEquals(1000, CompetitiveSystems.calculateRating(1000, 1000, false, draw = true))
+        assertEquals(10000, CompetitiveSystems.calculateRating(10000, 0, true))
+        assertEquals(0, CompetitiveSystems.calculateRating(0, 10000, false))
+    }
+
+    @Test fun surrenderAndTooShortMatchesGiveNoReward() {
+        assertEquals(0, CompetitiveSystems.matchReward(true, surrendered = true, verifiedTurnCount = 8).coins)
+        assertEquals(0, CompetitiveSystems.matchReward(true, verifiedTurnCount = 1).experience)
+        assertTrue(CompetitiveSystems.matchReward(true, verifiedTurnCount = 3).pvpPoints >
+            CompetitiveSystems.matchReward(false, verifiedTurnCount = 3).pvpPoints)
+    }
+
+    @Test fun purchaseIsAtomicAndRejectsOverspendingOrOverflow() {
+        val before = progress(10)
+        assertNull(CompetitiveSystems.purchase(before, CompetitiveSystems.ShopItem("skin", 11)))
+        assertEquals(before, CompetitiveSystems.purchase(before, CompetitiveSystems.ShopItem("skin", 0)) ?: before)
+        val bought = CompetitiveSystems.purchase(before, CompetitiveSystems.ShopItem("skin", 5, 2))!!
+        assertEquals(5, bought.inventory["coins"])
+        assertEquals(2, bought.inventory["skin"])
+        assertNull(CompetitiveSystems.purchase(
+            PlayerProgress(inventory = mapOf("coins" to 10, "skin" to SaveRules.MAX_ITEM_STACK)),
+            CompetitiveSystems.ShopItem("skin", 1)
+        ))
+    }
+
+    @Test fun inventoryGrantsAndSpendingNeverCreateNegativeBalances() {
+        assertNull(CompetitiveSystems.grantItem(progress(), "shard", -1))
+        assertNull(CompetitiveSystems.spendItem(progress(), "missing", 1))
+        val granted = CompetitiveSystems.grantItem(progress(), "shard", 3)!!
+        assertEquals(3, granted.inventory["shard"])
+        val spent = CompetitiveSystems.spendItem(granted, "shard", 3)!!
+        assertFalse(spent.inventory.containsKey("shard"))
+    }
+
+    @Test fun dailyRewardHasExplicitCap() {
+        assertNull(CompetitiveSystems.claimDailyReward(progress(), 10, 5, 5))
+        assertNotNull(CompetitiveSystems.claimDailyReward(progress(), 9, 5, 5))
+    }
+
+    @Test fun battleUnitValidationRejectsDuplicateIdsAndInvalidStats() {
+        assertTrue(CompetitiveSystems.validateBattleUnits(
+            listOf(CardUnit("same", "A", 10)),
+            listOf(CardUnit("same", "B", 10))
+        ).isNotEmpty())
+        assertTrue(CompetitiveSystems.validateBattleUnits(
+            listOf(CardUnit("a", "A", 10, health = 11)),
+            listOf(CardUnit("e", "E", 10))
+        ).isNotEmpty())
+        assertTrue(CompetitiveSystems.validateBattleUnits(
+            listOf(CardUnit("a", "A", 10)),
+            listOf(CardUnit("e", "E", 10))
+        ).isEmpty())
+    }
+
+    @Test fun safeBattleStateClampsCorruptValues() {
+        val safe = CompetitiveSystems.safeBattleState(
+            CardBattleState(energy = 99, maxEnergy = 4, handLimit = 2,
+                hand = emptyList(), drawPile = emptyList(), allies = emptyList(), enemies = emptyList())
+        )
+        assertEquals(4, safe.energy)
+        assertEquals(2, safe.handLimit)
+    }
+}
