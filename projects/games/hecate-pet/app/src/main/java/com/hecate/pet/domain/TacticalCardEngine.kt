@@ -4,15 +4,15 @@ package com.hecate.pet.domain
  * Motor determinista de cartas tácticas para la Arena 3 contra 3.
  * No concede recompensas competitivas: el servidor deberá validar las partidas online.
  */
-enum class TacticalCardFamily { ASSAULT, GUARD, BOND, RITUAL, RELIC }
+enum class TacticalDeckCardFamily { ASSAULT, GUARD, BOND, RITUAL, RELIC }
 enum class TacticalRarity { COMMON, RARE, EPIC, LEGENDARY }
 enum class TacticalTarget { ALLY, ENEMY }
 enum class TacticalEffect { DAMAGE, PIERCING_DAMAGE, SHIELD, HEAL }
 
-data class TacticalCard(
+data class TacticalDeckCard(
     val id: String,
     val name: String,
-    val family: TacticalCardFamily,
+    val family: TacticalDeckCardFamily,
     val rarity: TacticalRarity,
     val affinity: String,
     val energyCost: Int,
@@ -68,7 +68,7 @@ data class TacticalPlayResult(
     val defeatedTarget: Boolean
 )
 
-object TacticalCardEngine {
+object TacticalDeckCardEngine {
     const val DECK_SIZE = 20
     const val STARTING_HAND = 5
     const val MAX_HAND = 7
@@ -76,7 +76,7 @@ object TacticalCardEngine {
     const val STARTING_ENERGY = 3
 
     /** Máximo dos copias por carta no legendaria; una por carta legendaria. */
-    fun validateDeck(deck: List<String>, collection: Set<String>, cards: Map<String, TacticalCard>) {
+    fun validateDeck(deck: List<String>, collection: Set<String>, cards: Map<String, TacticalDeckCard>) {
         require(deck.size == DECK_SIZE) { "El mazo debe contener exactamente 20 cartas." }
         require(deck.all { it in collection }) { "El mazo contiene cartas que no pertenecen a la colección." }
         require(deck.all { it in cards }) { "El mazo contiene identificadores desconocidos." }
@@ -120,7 +120,7 @@ object TacticalCardEngine {
     }
 
     /** Comprueba si una carta tiene un objetivo vivo y útil. */
-    fun canTarget(state: TacticalBattleState, card: TacticalCard, targetIndex: Int): Boolean {
+    fun canTarget(state: TacticalBattleState, card: TacticalDeckCard, targetIndex: Int): Boolean {
         val targetTeam = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
         if (targetIndex !in targetTeam.indices) return false
         val target = targetTeam[targetIndex]
@@ -134,7 +134,7 @@ object TacticalCardEngine {
         state: TacticalBattleState,
         cardId: String,
         targetIndex: Int,
-        cards: Map<String, TacticalCard>
+        cards: Map<String, TacticalDeckCard>
     ): TacticalPlayResult {
         require(cardId in state.hand) { "La carta no está en la mano." }
         val card = cards[cardId] ?: throw IllegalArgumentException("Carta desconocida.")
