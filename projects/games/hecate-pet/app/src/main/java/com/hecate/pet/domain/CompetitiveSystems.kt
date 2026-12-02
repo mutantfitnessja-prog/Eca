@@ -250,13 +250,23 @@ object CompetitiveSystems {
         if (state.energy !in 0..state.maxEnergy) errors += "La energía actual está fuera de rango."
         if (state.handLimit !in 1..MAX_BATTLE_HAND) errors += "El límite de mano está fuera de rango."
         if (state.hand.size > state.handLimit) errors += "La mano supera su límite."
-        if (state.drawPile.size + state.hand.size + state.discardPile.size != CardBattleEngine.DECK_SIZE) {
-            errors += "El total de cartas del combate no coincide con el mazo inicial."
-        }
         val cards = state.hand + state.drawPile + state.discardPile
-        errors += CardBattleEngine.validateDeck(cards)
-        if (competitive && CardBattleEngine.validateCompetitiveDeck(cards).isNotEmpty()) {
-            errors += "El combate contiene cartas no oficiales."
+        if (competitive) {
+            if (cards.size != CardBattleEngine.DECK_SIZE) {
+                errors += "El total de cartas del combate no coincide con el mazo inicial."
+            }
+            if (CardBattleEngine.validateCompetitiveDeck(cards).isNotEmpty()) {
+                errors += "El combate contiene cartas no oficiales o modificadas."
+            }
+        } else {
+            if (cards.any { it.id.isBlank() || it.name.isBlank() || it.description.isBlank() ||
+                    it.energyCost !in 0..6 || it.value < 0 }) {
+                errors += "Hay cartas con datos no válidos."
+            }
+            if (cards.groupBy { it.id }.any { (_, copies) ->
+                    copies.size > if (copies.first().rarity == CardRarity.LEGENDARY) 1 else 2 ||
+                        copies.any { it != copies.first() }
+                }) errors += "Hay copias de cartas incompatibles o por encima del límite."
         }
         errors += validateBattleUnits(state.allies, state.enemies)
         if (competitive) errors += validateCompetitiveBattleUnits(state.allies, state.enemies)
