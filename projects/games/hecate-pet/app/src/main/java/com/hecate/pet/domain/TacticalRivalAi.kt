@@ -7,6 +7,7 @@ object TacticalRivalAi {
     fun choose(state: TacticalBattleState, cards: Map<String, TacticalDeckCard>): Decision? {
         val options = state.hand.mapNotNull { id ->
             val card = cards[id] ?: return@mapNotNull null
+            if (card.id != id) return@mapNotNull null
             if (card.energyCost > state.energy) return@mapNotNull null
             val targets = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
             val index = targets.indices.filter { TacticalCardEngine.canTarget(state, card, it) }
@@ -14,7 +15,8 @@ object TacticalRivalAi {
             Triple(card, index, targetScore(card, targets[index]))
         }
         val best = options.maxWithOrNull(compareBy<Triple<TacticalDeckCard, Int, Int>> { it.third }
-            .thenBy { -it.first.energyCost }) ?: return null
+            .thenBy { -it.first.energyCost }
+            .thenBy { it.first.id }) ?: return null
         return Decision(best.first.id, best.second)
     }
 
