@@ -343,6 +343,10 @@ class CardBattleEngineTest {
         )
         assertTrue(CompetitiveSystems.validateBattleState(hiddenKnockout, competitive = true).isNotEmpty())
         assertEquals(hiddenKnockout, CardBattleEngine.endTurn(hiddenKnockout))
+
+        val legitimateFinished = hiddenKnockout.copy(finished = true)
+        assertTrue(CompetitiveSystems.validateBattleState(legitimateFinished, competitive = true).isEmpty())
+        assertEquals(legitimateFinished, CardBattleEngine.endTurn(legitimateFinished))
     }
 
     @Test

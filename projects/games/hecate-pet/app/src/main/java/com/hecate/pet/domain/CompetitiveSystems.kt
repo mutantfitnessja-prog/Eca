@@ -232,12 +232,14 @@ object CompetitiveSystems {
     }
 
     /** Evita estados imposibles que pueden provocar daños negativos o objetivos ambiguos. */
-    fun validateBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>): List<String> {
+    fun validateBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>, allowKnockout: Boolean = false): List<String> {
         val errors = mutableListOf<String>()
         if (allies.isEmpty()) errors += "El equipo aliado está vacío."
         if (enemies.isEmpty()) errors += "El equipo rival está vacío."
-        if (allies.isNotEmpty() && allies.none { it.health > 0 }) errors += "El equipo aliado no tiene criaturas en pie."
-        if (enemies.isNotEmpty() && enemies.none { it.health > 0 }) errors += "El equipo rival no tiene criaturas en pie."
+        if (!allowKnockout) {
+            if (allies.isNotEmpty() && allies.none { it.health > 0 }) errors += "El equipo aliado no tiene criaturas en pie."
+            if (enemies.isNotEmpty() && enemies.none { it.health > 0 }) errors += "El equipo rival no tiene criaturas en pie."
+        }
         val all = allies + enemies
         if (all.any { it.id.isBlank() || it.name.isBlank() }) errors += "Hay criaturas sin identificador o nombre."
         if (all.map { it.id }.distinct().size != all.size) errors += "Los identificadores de criatura deben ser únicos."
@@ -248,8 +250,8 @@ object CompetitiveSystems {
     }
 
     /** La cola clasificada de cartas es exclusivamente 3 contra 3. */
-    fun validateCompetitiveBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>): List<String> {
-        val errors = validateBattleUnits(allies, enemies).toMutableList()
+    fun validateCompetitiveBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>, allowKnockout: Boolean = false): List<String> {
+        val errors = validateBattleUnits(allies, enemies, allowKnockout).toMutableList()
         if (allies.size != 3) errors += "La Arena competitiva exige exactamente 3 criaturas aliadas."
         if (enemies.size != 3) errors += "La Arena competitiva exige exactamente 3 criaturas rivales."
         return errors
@@ -285,10 +287,13 @@ object CompetitiveSystems {
                         copies.any { it != copies.first() }
                 }) errors += "Hay copias de cartas incompatibles o por encima del límite."
         }
-        errors += validateBattleUnits(state.allies, state.enemies)
-        val knockoutReached = state.allies.none { it.health > 0 } || state.enemies.none { it.health > 0 }
+        errors += validateBattleUnits(state.allies, state.enemies, allowKnockout = true)
+        val alliesKnockedOut = state.allies.none { it.health > 0 }
+        val enemiesKnockedOut = state.enemies.none { it.health > 0 }
+        val knockoutReached = alliesKnockedOut || enemiesKnockedOut
+        if (alliesKnockedOut && enemiesKnockedOut) errors += "Los dos equipos no pueden quedar derrotados simultáneamente."
         if (state.finished != knockoutReached) errors += "El estado de finalización no coincide con los equipos."
-        if (competitive) errors += validateCompetitiveBattleUnits(state.allies, state.enemies)
+        if (competitive) errors += validateCompetitiveBattleUnits(state.allies, state.enemies, allowKnockout = true)
         return errors.distinct()
     }
 
