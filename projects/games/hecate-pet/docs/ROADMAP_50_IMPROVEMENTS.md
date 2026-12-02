@@ -2,21 +2,21 @@
 
 Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como aplicado lo que ya está escrito en la rama; los bloques pendientes no se presentan como funciones existentes.
 
-## Bloques 1–11 — aplicados en esta tanda
+## Bloques 1–11 — aplicados
 
 1. **Reglas de objetivo:** daño normal y perforante solo pueden apuntar a rivales.
 2. **Reglas de apoyo:** curación y escudo solo pueden apuntar a aliados.
-3. **Catálogo seguro:** el motor rechaza registros cuyo ID de clave no coincide con el ID interno.
-4. **IA tolerante a errores:** el rival ignora cartas con identificadores mal registrados en lugar de intentar ejecutarlas.
-5. **IA determinista:** los empates de decisión se resuelven con coste e ID estable de carta.
-6. **Fin de partida:** la IA no selecciona nuevas acciones cuando el combate ya ha terminado.
-7. **Constructor robusto:** no permite añadir cartas con ID vacío ni editar entradas vacías heredadas.
-8. **Auditoría de afinidades:** el catálogo valida las seis afinidades admitidas.
-9. **Auditoría de balance:** el catálogo comprueba coste, potencia y versión de balance dentro de los límites.
-10. **HUD de Arena:** se muestran barras separadas de salud y escudo para los tres aliados y los tres rivales; corregido el texto de estado del archivo de cartas.
-11. **Recompensas aplicadas:** al terminar un entrenamiento local se pueden reclamar XP y monedas blandas que se guardan en la mochila; nunca se conceden puntos PvP. El saldo respeta el límite de inventario.
+3. **Catálogo seguro:** el motor rechaza registros cuya clave no coincide con el ID interno.
+4. **IA tolerante a errores:** ignora cartas con identificadores mal registrados.
+5. **IA determinista:** resuelve empates por coste e ID estable de carta.
+6. **Fin de partida:** la IA no selecciona acciones cuando el combate ya ha terminado.
+7. **Constructor robusto:** rechaza identificadores vacíos y entradas vacías heredadas.
+8. **Auditoría de afinidades:** valida las seis afinidades admitidas.
+9. **Auditoría de balance:** valida coste, potencia y versión de balance.
+10. **HUD de Arena:** barras separadas de salud y escudo para los seis combatientes; estado del archivo de cartas corregido.
+11. **Recompensas aplicadas:** al finalizar un entrenamiento se pueden reclamar XP y monedas blandas guardadas en la mochila; nunca se conceden puntos PvP y se respeta el límite de inventario.
 
-## Bloques 12–20 — combate y legibilidad
+## Bloques 12–21 — combate y legibilidad
 
 12. Añadir registro estructurado de eventos con tipo, origen, objetivo y valor aplicado.
 13. Añadir animación de impacto al recibir daño.
@@ -31,42 +31,41 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 
 ## Bloques 22–31 — criaturas y progresión
 
-21. Conectar las cartas disponibles a la colección realmente desbloqueada.
-22. Guardar la colección y el mazo activo con versión de esquema.
-23. Migrar guardados antiguos sin perder cartas ni progreso.
-24. Validar que el mazo activo solo use cartas poseídas.
-25. Integrar recompensas de práctica en el perfil local, sin conceder puntos PvP.
-26. Evitar reclamar dos veces una recompensa de una misma partida.
-27. Añadir historial local de resultados y estadísticas de combate.
-28. Añadir progreso de maestría por criatura mediante uso en combate.
-29. Conectar materiales, objetos y evolución con el inventario persistente.
-30. Añadir pruebas de progresión hasta nivel 100 y de evolución con requisitos completos.
+22. Conectar las cartas disponibles a la colección realmente desbloqueada.
+23. Guardar la colección y el mazo activo con versión de esquema.
+24. Migrar guardados antiguos sin perder cartas ni progreso.
+25. Validar que el mazo activo solo use cartas poseídas.
+26. Añadir recibos de recompensa e historial local para auditar créditos.
+27. Evitar reclamar dos veces una recompensa de una misma partida.
+28. Añadir historial local de resultados y estadísticas de combate.
+29. Añadir progreso de maestría por criatura mediante uso en combate.
+30. Conectar materiales, objetos y evolución con el inventario persistente.
+31. Añadir pruebas de progresión hasta nivel 100 y de evolución con requisitos completos.
 
 ## Bloques 32–41 — preparación de PvP real
 
-31. Definir contratos API versionados para cuentas, colección y mazos.
-32. Implementar autenticación segura y recuperación de sesión.
-33. Crear almacenamiento de perfiles en servidor.
-34. Crear validación autoritativa del mazo en servidor.
-35. Mover la resolución competitiva al servidor; el cliente solo envía intenciones.
-36. Añadir matchmaking por rango y latencia.
-37. Añadir reconexión y recuperación de partidas interrumpidas.
-38. Añadir protección contra repetición de acciones y manipulación del cliente.
-39. Guardar replay verificable de partidas y eventos.
-40. Crear temporadas, clasificación y recompensas competitivas equilibradas.
+32. Definir contratos API versionados para cuentas, colección y mazos.
+33. Implementar autenticación segura y recuperación de sesión.
+34. Crear almacenamiento de perfiles en servidor.
+35. Crear validación autoritativa del mazo en servidor.
+36. Mover la resolución competitiva al servidor; el cliente solo envía intenciones.
+37. Añadir matchmaking por rango y latencia.
+38. Añadir reconexión y recuperación de partidas interrumpidas.
+39. Añadir protección contra repetición de acciones y manipulación del cliente.
+40. Guardar replay verificable de partidas y eventos.
+41. Crear temporadas, clasificación y recompensas competitivas equilibradas.
 
-## Bloques 42–51 — presentación y lanzamiento
+## Bloques 42–50 — presentación y lanzamiento
 
-41. Construir escena 2D con cámara, profundidad y navegación entre islas.
-42. Añadir animaciones idle, desplazamiento y ataque para criaturas.
-43. Añadir reacción al impacto, derrota y victoria.
-44. Crear efectos visuales de habilidades y partículas con límites de rendimiento.
-45. Diseñar mapas de islas con puntos de interés y desbloqueos visibles.
-46. Añadir sonido ambiente, música y efectos con controles de volumen.
-47. Optimizar memoria, batería y rendimiento en Android de gama media.
-48. Validar accesibilidad, escalado de texto, contraste y controles táctiles.
-49. Ejecutar pruebas en dispositivos Android reales y corregir regresiones.
-50. Generar APK/AAB solo al superar el hito visual jugable 30 y todas las comprobaciones de calidad.
+42. Construir escena 2D con cámara, profundidad y navegación entre islas.
+43. Añadir animaciones idle, desplazamiento y ataque para criaturas.
+44. Añadir reacción al impacto, derrota y victoria.
+45. Crear efectos visuales de habilidades y partículas con límites de rendimiento.
+46. Diseñar mapas de islas con puntos de interés y desbloqueos visibles.
+47. Añadir sonido ambiente, música y efectos con controles de volumen.
+48. Optimizar memoria, batería y rendimiento en Android de gama media.
+49. Validar accesibilidad, escalado de texto, contraste y controles táctiles.
+50. Completar pruebas en dispositivos Android reales y generar APK/AAB solo después de superar el hito visual jugable 30.
 
 ## Regla de aceptación
 
