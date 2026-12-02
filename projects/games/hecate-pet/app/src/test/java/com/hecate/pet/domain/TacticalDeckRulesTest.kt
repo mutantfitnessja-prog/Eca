@@ -41,6 +41,17 @@ class TacticalDeckRulesTest {
         assertNull(TacticalDeckRules.remove(emptyList(), common.id))
     }
 
+    @Test fun addingCardRejectsBlankCardId() {
+        val invalid = common.copy(id = " ")
+        assertFalse(TacticalDeckRules.canAdd(emptyList(), invalid))
+        assertNull(TacticalDeckRules.add(emptyList(), invalid))
+    }
+
+    @Test fun addingCardRejectsDeckWithBlankLegacyId() {
+        assertFalse(TacticalDeckRules.canAdd(listOf(""), common))
+        assertNull(TacticalDeckRules.remove(listOf(common.id), " "))
+    }
+
     @Test fun fullDeckValidationAcceptsTwentyOwnedLegalCards() {
         val deck = TacticalCardCatalog.cards
             .filter { it.rarity != TacticalRarity.LEGENDARY }
