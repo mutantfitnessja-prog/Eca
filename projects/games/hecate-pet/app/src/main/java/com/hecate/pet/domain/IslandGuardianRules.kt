@@ -13,7 +13,11 @@ object IslandGuardianRules {
         val rewardQuantity: Int
     )
 
-    data class VictoryReward(val progress: PlayerProgress, val guardianId: String)
+    data class VictoryReward(
+        val progress: PlayerProgress,
+        val guardianId: String,
+        val defeatedGuardianIds: Set<String>
+    )
 
     val guardians = listOf(
         Guardian("veil-watcher", "veil", "Vigía del Velo", Element.SHADOW, 5, 80, "ojo-del-velo", 1),
@@ -28,12 +32,17 @@ object IslandGuardianRules {
         guardianId: String,
         playerLevel: Int,
         progress: PlayerProgress,
-        victory: Boolean
+        victory: Boolean,
+        defeatedGuardianIds: Set<String> = emptySet()
     ): VictoryReward? {
         val guardian = guardians.firstOrNull { it.id == guardianId } ?: return null
-        if (!victory || playerLevel < guardian.requiredLevel || progress.level < guardian.requiredLevel) return null
+        if (guardian != guardians.firstOrNull { it.id == guardianId } ||
+            playerLevel !in 1..Progression.MAX_LEVEL ||
+            defeatedGuardianIds.any { it.isBlank() } || guardianId in defeatedGuardianIds) return null
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        if (!victory || playerLevel < guardian.requiredLevel || safeProgress.level < guardian.requiredLevel) return null
 
-        val inventory = progress.inventory.toMutableMap()
+        val inventory = safeProgress.inventory.toMutableMap()
         val current = inventory[guardian.rewardItem] ?: 0
         if (current >= SaveRules.MAX_ITEM_STACK) return null
         inventory[guardian.rewardItem] = (current + guardian.rewardQuantity)
