@@ -5,7 +5,7 @@ import org.junit.Test
 
 class TacticalDeckAnalysisTest {
     @Test fun summarizesDeckCurveAndFamilies() {
-        val cards = TacticalCardCatalog.cards.filter { it.rarity != TacticalRarity.LEGENDARY }.take(10)
+        val cards = TacticalCardCatalog.cards.filter { it.rarity != TacticalRarity.LEGENDARY }.take(20)
         val deck = cards.flatMap { listOf(it.id, it.id) }
         val summary = TacticalDeckAnalysis.summarize(deck, TacticalCardCatalog.byId)
         assertEquals(20, summary.totalCards)
