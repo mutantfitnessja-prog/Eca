@@ -1083,7 +1083,14 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 state = result.state
                                 selectedCardId = null
                                 message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
-                                battleLog = (battleLog + "Has usado ${card.name} sobre Rival ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · rival derrotado" else ""}.").takeLast(5)
+                                val event = result.event
+                                val kindLabel = when (event.kind) {
+                                    com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
+                                    com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
+                                    com.hecate.pet.domain.TacticalEventKind.SHIELD_GAINED -> "Escudo"
+                                    com.hecate.pet.domain.TacticalEventKind.HEALTH_RESTORED -> "Curación"
+                                }
+                                battleLog = (battleLog + "$kindLabel · ${card.name} · Rival ${event.targetIndex + 1} · HP ${event.healthBefore}→${event.healthAfter} · escudo ${event.shieldBefore}→${event.shieldAfter} · ${event.appliedPower} aplicado${if (event.defeatedTarget) " · derrotado" else ""}.").takeLast(8)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
                 },
@@ -1156,7 +1163,14 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 state = result.state
                                 selectedCardId = null
                                 message = "${selectedCard.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · aliado derrotado" else ""}."
-                                battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · aliado derrotado" else ""}.").takeLast(5)
+                                val event = result.event
+                                val kindLabel = when (event.kind) {
+                                    com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
+                                    com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
+                                    com.hecate.pet.domain.TacticalEventKind.SHIELD_GAINED -> "Escudo"
+                                    com.hecate.pet.domain.TacticalEventKind.HEALTH_RESTORED -> "Curación"
+                                }
+                                battleLog = (battleLog + "$kindLabel · ${selectedCard.name} · Aliado ${event.targetIndex + 1} · HP ${event.healthBefore}→${event.healthAfter} · escudo ${event.shieldBefore}→${event.shieldAfter} · ${event.appliedPower} aplicado${if (event.defeatedTarget) " · derrotado" else ""}.").takeLast(8)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
