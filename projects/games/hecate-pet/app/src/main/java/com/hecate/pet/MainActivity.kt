@@ -1396,7 +1396,8 @@ private fun ShelterPage(
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             if (progress.inventory.isEmpty()) Text("Tu mochila está vacía.", color = Muted, fontSize = 12.sp)
             progress.inventory.forEach { (item, amount) ->
-                Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
+                val displayName = if (item == "moon-coins") "Monedas lunares" else item.replace('-', ' ')
+                Text(displayName + "  ×  " + amount, color = Ink, fontSize = 12.sp)
             }
             Text("Los materiales se obtienen mediante actividades y desafíos del juego.", color = Muted, fontSize = 9.sp)
             Text("FORJA LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
