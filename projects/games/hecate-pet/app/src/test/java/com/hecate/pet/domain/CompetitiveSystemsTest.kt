@@ -232,4 +232,29 @@ class CompetitiveSystemsTest {
         assertEquals("opponent", CompetitiveSystems.findOpponent(player, candidates, 0)?.profile?.playerId)
     }
 
+
+    @Test
+    fun oneHundredInventoryGrantAndSpendCasesRemainAtomicAndBounded() {
+        val itemIds = (1..10).map { "material-$it" }
+        val quantities = listOf(1, 2, 3, 5, 10, 25, 50, 100, 500, 1_000)
+        var cases = 0
+        itemIds.forEach { itemId ->
+            quantities.forEach { quantity ->
+                val original = PlayerProgress(inventory = mapOf("coins" to 100))
+                val granted = requireNotNull(CompetitiveSystems.grantItem(original, itemId, quantity))
+                assertEquals("grant $itemId x$quantity", quantity, granted.inventory[itemId])
+                assertEquals("grant preserves coins $itemId x$quantity", 100, granted.inventory["coins"])
+                val spent = requireNotNull(CompetitiveSystems.spendItem(granted, itemId, quantity))
+                assertFalse("full spend removes stack $itemId x$quantity", spent.inventory.containsKey(itemId))
+                assertEquals("full spend preserves coins $itemId x$quantity", 100, spent.inventory["coins"])
+                assertEquals("original remains unchanged $itemId x$quantity",
+                    mapOf("coins" to 100), original.inventory)
+                assertNull("overspend rejected $itemId x$quantity",
+                    CompetitiveSystems.spendItem(granted, itemId, quantity + 1))
+                cases++
+            }
+        }
+        assertEquals(100, cases)
+    }
+
 }
