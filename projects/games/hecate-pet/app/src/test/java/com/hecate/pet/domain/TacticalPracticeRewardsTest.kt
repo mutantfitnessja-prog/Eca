@@ -36,6 +36,19 @@ class TacticalPracticeRewardsTest {
         assertEquals(initial, TacticalPracticeRewards.applyToProgress(initial, TacticalWinner.NONE))
     }
 
+    @Test fun malformedProgressIsSanitizedBeforeRewardCredit() {
+        val malformed = PlayerProgress(
+            level = 0, experience = -10, pvpPoints = -4,
+            inventory = mapOf("moon-coins" to -20, "" to 3)
+        )
+        val updated = TacticalPracticeRewards.applyToProgress(malformed, TacticalWinner.PLAYER)
+        assertEquals(1, updated.level)
+        assertEquals(25, updated.experience)
+        assertEquals(0, updated.pvpPoints)
+        assertEquals(15, updated.inventory["moon-coins"])
+        assertTrue("" !in updated.inventory)
+    }
+
     @Test fun softCurrencyRespectsInventoryStackLimit() {
         val initial = PlayerProgress(inventory = mapOf("moon-coins" to SaveRules.MAX_ITEM_STACK - 2))
         val updated = TacticalPracticeRewards.applyToProgress(initial, TacticalWinner.PLAYER)
