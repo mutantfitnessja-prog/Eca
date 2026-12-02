@@ -941,6 +941,7 @@ private fun GuardianBattlePage(
             }
         }
         item { BattleStage(battle) }
+        item { TacticalDuelPanel() }
         item {
             PanelCard {
                 Text("ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -960,6 +961,114 @@ private fun GuardianBattlePage(
                 Text("REGISTRO DEL COMBATE", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
                 battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun TacticalDuelPanel() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
+    val savedDeck = remember { prefs.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } }
+    val catalog = TacticalCardCatalog.byId
+    val playableDeck = remember(savedDeck) {
+        val valid = runCatching { TacticalCardEngine.validateDeck(savedDeck, catalog.keys, catalog) }.isSuccess
+        if (valid) savedDeck else TacticalCardCatalog.cards.filter { it.rarity != TacticalRarity.LEGENDARY }.take(20).map { it.id }
+    }
+    val initial = remember(playableDeck) {
+        TacticalCardEngine.createBattle(
+            allies = List(3) { TacticalFighter(maxHealth = 30) },
+            enemies = List(3) { TacticalFighter(maxHealth = 30) },
+            orderedDeck = playableDeck
+        )
+    }
+    var state by remember(playableDeck) { mutableStateOf(initial) }
+    var selectedCardId by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
+    val selectedCard = selectedCardId?.let { catalog[it] }
+
+    PanelCard {
+        Text("ARENA TÁCTICA · CARTAS 3V3", color = Gold, fontSize = 10.sp, letterSpacing = 1.7.sp)
+        Text("Prototipo local de reglas. No es todavía una partida PvP online.", color = Muted, fontSize = 9.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("ENERGÍA ${state.energy}/${TacticalCardEngine.MAX_ENERGY}", color = Violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("TURNO ${state.turn}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
+        state.allies.forEachIndexed { index, fighter ->
+            Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+        }
+        Text("RIVALES · TOCA PARA ELEGIR OBJETIVO", color = Gold, fontSize = 9.sp)
+        state.enemies.forEachIndexed { index, fighter ->
+            OutlinedButton(
+                onClick = {
+                    val card = selectedCard
+                    if (card != null && card.target == TacticalTarget.ENEMY) {
+                        runCatching { TacticalCardEngine.play(state, card.id, index, catalog) }
+                            .onSuccess { result ->
+                                state = result.state
+                                selectedCardId = null
+                                message = "Carta resuelta: potencia aplicada ${result.appliedPower}."
+                            }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
+                    } else message = "Selecciona primero una carta de ataque."
+                },
+                enabled = !fighter.isDefeated && selectedCard?.target == TacticalTarget.ENEMY,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+            }
+        }
+        Text("TU MANO", color = Gold, fontSize = 9.sp)
+        state.hand.forEach { id ->
+            val card = catalog[id] ?: return@forEach
+            OutlinedButton(
+                onClick = { selectedCardId = if (selectedCardId == id) null else id },
+                modifier = Modifier.fillMaxWidth(),
+                border = BorderStroke(1.dp, if (selectedCardId == id) Gold else Edge)
+            ) {
+                Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía · ${card.effect.displayName()} ${card.power}", color = if (selectedCardId == id) Gold else Ink, fontSize = 9.sp)
+            }
+        }
+        if (selectedCard?.target == TacticalTarget.ALLY) {
+            Text("Selecciona una criatura aliada para aplicar el efecto:", color = Muted, fontSize = 9.sp)
+            state.allies.forEachIndexed { index, fighter ->
+                OutlinedButton(
+                    onClick = {
+                        runCatching { TacticalCardEngine.play(state, selectedCard.id, index, catalog) }
+                            .onSuccess { result ->
+                                state = result.state
+                                selectedCardId = null
+                                message = "Efecto aplicado: ${result.appliedPower}."
+                            }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
+                    },
+                    enabled = !fighter.isDefeated,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP", fontSize = 10.sp) }
+            }
+        }
+        Text(message, color = Gold, fontSize = 10.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    state = TacticalCardEngine.beginTurn(state)
+                    selectedCardId = null
+                    message = "Nuevo turno: +1 energía y robo de carta."
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("Nuevo turno", fontSize = 10.sp) }
+            Button(
+                onClick = {
+                    state = initial
+                    selectedCardId = null
+                    message = "Duelo táctico reiniciado."
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Reiniciar", fontSize = 10.sp) }
+        }
+        if (playableDeck != savedDeck) {
+            Text("Estás usando un mazo de prueba. Completa y valida 20 cartas en la pestaña Mazos para usar tu mazo guardado.", color = Muted, fontSize = 9.sp)
         }
     }
 }
