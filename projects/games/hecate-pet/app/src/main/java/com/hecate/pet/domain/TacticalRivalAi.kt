@@ -9,7 +9,7 @@ object TacticalRivalAi {
             val card = cards[id] ?: return@mapNotNull null
             if (card.energyCost > state.energy) return@mapNotNull null
             val targets = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
-            val index = targets.indices.filter { TacticalDeckCardEngine.canTarget(state, card, it) }
+            val index = targets.indices.filter { TacticalCardEngine.canTarget(state, card, it) }
                 .maxByOrNull { targetScore(card, targets[it]) } ?: return@mapNotNull null
             Triple(card, index, targetScore(card, targets[index]))
         }
@@ -21,11 +21,11 @@ object TacticalRivalAi {
     /** Ejecuta hasta tres cartas en un turno rival, respetando energía y objetivos. */
     fun playTurn(state: TacticalBattleState, cards: Map<String, TacticalDeckCard>, maxActions: Int = 3): TacticalBattleState {
         require(maxActions in 1..6)
-        var current = TacticalDeckCardEngine.beginTurn(state)
+        var current = TacticalCardEngine.beginTurn(state)
         repeat(maxActions) {
             if (TacticalBattleOutcome.isFinished(current)) return current
             val decision = choose(current, cards) ?: return current
-            current = TacticalDeckCardEngine.play(current, decision.cardId, decision.targetIndex, cards).state
+            current = TacticalCardEngine.play(current, decision.cardId, decision.targetIndex, cards).state
         }
         return current
     }
