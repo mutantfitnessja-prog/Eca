@@ -80,6 +80,17 @@ class TacticalCardEngineTest {
         assertTrue(TacticalCardEngine.canTarget(state.copy(allies = listOf(TacticalFighter(30, 20), fighters()[1], fighters()[2])), heal, 0))
     }
 
+    @Test fun targetEligibilityRejectsDefeatedAndOutOfRangeTargets() {
+        val state = TacticalCardEngine.createBattle(
+            allies = fighters(), enemies = fighters().mapIndexed { index, fighter ->
+                if (index == 1) fighter.copy(health = 0) else fighter
+            },
+            orderedDeck = listOf(strike.id, ward.id, strike.id, ward.id, strike.id)
+        )
+        assertFalse(TacticalCardEngine.canTarget(state, strike, 1))
+        assertFalse(TacticalCardEngine.canTarget(state, strike, 3))
+    }
+
     @Test fun legendaryCardsAllowOnlyOneCopy() {
         val legendary = strike.copy(id = "eclipse", rarity = TacticalRarity.LEGENDARY)
         val fillers = (0 until 18).map { strike.copy(id = "filler_$it") }
