@@ -172,7 +172,10 @@ fun HecatePetApp() {
                         expeditionMessage = "Ya has explorado esta isla hoy."
                     }
                 }
-                "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
+                "Arena" -> BattleArenaPage(
+                    Modifier.padding(padding), ownedIds, progress,
+                    onPracticeReward = { progress = it }
+                )
                 "Cartas" -> TacticalCardsPage(Modifier.padding(padding))
                 "Mazos" -> TacticalDeckBuilderPage(Modifier.padding(padding))
                 "Guardianes" -> {
@@ -973,7 +976,7 @@ private fun GuardianBattlePage(
 
 
 @Composable
-private fun TacticalDuelPanel() {
+private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
     val savedDeck = remember { prefs.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } }
@@ -1003,6 +1006,7 @@ private fun TacticalDuelPanel() {
     }
     var rivalState by remember(rivalDeck) { mutableStateOf(rivalInitial) }
     var selectedCardId by remember { mutableStateOf<String?>(null) }
+    var rewardClaimed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
     val selectedCard = selectedCardId?.let { catalog[it] }
@@ -1022,14 +1026,27 @@ private fun TacticalDuelPanel() {
         if (outcome != TacticalWinner.NONE) {
             Text(
                 when (outcome) {
-                    TacticalWinner.PLAYER -> "VICTORIA · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
-                    TacticalWinner.RIVAL -> "DERROTA · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
-                    TacticalWinner.DRAW -> "EMPATE · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.PLAYER -> "VICTORIA · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.RIVAL -> "DERROTA · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.DRAW -> "EMPATE · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
                     TacticalWinner.NONE -> ""
                 },
                 color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold
             )
-            Text("Los puntos PvP competitivos no se entregan en entrenamiento local.", color = Muted, fontSize = 9.sp)
+            Text("El entrenamiento concede XP y monedas blandas; los puntos PvP competitivos siguen en cero.", color = Muted, fontSize = 9.sp)
+            if (!rewardClaimed) {
+                Button(
+                    onClick = {
+                        onPracticeReward(TacticalPracticeRewards.applyToProgress(progress, outcome))
+                        rewardClaimed = true
+                        message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas."
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                ) { Text("Reclamar recompensa de entrenamiento") }
+            } else {
+                Text("Recompensa guardada en tu mochila.", color = Gold, fontSize = 10.sp)
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("ENERGÍA ${state.energy}/${TacticalCardEngine.MAX_ENERGY}", color = Violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -1195,6 +1212,7 @@ private fun TacticalDuelPanel() {
                     state = initial
                     rivalState = rivalInitial
                     selectedCardId = null
+                    rewardClaimed = false
                     message = "Duelo táctico reiniciado."
                     battleLog = listOf("Nuevo duelo: la arena vuelve a estar preparada.")
                 },
@@ -1209,7 +1227,12 @@ private fun TacticalDuelPanel() {
 }
 
 @Composable
-private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+private fun BattleArenaPage(
+    modifier: Modifier,
+    ownedIds: Set<String>,
+    progress: PlayerProgress,
+    onPracticeReward: (PlayerProgress) -> Unit
+) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
     var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
@@ -1266,7 +1289,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
         }
         item { BattleStage(battle) }
-        item { TacticalDuelPanel() }
+        item { TacticalDuelPanel(progress, onPracticeReward) }
         item {
             PanelCard {
                 Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
