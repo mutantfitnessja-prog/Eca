@@ -948,7 +948,6 @@ private fun GuardianBattlePage(
             }
         }
         item { BattleStage(battle) }
-        item { TacticalDuelPanel() }
         item {
             PanelCard {
                 Text("ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -1247,6 +1246,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
         }
         item { BattleStage(battle) }
+        item { TacticalDuelPanel() }
         item {
             PanelCard {
                 Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
