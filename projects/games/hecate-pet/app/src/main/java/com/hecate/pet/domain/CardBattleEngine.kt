@@ -151,6 +151,10 @@ object CardBattleEngine {
             else unit.copy(health = (unit.health - unit.poison).coerceAtLeast(0), poison = (unit.poison - 1).coerceAtLeast(0))
         }
         val finished = enemies.none { it.health > 0 } || allies.none { it.health > 0 }
+        // El veneno puede decidir el combate al final del turno: no se roba ni se regenera energía después.
+        if (finished) {
+            return safe.copy(allies = allies, enemies = enemies, finished = true)
+        }
         val canDraw = safe.hand.size < safe.handLimit
         val recycleDiscard = safe.drawPile.isEmpty()
         val source = if (recycleDiscard) safe.discardPile else safe.drawPile
