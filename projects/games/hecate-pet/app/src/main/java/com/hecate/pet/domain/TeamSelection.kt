@@ -21,7 +21,9 @@ object TeamSelection {
         require(available.size >= teamSize) { "No hay suficientes criaturas para formar el equipo." }
         require(creatureId in available) { "La criatura no está disponible." }
 
-        val selected = current.filter { it in available }.distinct().take(teamSize).toMutableList()
+        // Ordenar según el roster evita que un Set con iteración variable cambie
+        // qué criatura sale al seleccionar una cuarta.
+        val selected = available.filter { it in current }.take(teamSize).toMutableList()
         if (checked) {
             if (creatureId !in selected) {
                 if (selected.size == teamSize) selected.removeAt(0)
