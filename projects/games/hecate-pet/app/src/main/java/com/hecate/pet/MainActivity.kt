@@ -1294,7 +1294,7 @@ private fun CardLibraryPage(modifier: Modifier) {
             PanelCard {
                 Text("NINGUNA CARTA ENCONTRADA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text("Cambia el texto o la disciplina seleccionada para ver más cartas.", color = Muted, fontSize = 11.sp)
-                TextButton(onClick = { cardSearch = ""; selectedFamily = null; cardRarity = "Todas" }) { Text("Restablecer archivo", color = Gold) }
+                TextButton(onClick = { cardSearch = ""; selectedFamily = null; cardRarity = "Todas"; cardSort = "cost" }) { Text("Restablecer archivo", color = Gold) }
             }
         }
         items(cards, key = { it.id }) { card ->
@@ -1304,6 +1304,12 @@ private fun CardLibraryPage(modifier: Modifier) {
                 com.hecate.pet.domain.CardFamily.BOND -> Color(0xFF75A987)
                 com.hecate.pet.domain.CardFamily.RITUAL -> Color(0xFFAC83D6)
                 com.hecate.pet.domain.CardFamily.RELIC -> Gold
+            }
+            val rarityAccent = when (card.rarity) {
+                com.hecate.pet.domain.CardRarity.COMMON -> Muted
+                com.hecate.pet.domain.CardRarity.RARE -> Color(0xFF75B9FF)
+                com.hecate.pet.domain.CardRarity.EPIC -> Violet
+                com.hecate.pet.domain.CardRarity.LEGENDARY -> Gold
             }
             Card(
                 onClick = { previewCard = card },
@@ -1325,7 +1331,8 @@ private fun CardLibraryPage(modifier: Modifier) {
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Text(card.family.name + " · " + card.rarity.name, color = accent, fontSize = 8.sp, letterSpacing = .8.sp)
+                        Text(card.family.name, color = accent, fontSize = 8.sp, letterSpacing = .8.sp)
+                        Text(card.rarity.name, color = rarityAccent, fontSize = 8.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold)
                         Text(card.description, color = Muted, fontSize = 10.sp)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
