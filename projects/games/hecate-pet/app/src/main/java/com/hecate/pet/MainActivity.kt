@@ -115,7 +115,7 @@ fun HecatePetApp() {
         ) { padding ->
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
-                    { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
+                    { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" }, { tab = "Cartas" })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
                     onRecruit = { creature ->
@@ -407,7 +407,7 @@ private fun LivingIslandScene(onTap: () -> Unit) {
 
 @Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
-                     openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit) {
+                     openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit) {
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
@@ -454,7 +454,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item { FeatureCard("✧", "Bestiario", "Tus criaturas, rarezas y evoluciones", openBestiary) }
         item { FeatureCard("◈", "Archipiélago", "Seis territorios por descubrir", openIslands) }
         item { FeatureCard("⚔", "Arena", "Duelo local 3 contra 3 · PvP online en desarrollo", openArena) }
-        item { FeatureCard("▤", "Archivo de cartas", "40 cartas tácticas · 4 mazos iniciales", { /* navigation supplied below */ }) }
+        item { FeatureCard("▤", "Archivo de cartas", "40 cartas tácticas · 4 mazos iniciales", openCards) }
         item {
             PanelCard {
                 Text("CRÓNICAS DEL VELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
