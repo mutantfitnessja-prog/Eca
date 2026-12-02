@@ -210,11 +210,11 @@ class BattleEngineTest {
     fun elementalSkillCannotBeReusedAfterSwitchingAwayAndBack() {
         val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
         val used = BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.ELEMENTAL_SKILL)
-        val rivalTurn = BattleEngine.act(used, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val rivalTurn = BattleEngine.act(used, BattleSide.RIVAL, BattleAction.GUARD)
         val switched = BattleEngine.act(rivalTurn, BattleSide.CHALLENGER, BattleAction.SWITCH, 1)
-        val rivalReply = BattleEngine.act(switched, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val rivalReply = BattleEngine.act(switched, BattleSide.RIVAL, BattleAction.GUARD)
         val returned = BattleEngine.act(rivalReply, BattleSide.CHALLENGER, BattleAction.SWITCH, 0)
-        val finalRivalReply = BattleEngine.act(returned, BattleSide.RIVAL, BattleAction.BASIC_ATTACK)
+        val finalRivalReply = BattleEngine.act(returned, BattleSide.RIVAL, BattleAction.GUARD)
 
         assertTrue(finalRivalReply.challenger.fighters[0].skillUsed)
         assertThrows(IllegalArgumentException::class.java) {
