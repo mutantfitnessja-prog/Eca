@@ -1422,6 +1422,75 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
 }
 
 @Composable
+private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
+    var battle by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
+    var message by remember { mutableStateOf("Elige un mazo para comenzar.") }
+    var deckId by remember { mutableStateOf("agresion") }
+    val allies = listOf(
+        com.hecate.pet.domain.CardUnit("practice-a1", "Loba lunar", 100),
+        com.hecate.pet.domain.CardUnit("practice-a2", "Cuervo espectral", 90),
+        com.hecate.pet.domain.CardUnit("practice-a3", "Guardián de obsidiana", 120)
+    )
+    val enemies = listOf(
+        com.hecate.pet.domain.CardUnit("practice-e1", "Sombra errante", 100),
+        com.hecate.pet.domain.CardUnit("practice-e2", "Acechador del velo", 90),
+        com.hecate.pet.domain.CardUnit("practice-e3", "Bestia abisal", 120)
+    )
+    Page(modifier) {
+        SectionLabel("CAMPO DE PRÁCTICAS", "Duelo de cartas")
+        Text("Entrenamiento local. No concede puntos PvP ni simula partidas online.", color = Muted, fontSize = 10.sp)
+        if (battle == null) {
+            PanelCard {
+                Text("SELECCIONA TU MAZO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = deckId == id, onClick = { deckId = id })
+                        Text(id.uppercase(), color = Ink, fontSize = 11.sp)
+                    }
+                }
+                Button(onClick = {
+                    battle = com.hecate.pet.domain.CardBattleEngine.startBattle(com.hecate.pet.domain.CardCatalog.starterDecks[deckId].orEmpty(), allies, enemies)
+                    message = "Práctica iniciada."
+                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Comenzar práctica") }
+            }
+        } else {
+            val state = battle!!
+            PanelCard {
+                Text("TURNO " + state.turn + " · ENERGÍA " + state.energy + "/" + state.maxEnergy, color = Gold, fontWeight = FontWeight.Bold)
+                Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
+                state.allies.forEach { Text(it.name + " · " + it.health + "/" + it.maxHealth + " PS · Escudo " + it.shield, color = Ink, fontSize = 10.sp) }
+                Text("RIVALES", color = Gold, fontSize = 9.sp)
+                state.enemies.forEach { Text(it.name + " · " + it.health + "/" + it.maxHealth + " PS", color = if (it.health > 0) Ink else Muted, fontSize = 10.sp) }
+            }
+            PanelCard {
+                Text("TU MANO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                state.hand.forEach { card ->
+                    val target = if (card.requiresEnemyTarget) state.enemies.firstOrNull { it.health > 0 }?.id else if (card.requiresAllyTarget) state.allies.firstOrNull { it.health > 0 }?.id else null
+                    OutlinedButton(onClick = {
+                        val result = com.hecate.pet.domain.CardBattleEngine.playCard(state, card.id, target)
+                        battle = result.state
+                        message = result.message
+                    }, enabled = !state.finished && state.energy >= card.energyCost && (!card.requiresEnemyTarget && !card.requiresAllyTarget || target != null), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text(card.name + " · " + card.energyCost + " energía", color = Gold, fontSize = 11.sp)
+                            Text(card.description, color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+                Text(message, color = Ink, fontSize = 10.sp)
+                if (state.finished) {
+                    Text("FIN DE LA PRÁCTICA", color = Gold, fontWeight = FontWeight.Bold)
+                    Button(onClick = { battle = null }, modifier = Modifier.fillMaxWidth()) { Text("Elegir otro mazo") }
+                } else {
+                    Button(onClick = { battle = com.hecate.pet.domain.CardBattleEngine.endTurn(state); message = "Turno finalizado." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Terminar turno") }
+                }
+            }
+        }
+        TextButton(onClick = onBack) { Text("Volver al Archivo Arcano", color = Gold) }
+    }
+}
+
+@Composable
 private fun ShelterPage(
     modifier: Modifier,
     progress: PlayerProgress,
