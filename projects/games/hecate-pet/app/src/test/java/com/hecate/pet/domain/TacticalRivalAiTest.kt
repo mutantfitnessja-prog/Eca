@@ -47,6 +47,17 @@ class TacticalRivalAiTest {
         assertEquals(0, decision!!.targetIndex)
     }
 
+    @Test fun rivalDoesNotWasteHealOnFullHealthTeam() {
+        val heal = TacticalCardCatalog.cards.first { it.effect == TacticalEffect.HEAL }
+        val state = TacticalBattleState(
+            allies = List(3) { TacticalFighter(30) },
+            enemies = List(3) { TacticalFighter(30) },
+            energy = 6,
+            hand = listOf(heal.id)
+        )
+        assertNull(TacticalRivalAi.choose(state, TacticalCardCatalog.byId))
+    }
+
     @Test fun returnsNullWhenNoCardCanBePlayed() {
         val card = TacticalCardCatalog.cards.first { it.energyCost == 1 }
         val state = TacticalBattleState(
