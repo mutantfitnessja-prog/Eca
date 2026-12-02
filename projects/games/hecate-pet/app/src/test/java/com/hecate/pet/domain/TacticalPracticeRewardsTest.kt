@@ -1,6 +1,7 @@
 package com.hecate.pet.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TacticalPracticeRewardsTest {
@@ -14,7 +15,7 @@ class TacticalPracticeRewardsTest {
         assertEquals(0, TacticalPracticeRewards.forResult(TacticalWinner.NONE).experience)
     }
     @Test fun lossAndDrawAreSmallerThanWin() {
-        assert(TacticalPracticeRewards.forResult(TacticalWinner.RIVAL).experience < TacticalPracticeRewards.forResult(TacticalWinner.PLAYER).experience)
-        assert(TacticalPracticeRewards.forResult(TacticalWinner.DRAW).experience < TacticalPracticeRewards.forResult(TacticalWinner.PLAYER).experience)
+        assertTrue(TacticalPracticeRewards.forResult(TacticalWinner.RIVAL).experience < TacticalPracticeRewards.forResult(TacticalWinner.PLAYER).experience)
+        assertTrue(TacticalPracticeRewards.forResult(TacticalWinner.DRAW).experience < TacticalPracticeRewards.forResult(TacticalWinner.PLAYER).experience)
     }
 }
