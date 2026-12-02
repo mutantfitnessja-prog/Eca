@@ -13,6 +13,16 @@ object CompetitiveSystems {
     const val MAX_DAILY_REWARDS = 10
     const val MAX_CURRENCY_BALANCE = 2_000_000_000
 
+    enum class RankTier { BRONZE, SILVER, GOLD, PLATINUM, DIAMOND, MYTHIC }
+
+    data class LeaderboardEntry(
+        val playerId: String,
+        val displayName: String,
+        val rating: Int,
+        val wins: Int,
+        val losses: Int
+    )
+
     data class MatchProfile(
         val playerId: String,
         val rating: Int,
@@ -56,6 +66,49 @@ object CompetitiveSystems {
             .sortedWith(compareBy<Pair<MatchProfile, Int>> { it.second }.thenBy { it.first.playerId })
             .firstOrNull()
             ?.let { MatchCandidate(it.first, it.second, window) }
+    }
+
+
+    fun rankTier(rating: Int): RankTier = when (rating.coerceIn(MIN_RATING, MAX_RATING)) {
+        in 0..1199 -> RankTier.BRONZE
+        in 1200..1499 -> RankTier.SILVER
+        in 1500..1799 -> RankTier.GOLD
+        in 1800..2099 -> RankTier.PLATINUM
+        in 2100..2399 -> RankTier.DIAMOND
+        else -> RankTier.MYTHIC
+    }
+
+    /** Reinicio de temporada suave: conserva parte del mérito y acerca ratings al punto inicial. */
+    fun seasonResetRating(rating: Int): Int {
+        val safe = rating.coerceIn(MIN_RATING, MAX_RATING)
+        return (STARTING_RATING + (safe - STARTING_RATING) / 2).coerceIn(MIN_RATING, MAX_RATING)
+    }
+
+    /** Clasificación estable: elimina IDs vacíos/duplicados y nunca depende del orden de llegada. */
+    fun leaderboard(entries: List<LeaderboardEntry>, limit: Int = 100): List<LeaderboardEntry> {
+        if (limit <= 0) return emptyList()
+        return entries.asSequence()
+            .filter { it.playerId.isNotBlank() && it.displayName.isNotBlank() }
+            .distinctBy { it.playerId }
+            .map { it.copy(
+                rating = it.rating.coerceIn(MIN_RATING, MAX_RATING),
+                wins = it.wins.coerceAtLeast(0),
+                losses = it.losses.coerceAtLeast(0)
+            ) }
+            .sortedWith(
+                compareByDescending<LeaderboardEntry> { it.rating }
+                    .thenByDescending { it.wins }
+                    .thenBy { it.losses }
+                    .thenBy { it.playerId }
+            )
+            .take(limit)
+            .toList()
+    }
+
+    /** Bonus pequeño y acotado para rachas; el servidor debe verificar las victorias consecutivas. */
+    fun winStreakReward(verifiedConsecutiveWins: Int): MatchReward {
+        val streak = verifiedConsecutiveWins.coerceIn(0, 5)
+        return MatchReward(coins = streak * 5, pvpPoints = streak * 2, experience = streak * 8)
     }
 
     /** ELO acotado y determinista. K menor para ratings altos, evitando saltos excesivos. */
