@@ -1449,9 +1449,11 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
     val cards = TacticalCardCatalog.byId
     val collection = TacticalCardCatalog.byId.keys
 
-    val deckSummary = TacticalDeckAnalysis.summarize(deck, cards)
+    val unknownDeckCards = deck.count { it !in cards }
+    val deckSummary = TacticalDeckAnalysis.summarize(deck.filter { it in cards }, cards)
     Page(modifier) {
         SectionLabel("FORJA DE MAZOS", "Prepara tu estrategia")
+        if (unknownDeckCards > 0) Text("Hay $unknownDeckCards cartas antiguas o desconocidas. Retíralas y valida el mazo.", color = Gold, fontSize = 10.sp)
         PanelCard {
             Text("ANÁLISIS DE ESTRATEGIA", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
             Text("Coste medio: ${"%.1f".format(deckSummary.averageCost)} energía · Legendarias: ${deckSummary.legendary}", color = Ink, fontSize = 11.sp)
@@ -1463,7 +1465,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             Text("${deck.size} / ${TacticalCardEngine.DECK_SIZE}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         LinearProgressIndicator(
-            progress = { deck.size.toFloat() / TacticalCardEngine.DECK_SIZE.toFloat() },
+            progress = { (deck.size.toFloat() / TacticalCardEngine.DECK_SIZE.toFloat()).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
             color = Gold,
             trackColor = Edge
