@@ -408,6 +408,9 @@ private fun LivingIslandScene(onTap: () -> Unit) {
 @Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                      openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit) {
+    val xpRequired = Progression.experienceRequiredForNextLevel(progress.level)
+    val xpFraction = if (xpRequired == null) 1f else
+        (progress.experience.toFloat() / xpRequired.coerceAtLeast(1)).coerceIn(0f, 1f)
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
@@ -439,6 +442,16 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                         Text("Las criaturas antiguas aguardan tu llamada.", color = Muted, fontSize = 12.sp)
                         Spacer(Modifier.height(4.dp))
                         Text("NIVEL " + progress.level + " / 100     ✦     " + count + " CRIATURAS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(
+                            progress = { xpFraction },
+                            modifier = Modifier.fillMaxWidth().height(7.dp),
+                            color = Gold, trackColor = Color(0xFF49375F)
+                        )
+                        Text(
+                            if (xpRequired == null) "NIVEL MÁXIMO · EL VELO TE RECONOCE"
+                            else "${progress.experience} / $xpRequired XP PARA EL SIGUIENTE NIVEL",
+                            color = Muted, fontSize = 9.sp, letterSpacing = .7.sp
+                        )
                     }
                 }
             }
@@ -792,6 +805,11 @@ private fun IslandsPage(
     ) {
         item {
             SectionLabel("ARCHIPIÉLAGO", "Seis dominios. Un destino.")
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                StatCard("DESBLOQUEADAS", StarterCatalog.islands.count { playerLevel >= it.unlockLevel }.toString(), Modifier.weight(1f))
+                StatCard("EXPEDICIONES", expeditionClaimed.values.count { it }.toString(), Modifier.weight(1f))
+                StatCard("GUARDIANES", defeatedGuardians.values.count { it }.toString(), Modifier.weight(1f))
+            }
             if (expeditionMessage != null) Text(expeditionMessage, color = Gold, fontSize = 11.sp)
         }
         items(StarterCatalog.islands, key = { it.id }) { island ->
@@ -804,6 +822,18 @@ private fun IslandsPage(
                     else "BLOQUEADA · SE DESBLOQUEA EN NIVEL " + island.unlockLevel,
                     color = if (unlocked) Violet else Gold, fontSize = 10.sp)
                 Text(island.description, color = Muted, fontSize = 12.sp)
+                val unlockProgress = if (island.unlockLevel <= 1) 1f else
+                    (playerLevel.toFloat() / island.unlockLevel.toFloat()).coerceIn(0f, 1f)
+                LinearProgressIndicator(
+                    progress = { unlockProgress },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = if (unlocked) Gold else Violet, trackColor = Edge
+                )
+                Text(
+                    if (unlocked) "RANGO DE RUTA · RECOMENDADO NIVEL ${island.recommendedLevel}"
+                    else "PROGRESO DE DESBLOQUEO · NIVEL $playerLevel / ${island.unlockLevel}",
+                    color = Muted, fontSize = 9.sp
+                )
                 val guardian = IslandGuardianRules.guardians.firstOrNull { it.islandId == island.id }
                 if (unlocked && guardian != null) {
                     Text("GUARDIÁN · " + guardian.name, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
