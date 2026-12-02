@@ -7,7 +7,8 @@ data class TacticalCollectionSave(
     val activeDeckIds: List<String> = emptyList(),
     val claimedBattleIds: Set<String> = emptySet(),
     val matchHistory: List<TacticalMatchRecord> = emptyList(),
-    val creatureMastery: Map<String, CreatureMastery> = emptyMap()
+    val creatureMastery: Map<String, CreatureMastery> = emptyMap(),
+    val evolutionHistory: List<CreatureEvolutionRecord> = emptyList()
 )
 
 data class TacticalMatchRecord(
@@ -21,6 +22,12 @@ data class CreatureMastery(
     val battlesUsed: Int = 0
 )
 
+data class CreatureEvolutionRecord(
+    val baseCreatureId: String,
+    val evolvedCreatureId: String,
+    val itemId: String?
+)
+
 data class TacticalRewardClaim(
     val save: TacticalCollectionSave,
     val progress: PlayerProgress,
@@ -29,8 +36,9 @@ data class TacticalRewardClaim(
 
 /** Operaciones deterministas y puras sobre el guardado táctico. */
 object TacticalCollectionRules {
-    const val CURRENT_SCHEMA_VERSION = 2
+    const val CURRENT_SCHEMA_VERSION = 3
     const val MAX_MATCH_HISTORY = 50
+    const val MAX_EVOLUTION_HISTORY = 100
     const val MAX_MASTERY_EXPERIENCE = 100_000
 
     val STARTER_CARD_IDS: Set<String> = setOf(
@@ -51,8 +59,9 @@ object TacticalCollectionRules {
             .filter { it.battleId.isNotBlank() && it.turns in 1..TacticalBattleOutcome.MAX_TURNS }
             .distinctBy { it.battleId }
             .takeLast(MAX_MATCH_HISTORY)
+        val creatureById = StarterCatalog.creatures.associateBy(Creature::id)
         val cleanMastery = save.creatureMastery
-            .filterKeys { it in StarterCatalog.creatures.map(Creature::id).toSet() }
+            .filterKeys { it in creatureById }
             .mapValues { (_, mastery) ->
                 CreatureMastery(
                     experience = mastery.experience.coerceIn(0, MAX_MASTERY_EXPERIENCE),
@@ -65,7 +74,11 @@ object TacticalCollectionRules {
             activeDeckIds = cleanDeck,
             claimedBattleIds = save.claimedBattleIds.filter { it.isNotBlank() }.toSet(),
             matchHistory = cleanHistory,
-            creatureMastery = cleanMastery
+            creatureMastery = cleanMastery,
+            evolutionHistory = save.evolutionHistory.filter { record ->
+                creatureById[record.baseCreatureId]?.evolutionId == record.evolvedCreatureId &&
+                    record.evolvedCreatureId in creatureById
+            }.distinctBy { it.baseCreatureId to it.evolvedCreatureId }.takeLast(MAX_EVOLUTION_HISTORY)
         )
     }
 
@@ -128,4 +141,22 @@ object TacticalCollectionRules {
 
     fun masteryLevel(mastery: CreatureMastery): Int =
         (1 + (mastery.experience.coerceAtLeast(0) / 100)).coerceAtMost(100)
+
+    fun recordEvolution(
+        save: TacticalCollectionSave,
+        baseCreatureId: String,
+        evolvedCreatureId: String,
+        itemId: String?
+    ): TacticalCollectionSave? {
+        val creatures = StarterCatalog.creatures.associateBy(Creature::id)
+        if (creatures[baseCreatureId]?.evolutionId != evolvedCreatureId) return null
+        if (evolvedCreatureId !in creatures) return null
+        val safe = sanitize(save)
+        val record = CreatureEvolutionRecord(baseCreatureId, evolvedCreatureId, itemId?.takeIf { it.isNotBlank() })
+        return safe.copy(
+            evolutionHistory = (safe.evolutionHistory.filterNot {
+                it.baseCreatureId == baseCreatureId && it.evolvedCreatureId == evolvedCreatureId
+            } + record).takeLast(MAX_EVOLUTION_HISTORY)
+        )
+    }
 }
