@@ -245,6 +245,18 @@ class CardBattleEngineTest {
     }
 
     @Test
+    fun competitiveBattleAcceptsOfficialDeckAndRejectsForgedOrCustomDecks() {
+        val official = CardCatalog.starterDecks.getValue("agresion")
+        val allies = listOf(CardUnit("ally", "Aliada", 100))
+        val enemies = listOf(CardUnit("enemy", "Rival", 100))
+        assertNotNull(CardBattleEngine.startCompetitiveBattle(official, allies, enemies))
+
+        val forged = official.toMutableList().also { it[0] = it[0].copy(value = it[0].value + 1) }
+        assertNull(CardBattleEngine.startCompetitiveBattle(forged, allies, enemies))
+        assertNull(CardBattleEngine.startCompetitiveBattle(deck(damageCard()), allies, enemies))
+    }
+
+    @Test
     fun endTurnRejectsInvalidBattleStateWithoutChangingIt() {
         val state = CardBattleState(
             turn = 4,
