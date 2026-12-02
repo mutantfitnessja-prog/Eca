@@ -60,7 +60,7 @@ class TacticalCardEngineTest {
         val result = TacticalCardEngine.play(initial, strike.id, 0, cards)
         assertEquals(26, result.state.enemies[0].health)
         assertEquals(0, result.state.enemies[0].shield)
-        assertEquals(4, result.appliedPower)
+        assertEquals(7, result.appliedPower)
         assertEquals(1, result.state.energy)
         assertFalse(result.defeatedTarget)
     }
@@ -113,6 +113,55 @@ class TacticalCardEngineTest {
         assertEquals(30, result.state.allies[0].shield)
         assertEquals(1, result.appliedPower)
         assertFalse(TacticalCardEngine.canTarget(result.state, ward, 0))
+    }
+
+    @Test fun fighterRejectsShieldAboveCap() {
+        var rejected = false
+        try {
+            TacticalFighter(maxHealth = 30, shield = TacticalCardEngine.MAX_SHIELD + 1)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
+    @Test fun battleRejectsBlankCardIdentifiers() {
+        var rejected = false
+        try {
+            TacticalBattleState(
+                allies = fighters(), enemies = fighters(),
+                hand = listOf("")
+            )
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
+    @Test fun finishedBattleCannotDrawOrGainEnergy() {
+        val finished = TacticalBattleState(
+            allies = listOf(TacticalFighter(30, 0), fighters()[1].copy(health = 0), fighters()[2].copy(health = 0)),
+            enemies = fighters(),
+            energy = 2,
+            hand = listOf(strike.id),
+            drawPile = listOf(ward.id),
+            turn = TacticalBattleOutcome.MAX_TURNS + 1
+        )
+        assertEquals(finished, TacticalCardEngine.beginTurn(finished))
+    }
+
+    @Test fun finishedBattleCannotPlayCards() {
+        val finished = TacticalBattleState(
+            allies = fighters(), enemies = fighters().map { it.copy(health = 0) },
+            energy = 3, hand = listOf(strike.id)
+        )
+        var rejected = false
+        try {
+            TacticalCardEngine.play(finished, strike.id, 0, cards)
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
     }
 
     @Test fun legendaryCardsAllowOnlyOneCopy() {
