@@ -34,6 +34,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -981,6 +983,7 @@ private fun GuardianBattlePage(
 @Composable
 private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
+    val hapticFeedback = LocalHapticFeedback.current
     val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
     val savedDeck = remember { prefs.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } }
     val catalog = TacticalCardCatalog.byId
@@ -1095,6 +1098,8 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                     if (card != null && card.target == TacticalTarget.ENEMY) {
                         runCatching { TacticalCardEngine.play(state, card.id, index, catalog) }
                             .onSuccess { result ->
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                                 state = result.state
                                 selectedCardId = null
                                 message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
@@ -1137,7 +1142,10 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
         state.hand.forEach { id ->
             val card = catalog[id] ?: return@forEach
             OutlinedButton(
-                onClick = { selectedCardId = if (selectedCardId == id) null else id },
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    selectedCardId = if (selectedCardId == id) null else id
+                },
                 modifier = Modifier.fillMaxWidth().graphicsLayer {
                     val scale = if (selectedCardId == id) selectionScale else 1f
                     scaleX = scale
