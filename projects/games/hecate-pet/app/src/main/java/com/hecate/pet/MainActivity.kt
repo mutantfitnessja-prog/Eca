@@ -1039,7 +1039,21 @@ private fun TacticalDuelPanel() {
         Text("RIVAL · energía ${rivalState.energy}/${TacticalCardEngine.MAX_ENERGY} · mano ${rivalState.hand.size}", color = Muted, fontSize = 9.sp)
         Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
         state.allies.forEachIndexed { index, fighter ->
-            Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}/${TacticalCardEngine.MAX_SHIELD}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                LinearProgressIndicator(
+                    progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = Gold,
+                    trackColor = Edge
+                )
+                LinearProgressIndicator(
+                    progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(3.dp),
+                    color = Violet,
+                    trackColor = Edge
+                )
+            }
         }
         Text("RIVALES · TOCA PARA ELEGIR OBJETIVO", color = Gold, fontSize = 9.sp)
         state.enemies.forEachIndexed { index, fighter ->
@@ -1060,11 +1074,17 @@ private fun TacticalDuelPanel() {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                    Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}/${TacticalCardEngine.MAX_SHIELD}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
                     LinearProgressIndicator(
                         progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
                         modifier = Modifier.fillMaxWidth().height(5.dp),
                         color = Color(0xFFE06A9B),
+                        trackColor = Edge
+                    )
+                    LinearProgressIndicator(
+                        progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                        color = Violet,
                         trackColor = Edge
                     )
                 }
@@ -1472,7 +1492,7 @@ private fun TacticalCardsPage(modifier: Modifier) {
                 Text(if (card.target == TacticalTarget.ENEMY) "Objetivo: rival" else "Objetivo: aliado", color = Muted, fontSize = 9.sp)
             }
         }
-        Text("Las cartas están catalogadas; la conexión con la partida y la edición de mazos siguen en desarrollo.", color = Muted, fontSize = 9.sp)
+        Text("Las cartas ya se usan en la Arena táctica local y en la Forja de Mazos. La colección desbloqueable y el PvP online siguen pendientes.", color = Muted, fontSize = 9.sp)
     }
 }
 
