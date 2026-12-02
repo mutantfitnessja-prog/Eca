@@ -195,8 +195,9 @@ object CreatureTrainingRules {
     data class CreatureStats(val level: Int, val attack: Int, val defense: Int, val health: Int, val trainingPoints: Int)
 
     fun train(stats: CreatureStats, stat: String, points: Int, maxLevel: Int = 100): CreatureStats? {
-        if (stats.level !in 1..maxLevel || points <= 0 || stats.trainingPoints < points ||
-            stats.attack < 0 || stats.defense < 0 || stats.health <= 0) return null
+        if (maxLevel !in 1..100 || stats.level !in 1..maxLevel || points <= 0 ||
+            stats.trainingPoints !in points..1_000_000 || stats.attack !in 0..1_000_000 ||
+            stats.defense !in 0..1_000_000 || stats.health !in 1..1_000_000) return null
         val gain = points.toLong()
         return when (stat) {
             "attack" -> stats.copy(attack = (stats.attack.toLong() + gain).coerceAtMost(1_000_000).toInt(), trainingPoints = stats.trainingPoints - points)
