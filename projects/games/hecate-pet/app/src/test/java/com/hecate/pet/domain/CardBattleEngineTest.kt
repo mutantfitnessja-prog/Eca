@@ -168,8 +168,10 @@ class CardBattleEngineTest {
             enemies = listOf(CardUnit("enemy", "Rival", 100))
         )
         val next = CardBattleEngine.endTurn(state)
+        // Un estado malformado se rechaza sin normalizarlo ni avanzar el turno.
+        assertEquals(state, next)
         assertEquals(2, next.hand.size)
-        assertEquals(4, next.energy)
+        assertEquals(99, next.energy)
     }
     @Test
     fun endTurnRejectsMalformedTurnLimitsWithoutMutation() {
@@ -180,10 +182,14 @@ class CardBattleEngineTest {
             allies = listOf(CardUnit("ally", "Aliada", 100)),
             enemies = listOf(CardUnit("enemy", "Rival", 100))
         )
-        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(turn = 0)))
-        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(maxEnergy = 0)))
-        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(energy = 7)))
-        assertEquals(valid, CardBattleEngine.endTurn(valid.copy(handLimit = 0)))
+        listOf(
+            valid.copy(turn = 0),
+            valid.copy(maxEnergy = 0),
+            valid.copy(energy = 7),
+            valid.copy(handLimit = 0)
+        ).forEach { malformed ->
+            assertEquals(malformed, CardBattleEngine.endTurn(malformed))
+        }
     }
 
     @Test
