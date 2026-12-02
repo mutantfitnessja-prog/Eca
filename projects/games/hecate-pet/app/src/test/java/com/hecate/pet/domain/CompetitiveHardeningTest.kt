@@ -6,6 +6,30 @@ import org.junit.Test
 /** Regression matrix: edge cases across the ranked queue, ladder and economy. */
 class CompetitiveHardeningTest {
     @Test
+    fun ratingEnginePassesFiftyDeterministicWinLossRegressionCases() {
+        val matchups = listOf(
+            0 to 0, 0 to 1000, 0 to 10000, 1 to 9999, 100 to 9000,
+            500 to 5000, 999 to 1001, 1000 to 1000, 1001 to 999, 1199 to 1200,
+            1200 to 1199, 1499 to 1500, 1500 to 1499, 1799 to 1800, 1800 to 1799,
+            1999 to 2000, 2000 to 1999, 2100 to 2400, 2400 to 2100, 3000 to 7000,
+            5000 to 5000, 7000 to 3000, 9000 to 100, 9999 to 1, 10000 to 10000
+        )
+        assertEquals(50, matchups.size * 2)
+        matchups.forEach { (own, rival) ->
+            val win = CompetitiveSystems.calculateRating(own, rival, won = true)
+            val loss = CompetitiveSystems.calculateRating(own, rival, won = false)
+            assertTrue("win $own vs $rival must stay bounded", win in 0..10_000)
+            assertTrue("loss $own vs $rival must stay bounded", loss in 0..10_000)
+            assertTrue("win $own vs $rival must not reduce rating", win >= own)
+            assertTrue("loss $own vs $rival must not increase rating", loss <= own)
+            assertEquals("win result must be deterministic", win,
+                CompetitiveSystems.calculateRating(own, rival, won = true))
+            assertEquals("loss result must be deterministic", loss,
+                CompetitiveSystems.calculateRating(own, rival, won = false))
+        }
+    }
+
+    @Test
     fun matchmakingWindowHasTenStableBoundaryCases() {
         val cases = listOf(
             0 to 100, 4 to 100, 5 to 175, 9 to 175, 10 to 275,
