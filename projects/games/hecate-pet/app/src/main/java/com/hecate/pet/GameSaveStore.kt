@@ -25,6 +25,7 @@ object GameSaveStore {
     private const val SAVE_KEY = "local_save"
     private const val DAILY_TRAINING_KEY = "daily_training_date"
     private const val DAILY_MISSION_KEY = "daily_mission_date"
+    private const val DAILY_CRYSTAL_KEY = "daily_lunar_crystal_date"
     private const val DAILY_EXPEDITION_PREFIX = "daily_expedition_"
     private const val DEFEATED_GUARDIANS_KEY = "defeated_guardians"
 
@@ -54,6 +55,40 @@ object GameSaveStore {
         return prefs.edit()
             .putString(SAVE_KEY, root.toString())
             .putStringSet(DEFEATED_GUARDIANS_KEY, defeated)
+            .commit()
+    }
+
+    fun hasClaimedDailyCrystal(context: Context): Boolean {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(DAILY_CRYSTAL_KEY, null) == today
+    }
+
+    /** Recompensa diaria del cristal: progreso y marca de reclamación se guardan juntos. */
+    @Synchronized
+    fun claimDailyCrystal(
+        context: Context,
+        rewardedProgress: PlayerProgress,
+        ownedCreatureIds: Set<String>
+    ): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        if (prefs.getString(DAILY_CRYSTAL_KEY, null) == today) return false
+        val safeProgress = SaveRules.sanitizeProgress(rewardedProgress)
+        val safeOwnedIds = SaveRules.sanitizeOwnedCreatureIds(ownedCreatureIds)
+        val inventory = JSONObject()
+        safeProgress.inventory.forEach { (item, quantity) -> inventory.put(item, quantity) }
+        val owned = org.json.JSONArray()
+        safeOwnedIds.sorted().forEach(owned::put)
+        val save = JSONObject()
+            .put("level", safeProgress.level)
+            .put("experience", safeProgress.experience)
+            .put("pvpPoints", safeProgress.pvpPoints)
+            .put("inventory", inventory)
+            .put("owned", owned)
+        return prefs.edit()
+            .putString(SAVE_KEY, save.toString())
+            .putString(DAILY_CRYSTAL_KEY, today)
             .commit()
     }
 
