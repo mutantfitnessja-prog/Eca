@@ -1010,9 +1010,9 @@ private fun TacticalDuelPanel() {
         if (outcome != TacticalWinner.NONE) {
             Text(
                 when (outcome) {
-                    TacticalWinner.PLAYER -> "VICTORIA · +${reward.experience} XP · +${reward.coins} monedas de práctica"
-                    TacticalWinner.RIVAL -> "DERROTA · +${reward.experience} XP · +${reward.coins} monedas de práctica"
-                    TacticalWinner.DRAW -> "EMPATE · +${reward.experience} XP · +${reward.coins} monedas de práctica"
+                    TacticalWinner.PLAYER -> "VICTORIA · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.RIVAL -> "DERROTA · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.DRAW -> "EMPATE · recompensa prevista: ${reward.experience} XP · ${reward.coins} monedas"
                     TacticalWinner.NONE -> ""
                 },
                 color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold
@@ -1041,7 +1041,7 @@ private fun TacticalDuelPanel() {
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
                 },
-                enabled = !fighter.isDefeated && selectedCard?.target == TacticalTarget.ENEMY,
+                enabled = outcome == TacticalWinner.NONE && !fighter.isDefeated && selectedCard?.target == TacticalTarget.ENEMY,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
@@ -1083,6 +1083,8 @@ private fun TacticalDuelPanel() {
                     if (TacticalBattleOutcome.isFinished(state)) {
                         message = "La partida terminó. Reinicia para jugar otra."
                     } else {
+                        // Sincroniza los HP y escudos tras las acciones del jugador antes de simular al rival.
+                        rivalState = rivalState.copy(allies = state.enemies, enemies = state.allies)
                         rivalState = TacticalRivalAi.playTurn(rivalState, catalog)
                         state = state.copy(
                             allies = rivalState.enemies,
