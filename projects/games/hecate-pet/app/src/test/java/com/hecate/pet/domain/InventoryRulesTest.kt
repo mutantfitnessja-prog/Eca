@@ -55,6 +55,38 @@ class InventoryRulesTest {
     }
 
     @Test
+    fun craftingRejectsFullAmuletStackWithoutConsumingCrystals() {
+        val progress = PlayerProgress(inventory = mapOf(
+            InventoryRules.LUNAR_CRYSTAL to 3,
+            InventoryRules.LUNAR_AMULET to SaveRules.MAX_ITEM_STACK
+        ))
+        assertNull(InventoryRules.craftLunarAmulet(progress))
+        assertEquals(3, progress.inventory[InventoryRules.LUNAR_CRYSTAL])
+    }
+
+    @Test
+    fun testBundleCapsEveryItemStackInsteadOfOverflowing() {
+        val item = StarterCatalog.creatures.first { it.evolutionItem != null }.evolutionItem!!
+        val result = InventoryRules.grantTestBundle(
+            PlayerProgress(inventory = mapOf(item to Int.MAX_VALUE))
+        )
+        assertEquals(SaveRules.MAX_ITEM_STACK, result.inventory[item])
+    }
+
+    @Test
+    fun evolutionRejectsForgedCreatureDefinitions() {
+        val base = StarterCatalog.creatures.first { it.id == "umbra-wolf" }
+        val evolved = StarterCatalog.creatures.first { it.id == "umbra-alpha" }
+        val forged = base.copy(evolutionPvpPoints = 0)
+        val progress = PlayerProgress(
+            level = 100,
+            pvpPoints = 1000,
+            inventory = mapOf("colmillo-lunar" to 1)
+        )
+        assertNull(InventoryRules.evolve(progress, forged, evolved))
+    }
+
+    @Test
     fun lunarAmuletCraftFailsWithoutEnoughCrystals() {
         assertNull(InventoryRules.craftLunarAmulet(
             PlayerProgress(inventory = mapOf("lunar-crystal" to 2))
