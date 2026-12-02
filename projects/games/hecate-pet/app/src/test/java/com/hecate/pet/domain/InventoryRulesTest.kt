@@ -87,6 +87,34 @@ class InventoryRulesTest {
     }
 
     @Test
+    fun craftingSanitizesAllProgressFieldsNotOnlyInventory() {
+        val corrupted = PlayerProgress(
+            level = 0,
+            experience = Int.MAX_VALUE,
+            pvpPoints = -10,
+            inventory = mapOf(InventoryRules.LUNAR_CRYSTAL to 3, " " to 100)
+        )
+        val result = InventoryRules.craftLunarAmulet(corrupted)
+        requireNotNull(result)
+        assertEquals(1, result.level)
+        assertEquals(0, result.experience)
+        assertEquals(0, result.pvpPoints)
+        assertEquals(1, result.inventory[InventoryRules.LUNAR_AMULET])
+        assertEquals(null, result.inventory[" "])
+    }
+
+    @Test
+    fun evolutionRejectsUnknownOwnedCreatureIds() {
+        val base = StarterCatalog.creatures.first { it.id == "umbra-wolf" }
+        val evolved = StarterCatalog.creatures.first { it.id == "umbra-alpha" }
+        val progress = PlayerProgress(level = 100, pvpPoints = 1000,
+            inventory = mapOf("colmillo-lunar" to 1))
+        assertNull(InventoryRules.evolveOwned(
+            progress, setOf(base.id, "forged-creature"), base, evolved
+        ))
+    }
+
+    @Test
     fun lunarAmuletCraftFailsWithoutEnoughCrystals() {
         assertNull(InventoryRules.craftLunarAmulet(
             PlayerProgress(inventory = mapOf("lunar-crystal" to 2))
