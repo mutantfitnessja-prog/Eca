@@ -193,4 +193,17 @@ class CardBattleEngineTest {
         assertEquals(0, finished.enemies.single().health)
     }
 
+    @Test
+    fun catalogAndStarterDecksContainFortyUniqueCardsAndValidTwentyCardDecks() {
+        assertEquals(40, CardCatalog.all.size)
+        assertEquals(40, CardCatalog.all.map { it.id }.distinct().size)
+        assertEquals(setOf("agresion", "control", "defensa", "sinergia"), CardCatalog.starterDecks.keys)
+
+        CardCatalog.starterDecks.forEach { (name, deck) ->
+            assertEquals("El mazo $name debe tener 20 cartas.", CardBattleEngine.DECK_SIZE, deck.size)
+            assertTrue("El mazo $name no es válido: ${CardBattleEngine.validateDeck(deck)}",
+                CardBattleEngine.validateDeck(deck).isEmpty())
+        }
+    }
+
 }
