@@ -139,6 +139,33 @@ class CompetitiveSystemsTest {
         assertTrue(CompetitiveSystems.leaderboard(entries, 0).isEmpty())
     }
 
+    @Test fun ratingCalculationClampsInputsAndNeverEscapesLegalRange() {
+        assertTrue(CompetitiveSystems.calculateRating(Int.MIN_VALUE, Int.MAX_VALUE, false) in 0..10_000)
+        assertTrue(CompetitiveSystems.calculateRating(Int.MAX_VALUE, Int.MIN_VALUE, true) in 0..10_000)
+        assertEquals(0, CompetitiveSystems.calculateRating(Int.MIN_VALUE, Int.MAX_VALUE, false))
+        assertEquals(10_000, CompetitiveSystems.calculateRating(Int.MAX_VALUE, Int.MIN_VALUE, true))
+    }
+
+    @Test fun seasonResetIsStableAtBothRatingExtremes() {
+        assertEquals(500, CompetitiveSystems.seasonResetRating(Int.MIN_VALUE))
+        assertEquals(5_500, CompetitiveSystems.seasonResetRating(Int.MAX_VALUE))
+        assertEquals(1_000, CompetitiveSystems.seasonResetRating(1_000))
+    }
+
+    @Test fun leaderboardSanitizesNegativeCountersAndKeepsBestDuplicateProfile() {
+        val entries = listOf(
+            CompetitiveSystems.LeaderboardEntry("p1", "Zulu", 1200, -4, -2),
+            CompetitiveSystems.LeaderboardEntry("p1", "Alpha", 1200, 3, 1),
+            CompetitiveSystems.LeaderboardEntry("p2", "Beta", 1199, 0, 0)
+        )
+        val ranked = CompetitiveSystems.leaderboard(entries)
+        assertEquals(listOf("p1", "p2"), ranked.map { it.playerId })
+        assertEquals("Alpha", ranked.first().displayName)
+        assertEquals(3, ranked.first().wins)
+        assertEquals(1, ranked.first().losses)
+        assertEquals(ranked, CompetitiveSystems.leaderboard(entries.reversed()))
+    }
+
     @Test fun winStreakRewardsAreCappedAndNeverNegative() {
         assertEquals(0, CompetitiveSystems.winStreakReward(-3).coins)
         assertEquals(25, CompetitiveSystems.winStreakReward(5).coins)
