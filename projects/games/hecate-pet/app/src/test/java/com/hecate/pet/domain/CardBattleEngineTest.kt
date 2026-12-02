@@ -171,4 +171,26 @@ class CardBattleEngineTest {
         assertEquals(2, next.hand.size)
         assertEquals(4, next.energy)
     }
+    @Test
+    fun poisonEndingBattleDoesNotDrawOrRegenerateEnergyAfterVictory() {
+        val cards = deck(damageCard())
+        val state = CardBattleState(
+            turn = 7,
+            energy = 2,
+            hand = emptyList(),
+            drawPile = cards,
+            allies = listOf(CardUnit("ally", "Aliada", 100)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100, health = 5, poison = 5))
+        )
+
+        val finished = CardBattleEngine.endTurn(state)
+
+        assertTrue(finished.finished)
+        assertEquals(7, finished.turn)
+        assertEquals(2, finished.energy)
+        assertTrue(finished.hand.isEmpty())
+        assertEquals(cards, finished.drawPile)
+        assertEquals(0, finished.enemies.single().health)
+    }
+
 }
