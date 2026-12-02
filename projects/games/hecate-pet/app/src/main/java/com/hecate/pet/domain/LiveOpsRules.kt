@@ -11,7 +11,7 @@ object EnergyRules {
         val safeCap = cap.coerceIn(1, 10_000)
         val current = state.value.coerceIn(0, safeCap)
         val interval = secondsPerPoint.coerceAtLeast(1)
-        if (nowEpochSeconds <= state.updatedAtEpochSeconds) {
+        if (nowEpochSeconds < 0 || nowEpochSeconds <= state.updatedAtEpochSeconds) {
             return EnergyState(current, state.updatedAtEpochSeconds.coerceAtLeast(0))
         }
         if (current >= safeCap) {
