@@ -42,6 +42,7 @@ import com.hecate.pet.domain.BattleSide
 import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.CreatureRecruitmentRules
+import com.hecate.pet.domain.CompetitiveSystems
 import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
