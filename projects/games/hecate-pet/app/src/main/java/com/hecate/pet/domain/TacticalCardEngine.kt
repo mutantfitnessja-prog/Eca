@@ -84,6 +84,9 @@ object TacticalCardEngine {
         require(deck.size == DECK_SIZE) { "El mazo debe contener exactamente 20 cartas." }
         require(deck.all { it in collection }) { "El mazo contiene cartas que no pertenecen a la colección." }
         require(deck.all { it in cards }) { "El mazo contiene identificadores desconocidos." }
+        require(cards.all { (key, card) -> key == card.id }) {
+            "El catálogo contiene una clave que no coincide con el ID de su carta."
+        }
 
         val counts = deck.groupingBy { it }.eachCount()
         counts.forEach { (id, count) ->
@@ -155,6 +158,7 @@ object TacticalCardEngine {
         require(!TacticalBattleOutcome.isFinished(state)) { "La partida ya ha terminado." }
         require(cardId in state.hand) { "La carta no está en la mano." }
         val card = cards[cardId] ?: throw IllegalArgumentException("Carta desconocida.")
+        require(card.id == cardId) { "El catálogo no coincide con el identificador de la carta." }
         require(state.energy >= card.energyCost) { "Energía insuficiente." }
 
         val targetTeam = if (card.target == TacticalTarget.ALLY) state.allies else state.enemies
