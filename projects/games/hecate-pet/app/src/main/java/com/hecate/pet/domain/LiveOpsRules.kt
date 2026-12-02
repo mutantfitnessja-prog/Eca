@@ -179,8 +179,8 @@ object RewardLedgerRules {
     data class Ledger(val claimedIds: Set<String>, val totalClaimed: Int)
 
     fun claim(ledger: Ledger, rewardId: String, dailyLimit: Int = 10): Ledger? {
-        if (rewardId.isBlank() || dailyLimit <= 0 || ledger.totalClaimed < 0 ||
-            ledger.totalClaimed >= dailyLimit || rewardId in ledger.claimedIds) return null
+        if (rewardId.isBlank() || dailyLimit !in 1..100 || ledger.totalClaimed !in 0 until dailyLimit ||
+            ledger.claimedIds.any { it.isBlank() } || rewardId in ledger.claimedIds) return null
         return Ledger(ledger.claimedIds + rewardId, ledger.totalClaimed + 1)
     }
 }
