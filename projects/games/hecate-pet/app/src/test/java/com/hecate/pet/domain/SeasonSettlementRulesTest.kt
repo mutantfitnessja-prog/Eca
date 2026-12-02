@@ -87,4 +87,32 @@ class SeasonSettlementRulesTest {
         assertNull(SeasonSettlementRules.claim(settlement, SeasonSettlementRules.ClaimState(),
             PlayerProgress(pvpPoints = Int.MAX_VALUE)))
     }
+    @Test
+    fun seasonClaimsRejectCorruptWalletsWithoutSanitizingOrConsuming() {
+        val settlement = SeasonSettlementRules.settle("s1", listOf(result("p", 2000))).single()
+        val state = SeasonSettlementRules.ClaimState()
+        val invalidInventories = listOf(
+            mapOf("coins" to -1),
+            mapOf("" to 5),
+            mapOf("coins" to SaveRules.MAX_ITEM_STACK + 1)
+        )
+        invalidInventories.forEachIndexed { index, inventory ->
+            val player = PlayerProgress(inventory = inventory)
+            assertNull("corrupt wallet rejected #$index",
+                SeasonSettlementRules.claim(settlement, state, player))
+            assertEquals("wallet remains unchanged #$index", inventory, player.inventory)
+            assertTrue("claim ledger remains empty #$index", state.claimedKeys.isEmpty())
+        }
+    }
+
+    @Test
+    fun seasonClaimsRejectNegativePvpPointsWithoutMutation() {
+        val settlement = SeasonSettlementRules.settle("s1", listOf(result("p", 2000))).single()
+        val state = SeasonSettlementRules.ClaimState()
+        val player = PlayerProgress(pvpPoints = -1)
+        assertNull(SeasonSettlementRules.claim(settlement, state, player))
+        assertEquals(-1, player.pvpPoints)
+        assertTrue(state.claimedKeys.isEmpty())
+    }
+
 }

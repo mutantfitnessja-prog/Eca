@@ -74,6 +74,11 @@ object SeasonSettlementRules {
         // Length-prefixing prevents collisions when IDs themselves contain separators.
         val key = "${settlement.seasonId.length}:${settlement.seasonId}${settlement.playerId.length}:${settlement.playerId}"
         if (key in state.claimedKeys) return null
+        // Rechazar datos corruptos antes de sanear: nunca convertir una cartera inválida en reclamable.
+        val validProgress = progress.pvpPoints >= 0 && progress.inventory.all { (id, quantity) ->
+            id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
+        }
+        if (!validProgress) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val coins = (safe.inventory["coins"] ?: 0).toLong() + settlement.reward.coins
         val pvp = safe.pvpPoints.toLong() + settlement.reward.pvpPoints
