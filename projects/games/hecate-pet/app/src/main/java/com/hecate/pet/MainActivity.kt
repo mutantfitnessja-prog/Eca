@@ -1449,9 +1449,20 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                     }
                 }
                 Button(onClick = {
-                    battle = com.hecate.pet.domain.CardBattleEngine.startBattle(com.hecate.pet.domain.CardCatalog.starterDecks[deckId].orEmpty(), allies, enemies)
-                    message = "Práctica iniciada."
+                    val selectedDeck = com.hecate.pet.domain.CardCatalog.starterDecks[deckId]
+                    val started = selectedDeck?.let {
+                        com.hecate.pet.domain.CardBattleEngine.startBattle(it, allies, enemies)
+                    }
+                    if (started == null) {
+                        message = "No se pudo iniciar: revisa el mazo y los equipos."
+                    } else {
+                        battle = started
+                        message = "Práctica iniciada. Tu turno."
+                    }
                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Comenzar práctica") }
+                if (message.startsWith("No se pudo")) {
+                    Text(message, color = Color(0xFFFF9B9B), fontSize = 10.sp)
+                }
             }
         } else {
             val state = battle!!
