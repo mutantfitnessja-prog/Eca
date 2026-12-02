@@ -36,13 +36,16 @@ object DailyQuestRules {
     data class Progress(val questId: String, val count: Int, val claimed: Boolean)
 
     fun advance(quest: Quest, progress: Progress, amount: Int): Progress? {
-        if (quest.id.isBlank() || progress.questId != quest.id || quest.target <= 0 || amount <= 0 || progress.claimed) return null
-        return progress.copy(count = (progress.count.coerceAtLeast(0).toLong() + amount).coerceAtMost(quest.target.toLong()).toInt())
+        if (quest.id.isBlank() || progress.questId != quest.id || quest.target <= 0 ||
+            progress.count !in 0..quest.target || amount <= 0 || progress.claimed) return null
+        return progress.copy(count = (progress.count.toLong() + amount.toLong())
+            .coerceAtMost(quest.target.toLong()).toInt())
     }
 
     fun canClaim(quest: Quest, progress: Progress): Boolean =
         quest.id.isNotBlank() && progress.questId == quest.id && quest.target > 0 &&
-            quest.coins >= 0 && quest.experience >= 0 && progress.count >= quest.target && !progress.claimed
+            quest.coins >= 0 && quest.experience >= 0 &&
+            progress.count == quest.target && !progress.claimed
 
     fun markClaimed(quest: Quest, progress: Progress): Progress? =
         if (canClaim(quest, progress)) progress.copy(claimed = true) else null
