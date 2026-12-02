@@ -5,7 +5,7 @@
 - **Cartas tácticas:** motor local conectado a la Arena principal 3v3, catálogo de 40 cartas, constructor de mazos, cuatro mazos de referencia e IA local.
 - **Reglas:** costes, mano, descarte, reciclaje determinista, límite de escudo, objetivos válidos y fin de partida comprobados en el dominio.
 - **Interfaz:** selección animada, previsualización, barras de salud y escudo, feedback específico de efectos, registro de acciones, controles de turno y estado de moneda lunar en la mochila.
-- **Pruebas:** GitHub Actions completó correctamente las pruebas unitarias y compilación Kotlin del bloque que incluye recompensas de entrenamiento y feedback de Arena (run 46904569433). La segunda comprobación Android está ejecutándose; no empaqueta APK/AAB.
+- **Pruebas:** GitHub Actions completó correctamente las pruebas unitarias y compilación Kotlin del bloque que incluye recompensas de entrenamiento y feedback de Arena (run 46904569433); la comprobación Android adicional también terminó correctamente (run 46904569689). No se empaquetó APK/AAB.
 - **Pendiente real:** prueba visual en Android físico, colección desbloqueable persistente, efectos visuales de impacto y servidor PvP autoritativo. Las recompensas de entrenamiento local ya se pueden reclamar y guardar en la mochila; siguen sin conceder puntos PvP.
 - **Publicación:** no se genera APK/AAB hasta completar el hito visual jugable 30.
 
