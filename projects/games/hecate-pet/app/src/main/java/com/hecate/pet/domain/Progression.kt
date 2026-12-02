@@ -9,8 +9,10 @@ object Progression {
     fun addExperience(progress: PlayerProgress, amount: Int): PlayerProgress {
         require(amount >= 0) { "La experiencia no puede ser negativa." }
 
-        var level = progress.level.coerceIn(1, MAX_LEVEL)
-        var experience = progress.experience.coerceAtLeast(0).toLong() + amount.toLong()
+        // Never propagate forged save values through a legitimate progression update.
+        val safeProgress = SaveRules.sanitizeProgress(progress)
+        var level = safeProgress.level
+        var experience = safeProgress.experience.toLong() + amount.toLong()
 
         while (level < MAX_LEVEL) {
             val required = experienceRequiredForNextLevel(level) ?: break
