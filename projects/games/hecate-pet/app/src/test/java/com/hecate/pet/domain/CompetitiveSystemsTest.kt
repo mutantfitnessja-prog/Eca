@@ -176,4 +176,33 @@ class CompetitiveSystemsTest {
         ))
     }
 
+    @Test fun matchmakingWindowHasStableBoundariesAndNeverNarrowsForLongWaits() {
+        assertEquals(100, CompetitiveSystems.matchmakingWindow(-10))
+        assertEquals(100, CompetitiveSystems.matchmakingWindow(4))
+        assertEquals(175, CompetitiveSystems.matchmakingWindow(5))
+        assertEquals(275, CompetitiveSystems.matchmakingWindow(10))
+        assertEquals(400, CompetitiveSystems.matchmakingWindow(20))
+        assertEquals(600, CompetitiveSystems.matchmakingWindow(30))
+        assertEquals(600, CompetitiveSystems.matchmakingWindow(Int.MAX_VALUE))
+    }
+
+    @Test fun matchmakingAcceptsExactRatingBoundaryAndRejectsOnePointBeyond() {
+        val player = CompetitiveSystems.MatchProfile("me", 1000, 25, "es")
+        val exact = CompetitiveSystems.MatchProfile("exact", 1100, 25, "ES")
+        val outside = CompetitiveSystems.MatchProfile("outside", 1101, 25, "es")
+
+        assertEquals("exact", CompetitiveSystems.findOpponent(player, listOf(outside, exact), 0)?.profile?.playerId)
+        assertNull(CompetitiveSystems.findOpponent(player, listOf(outside), 0))
+        assertEquals("outside", CompetitiveSystems.findOpponent(player, listOf(outside), 5)?.profile?.playerId)
+    }
+
+    @Test fun matchmakingNeverPairsAPlayerWithItselfEvenWhenCandidateIdsRepeat() {
+        val player = CompetitiveSystems.MatchProfile("same-id", 1000, 10)
+        val candidates = listOf(
+            CompetitiveSystems.MatchProfile("same-id", 1000, 10),
+            CompetitiveSystems.MatchProfile("opponent", 1000, 10)
+        )
+        assertEquals("opponent", CompetitiveSystems.findOpponent(player, candidates, 0)?.profile?.playerId)
+    }
+
 }
