@@ -277,13 +277,15 @@ object CompetitiveSystems {
     private const val MAX_BATTLE_HAND = 7
 
     fun safeBattleState(state: CardBattleState): CardBattleState {
-        val maxEnergy = state.maxEnergy.coerceIn(1, 20)
+        // Keep normalization aligned with validateBattleState and the actual card-engine rules.
+        val maxEnergy = state.maxEnergy.coerceIn(1, MAX_BATTLE_ENERGY)
+        val handLimit = state.handLimit.coerceIn(1, MAX_BATTLE_HAND)
         return state.copy(
             turn = state.turn.coerceAtLeast(1),
             maxEnergy = maxEnergy,
             energy = state.energy.coerceIn(0, maxEnergy),
-            handLimit = state.handLimit.coerceIn(1, 20),
-            hand = state.hand.take(state.handLimit.coerceIn(1, 20))
+            handLimit = handLimit,
+            hand = state.hand.take(handLimit)
         )
     }
 }
