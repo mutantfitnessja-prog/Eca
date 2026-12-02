@@ -132,6 +132,31 @@ class LiveOpsRulesTest {
         assertEquals(1, SeasonRules.daysRemaining(season, 199))
     }
 
+    @Test fun seasonCountdownRoundsPartialDaysUpAndNeverGoesNegative() {
+        val season = SeasonRules.Season("season-2", 1_000, 1_000 + 86_400L + 1L)
+        assertEquals(2, SeasonRules.daysRemaining(season, 1_000))
+        assertEquals(1, SeasonRules.daysRemaining(season, 1_001))
+        assertEquals(0, SeasonRules.daysRemaining(season, season.endsAt))
+        assertEquals(0, SeasonRules.daysRemaining(season, season.endsAt + 1))
+    }
+
+    @Test fun malformedSeasonWindowsCannotActivateOrProduceCountdowns() {
+        val blankId = SeasonRules.Season(" ", 100, 200)
+        val reversed = SeasonRules.Season("s", 200, 100)
+        val zeroLength = SeasonRules.Season("s", 100, 100)
+        val negativeStart = SeasonRules.Season("s", -1, 100)
+        listOf(blankId, reversed, zeroLength, negativeStart).forEach { season ->
+            assertFalse(SeasonRules.isActive(season, 150))
+            assertEquals(0, SeasonRules.daysRemaining(season, 150))
+        }
+    }
+
+    @Test fun seasonCountdownHandlesVeryLargeValidWindowsWithoutIntegerOverflow() {
+        val season = SeasonRules.Season("long-season", 0, Long.MAX_VALUE)
+        assertTrue(SeasonRules.isActive(season, 0))
+        assertEquals(Int.MAX_VALUE, SeasonRules.daysRemaining(season, 0))
+    }
+
     @Test fun rewardLedgerPreventsDuplicateAndDailyOverflow() {
         val first = RewardLedgerRules.claim(RewardLedgerRules.Ledger(emptySet(), 0), "daily-1")!!
         assertNull(RewardLedgerRules.claim(first, "daily-1"))
