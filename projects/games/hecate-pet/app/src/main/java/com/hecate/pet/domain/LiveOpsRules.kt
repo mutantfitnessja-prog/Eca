@@ -57,8 +57,9 @@ object CraftingRules {
     fun craft(inventory: Map<String, Int>, recipe: Recipe, maxStack: Int = 9999): Map<String, Int>? {
         if (recipe.id.isBlank() || recipe.outputId.isBlank() || recipe.outputId in recipe.ingredients ||
             recipe.outputQuantity !in 1..maxStack || maxStack <= 0 ||
-            recipe.ingredients.isEmpty() || recipe.ingredients.any { (id, qty) -> id.isBlank() || qty <= 0 }) return null
-        val safe = inventory.filterKeys { it.isNotBlank() }.mapValues { it.value.coerceIn(0, maxStack) }.filterValues { it > 0 }
+            recipe.ingredients.isEmpty() || recipe.ingredients.any { (id, qty) -> id.isBlank() || qty <= 0 } ||
+            inventory.any { (id, qty) -> id.isBlank() || qty !in 0..maxStack }) return null
+        val safe = inventory.filterValues { it > 0 }
         if (recipe.ingredients.any { (id, qty) -> (safe[id] ?: 0) < qty }) return null
         val outputCurrent = safe[recipe.outputId] ?: 0
         if (outputCurrent.toLong() + recipe.outputQuantity > maxStack) return null
@@ -130,8 +131,9 @@ object ShopRules {
 
     fun purchase(inventory: Map<String, Int>, offer: Offer, maxStack: Int = 9999): Map<String, Int>? {
         val price = finalPrice(offer) ?: return null
-        if (maxStack !in 1..9999 || offer.itemId == "coins") return null
-        val safe = inventory.filterKeys { it.isNotBlank() }.mapValues { it.value.coerceIn(0, maxStack) }.filterValues { it > 0 }
+        if (maxStack !in 1..9999 || offer.itemId == "coins" ||
+            inventory.any { (id, qty) -> id.isBlank() || qty !in 0..maxStack }) return null
+        val safe = inventory.filterValues { it > 0 }
         val coins = safe["coins"] ?: 0
         val owned = safe[offer.itemId] ?: 0
         if (coins < price || owned.toLong() + offer.quantity > maxStack) return null
