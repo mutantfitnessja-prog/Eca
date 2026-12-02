@@ -28,6 +28,9 @@ data class TacticalDeckCard(
         require(energyCost in 0..6)
         require(power > 0)
         require(balanceVersion > 0)
+        require(
+            (effect == TacticalEffect.DAMAGE || effect == TacticalEffect.PIERCING_DAMAGE) == (target == TacticalTarget.ENEMY)
+        ) { "El tipo de efecto no coincide con el objetivo permitido." }
     }
 }
 
@@ -157,6 +160,9 @@ object TacticalCardEngine {
     ): TacticalPlayResult {
         require(!TacticalBattleOutcome.isFinished(state)) { "La partida ya ha terminado." }
         require(cardId in state.hand) { "La carta no está en la mano." }
+        require(cards.all { (key, value) -> key == value.id }) {
+            "El catálogo contiene identificadores inconsistentes."
+        }
         val card = cards[cardId] ?: throw IllegalArgumentException("Carta desconocida.")
         require(card.id == cardId) { "El catálogo no coincide con el identificador de la carta." }
         require(state.energy >= card.energyCost) { "Energía insuficiente." }
