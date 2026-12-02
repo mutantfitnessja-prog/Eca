@@ -2,7 +2,7 @@
 
 Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como aplicado lo que ya está escrito en la rama; los bloques pendientes no se presentan como funciones existentes.
 
-## Bloques 1–10 — aplicados en esta tanda
+## Bloques 1–11 — aplicados en esta tanda
 
 1. **Reglas de objetivo:** daño normal y perforante solo pueden apuntar a rivales.
 2. **Reglas de apoyo:** curación y escudo solo pueden apuntar a aliados.
@@ -14,21 +14,22 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 8. **Auditoría de afinidades:** el catálogo valida las seis afinidades admitidas.
 9. **Auditoría de balance:** el catálogo comprueba coste, potencia y versión de balance dentro de los límites.
 10. **HUD de Arena:** se muestran barras separadas de salud y escudo para los tres aliados y los tres rivales; corregido el texto de estado del archivo de cartas.
+11. **Recompensas aplicadas:** al terminar un entrenamiento local se pueden reclamar XP y monedas blandas que se guardan en la mochila; nunca se conceden puntos PvP. El saldo respeta el límite de inventario.
 
-## Bloques 11–20 — combate y legibilidad
+## Bloques 12–20 — combate y legibilidad
 
-11. Añadir registro estructurado de eventos con tipo, origen, objetivo y valor aplicado.
-12. Añadir animación de impacto al recibir daño.
-13. Añadir efecto visual independiente al consumir escudo.
-14. Añadir efecto visual de curación con color y cifra flotante.
-15. Añadir transición de turno y aviso de energía recuperada.
-16. Mostrar claramente robo, descarte y reciclaje del mazo.
-17. Añadir confirmación táctil breve al seleccionar y jugar una carta.
-18. Añadir vista ampliada de carta con texto de reglas completo.
-19. Añadir resumen de daño, curación y escudo al final del duelo.
-20. Ejecutar simulaciones automáticas de los cuatro mazos de referencia para detectar estrategias dominantes.
+12. Añadir registro estructurado de eventos con tipo, origen, objetivo y valor aplicado.
+13. Añadir animación de impacto al recibir daño.
+14. Añadir efecto visual independiente al consumir escudo.
+15. Añadir efecto visual de curación con color y cifra flotante.
+16. Añadir transición de turno y aviso de energía recuperada.
+17. Mostrar claramente robo, descarte y reciclaje del mazo.
+18. Añadir confirmación táctil breve al seleccionar y jugar una carta.
+19. Añadir vista ampliada de carta con texto de reglas completo.
+20. Añadir resumen de daño, curación y escudo al final del duelo.
+21. Ejecutar simulaciones automáticas de los cuatro mazos de referencia para detectar estrategias dominantes.
 
-## Bloques 21–30 — criaturas y progresión
+## Bloques 22–31 — criaturas y progresión
 
 21. Conectar las cartas disponibles a la colección realmente desbloqueada.
 22. Guardar la colección y el mazo activo con versión de esquema.
@@ -41,7 +42,7 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 29. Conectar materiales, objetos y evolución con el inventario persistente.
 30. Añadir pruebas de progresión hasta nivel 100 y de evolución con requisitos completos.
 
-## Bloques 31–40 — preparación de PvP real
+## Bloques 32–41 — preparación de PvP real
 
 31. Definir contratos API versionados para cuentas, colección y mazos.
 32. Implementar autenticación segura y recuperación de sesión.
@@ -54,7 +55,7 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 39. Guardar replay verificable de partidas y eventos.
 40. Crear temporadas, clasificación y recompensas competitivas equilibradas.
 
-## Bloques 41–50 — presentación y lanzamiento
+## Bloques 42–51 — presentación y lanzamiento
 
 41. Construir escena 2D con cámara, profundidad y navegación entre islas.
 42. Añadir animaciones idle, desplazamiento y ataque para criaturas.
