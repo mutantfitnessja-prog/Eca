@@ -28,7 +28,7 @@ class LiveOpsRulesTest {
     }
 
     @Test fun craftingConsumesInputsAndAddsOutputAtomically() {
-        val recipe = CraftingRules.Recipe("amulet", mapOf("shard" to 3, "herb" to 2), "amulet", 1)
+        val recipe = CraftingRules.Recipe("amulet", mapOf("shard" to 3, "herb" to 2), "shard", 1)
         assertNull(CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), recipe))
         val valid = recipe.copy(outputId = "lunar-amulet")
         val result = CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), valid)!!
