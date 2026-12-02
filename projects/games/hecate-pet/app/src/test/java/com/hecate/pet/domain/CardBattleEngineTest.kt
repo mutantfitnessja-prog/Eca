@@ -320,6 +320,6 @@ class CardBattleEngineTest {
         val badEnergy = state.copy(energy = state.maxEnergy + 1)
         assertTrue(CompetitiveSystems.validateBattleState(badEnergy).isNotEmpty())
         assertFalse(CardBattleEngine.playCard(badEnergy, state.hand.first().id).accepted)
-        assertEquals(state, CardBattleEngine.endTurn(badEnergy))
+        assertEquals(badEnergy, CardBattleEngine.endTurn(badEnergy))
     }
 }
