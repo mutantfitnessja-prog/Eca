@@ -63,6 +63,30 @@ class IslandGuardianRulesTest {
     }
 
     @Test
+    fun rewardRejectsPlayerLevelThatDiffersFromAuthoritativeSave() {
+        val guardian = IslandGuardianRules.guardians.first()
+        assertNull(IslandGuardianRules.rewardForVictory(
+            guardian.id, guardian.requiredLevel, PlayerProgress(level = 1), true
+        ))
+    }
+
+    @Test
+    fun victoryRewardDoesNotRestoreCorruptInventoryOrPvpPoints() {
+        val guardian = IslandGuardianRules.guardians.first()
+        val corrupted = PlayerProgress(
+            level = guardian.requiredLevel, pvpPoints = -50,
+            inventory = mapOf(guardian.rewardItem to 1, " " to 100)
+        )
+        val result = IslandGuardianRules.rewardForVictory(
+            guardian.id, guardian.requiredLevel, corrupted, true
+        )
+        requireNotNull(result)
+        assertEquals(0, result.progress.pvpPoints)
+        assertEquals(2, result.progress.inventory[guardian.rewardItem])
+        assertEquals(null, result.progress.inventory[" "])
+    }
+
+    @Test
     fun fullRelicStackDoesNotOverflowOrGrantReward() {
         val guardian = IslandGuardianRules.guardians.first()
         val progress = PlayerProgress(inventory = mapOf(guardian.rewardItem to SaveRules.MAX_ITEM_STACK))
