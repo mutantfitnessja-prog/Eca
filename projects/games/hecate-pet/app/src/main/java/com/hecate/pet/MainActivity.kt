@@ -73,6 +73,7 @@ import com.hecate.pet.domain.TacticalTeam
 import com.hecate.pet.domain.TacticalCollectionRules
 import com.hecate.pet.domain.TacticalCollectionSave
 import com.hecate.pet.domain.CreatureMastery
+import com.hecate.pet.domain.CreatureEvolutionRecord
 import com.hecate.pet.domain.TacticalCollectionCodec
 import com.hecate.pet.domain.TacticalCardShopRules
 import com.hecate.pet.domain.TacticalRewardClaim
@@ -156,7 +157,7 @@ fun HecatePetApp() {
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
-                    tacticalCollection.creatureMastery,
+                    tacticalCollection.creatureMastery, tacticalCollection.evolutionHistory,
                     onRecruit = { creature ->
                         val result = CreatureRecruitmentRules.recruit(
                             progress, ownedIds, creature,
@@ -673,6 +674,7 @@ private fun BestiaryPage(
     progress: PlayerProgress,
     recruitmentMessage: String?,
     creatureMastery: Map<String, CreatureMastery>,
+    evolutionHistory: List<CreatureEvolutionRecord>,
     onRecruit: (Creature) -> Unit,
     onEvolve: (Creature, Creature) -> Unit
 ) {
@@ -707,6 +709,9 @@ private fun BestiaryPage(
                     val masteryLevel = TacticalCollectionRules.masteryLevel(mastery)
                     Text("✦ CRIATURA VINCULADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
                     Text("MAESTRÍA $masteryLevel / 100 · ${mastery.experience} XP · ${mastery.battlesUsed} duelos", color = Violet, fontSize = 9.sp)
+                    evolutionHistory.lastOrNull { it.baseCreatureId == creature.id || it.evolvedCreatureId == creature.id }?.let {
+                        Text("✧ DESPERTAR REGISTRADO · ${it.baseCreatureId} → ${it.evolvedCreatureId}", color = Gold, fontSize = 8.sp)
+                    }
                     LinearProgressIndicator(
                         progress = { if (masteryLevel >= 100) 1f else (mastery.experience % 100) / 100f },
                         modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Edge
