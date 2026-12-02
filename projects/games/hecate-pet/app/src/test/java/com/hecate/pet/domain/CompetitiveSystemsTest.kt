@@ -129,4 +129,16 @@ class CompetitiveSystemsTest {
         assertEquals(25, CompetitiveSystems.winStreakReward(5).coins)
         assertEquals(25, CompetitiveSystems.winStreakReward(99).coins)
     }
+    @Test fun battleValidationRejectsTeamsWithNoLivingCreatures() {
+        val defeatedAlly = CardUnit("a", "Aliada", 20, health = 0)
+        val defeatedEnemy = CardUnit("e", "Rival", 20, health = 0)
+
+        assertTrue(CompetitiveSystems.validateBattleUnits(
+            listOf(defeatedAlly), listOf(CardUnit("e2", "Rival vivo", 20))
+        ).isNotEmpty())
+        assertTrue(CompetitiveSystems.validateBattleUnits(
+            listOf(CardUnit("a2", "Aliada viva", 20)), listOf(defeatedEnemy)
+        ).isNotEmpty())
+    }
+
 }
