@@ -1,3 +1,18 @@
+# Estado vigente de implementación — 2 de diciembre de 2026
+
+> Este resumen sustituye las notas históricas de "pendiente" que aparecen más abajo. El documento conserva el historial, pero el estado real actual es:
+
+- **Cartas tácticas:** motor local conectado a la Arena principal 3v3, catálogo de 40 cartas, constructor de mazos, cuatro mazos de referencia e IA local.
+- **Reglas:** costes, mano, descarte, reciclaje determinista, límite de escudo, objetivos válidos y fin de partida comprobados en el dominio.
+- **Interfaz:** selección animada, previsualización, barras de salud y escudo, registro de acciones y controles de turno.
+- **Pruebas:** las nuevas pruebas unitarias se han añadido; la ejecución de GitHub Actions correspondiente a los últimos cambios debe terminar antes de darla por superada.
+- **Pendiente real:** prueba visual en Android físico, colección desbloqueable persistente, recompensas de combate abonadas al perfil, efectos visuales de impacto y servidor PvP autoritativo.
+- **Publicación:** no se genera APK/AAB hasta completar el hito visual jugable 30.
+
+La lista de 50 bloques está en `docs/ROADMAP_50_IMPROVEMENTS.md`.
+
+---
+
 # Contenido y producción — Hécate Pet
 
 ## Catálogo Android actual
