@@ -12,6 +12,7 @@ class TacticalDeckAnalysisTest {
         assertEquals(40, summary.totalCards)
         assertEquals(18, summary.assault)
         assertEquals(18, summary.guard)
+        assertEquals(4, summary.bond)
         assertEquals(0, summary.legendary)
         assertTrue(summary.averageCost > 0.0)
     }
