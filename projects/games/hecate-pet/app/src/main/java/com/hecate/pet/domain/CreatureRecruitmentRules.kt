@@ -18,14 +18,17 @@ object CreatureRecruitmentRules {
     ): RecruitmentResult? {
         val officialCreature = StarterCatalog.creatures.firstOrNull { it.id == creature.id } ?: return null
         if (creature != officialCreature) return null
+        val knownIds = StarterCatalog.creatures.map { it.id }.toSet()
+        if (ownedCreatureIds.any { it.isBlank() || it !in knownIds }) return null
         if (creature.id in ownedCreatureIds) return null
         if (requiredLevel !in 1..Progression.MAX_LEVEL) return null
+        val safeProgress = SaveRules.sanitizeProgress(progress)
         val effectiveRequiredLevel = maxOf(requiredLevel, requiredLevelFor(officialCreature))
-        if (progress.level < effectiveRequiredLevel) return null
+        if (safeProgress.level < effectiveRequiredLevel) return null
         if (fragmentCost < fragmentCostFor(officialCreature)) return null
 
         val fragmentKey = fragmentKey(officialCreature.id)
-        val available = progress.inventory[fragmentKey] ?: 0
+        val available = safeProgress.inventory[fragmentKey] ?: 0
         if (available < fragmentCost) return null
 
         val remaining = available - fragmentCost
@@ -33,7 +36,7 @@ object CreatureRecruitmentRules {
         if (remaining == 0) inventory.remove(fragmentKey) else inventory[fragmentKey] = remaining
 
         return RecruitmentResult(
-            progress = progress.copy(inventory = inventory),
+            progress = safeProgress.copy(inventory = inventory),
             ownedCreatureIds = ownedCreatureIds + creature.id
         )
     }
