@@ -2,6 +2,7 @@ package com.hecate.pet
 
 import android.os.Bundle
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -33,6 +34,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +53,31 @@ import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
+import com.hecate.pet.domain.TacticalCardCatalog
+import com.hecate.pet.domain.TacticalCardEngine
+import com.hecate.pet.domain.TacticalRivalAi
+import com.hecate.pet.domain.TacticalBattleOutcome
+import com.hecate.pet.domain.TacticalWinner
+import com.hecate.pet.domain.TacticalPracticeRewards
+import com.hecate.pet.domain.TacticalDeckRules
+import com.hecate.pet.domain.TacticalDeckAnalysis
+import com.hecate.pet.domain.TacticalDeckPresets
+import com.hecate.pet.domain.TacticalDeckBalanceSimulator
+import com.hecate.pet.domain.TacticalCardFamily
+import com.hecate.pet.domain.TacticalEffect
+import com.hecate.pet.domain.TacticalFighter
+import com.hecate.pet.domain.TacticalRarity
+import com.hecate.pet.domain.TacticalTarget
+import com.hecate.pet.domain.TacticalBattleEvent
+import com.hecate.pet.domain.TacticalTeam
+import com.hecate.pet.domain.TacticalCollectionRules
+import com.hecate.pet.domain.TacticalCollectionSave
+import com.hecate.pet.domain.CreatureMastery
+import com.hecate.pet.domain.CreatureEvolutionRecord
+import com.hecate.pet.domain.TacticalCollectionCodec
+import com.hecate.pet.domain.TacticalCardShopRules
+import com.hecate.pet.domain.TacticalRewardClaim
+import com.hecate.pet.domain.TacticalMatchRecord
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -66,7 +94,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Mazos", "▣"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -83,6 +111,12 @@ fun HecatePetApp() {
     val loadedSave = remember { GameSaveStore.load(context) }
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
+    val tacticalPreferences = remember {
+        context.getSharedPreferences("hecate_tactical_collection", android.content.Context.MODE_PRIVATE)
+    }
+    var tacticalCollection by remember {
+        mutableStateOf(TacticalCollectionCodec.decode(tacticalPreferences.getString("collection_v2", null)))
+    }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
     var expeditionClaimed by remember {
@@ -94,6 +128,11 @@ fun HecatePetApp() {
     var defeatedGuardians by remember { mutableStateOf(IslandGuardianRules.guardians.associate { it.id to GameSaveStore.hasDefeatedGuardian(context, it.id) }) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
+    }
+    LaunchedEffect(tacticalCollection) {
+        tacticalPreferences.edit()
+            .putString("collection_v2", TacticalCollectionCodec.encode(tacticalCollection))
+            .apply()
     }
     val owned = StarterCatalog.creatures.filter { it.id in ownedIds }
 
@@ -118,6 +157,7 @@ fun HecatePetApp() {
                     { tab = "Bestiario" }, { tab = "Arena" }, { tab = "Islas" })
                 "Bestiario" -> BestiaryPage(
                     Modifier.padding(padding), StarterCatalog.creatures, ownedIds, progress, recruitmentMessage,
+                    tacticalCollection.creatureMastery, tacticalCollection.evolutionHistory,
                     onRecruit = { creature ->
                         val result = CreatureRecruitmentRules.recruit(
                             progress, ownedIds, creature,
@@ -136,6 +176,9 @@ fun HecatePetApp() {
                         if (result != null) {
                             progress = result.progress
                             ownedIds = result.ownedCreatureIds
+                            tacticalCollection = TacticalCollectionRules.recordEvolution(
+                                tacticalCollection, creature.id, target.id, creature.evolutionItem
+                            ) ?: tacticalCollection
                             recruitmentMessage = "${target.name} ha despertado."
                         }
                     }
@@ -158,7 +201,35 @@ fun HecatePetApp() {
                         expeditionMessage = "Ya has explorado esta isla hoy."
                     }
                 }
-                "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
+                "Arena" -> BattleArenaPage(
+                    Modifier.padding(padding), ownedIds, progress, tacticalCollection,
+                    onPracticeReward = { claim ->
+                        progress = claim.progress
+                        tacticalCollection = claim.save
+                    },
+                    onRecordMastery = { creatureId ->
+                        TacticalCollectionRules.recordCreatureBattleUse(tacticalCollection, creatureId)?.let { tacticalCollection = it }
+                    }
+                )
+                "Cartas" -> TacticalCardsPage(
+                    Modifier.padding(padding), tacticalCollection.ownedCardIds, tacticalCollection.matchHistory,
+                    onUnlockCard = { cardId ->
+                        val purchase = TacticalCardShopRules.purchase(tacticalCollection, progress, cardId)
+                        if (purchase != null) {
+                            tacticalCollection = purchase.collection
+                            progress = purchase.progress
+                            true
+                        } else false
+                    }
+                )
+                "Mazos" -> TacticalDeckBuilderPage(
+                    Modifier.padding(padding), tacticalCollection.ownedCardIds, tacticalCollection.activeDeckIds,
+                    onSaveDeck = { deck ->
+                        val updated = TacticalCollectionRules.setActiveDeck(tacticalCollection, deck)
+                        if (updated != null) tacticalCollection = updated
+                        updated != null
+                    }
+                )
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -602,6 +673,8 @@ private fun BestiaryPage(
     ownedIds: Set<String>,
     progress: PlayerProgress,
     recruitmentMessage: String?,
+    creatureMastery: Map<String, CreatureMastery>,
+    evolutionHistory: List<CreatureEvolutionRecord>,
     onRecruit: (Creature) -> Unit,
     onEvolve: (Creature, Creature) -> Unit
 ) {
@@ -632,7 +705,18 @@ private fun BestiaryPage(
                 }
                 val owned = creature.id in ownedIds
                 if (owned) {
+                    val mastery = creatureMastery[creature.id] ?: CreatureMastery()
+                    val masteryLevel = TacticalCollectionRules.masteryLevel(mastery)
                     Text("✦ CRIATURA VINCULADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                    Text("MAESTRÍA $masteryLevel / 100 · ${mastery.experience} XP · ${mastery.battlesUsed} duelos", color = Violet, fontSize = 9.sp)
+                    Text("DISTINTIVO · ${TacticalCollectionRules.masteryTitle(mastery)}", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    evolutionHistory.lastOrNull { it.baseCreatureId == creature.id || it.evolvedCreatureId == creature.id }?.let {
+                        Text("✧ DESPERTAR REGISTRADO · ${it.baseCreatureId} → ${it.evolvedCreatureId}", color = Gold, fontSize = 8.sp)
+                    }
+                    LinearProgressIndicator(
+                        progress = { if (masteryLevel >= 100) 1f else (mastery.experience % 100) / 100f },
+                        modifier = Modifier.fillMaxWidth(), color = Violet, trackColor = Edge
+                    )
                     if (creature.evolutionId != null) {
                         val target = StarterCatalog.creatures.firstOrNull { it.id == creature.evolutionId }
                         val material = creature.evolutionItem?.let { progress.inventory[it] ?: 0 } ?: 0
@@ -955,8 +1039,384 @@ private fun GuardianBattlePage(
     }
 }
 
+
 @Composable
-private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+private fun TacticalDuelPanel(
+    progress: PlayerProgress,
+    collection: TacticalCollectionSave,
+    onPracticeReward: (TacticalRewardClaim) -> Unit
+) {
+    val context = LocalContext.current
+    val hapticFeedback = LocalHapticFeedback.current
+    val prefs = remember { context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE) }
+    val savedDeck = remember { prefs.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } }
+    val catalog = TacticalCardCatalog.byId
+    val playableDeck = remember(savedDeck) {
+        val valid = runCatching { TacticalCardEngine.validateDeck(savedDeck, catalog.keys, catalog) }.isSuccess
+        if (valid) savedDeck else TacticalCardCatalog.cards.filter { it.rarity != TacticalRarity.LEGENDARY }.take(20).map { it.id }
+    }
+    val rivalDeck = remember { TacticalDeckPresets.all.values.toList().random() }
+    val rivalDeckName = remember(rivalDeck) {
+        TacticalDeckPresets.all.entries.firstOrNull { it.value == rivalDeck }?.key ?: "Local"
+    }
+    val initial = remember(playableDeck) {
+        TacticalCardEngine.createBattle(
+            allies = List(3) { TacticalFighter(maxHealth = 30) },
+            enemies = List(3) { TacticalFighter(maxHealth = 30) },
+            orderedDeck = playableDeck.shuffled()
+        )
+    }
+    var state by remember(playableDeck) { mutableStateOf(initial) }
+    var battleId by remember(playableDeck) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
+    val rivalInitial = remember(rivalDeck) {
+        TacticalCardEngine.createBattle(
+            allies = List(3) { TacticalFighter(maxHealth = 30) },
+            enemies = List(3) { TacticalFighter(maxHealth = 30) },
+            orderedDeck = rivalDeck.shuffled()
+        )
+    }
+    var rivalState by remember(rivalDeck) { mutableStateOf(rivalInitial) }
+    var selectedCardId by remember { mutableStateOf<String?>(null) }
+    var rewardClaimed by remember { mutableStateOf(false) }
+    var showFullCardRules by remember { mutableStateOf(false) }
+    LaunchedEffect(selectedCardId) { showFullCardRules = false }
+    var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
+    var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
+    var combatEvents by remember { mutableStateOf(emptyList<TacticalBattleEvent>()) }
+    var lastCombatEvent by remember { mutableStateOf<TacticalBattleEvent?>(null) }
+    LaunchedEffect(lastCombatEvent) {
+        if (lastCombatEvent != null) {
+            delay(220)
+            lastCombatEvent = null
+        }
+    }
+    val selectedCard = selectedCardId?.let { catalog[it] }
+    val selectionPulse = rememberInfiniteTransition(label = "selected-card-pulse")
+    val selectionScale by selectionPulse.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.025f,
+        animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "selected-card-scale"
+    )
+
+    PanelCard {
+        val outcome = TacticalBattleOutcome.winner(state)
+        val reward = TacticalPracticeRewards.forResult(outcome)
+        Text("ARENA TÁCTICA · CARTAS 3V3", color = Gold, fontSize = 10.sp, letterSpacing = 1.7.sp)
+        Text("Rival local · mazo $rivalDeckName · sin conexión PvP online.", color = Muted, fontSize = 9.sp)
+        if (outcome != TacticalWinner.NONE) {
+            Text(
+                when (outcome) {
+                    TacticalWinner.PLAYER -> "VICTORIA · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.RIVAL -> "DERROTA · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.DRAW -> "EMPATE · recompensa ${if (rewardClaimed) "recibida" else "disponible"}: ${reward.experience} XP · ${reward.coins} monedas"
+                    TacticalWinner.NONE -> ""
+                },
+                color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold
+            )
+            Text("El entrenamiento concede XP y monedas blandas; los puntos PvP competitivos siguen en cero.", color = Muted, fontSize = 9.sp)
+            if (!rewardClaimed) {
+                Button(
+                    onClick = {
+                        if (!rewardClaimed) {
+                            val claim = TacticalCollectionRules.claimPracticeReward(
+                                collection, progress, battleId, outcome, state.turn
+                            )
+                            if (claim != null) {
+                                onPracticeReward(claim)
+                                rewardClaimed = true
+                                message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas. Registro guardado."
+                            } else {
+                                rewardClaimed = true
+                                message = "Esta partida ya fue reclamada o no cumple los requisitos de recompensa."
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                ) { Text("Reclamar recompensa de entrenamiento") }
+            } else {
+                Text("Recompensa guardada en tu mochila.", color = Gold, fontSize = 10.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("ENERGÍA ${state.energy}/${TacticalCardEngine.MAX_ENERGY}", color = Violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("TURNO ${state.turn}/${TacticalBattleOutcome.MAX_TURNS}", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("MANO ${state.hand.size}/${TacticalCardEngine.MAX_HAND} · MAZO ${state.drawPile.size} · DESCARTE ${state.discardPile.size}", color = Muted, fontSize = 9.sp)
+        Text("RIVAL · energía ${rivalState.energy}/${TacticalCardEngine.MAX_ENERGY} · mano ${rivalState.hand.size} · mazo ${rivalState.drawPile.size} · descarte ${rivalState.discardPile.size}", color = Muted, fontSize = 9.sp)
+        Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
+        state.allies.forEachIndexed { index, fighter ->
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}/${TacticalCardEngine.MAX_SHIELD}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                LinearProgressIndicator(
+                    progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = Gold,
+                    trackColor = Edge
+                )
+                LinearProgressIndicator(
+                    progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(3.dp),
+                    color = Violet,
+                    trackColor = Edge
+                )
+            }
+        }
+        Text("RIVALES · TOCA PARA ELEGIR OBJETIVO", color = Gold, fontSize = 9.sp)
+        state.enemies.forEachIndexed { index, fighter ->
+            val targetPulse by animateFloatAsState(
+                targetValue = if (lastCombatEvent?.team == TacticalTeam.ENEMIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f,
+                animationSpec = tween(160),
+                label = "enemy-impact-$index"
+            )
+            OutlinedButton(
+                onClick = {
+                    val card = selectedCard
+                    if (card != null && card.target == TacticalTarget.ENEMY) {
+                        runCatching { TacticalCardEngine.play(state, card.id, index, catalog) }
+                            .onSuccess { result ->
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                state = result.state
+                                selectedCardId = null
+                                message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
+                                val event = result.event
+                                combatEvents = combatEvents + event
+                                lastCombatEvent = event
+                                val kindLabel = when (event.kind) {
+                                    com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
+                                    com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
+                                    com.hecate.pet.domain.TacticalEventKind.SHIELD_GAINED -> "Escudo"
+                                    com.hecate.pet.domain.TacticalEventKind.HEALTH_RESTORED -> "Curación"
+                                }
+                                battleLog = (battleLog + "$kindLabel · ${card.name} · Rival ${event.targetIndex + 1} · HP ${event.healthBefore}→${event.healthAfter} · escudo ${event.shieldBefore}→${event.shieldAfter} · ${event.appliedPower} aplicado${if (event.defeatedTarget) " · derrotado" else ""}.").takeLast(8)
+                            }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
+                    } else message = "Selecciona primero una carta de ataque."
+                },
+                enabled = outcome == TacticalWinner.NONE && selectedCard != null && selectedCard.target == TacticalTarget.ENEMY && TacticalCardEngine.canTarget(state, selectedCard, index),
+                modifier = Modifier.fillMaxWidth().graphicsLayer {
+                    scaleX = targetPulse
+                    scaleY = targetPulse
+                }
+            ) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}/${TacticalCardEngine.MAX_SHIELD}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
+                    LinearProgressIndicator(
+                        progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = Color(0xFFE06A9B),
+                        trackColor = Edge
+                    )
+                    LinearProgressIndicator(
+                        progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                        color = Violet,
+                        trackColor = Edge
+                    )
+                }
+            }
+        }
+        Text("TU MANO · TOCA UNA CARTA PARA PREPARARLA", color = Gold, fontSize = 9.sp)
+        state.hand.forEach { id ->
+            val card = catalog[id] ?: return@forEach
+            OutlinedButton(
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    selectedCardId = if (selectedCardId == id) null else id
+                },
+                modifier = Modifier.fillMaxWidth().graphicsLayer {
+                    val scale = if (selectedCardId == id) selectionScale else 1f
+                    scaleX = scale
+                    scaleY = scale
+                },
+                enabled = outcome == TacticalWinner.NONE &&
+                    card.energyCost <= state.energy &&
+                    (0..2).any { TacticalCardEngine.canTarget(state, card, it) },
+                border = BorderStroke(1.dp, if (selectedCardId == id) Gold else rarityColor(card.rarity.displayName()).copy(alpha = .65f))
+            ) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text((if (selectedCardId == id) "◆ " else "") + card.name + " · ${card.energyCost} energía", color = if (selectedCardId == id) Gold else Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("${card.family.displayName()} · ${card.rarity.displayName()} · ${card.affinity.uppercase()} · ${card.effect.displayName()} ${card.power}", color = Muted, fontSize = 8.sp)
+                }
+            }
+        }
+        selectedCard?.let { card ->
+            PanelCard {
+                Text("CARTA PREPARADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("${card.rarity.displayName()} · ${card.family.displayName()} · Afinidad ${card.affinity}", color = Muted, fontSize = 9.sp)
+                Text("Coste ${card.energyCost} energía · ${card.effect.displayName()} ${card.power} · " + (if (card.target == TacticalTarget.ALLY) "objetivo aliado" else "objetivo rival"), color = Violet, fontSize = 10.sp)
+                OutlinedButton(
+                    onClick = { showFullCardRules = !showFullCardRules },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (showFullCardRules) "Ocultar reglas" else "Ver reglas completas", fontSize = 9.sp) }
+                if (showFullCardRules) {
+                    val fullRule = when (card.effect) {
+                        TacticalEffect.DAMAGE -> "Inflige hasta ${card.power} de daño. El escudo del objetivo absorbe el daño antes que la salud."
+                        TacticalEffect.PIERCING_DAMAGE -> "Inflige hasta ${card.power} de daño directamente a la salud e ignora el escudo."
+                        TacticalEffect.SHIELD -> "Añade hasta ${card.power} de escudo al aliado, sin superar el límite de ${TacticalCardEngine.MAX_SHIELD}."
+                        TacticalEffect.HEAL -> "Restaura hasta ${card.power} puntos de salud al aliado, sin superar su salud máxima."
+                    }
+                    Text(fullRule, color = Ink, fontSize = 10.sp)
+                    Text("La carta se descarta después de jugarse. El coste se resta de la energía actual.", color = Muted, fontSize = 9.sp)
+                }
+                Text(
+                    if (card.energyCost > state.energy) "Energía insuficiente: necesitas ${card.energyCost - state.energy} más."
+                    else if ((0..2).none { TacticalCardEngine.canTarget(state, card, it) }) "No hay objetivos válidos para esta carta."
+                    else "Elige un objetivo válido para resolver el efecto.",
+                    color = Muted, fontSize = 9.sp
+                )
+                OutlinedButton(
+                    onClick = { selectedCardId = null },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Cancelar selección", fontSize = 9.sp) }
+            }
+        }
+        if (selectedCard?.target == TacticalTarget.ALLY) {
+            Text("Selecciona una criatura aliada para aplicar el efecto:", color = Muted, fontSize = 9.sp)
+            state.allies.forEachIndexed { index, fighter ->
+                val targetPulse by animateFloatAsState(
+                    targetValue = if (lastCombatEvent?.team == TacticalTeam.ALLIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f,
+                    animationSpec = tween(160),
+                    label = "ally-impact-$index"
+                )
+                OutlinedButton(
+                    onClick = {
+                        runCatching { TacticalCardEngine.play(state, selectedCard.id, index, catalog) }
+                            .onSuccess { result ->
+                                state = result.state
+                                selectedCardId = null
+                                message = "${selectedCard.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · aliado derrotado" else ""}."
+                                val event = result.event
+                                combatEvents = combatEvents + event
+                                lastCombatEvent = event
+                                val kindLabel = when (event.kind) {
+                                    com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
+                                    com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
+                                    com.hecate.pet.domain.TacticalEventKind.SHIELD_GAINED -> "Escudo"
+                                    com.hecate.pet.domain.TacticalEventKind.HEALTH_RESTORED -> "Curación"
+                                }
+                                battleLog = (battleLog + "$kindLabel · ${selectedCard.name} · Aliado ${event.targetIndex + 1} · HP ${event.healthBefore}→${event.healthAfter} · escudo ${event.shieldBefore}→${event.shieldAfter} · ${event.appliedPower} aplicado${if (event.defeatedTarget) " · derrotado" else ""}.").takeLast(8)
+                            }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
+                    },
+                    enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
+                    modifier = Modifier.fillMaxWidth().graphicsLayer {
+                        scaleX = targetPulse
+                        scaleY = targetPulse
+                    }
+                ) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", fontSize = 10.sp)
+                        LinearProgressIndicator(
+                            progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = Gold,
+                            trackColor = Edge
+                        )
+                        LinearProgressIndicator(
+                            progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                            color = Violet,
+                            trackColor = Edge
+                        )
+                    }
+                }
+            }
+        }
+        Text(message, color = Gold, fontSize = 10.sp)
+        if (outcome != TacticalWinner.NONE) {
+            val totalDamage = combatEvents.filter { it.effect == TacticalEffect.DAMAGE || it.effect == TacticalEffect.PIERCING_DAMAGE }.sumOf { it.appliedPower }
+            val totalHealing = combatEvents.filter { it.effect == TacticalEffect.HEAL }.sumOf { it.appliedPower }
+            val totalShield = combatEvents.filter { it.effect == TacticalEffect.SHIELD }.sumOf { it.appliedPower }
+            PanelCard {
+                Text("RESUMEN DE TU EQUIPO", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                Text("Daño aplicado: $totalDamage · Salud restaurada: $totalHealing · Escudo generado: $totalShield", color = Ink, fontSize = 10.sp)
+                Text("${combatEvents.size} cartas resueltas en este duelo.", color = Muted, fontSize = 9.sp)
+            }
+        }
+        lastCombatEvent?.let { event ->
+            val absorbed = (event.shieldBefore - event.shieldAfter).coerceAtLeast(0)
+            if (absorbed > 0) {
+                Text("ESCUDO · ha absorbido $absorbed de daño. Protección restante: ${event.shieldAfter}.", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            } else if (event.effect == TacticalEffect.SHIELD) {
+                Text("BARRERA LUNAR · +${event.appliedPower} de escudo.", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            if (event.effect == TacticalEffect.HEAL) {
+                Text("+${event.appliedPower} HP · la criatura recupera salud.", color = Color(0xFF75D6A0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("REGISTRO DEL DUELO", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+            battleLog.forEach { entry -> Text("• $entry", color = Muted, fontSize = 9.sp) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    if (TacticalBattleOutcome.isFinished(state)) {
+                        message = "La partida terminó. Reinicia para jugar otra."
+                    } else {
+                        // Sincroniza los HP y escudos tras las acciones del jugador antes de simular al rival.
+                        rivalState = rivalState.copy(allies = state.enemies, enemies = state.allies)
+                        val previousDiscardCount = rivalState.discardPile.size
+                        rivalState = TacticalRivalAi.playTurn(rivalState, catalog)
+                        val rivalPlayed = rivalState.discardPile.drop(previousDiscardCount).mapNotNull { catalog[it]?.name }
+                        battleLog = (battleLog + rivalPlayed.map { "El rival juega $it." }).takeLast(5)
+                        state = state.copy(
+                            allies = rivalState.enemies,
+                            enemies = rivalState.allies
+                        )
+                        if (!TacticalBattleOutcome.isFinished(state)) {
+                            val energyBefore = state.energy
+                            val handBefore = state.hand.size
+                            val recycledDiscard = state.drawPile.isEmpty() && state.discardPile.isNotEmpty()
+                            state = TacticalCardEngine.beginTurn(state)
+                            val energyGained = state.energy - energyBefore
+                            val cardDrawn = state.hand.size > handBefore
+                            val recycleNote = if (recycledDiscard && cardDrawn) " · descarte reciclado" else ""
+                            val turnSummary = "Tu turno · +$energyGained energía · ${if (cardDrawn) "1 carta robada" else "sin robo (mano llena o mazo vacío)"}$recycleNote."
+                            message = "El rival ha actuado. $turnSummary"
+                            battleLog = (battleLog + turnSummary).takeLast(8)
+                        } else {
+                            message = "El duelo ha terminado."
+                        }
+                    }
+                    selectedCardId = null
+                },
+                enabled = outcome == TacticalWinner.NONE,
+                modifier = Modifier.weight(1f)
+            ) { Text("Finalizar turno", fontSize = 10.sp) }
+            Button(
+                onClick = {
+                    state = initial
+                    rivalState = rivalInitial
+                    battleId = java.util.UUID.randomUUID().toString()
+                    selectedCardId = null
+                    rewardClaimed = false
+                    combatEvents = emptyList()
+                    lastCombatEvent = null
+                    message = "Duelo táctico reiniciado."
+                    battleLog = listOf("Nuevo duelo: la arena vuelve a estar preparada.")
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Reiniciar", fontSize = 10.sp) }
+        }
+        if (playableDeck != savedDeck) {
+            Text("Estás usando un mazo de prueba. Completa y valida 20 cartas en la pestaña Mazos para usar tu mazo guardado.", color = Muted, fontSize = 9.sp)
+        }
+    }
+}
+
+@Composable
+private fun BattleArenaPage(
+    modifier: Modifier,
+    ownedIds: Set<String>,
+    progress: PlayerProgress,
+    tacticalCollection: TacticalCollectionSave,
+    onPracticeReward: (TacticalRewardClaim) -> Unit,
+    onRecordMastery: (String) -> Unit
+) {
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
     var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
@@ -973,6 +1433,13 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
     val playerTeam = roster.filter { it.id in selectedIds }
     val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
     var battle by remember(selectedIds) { mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam)) }
+    var masteryRecorded by remember(selectedIds) { mutableStateOf(false) }
+    LaunchedEffect(battle.winner) {
+        if (battle.winner != null && !masteryRecorded) {
+            selectedIds.forEach(onRecordMastery)
+            masteryRecorded = true
+        }
+    }
     val team = battle.team(battle.turn)
     val active = team.active
     val skill = SkillCatalog.byElement.getValue(active.element)
@@ -1013,6 +1480,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
         }
         item { BattleStage(battle) }
+        item { TacticalDuelPanel(progress, tacticalCollection, onPracticeReward) }
         item {
             PanelCard {
                 Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
@@ -1038,7 +1506,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         } else if (battle.winner != null) {
             item {
-                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
+                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam); masteryRecorded = false }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
             }
         }
         item {
@@ -1113,7 +1581,8 @@ private fun ShelterPage(
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             if (progress.inventory.isEmpty()) Text("Tu mochila está vacía.", color = Muted, fontSize = 12.sp)
             progress.inventory.forEach { (item, amount) ->
-                Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
+                val displayName = if (item == "moon-coins") "Monedas lunares" else item.replace('-', ' ')
+                Text(displayName + "  ×  " + amount, color = Ink, fontSize = 12.sp)
             }
             Text("Los materiales se obtienen mediante actividades y desafíos del juego.", color = Muted, fontSize = 9.sp)
             Text("FORJA LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
@@ -1181,4 +1650,279 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(9.dp),
         content = content
     )
+}
+
+
+@Composable
+private fun TacticalCardsPage(
+    modifier: Modifier,
+    ownedCardIds: Set<String>,
+    matchHistory: List<TacticalMatchRecord>,
+    onUnlockCard: (String) -> Boolean
+) {
+    var selectedFamily by remember { mutableStateOf<TacticalCardFamily?>(null) }
+    val families = listOf(
+        TacticalCardFamily.ASSAULT,
+        TacticalCardFamily.GUARD,
+        TacticalCardFamily.BOND,
+        TacticalCardFamily.RITUAL,
+        TacticalCardFamily.RELIC
+    )
+    val visibleCards = TacticalCardCatalog.cards.filter { selectedFamily == null || it.family == selectedFamily }
+    var unlockMessage by remember { mutableStateOf<String?>(null) }
+
+    Page(modifier) {
+        SectionLabel("ARCHIVO TÁCTICO", "Colección ${ownedCardIds.size} / ${TacticalCardCatalog.cards.size}")
+        Text("Desbloquea nuevas cartas con monedas lunares. Las cartas poseídas se pueden usar en la Forja.", color = Muted, fontSize = 10.sp)
+        LinearProgressIndicator(
+            progress = { ownedCardIds.size.toFloat() / TacticalCardCatalog.cards.size.toFloat() },
+            modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+        )
+        unlockMessage?.let { Text(it, color = Gold, fontSize = 10.sp) }
+        if (matchHistory.isNotEmpty()) {
+            PanelCard {
+                Text("HISTORIAL RECIENTE", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                matchHistory.takeLast(5).asReversed().forEach { record ->
+                    val resultLabel = when (record.winner) {
+                        TacticalWinner.PLAYER -> "Victoria"
+                        TacticalWinner.RIVAL -> "Derrota"
+                        TacticalWinner.DRAW -> "Empate"
+                        TacticalWinner.NONE -> "En curso"
+                    }
+                    Text("$resultLabel · ${record.turns} turnos · ${record.battleId.take(8)}", color = Ink, fontSize = 9.sp)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            FilterChip(
+                selected = selectedFamily == null,
+                onClick = { selectedFamily = null },
+                label = { Text("Todas · 40", fontSize = 9.sp) }
+            )
+            families.take(2).forEach { family ->
+                FilterChip(
+                    selected = selectedFamily == family,
+                    onClick = { selectedFamily = if (selectedFamily == family) null else family },
+                    label = { Text(family.displayName(), fontSize = 9.sp) }
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            families.drop(2).forEach { family ->
+                FilterChip(
+                    selected = selectedFamily == family,
+                    onClick = { selectedFamily = if (selectedFamily == family) null else family },
+                    label = { Text(family.displayName(), fontSize = 9.sp) }
+                )
+            }
+        }
+        visibleCards.forEach { card ->
+            val owned = card.id in ownedCardIds
+            val price = TacticalCardShopRules.price(card)
+            PanelCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(card.family.displayName() + " · " + card.affinity.uppercase(), color = Gold, fontSize = 9.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("✦ " + card.energyCost, color = Violet, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(card.rarity.displayName(), color = Muted, fontSize = 9.sp)
+                    }
+                }
+                Text(card.effect.displayName() + " · potencia " + card.power, color = Muted, fontSize = 10.sp)
+                Text(if (card.target == TacticalTarget.ENEMY) "Objetivo: rival" else "Objetivo: aliado", color = Muted, fontSize = 9.sp)
+                if (owned) {
+                    Text("✦ CARTA POSEÍDA", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Button(
+                        onClick = { unlockMessage = if (onUnlockCard(card.id)) "${card.name} desbloqueada." else "Necesitas $price monedas lunares para desbloquearla." },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                    ) { Text("Desbloquear · $price monedas") }
+                }
+            }
+        }
+        Text("La propiedad y los desbloqueos se guardan en este dispositivo. El PvP online sigue pendiente.", color = Muted, fontSize = 9.sp)
+    }
+}
+
+private fun TacticalCardFamily.displayName(): String = when (this) {
+    TacticalCardFamily.ASSAULT -> "Asalto"
+    TacticalCardFamily.GUARD -> "Guardia"
+    TacticalCardFamily.BOND -> "Vínculo"
+    TacticalCardFamily.RITUAL -> "Ritual"
+    TacticalCardFamily.RELIC -> "Reliquia"
+}
+
+private fun TacticalRarity.displayName(): String = when (this) {
+    TacticalRarity.COMMON -> "Común"
+    TacticalRarity.RARE -> "Rara"
+    TacticalRarity.EPIC -> "Épica"
+    TacticalRarity.LEGENDARY -> "Legendaria"
+}
+
+private fun TacticalEffect.displayName(): String = when (this) {
+    TacticalEffect.DAMAGE -> "Daño"
+    TacticalEffect.PIERCING_DAMAGE -> "Daño perforante"
+    TacticalEffect.SHIELD -> "Escudo"
+    TacticalEffect.HEAL -> "Curación"
+}
+
+
+@Composable
+private fun TacticalDeckBuilderPage(
+    modifier: Modifier,
+    ownedCardIds: Set<String>,
+    savedDeckIds: List<String>,
+    onSaveDeck: (List<String>) -> Boolean
+) {
+    val context = LocalContext.current
+    val deckPreferences = remember {
+        context.getSharedPreferences("hecate_tactical_deck", android.content.Context.MODE_PRIVATE)
+    }
+    var deck by remember {
+        mutableStateOf(
+            (savedDeckIds.ifEmpty { deckPreferences.getString("deck_ids", "").orEmpty().split(",").filter { it.isNotBlank() } })
+                .filter { it in ownedCardIds }
+        )
+    }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    var matchupResults by remember { mutableStateOf<List<com.hecate.pet.domain.TacticalDeckBalanceSimulator.Matchup>>(emptyList()) }
+
+    LaunchedEffect(deck) {
+        deckPreferences.edit().putString("deck_ids", deck.joinToString(",")).apply()
+    }
+    val cards = TacticalCardCatalog.byId
+    val collection = ownedCardIds
+
+    val unknownDeckCards = deck.count { it !in cards }
+    val deckSummary = TacticalDeckAnalysis.summarize(deck.filter { it in cards }, cards)
+    Page(modifier) {
+        SectionLabel("FORJA DE MAZOS", "Prepara tu estrategia")
+        if (unknownDeckCards > 0) Text("Hay $unknownDeckCards cartas antiguas o desconocidas. Retíralas y valida el mazo.", color = Gold, fontSize = 10.sp)
+        PanelCard {
+            Text("ANÁLISIS DE ESTRATEGIA", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            Text("Coste medio: ${"%.1f".format(deckSummary.averageCost)} energía · Legendarias: ${deckSummary.legendary}", color = Ink, fontSize = 11.sp)
+            Text("Asalto ${deckSummary.assault} · Guardia ${deckSummary.guard} · Vínculo ${deckSummary.bond}", color = Muted, fontSize = 10.sp)
+            Text("Ritual ${deckSummary.ritual} · Reliquias ${deckSummary.relic}", color = Muted, fontSize = 10.sp)
+            Button(
+                onClick = {
+                    matchupResults = runCatching { TacticalDeckBalanceSimulator.simulateAll() }.getOrDefault(emptyList())
+                    feedback = if (matchupResults.isNotEmpty()) "Simulación terminada: 12 enfrentamientos, dos órdenes de salida por pareja." else "No se pudo completar la simulación."
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Simular balance de los 4 mazos") }
+            if (matchupResults.isNotEmpty()) {
+                Text("RESULTADOS · 12 PARTIDAS", color = Gold, fontSize = 9.sp)
+                matchupResults.forEach { result ->
+                    Text(
+                        "${result.firstDeck} vs ${result.secondDeck} · ${result.firstWins}-${result.secondWins}-${result.draws} · ${result.totalTurns} turnos",
+                        color = Ink, fontSize = 9.sp
+                    )
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("CARTAS EN EL MAZO", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
+            Text("${deck.size} / ${TacticalCardEngine.DECK_SIZE}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        LinearProgressIndicator(
+            progress = { (deck.size.toFloat() / TacticalCardEngine.DECK_SIZE.toFloat()).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth(),
+            color = Gold,
+            trackColor = Edge
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    deck = emptyList()
+                    feedback = "Mazo vaciado."
+                },
+                enabled = deck.isNotEmpty(),
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Vaciar") }
+            Button(
+                onClick = {
+                    val error = TacticalDeckRules.validationMessage(deck, collection, cards)
+                    feedback = when {
+                        error != null -> error
+                        onSaveDeck(deck) -> "¡Mazo válido y guardado en tu colección!"
+                        else -> "No se pudo guardar el mazo."
+                    }
+                },
+                enabled = deck.size == TacticalCardEngine.DECK_SIZE,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Validar mazo") }
+        }
+        feedback?.let { Text(it, color = Gold, fontSize = 10.sp) }
+        Text("Solo puedes añadir cartas poseídas. Máximo 2 copias por carta y 1 por legendaria.", color = Muted, fontSize = 9.sp)
+        Text("MAZOS PREPARADOS", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Asalto", "Control").forEach { preset ->
+                OutlinedButton(
+                    onClick = {
+                        deck = TacticalDeckPresets.get(preset).orEmpty().filter { it in ownedCardIds }
+                        feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) { Text(preset, fontSize = 10.sp) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Defensa", "Luna").forEach { preset ->
+                OutlinedButton(
+                    onClick = {
+                        deck = TacticalDeckPresets.get(preset).orEmpty().filter { it in ownedCardIds }
+                        feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                ) { Text(preset, fontSize = 10.sp) }
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().height(320.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(TacticalCardCatalog.cards.filter { it.id in ownedCardIds }, key = { it.id }) { card ->
+                val copies = TacticalDeckRules.count(deck, card.id)
+                PanelCard {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(card.name, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(card.family.displayName() + " · " + card.rarity.displayName() + " · " + card.affinity, color = Gold, fontSize = 9.sp)
+                            Text(card.effect.displayName() + " " + card.power + " · coste " + card.energyCost, color = Muted, fontSize = 9.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("×$copies", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        deck = TacticalDeckRules.remove(deck, card.id) ?: deck
+                                        feedback = null
+                                    },
+                                    enabled = copies > 0,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                                ) { Text("−") }
+                                Button(
+                                    onClick = {
+                                        deck = TacticalDeckRules.add(deck, card) ?: deck
+                                        feedback = null
+                                    },
+                                    enabled = TacticalDeckRules.canAdd(deck, card),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                                ) { Text("+") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

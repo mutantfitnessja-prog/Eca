@@ -1,0 +1,38 @@
+name: HÉCATE PET · pruebas unitarias
+
+on:
+  pull_request:
+    paths:
+      - "projects/games/hecate-pet/**"
+      - ".github/workflows/hecate-pet-unit-tests.yml"
+  push:
+    branches:
+      - "feature/tactical-card-engine"
+    paths:
+      - "projects/games/hecate-pet/**"
+      - ".github/workflows/hecate-pet-unit-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Android domain unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Run unit tests (no APK packaging)
+        run: gradle -p projects/games/hecate-pet :app:testDebugUnitTest
