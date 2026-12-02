@@ -922,11 +922,19 @@ private fun BattleStage(battle: BattleState) {
                     Text(player.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     LinearProgressIndicator(progress = { player.hp.toFloat() / player.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Edge)
                     Text(player.hp.toString() + "/" + player.maxHp + " HP", color = Muted, fontSize = 9.sp)
+                    if (player.guard > 0 || player.skillUsed) {
+                        Text((if (player.guard > 0) "⬡ GUARDIA " else "") + (if (player.skillUsed) "✧ HABILIDAD USADA" else ""),
+                            color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(rival.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     LinearProgressIndicator(progress = { rival.hp.toFloat() / rival.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFE69BBA), trackColor = Edge)
                     Text(rival.hp.toString() + "/" + rival.maxHp + " HP", color = Muted, fontSize = 9.sp)
+                    if (rival.guard > 0 || rival.skillUsed) {
+                        Text((if (rival.guard > 0) "⬡ GUARDIA " else "") + (if (rival.skillUsed) "✧ HABILIDAD USADA" else ""),
+                            color = Color(0xFFE69BBA), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             Text(
@@ -1385,8 +1393,22 @@ private fun ShelterPage(
         PanelCard {
             Text("MOCHILA", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             if (progress.inventory.isEmpty()) Text("Tu mochila está vacía.", color = Muted, fontSize = 12.sp)
-            progress.inventory.forEach { (item, amount) ->
-                Text(item.replace('-', ' ') + "  ×  " + amount, color = Ink, fontSize = 12.sp)
+            val itemNames = mapOf(
+                "lunar-crystal" to "Cristal lunar",
+                "semilla-ancestral" to "Semilla ancestral",
+                "lunar-amulet" to "Amuleto lunar"
+            )
+            if (progress.inventory.values.none { it > 0 }) {
+                Text("Aún no tienes materiales. Explora las islas y completa tus misiones.", color = Muted, fontSize = 11.sp)
+            } else {
+                progress.inventory.filterValues { it > 0 }.toSortedMap().forEach { (item, amount) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("✧", color = Gold, fontSize = 16.sp)
+                        Spacer(Modifier.width(9.dp))
+                        Text(itemNames[item] ?: item.replace('-', ' ').replaceFirstChar { it.uppercase() }, color = Ink, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text("× $amount", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
             Text("Los materiales se obtienen mediante actividades y desafíos del juego.", color = Muted, fontSize = 9.sp)
             Text("FORJA LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 1.5.sp)
