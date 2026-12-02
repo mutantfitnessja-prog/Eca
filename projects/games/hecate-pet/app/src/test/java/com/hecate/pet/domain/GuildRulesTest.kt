@@ -1,0 +1,93 @@
+package com.hecate.pet.domain
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class GuildRulesTest {
+    private fun leader() = GuildRules.Member("leader", "Líder", joinedAt = 1)
+    private fun guild() = GuildRules.create("g1", "Lobos", leader())!!
+
+    @Test fun createRejectsInvalidIdentityAndCreatesSingleLeader() {
+        assertNull(GuildRules.create("", "Clan", leader()))
+        assertNull(GuildRules.create("g", "x".repeat(25), leader()))
+        assertEquals(GuildRules.Role.LEADER, guild().members.single().role)
+        assertTrue(GuildRules.validate(guild()).isEmpty())
+    }
+
+    @Test fun joinRejectsDuplicatesAndEnforcesMemberCap() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador", joinedAt = 2))!!
+        assertEquals(2, joined.members.size)
+        assertNull(GuildRules.join(joined, GuildRules.Member("p2", "Duplicado")))
+        val full = guild().copy(members = (1..29).map { GuildRules.Member("p$it", "P$it") } + leader())
+        assertNull(GuildRules.join(full, GuildRules.Member("last", "Último")))
+    }
+
+    @Test fun leaderMustTransferLeadershipBeforeLeaving() {
+        val withMember = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador"))!!
+        assertNull(GuildRules.leave(withMember, "leader"))
+        val transferred = GuildRules.leave(withMember, "leader", "p2")!!
+        assertEquals("p2", transferred.leaderId)
+        assertEquals(GuildRules.Role.LEADER, transferred.members.single().role)
+    }
+
+    @Test fun ordinaryMemberCanLeaveWithoutChangingLeader() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador"))!!
+        val result = GuildRules.leave(joined, "p2")!!
+        assertEquals("leader", result.leaderId)
+        assertEquals(1, result.members.size)
+    }
+
+    @Test fun onlyLeaderCanChangeOfficerRoles() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador"))!!
+        assertNull(GuildRules.changeRole(joined, "p2", "leader", GuildRules.Role.OFFICER))
+        assertNull(GuildRules.changeRole(joined, "leader", "p2", GuildRules.Role.LEADER))
+        assertEquals(GuildRules.Role.OFFICER, GuildRules.changeRole(joined, "leader", "p2", GuildRules.Role.OFFICER)!!.members.last().role)
+    }
+
+    @Test fun donationsAreAtomicAndTrackContribution() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador"))!!
+        assertNull(GuildRules.donate(joined, "p2", 0))
+        val donated = GuildRules.donate(joined, "p2", 50)!!
+        assertEquals(50, donated.treasury)
+        assertEquals(50L, donated.members.last().contribution)
+        assertNull(GuildRules.donate(donated.copy(treasury = GuildRules.MAX_TREASURY), "p2", 1))
+    }
+
+    @Test fun treasurySpendingRequiresOfficerOrLeaderAndSufficientFunds() {
+        val funded = GuildRules.donate(guild(), "leader", 100)!!
+        assertNull(GuildRules.spendTreasury(funded, "unknown", 10))
+        assertNull(GuildRules.spendTreasury(funded, "leader", 101))
+        assertEquals(60, GuildRules.spendTreasury(funded, "leader", 40)!!.treasury)
+    }
+
+    @Test fun contributionLeaderboardIsStableAndLimited() {
+        val g = guild()
+        val withMembers = GuildRules.join(GuildRules.join(g, GuildRules.Member("b", "B", contribution = 5))!!,
+            GuildRules.Member("a", "A", contribution = 5))!!
+        assertEquals(listOf("a", "b", "leader"), GuildRules.contributionLeaderboard(withMembers).map { it.playerId })
+        assertEquals(1, GuildRules.contributionLeaderboard(withMembers, 1).size)
+    }
+
+    @Test fun warCooldownRequiresThreeMembersAndElapsedTime() {
+        assertFalse(GuildRules.canStartWar(guild(), 100))
+        val three = GuildRules.join(GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!, GuildRules.Member("p3", "P3"))!!
+        assertTrue(GuildRules.canStartWar(three, 100))
+        val afterWar = GuildRules.recordWarResult(three, true, 100, 25)!!
+        assertFalse(GuildRules.canStartWar(afterWar, 86_499))
+        assertTrue(GuildRules.canStartWar(afterWar, 86_500))
+    }
+
+    @Test fun warResultsUpdateRecordAndRejectTimeRollbackOrOverflow() {
+        val result = GuildRules.recordWarResult(guild(), false, 100)!!
+        assertEquals(1, result.warLosses)
+        assertNull(GuildRules.recordWarResult(result, true, 99))
+        assertNull(GuildRules.recordWarResult(result.copy(treasury = GuildRules.MAX_TREASURY), true, 101, 1))
+    }
+
+    @Test fun corruptedGuildsAreRejectedBeforeMutation() {
+        val invalid = guild().copy(leaderId = "missing")
+        assertTrue(GuildRules.validate(invalid).isNotEmpty())
+        assertNull(GuildRules.join(invalid, GuildRules.Member("p2", "P2")))
+        assertTrue(GuildRules.contributionLeaderboard(invalid).isEmpty())
+    }
+}
