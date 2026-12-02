@@ -1013,6 +1013,8 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
     var rivalState by remember(rivalDeck) { mutableStateOf(rivalInitial) }
     var selectedCardId by remember { mutableStateOf<String?>(null) }
     var rewardClaimed by remember { mutableStateOf(false) }
+    var showFullCardRules by remember { mutableStateOf(false) }
+    LaunchedEffect(selectedCardId) { showFullCardRules = false }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
     var lastCombatEvent by remember { mutableStateOf<TacticalBattleEvent?>(null) }
@@ -1168,6 +1170,20 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                 Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("${card.rarity.displayName()} · ${card.family.displayName()} · Afinidad ${card.affinity}", color = Muted, fontSize = 9.sp)
                 Text("Coste ${card.energyCost} energía · ${card.effect.displayName()} ${card.power} · " + (if (card.target == TacticalTarget.ALLY) "objetivo aliado" else "objetivo rival"), color = Violet, fontSize = 10.sp)
+                OutlinedButton(
+                    onClick = { showFullCardRules = !showFullCardRules },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (showFullCardRules) "Ocultar reglas" else "Ver reglas completas", fontSize = 9.sp) }
+                if (showFullCardRules) {
+                    val fullRule = when (card.effect) {
+                        TacticalEffect.DAMAGE -> "Inflige hasta ${card.power} de daño. El escudo del objetivo absorbe el daño antes que la salud."
+                        TacticalEffect.PIERCING_DAMAGE -> "Inflige hasta ${card.power} de daño directamente a la salud e ignora el escudo."
+                        TacticalEffect.SHIELD -> "Añade hasta ${card.power} de escudo al aliado, sin superar el límite de ${TacticalCardEngine.MAX_SHIELD}."
+                        TacticalEffect.HEAL -> "Restaura hasta ${card.power} puntos de salud al aliado, sin superar su salud máxima."
+                    }
+                    Text(fullRule, color = Ink, fontSize = 10.sp)
+                    Text("La carta se descarta después de jugarse. El coste se resta de la energía actual.", color = Muted, fontSize = 9.sp)
+                }
                 Text(
                     if (card.energyCost > state.energy) "Energía insuficiente: necesitas ${card.energyCost - state.energy} más."
                     else if ((0..2).none { TacticalCardEngine.canTarget(state, card, it) }) "No hay objetivos válidos para esta carta."
