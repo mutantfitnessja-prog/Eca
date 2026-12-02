@@ -50,7 +50,8 @@ object IslandGuardianRules {
 
         return VictoryReward(
             progress = Progression.addExperience(progress.copy(inventory = inventory), guardian.rewardExperience),
-            guardianId = guardian.id
+            guardianId = guardian.id,
+            defeatedGuardianIds = defeatedGuardianIds + guardian.id
         )
     }
 }
