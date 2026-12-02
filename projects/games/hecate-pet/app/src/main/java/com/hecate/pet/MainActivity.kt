@@ -983,6 +983,10 @@ private fun TacticalDuelPanel() {
         val valid = runCatching { TacticalCardEngine.validateDeck(savedDeck, catalog.keys, catalog) }.isSuccess
         if (valid) savedDeck else TacticalCardCatalog.cards.filter { it.rarity != TacticalRarity.LEGENDARY }.take(20).map { it.id }
     }
+    val rivalDeck = remember { TacticalDeckPresets.all.values.toList().random() }
+    val rivalDeckName = remember(rivalDeck) {
+        TacticalDeckPresets.all.entries.firstOrNull { it.value == rivalDeck }?.key ?: "Local"
+    }
     val initial = remember(playableDeck) {
         TacticalCardEngine.createBattle(
             allies = List(3) { TacticalFighter(maxHealth = 30) },
@@ -991,14 +995,14 @@ private fun TacticalDuelPanel() {
         )
     }
     var state by remember(playableDeck) { mutableStateOf(initial) }
-    val rivalInitial = remember(playableDeck) {
+    val rivalInitial = remember(rivalDeck) {
         TacticalCardEngine.createBattle(
             allies = List(3) { TacticalFighter(maxHealth = 30) },
             enemies = List(3) { TacticalFighter(maxHealth = 30) },
-            orderedDeck = playableDeck.shuffled()
+            orderedDeck = rivalDeck.shuffled()
         )
     }
-    var rivalState by remember(playableDeck) { mutableStateOf(rivalInitial) }
+    var rivalState by remember(rivalDeck) { mutableStateOf(rivalInitial) }
     var selectedCardId by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
@@ -1008,7 +1012,7 @@ private fun TacticalDuelPanel() {
         val outcome = TacticalBattleOutcome.winner(state)
         val reward = TacticalPracticeRewards.forResult(outcome)
         Text("ARENA TÁCTICA · CARTAS 3V3", color = Gold, fontSize = 10.sp, letterSpacing = 1.7.sp)
-        Text("Rival automático local · sin conexión PvP online.", color = Muted, fontSize = 9.sp)
+        Text("Rival local · mazo $rivalDeckName · sin conexión PvP online.", color = Muted, fontSize = 9.sp)
         if (outcome != TacticalWinner.NONE) {
             Text(
                 when (outcome) {
