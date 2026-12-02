@@ -61,13 +61,13 @@ class LiveOpsRulesTest {
     }
 
     @Test fun evolutionRequiresLevelPvpAndMaterials() {
-        val player = EvolutionRules.Player(30, 100, mapOf("moonstone" to 2), setOf("wolf"))
-        val req = EvolutionRules.Requirement(25, 80, mapOf("moonstone" to 2))
-        val evolved = EvolutionRules.evolve(player, "wolf", "dire-wolf", req)!!
+        val player = LegacyEvolutionRules.Player(30, 100, mapOf("moonstone" to 2), setOf("wolf"))
+        val req = LegacyEvolutionRules.Requirement(25, 80, mapOf("moonstone" to 2))
+        val evolved = LegacyEvolutionRules.evolve(player, "wolf", "dire-wolf", req)!!
         assertEquals(setOf("dire-wolf"), evolved.ownedIds)
         assertEquals(20, evolved.pvpPoints)
         assertTrue(evolved.inventory.isEmpty())
-        assertNull(EvolutionRules.evolve(player, "wolf", "dire-wolf", req.copy(level = 31)))
+        assertNull(LegacyEvolutionRules.evolve(player, "wolf", "dire-wolf", req.copy(level = 31)))
     }
 
     @Test fun lootPityGuaranteesAfterConfiguredMisses() {
