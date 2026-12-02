@@ -73,7 +73,7 @@ object CraftingRules {
     }
 }
 
-object EvolutionRules {
+object LegacyEvolutionRules {
     data class Requirement(val level: Int, val pvpPoints: Int, val items: Map<String, Int>)
     data class Player(val level: Int, val pvpPoints: Int, val inventory: Map<String, Int>, val ownedIds: Set<String>)
 
