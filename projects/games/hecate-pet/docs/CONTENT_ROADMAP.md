@@ -93,3 +93,13 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - Cada ficha muestra nombre, familia, afinidad, coste de energía, rareza, efecto, potencia y tipo de objetivo.
 - La pantalla es de consulta; no afirma que la colección, el constructor de mazos o el combate con cartas estén conectados todavía.
 - Pendiente: ejecutar compilación y pruebas Gradle, validar el diseño en móvil, conectar selección/propiedad de cartas y construir el editor de mazos.
+
+
+## Cuarto bloque implementado — constructor de mazos v0.1
+- Añadido `TacticalDeckRules.kt` con operaciones puras para añadir, retirar y contar cartas, respetando el límite de 20, dos copias por carta normal y una por legendaria.
+- Añadidas pruebas unitarias para límites de copias, tamaño máximo, retirada de una copia y validación de un mazo legal de 20.
+- Nueva pestaña **Mazos** en la navegación Android.
+- Constructor visual con catálogo de 40 cartas, contador de copias, botones +/−, barra de progreso, vaciado y validación.
+- El mazo seleccionado se guarda localmente en SharedPreferences del dispositivo y se recupera al volver a abrir la pantalla.
+- **Alcance actual:** el catálogo completo se ofrece como colección de pruebas; todavía no está conectado a propiedad/desbloqueo de cartas, selección de mazo activo en la Arena, ni sincronización en la nube.
+- **Pendiente de validación:** ejecutar Gradle y las pruebas JUnit, comprobar persistencia en dispositivo y revisar el ajuste de pantalla en diferentes tamaños.
