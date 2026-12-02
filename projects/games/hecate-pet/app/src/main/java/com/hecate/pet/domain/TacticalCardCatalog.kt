@@ -84,10 +84,15 @@ object TacticalCardCatalog {
     }
 
     val byId: Map<String, TacticalDeckCard> = cards.associateBy { it.id }
+    val allowedAffinities = setOf("sombra", "luna", "fuego", "hielo", "naturaleza", "tormenta")
 
     init {
         require(cards.size == 40) { "El catálogo inicial debe contener 40 cartas." }
         require(byId.size == cards.size) { "Los identificadores de cartas deben ser únicos." }
+        require(cards.all { it.affinity in allowedAffinities }) { "El catálogo contiene una afinidad desconocida." }
+        require(cards.all { it.balanceVersion > 0 && it.energyCost in 0..TacticalCardEngine.MAX_ENERGY && it.power in 1..15 }) {
+            "El catálogo contiene valores fuera de los límites de balance."
+        }
         require(cards.groupingBy { it.family }.eachCount() == mapOf(
             TacticalCardFamily.ASSAULT to 10,
             TacticalCardFamily.GUARD to 10,
