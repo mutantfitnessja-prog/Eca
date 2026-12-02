@@ -68,10 +68,35 @@ data class TacticalBattleState(
     }
 }
 
+enum class TacticalEventKind { DAMAGE, PIERCING_DAMAGE, SHIELD_GAINED, HEALTH_RESTORED }
+enum class TacticalTeam { ALLIES, ENEMIES }
+
+data class TacticalBattleEvent(
+    val cardId: String,
+    val effect: TacticalEffect,
+    val team: TacticalTeam,
+    val targetIndex: Int,
+    val appliedPower: Int,
+    val healthBefore: Int,
+    val healthAfter: Int,
+    val shieldBefore: Int,
+    val shieldAfter: Int,
+    val defeatedTarget: Boolean
+) {
+    val kind: TacticalEventKind
+        get() = when (effect) {
+            TacticalEffect.DAMAGE -> TacticalEventKind.DAMAGE
+            TacticalEffect.PIERCING_DAMAGE -> TacticalEventKind.PIERCING_DAMAGE
+            TacticalEffect.SHIELD -> TacticalEventKind.SHIELD_GAINED
+            TacticalEffect.HEAL -> TacticalEventKind.HEALTH_RESTORED
+        }
+}
+
 data class TacticalPlayResult(
     val state: TacticalBattleState,
     val appliedPower: Int,
-    val defeatedTarget: Boolean
+    val defeatedTarget: Boolean,
+    val event: TacticalBattleEvent
 )
 
 object TacticalCardEngine {
@@ -208,6 +233,18 @@ object TacticalCardEngine {
             hand = state.hand - cardId,
             discardPile = state.discardPile + cardId
         )
-        return TacticalPlayResult(next, applied, updatedTarget.isDefeated)
+        val event = TacticalBattleEvent(
+            cardId = card.id,
+            effect = card.effect,
+            team = if (card.target == TacticalTarget.ALLY) TacticalTeam.ALLIES else TacticalTeam.ENEMIES,
+            targetIndex = targetIndex,
+            appliedPower = applied,
+            healthBefore = target.health,
+            healthAfter = updatedTarget.health,
+            shieldBefore = target.shield,
+            shieldAfter = updatedTarget.shield,
+            defeatedTarget = updatedTarget.isDefeated
+        )
+        return TacticalPlayResult(next, applied, updatedTarget.isDefeated, event)
     }
 }
