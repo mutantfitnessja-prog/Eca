@@ -277,8 +277,6 @@ class CardBattleEngineTest {
         assertEquals(state, CardBattleEngine.endTurn(state))
     }
 
-}
-
 
     @Test
     fun competitiveBattleRequiresExactlyThreeUnitsOnBothTeams() {
@@ -324,3 +322,4 @@ class CardBattleEngineTest {
         assertFalse(CardBattleEngine.playCard(badEnergy, state.hand.first().id).accepted)
         assertEquals(state, CardBattleEngine.endTurn(badEnergy))
     }
+}
