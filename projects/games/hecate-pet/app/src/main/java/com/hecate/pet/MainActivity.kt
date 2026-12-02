@@ -1255,8 +1255,14 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                             enemies = rivalState.allies
                         )
                         if (!TacticalBattleOutcome.isFinished(state)) {
+                            val energyBefore = state.energy
+                            val handBefore = state.hand.size
                             state = TacticalCardEngine.beginTurn(state)
-                            message = "El rival ha actuado. Tu turno: energía recuperada y carta robada."
+                            val energyGained = state.energy - energyBefore
+                            val cardDrawn = state.hand.size > handBefore
+                            val turnSummary = "Tu turno · +$energyGained energía · ${if (cardDrawn) "1 carta robada" else "sin robo (mano llena o mazo vacío)"}."
+                            message = "El rival ha actuado. $turnSummary"
+                            battleLog = (battleLog + turnSummary).takeLast(8)
                         } else {
                             message = "El duelo ha terminado."
                         }
