@@ -1,0 +1,173 @@
+package com.hecate.pet.domain
+
+import kotlin.math.pow
+
+/**
+ * Reglas puras compartidas para progresión competitiva, emparejamiento y economía.
+ * El servidor debe volver a validar estas reglas antes de guardar resultados PvP.
+ */
+object CompetitiveSystems {
+    const val STARTING_RATING = 1000
+    const val MIN_RATING = 0
+    const val MAX_RATING = 10000
+    const val MAX_DAILY_REWARDS = 10
+    const val MAX_CURRENCY_BALANCE = 2_000_000_000
+
+    data class MatchProfile(
+        val playerId: String,
+        val rating: Int,
+        val level: Int,
+        val region: String = "global",
+        val lastOpponentId: String? = null
+    )
+
+    data class MatchCandidate(
+        val profile: MatchProfile,
+        val ratingGap: Int,
+        val searchWindow: Int
+    )
+
+    /** Ventana progresiva: empieza estricta y se amplía con el tiempo de espera. */
+    fun matchmakingWindow(waitSeconds: Int): Int {
+        val safeWait = waitSeconds.coerceAtLeast(0)
+        return when {
+            safeWait < 5 -> 100
+            safeWait < 10 -> 175
+            safeWait < 20 -> 275
+            safeWait < 30 -> 400
+            else -> 600
+        }
+    }
+
+    fun findOpponent(
+        player: MatchProfile,
+        candidates: List<MatchProfile>,
+        waitSeconds: Int
+    ): MatchCandidate? {
+        if (player.playerId.isBlank()) return null
+        val window = matchmakingWindow(waitSeconds)
+        return candidates.asSequence()
+            .filter { it.playerId.isNotBlank() && it.playerId != player.playerId }
+            .filter { it.lastOpponentId != player.playerId }
+            .filter { player.lastOpponentId != it.playerId }
+            .filter { it.region == player.region }
+            .map { it to kotlin.math.abs(it.rating.coerceIn(MIN_RATING, MAX_RATING) - player.rating.coerceIn(MIN_RATING, MAX_RATING)) }
+            .filter { (_, gap) -> gap <= window }
+            .sortedWith(compareBy<Pair<MatchProfile, Int>> { it.second }.thenBy { it.first.playerId })
+            .firstOrNull()
+            ?.let { MatchCandidate(it.first, it.second, window) }
+    }
+
+    /** ELO acotado y determinista. K menor para ratings altos, evitando saltos excesivos. */
+    fun calculateRating(
+        currentRating: Int,
+        opponentRating: Int,
+        won: Boolean,
+        draw: Boolean = false
+    ): Int {
+        val current = currentRating.coerceIn(MIN_RATING, MAX_RATING)
+        val opponent = opponentRating.coerceIn(MIN_RATING, MAX_RATING)
+        val expected = 1.0 / (1.0 + 10.0.pow((opponent - current) / 400.0))
+        val actual = when { draw -> 0.5; won -> 1.0; else -> 0.0 }
+        val k = if (current >= 2000) 20 else 32
+        return (current + (k * (actual - expected)).toInt()).coerceIn(MIN_RATING, MAX_RATING)
+    }
+
+    data class MatchReward(val coins: Int, val pvpPoints: Int, val experience: Int)
+
+    /** Recompensa sin depender del gasto: evita que perder repetidamente sea más rentable. */
+    fun matchReward(won: Boolean, surrendered: Boolean = false, verifiedTurnCount: Int): MatchReward {
+        if (surrendered || verifiedTurnCount < 2) return MatchReward(0, 0, 0)
+        return if (won) MatchReward(35, 12, 45) else MatchReward(12, 3, 18)
+    }
+
+    fun applyMatchReward(progress: PlayerProgress, reward: MatchReward): PlayerProgress {
+        val safe = SaveRules.sanitizeProgress(progress)
+        val coins = (safe.inventory["coins"] ?: 0).toLong() + reward.coins.coerceAtLeast(0)
+        val pvp = safe.pvpPoints.toLong() + reward.pvpPoints.coerceAtLeast(0)
+        val updated = safe.inventory.toMutableMap()
+        if (coins > 0) updated["coins"] = coins.coerceAtMost(SaveRules.MAX_ITEM_STACK.toLong()).toInt()
+        return Progression.addExperience(
+            safe.copy(inventory = updated, pvpPoints = pvp.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()),
+            reward.experience.coerceAtLeast(0)
+        )
+    }
+
+    data class ShopItem(val id: String, val price: Int, val quantity: Int = 1)
+
+    /** Compra atómica: no descuenta monedas si el artículo o el saldo no son válidos. */
+    fun purchase(progress: PlayerProgress, item: ShopItem): PlayerProgress? {
+        if (item.id.isBlank() || item.id == "coins" || item.price <= 0 || item.quantity !in 1..SaveRules.MAX_ITEM_STACK) return null
+        val safe = SaveRules.sanitizeProgress(progress)
+        val coins = safe.inventory["coins"] ?: 0
+        if (coins < item.price) return null
+        val current = safe.inventory[item.id] ?: 0
+        if (current.toLong() + item.quantity > SaveRules.MAX_ITEM_STACK) return null
+        val inventory = safe.inventory.toMutableMap()
+        val remaining = coins - item.price
+        if (remaining == 0) inventory.remove("coins") else inventory["coins"] = remaining
+        inventory[item.id] = current + item.quantity
+        return safe.copy(inventory = inventory)
+    }
+
+    fun grantItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
+        if (itemId.isBlank() || quantity <= 0) return null
+        val safe = SaveRules.sanitizeProgress(progress)
+        val current = safe.inventory[itemId] ?: 0
+        if (current.toLong() + quantity > SaveRules.MAX_ITEM_STACK) return null
+        return safe.copy(inventory = safe.inventory + (itemId to (current + quantity)))
+    }
+
+    fun spendItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
+        if (itemId.isBlank() || quantity <= 0) return null
+        val safe = SaveRules.sanitizeProgress(progress)
+        val current = safe.inventory[itemId] ?: 0
+        if (current < quantity) return null
+        val inventory = safe.inventory.toMutableMap()
+        if (current == quantity) inventory.remove(itemId) else inventory[itemId] = current - quantity
+        return safe.copy(inventory = inventory)
+    }
+
+    data class DailyClaim(val progress: PlayerProgress, val claimedCount: Int)
+
+    /** Límite diario explícito para que la capa de persistencia pueda impedir reclamaciones duplicadas. */
+    fun claimDailyReward(
+        progress: PlayerProgress,
+        alreadyClaimedToday: Int,
+        rewardCoins: Int,
+        rewardExperience: Int
+    ): DailyClaim? {
+        if (alreadyClaimedToday !in 0 until MAX_DAILY_REWARDS) return null
+        if (rewardCoins < 0 || rewardExperience < 0) return null
+        val granted = grantItem(progress, "coins", rewardCoins) ?: return null
+        return DailyClaim(
+            Progression.addExperience(granted, rewardExperience),
+            alreadyClaimedToday + 1
+        )
+    }
+
+    /** Evita estados imposibles que pueden provocar daños negativos o objetivos ambiguos. */
+    fun validateBattleUnits(allies: List<CardUnit>, enemies: List<CardUnit>): List<String> {
+        val errors = mutableListOf<String>()
+        if (allies.isEmpty()) errors += "El equipo aliado está vacío."
+        if (enemies.isEmpty()) errors += "El equipo rival está vacío."
+        val all = allies + enemies
+        if (all.any { it.id.isBlank() || it.name.isBlank() }) errors += "Hay criaturas sin identificador o nombre."
+        if (all.map { it.id }.distinct().size != all.size) errors += "Los identificadores de criatura deben ser únicos."
+        if (all.any { it.maxHealth <= 0 || it.health !in 0..it.maxHealth || it.shield < 0 || it.poison < 0 }) {
+            errors += "Hay estadísticas de combate fuera de rango."
+        }
+        return errors
+    }
+
+    fun safeBattleState(state: CardBattleState): CardBattleState {
+        val maxEnergy = state.maxEnergy.coerceIn(1, 20)
+        return state.copy(
+            turn = state.turn.coerceAtLeast(1),
+            maxEnergy = maxEnergy,
+            energy = state.energy.coerceIn(0, maxEnergy),
+            handLimit = state.handLimit.coerceIn(1, 20),
+            hand = state.hand.take(state.handLimit.coerceIn(1, 20))
+        )
+    }
+}
