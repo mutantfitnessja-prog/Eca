@@ -66,3 +66,12 @@ Criterios de salida del nivel 30:
 
 ## Pendiente de verificación
 La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en esta sesión. El PvP online, la persistencia, la captura real, el arte final y las animaciones siguen pendientes. El sistema de cartas está especificado para el siguiente prototipo, pero todavía no está implementado en el cliente Android.
+
+## Bloque implementado en rama feature/tactical-card-engine
+- Añadido `TacticalCardEngine.kt`: motor de dominio determinista para mazos, mano, energía, turnos y resolución de cartas.
+- Reglas de mazo: 20 cartas; máximo dos copias por carta no legendaria y una por legendaria; la colección debe poseer todas las cartas.
+- Estado de Arena con tres criaturas por equipo, mano inicial de cinco, límite de siete, energía inicial tres y máximo seis.
+- Efectos iniciales: daño, daño perforante, escudo y curación; el daño normal consume escudo antes de reducir salud.
+- Las jugadas consumen energía solo después de validar carta, coste y objetivo; las cartas usadas pasan al descarte.
+- Añadidas pruebas JUnit para inicio, robo, límite de energía, absorción de escudo, límite legendario y descarte.
+- **Pendiente:** ejecutar Gradle/ pruebas en Android, conectar el motor a la interfaz Compose, añadir catálogo de cartas y sincronización PvP autoritativa. Esta rama no acredita todavía PvP online ni una build instalable.
