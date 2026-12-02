@@ -709,6 +709,7 @@ private fun BestiaryPage(
                     val masteryLevel = TacticalCollectionRules.masteryLevel(mastery)
                     Text("✦ CRIATURA VINCULADA", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
                     Text("MAESTRÍA $masteryLevel / 100 · ${mastery.experience} XP · ${mastery.battlesUsed} duelos", color = Violet, fontSize = 9.sp)
+                    Text("DISTINTIVO · ${TacticalCollectionRules.masteryTitle(mastery)}", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                     evolutionHistory.lastOrNull { it.baseCreatureId == creature.id || it.evolvedCreatureId == creature.id }?.let {
                         Text("✧ DESPERTAR REGISTRADO · ${it.baseCreatureId} → ${it.evolvedCreatureId}", color = Gold, fontSize = 8.sp)
                     }
