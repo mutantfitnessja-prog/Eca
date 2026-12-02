@@ -1736,7 +1736,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             listOf("Asalto", "Control").forEach { preset ->
                 OutlinedButton(
                     onClick = {
-                        deck = TacticalDeckPresets.get(preset).orEmpty()
+                        deck = TacticalDeckPresets.get(preset).orEmpty().filter { it in ownedCardIds }
                         feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
                     },
                     modifier = Modifier.weight(1f),
@@ -1748,7 +1748,7 @@ private fun TacticalDeckBuilderPage(modifier: Modifier) {
             listOf("Defensa", "Luna").forEach { preset ->
                 OutlinedButton(
                     onClick = {
-                        deck = TacticalDeckPresets.get(preset).orEmpty()
+                        deck = TacticalDeckPresets.get(preset).orEmpty().filter { it in ownedCardIds }
                         feedback = "Mazo $preset cargado. Puedes modificarlo antes de validar."
                     },
                     modifier = Modifier.weight(1f),
