@@ -53,6 +53,18 @@ class BattlePassRulesTest {
         assertTrue(reward.pvpPoints > 0)
     }
 
+    @Test fun claimRejectsWalletOverflowWithoutConsumingReward() {
+        val xp = BattlePassRules.requiredXpForTier(1)
+        assertNull(BattlePassRules.claim(
+            PlayerProgress(inventory = mapOf("coins" to SaveRules.MAX_ITEM_STACK)),
+            xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+        ))
+        assertNull(BattlePassRules.claim(
+            PlayerProgress(pvpPoints = Int.MAX_VALUE),
+            xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+        ))
+    }
+
     @Test fun invalidTierCannotProduceReward() {
         assertNull(BattlePassRules.rewardFor(0, BattlePassRules.Track.FREE))
         assertNull(BattlePassRules.rewardFor(101, BattlePassRules.Track.PREMIUM))
