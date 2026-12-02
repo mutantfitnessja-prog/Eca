@@ -286,4 +286,31 @@ class CompetitiveSystemsTest {
         assertNull(CompetitiveSystems.claimDailyReward(result.progress, 10, 0, 25))
     }
 
+
+    @Test
+    fun oneHundredDailyRewardCasesRespectClaimCountAndExactWalletChanges() {
+        var cases = 0
+        (0 until CompetitiveSystems.MAX_DAILY_REWARDS).forEach { claimed ->
+            (1..10).forEach { reward ->
+                val before = PlayerProgress(inventory = mapOf("coins" to 100))
+                val result = requireNotNull(CompetitiveSystems.claimDailyReward(
+                    before, claimed, reward, reward
+                ))
+                assertEquals("claim counter $claimed reward $reward",
+                    claimed + 1, result.claimedCount)
+                assertEquals("coin balance $claimed reward $reward",
+                    100 + reward, result.progress.inventory["coins"])
+                assertEquals("experience $claimed reward $reward",
+                    reward, result.progress.experience)
+                assertEquals("source remains unchanged $claimed reward $reward",
+                    100, before.inventory["coins"])
+                cases++
+            }
+        }
+        assertEquals(100, cases)
+        assertNull(CompetitiveSystems.claimDailyReward(
+            PlayerProgress(), CompetitiveSystems.MAX_DAILY_REWARDS, 1, 1
+        ))
+    }
+
 }
