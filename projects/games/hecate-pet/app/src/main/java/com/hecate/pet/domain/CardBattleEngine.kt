@@ -49,7 +49,7 @@ object CardBattleEngine {
     }
 
     fun startBattle(deck: List<TacticalCard>, allies: List<CardUnit>, enemies: List<CardUnit>): CardBattleState? {
-        if (validateDeck(deck).isNotEmpty() || allies.isEmpty() || enemies.isEmpty()) return null
+        if (validateDeck(deck).isNotEmpty() || CompetitiveSystems.validateBattleUnits(allies, enemies).isNotEmpty()) return null
         return CardBattleState(hand = deck.take(STARTING_HAND), drawPile = deck.drop(STARTING_HAND), allies = allies, enemies = enemies)
     }
 
