@@ -1450,7 +1450,7 @@ private fun ShelterPage(
         }
         PanelCard {
             val seedCount = progress.inventory["semilla-ancestral"] ?: 0
-            val canStoreSeed = seedCount < SaveRules.MAX_ITEM_STACK
+            val canStoreSeed = seedCount < com.hecate.pet.domain.SaveRules.MAX_ITEM_STACK
             Text("MISIÓN DIARIA · RASTROS DEL VELO", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
             Text("Investiga las huellas junto al santuario y recupera una semilla ancestral.", color = Muted, fontSize = 11.sp)
             Text("Recompensa: 35 XP + 1 semilla ancestral", color = Violet, fontSize = 10.sp)
