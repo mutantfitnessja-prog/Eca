@@ -51,6 +51,7 @@ import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TacticalCardCatalog
+import com.hecate.pet.domain.TacticalCardEngine
 import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
