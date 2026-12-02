@@ -2,6 +2,7 @@ package com.hecate.pet
 
 import android.os.Bundle
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -64,6 +65,8 @@ import com.hecate.pet.domain.TacticalEffect
 import com.hecate.pet.domain.TacticalFighter
 import com.hecate.pet.domain.TacticalRarity
 import com.hecate.pet.domain.TacticalTarget
+import com.hecate.pet.domain.TacticalBattleEvent
+import com.hecate.pet.domain.TacticalTeam
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -1009,6 +1012,13 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
     var rewardClaimed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
+    var lastCombatEvent by remember { mutableStateOf<TacticalBattleEvent?>(null) }
+    LaunchedEffect(lastCombatEvent) {
+        if (lastCombatEvent != null) {
+            delay(220)
+            lastCombatEvent = null
+        }
+    }
     val selectedCard = selectedCardId?.let { catalog[it] }
     val selectionPulse = rememberInfiniteTransition(label = "selected-card-pulse")
     val selectionScale by selectionPulse.animateFloat(
@@ -1084,6 +1094,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 selectedCardId = null
                                 message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
                                 val event = result.event
+                                lastCombatEvent = event
                                 val kindLabel = when (event.kind) {
                                     com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
                                     com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
@@ -1095,7 +1106,11 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                     } else message = "Selecciona primero una carta de ataque."
                 },
                 enabled = outcome == TacticalWinner.NONE && selectedCard != null && selectedCard.target == TacticalTarget.ENEMY && TacticalCardEngine.canTarget(state, selectedCard, index),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().graphicsLayer {
+                    val pulse = if (lastCombatEvent?.team == TacticalTeam.ENEMIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f
+                    scaleX = pulse
+                    scaleY = pulse
+                }
             ) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("Rival ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}/${TacticalCardEngine.MAX_SHIELD}", color = if (fighter.isDefeated) Muted else Ink, fontSize = 10.sp)
@@ -1164,6 +1179,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 selectedCardId = null
                                 message = "${selectedCard.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · aliado derrotado" else ""}."
                                 val event = result.event
+                                lastCombatEvent = event
                                 val kindLabel = when (event.kind) {
                                     com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
                                     com.hecate.pet.domain.TacticalEventKind.PIERCING_DAMAGE -> "Daño perforante"
@@ -1174,7 +1190,11 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
                     enabled = outcome == TacticalWinner.NONE && TacticalCardEngine.canTarget(state, selectedCard, index),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().graphicsLayer {
+                        val pulse = if (lastCombatEvent?.team == TacticalTeam.ALLIES && lastCombatEvent?.targetIndex == index) 1.045f else 1f
+                        scaleX = pulse
+                        scaleY = pulse
+                    }
                 ) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Aliado ${index + 1} · ${fighter.health}/${fighter.maxHealth} HP · escudo ${fighter.shield}", fontSize = 10.sp)
