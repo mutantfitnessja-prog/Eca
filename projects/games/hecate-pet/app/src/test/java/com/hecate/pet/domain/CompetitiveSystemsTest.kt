@@ -313,4 +313,27 @@ class CompetitiveSystemsTest {
         ))
     }
 
+    @Test
+    fun matchmakingDuplicateProfilesWithEqualRatingGapHaveStableTieBreakers() {
+        val player = CompetitiveSystems.MatchProfile("me", 1000, 20, "es")
+        val duplicateA = CompetitiveSystems.MatchProfile("rival", 990, 10, "es", "previous-a")
+        val duplicateB = CompetitiveSystems.MatchProfile("rival", 1010, 30, "es", "previous-b")
+        val candidates = listOf(duplicateB, duplicateA)
+        val selected = CompetitiveSystems.findOpponent(player, candidates, 0)
+        assertEquals(duplicateA, selected?.profile)
+        assertEquals(selected, CompetitiveSystems.findOpponent(player, candidates.reversed(), 0))
+    }
+
+    @Test
+    fun matchmakingTieBreaksDistinctOpponentsByStablePlayerId() {
+        val player = CompetitiveSystems.MatchProfile("me", 1000, 20, "es")
+        val candidates = listOf(
+            CompetitiveSystems.MatchProfile("z-rival", 990, 10, "es"),
+            CompetitiveSystems.MatchProfile("a-rival", 1010, 10, "es")
+        )
+        val expected = CompetitiveSystems.findOpponent(player, candidates, 0)
+        assertEquals("a-rival", expected?.profile?.playerId)
+        assertEquals(expected, CompetitiveSystems.findOpponent(player, candidates.reversed(), 0))
+    }
+
 }

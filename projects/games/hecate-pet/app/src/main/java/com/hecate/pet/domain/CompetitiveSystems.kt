@@ -71,7 +71,14 @@ object CompetitiveSystems {
             .filter { it.region.trim().lowercase() == playerRegion }
             .map { it to kotlin.math.abs(it.rating - player.rating) }
             .filter { (_, gap) -> gap <= window }
-            .sortedWith(compareBy<Pair<MatchProfile, Int>> { it.second }.thenBy { it.first.playerId })
+            .sortedWith(
+                compareBy<Pair<MatchProfile, Int>> { it.second }
+                    .thenBy { it.first.playerId }
+                    .thenBy { it.first.rating }
+                    .thenBy { it.first.level }
+                    .thenBy { it.first.region.trim().lowercase() }
+                    .thenBy { it.first.lastOpponentId.orEmpty() }
+            )
             // Si llegan perfiles duplicados, conservar el más cercano, no el primero recibido.
             .distinctBy { it.first.playerId }
             .firstOrNull()
