@@ -50,6 +50,11 @@ import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
+import com.hecate.pet.domain.TacticalCardCatalog
+import com.hecate.pet.domain.TacticalCardFamily
+import com.hecate.pet.domain.TacticalEffect
+import com.hecate.pet.domain.TacticalRarity
+import com.hecate.pet.domain.TacticalTarget
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
 
@@ -1206,7 +1211,16 @@ private fun TacticalCardsPage(modifier: Modifier) {
                 onClick = { selectedFamily = null },
                 label = { Text("Todas · 40", fontSize = 9.sp) }
             )
-            families.forEach { family ->
+            families.take(2).forEach { family ->
+                FilterChip(
+                    selected = selectedFamily == family,
+                    onClick = { selectedFamily = if (selectedFamily == family) null else family },
+                    label = { Text(family.displayName(), fontSize = 9.sp) }
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            families.drop(2).forEach { family ->
                 FilterChip(
                     selected = selectedFamily == family,
                     onClick = { selectedFamily = if (selectedFamily == family) null else family },
