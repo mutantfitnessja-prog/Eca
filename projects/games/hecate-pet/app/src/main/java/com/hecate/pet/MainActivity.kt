@@ -1106,7 +1106,6 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 }
 
 
-@Composable
 private const val CardBattleDeckSize = 20
 
 @Composable
