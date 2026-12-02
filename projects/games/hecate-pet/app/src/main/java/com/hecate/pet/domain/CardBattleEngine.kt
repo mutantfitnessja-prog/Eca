@@ -20,7 +20,9 @@ data class CardBattleState(
     val turn: Int = 1, val energy: Int = 3, val maxEnergy: Int = 6,
     val handLimit: Int = 7, val hand: List<TacticalCard>, val drawPile: List<TacticalCard>,
     val discardPile: List<TacticalCard> = emptyList(),
-    val allies: List<CardUnit>, val enemies: List<CardUnit>, val finished: Boolean = false
+    val allies: List<CardUnit>, val enemies: List<CardUnit>, val finished: Boolean = false,
+    /** Marca persistente para que cada acción vuelva a aplicar las reglas oficiales de Arena. */
+    val competitive: Boolean = false
 )
 
 data class CardActionResult(val state: CardBattleState, val accepted: Boolean, val message: String)
@@ -90,13 +92,14 @@ object CardBattleEngine {
             hand = deck.take(STARTING_HAND),
             drawPile = deck.drop(STARTING_HAND),
             allies = allies,
-            enemies = enemies
+            enemies = enemies,
+            competitive = true
         )
     }
 
     fun playCard(state: CardBattleState, cardId: String, targetId: String? = null): CardActionResult {
         if (state.finished) return CardActionResult(state, false, "El combate ya ha terminado.")
-        if (CompetitiveSystems.validateBattleState(state).isNotEmpty()) {
+        if (CompetitiveSystems.validateBattleState(state, competitive = state.competitive).isNotEmpty()) {
             return CardActionResult(state, false, "La integridad del combate no es válida.")
         }
         val safeState = CompetitiveSystems.safeBattleState(state)
@@ -179,7 +182,7 @@ object CardBattleEngine {
         if (state.finished) return state
         // No normalizar silenciosamente un turno corrupto: rechazarlo evita que
         // clientes distintos resuelvan la misma partida con estados diferentes.
-        if (CompetitiveSystems.validateBattleState(state).isNotEmpty()) return state
+        if (CompetitiveSystems.validateBattleState(state, competitive = state.competitive).isNotEmpty()) return state
         val safe = CompetitiveSystems.safeBattleState(state)
         // No avanzar turnos ni aplicar efectos sobre equipos o estadísticas corruptas.
         if (CompetitiveSystems.validateBattleUnits(safe.allies, safe.enemies).isNotEmpty()) return state
