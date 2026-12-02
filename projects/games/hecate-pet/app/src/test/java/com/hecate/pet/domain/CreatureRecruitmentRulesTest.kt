@@ -107,4 +107,25 @@ class CreatureRecruitmentRulesTest {
         val highLevel = PlayerProgress(level = 100, inventory = mapOf(key to 11))
         assertNull(CreatureRecruitmentRules.recruit(highLevel, emptySet(), legendary, requiredLevel = 1, fragmentCost = 1))
     }
+
+    @Test
+    fun recruitmentUsesSanitizedInventoryAndDoesNotCarryCorruptStacksForward() {
+        val creature = StarterCatalog.creatures.first { it.id == "moon-raven" }
+        val fragmentKey = CreatureRecruitmentRules.fragmentKey(creature.id)
+        val progress = PlayerProgress(
+            level = 10,
+            inventory = mapOf(fragmentKey to CreatureRecruitmentRules.fragmentCostFor(creature),
+                "forged-negative-stack" to -100, "zero-stack" to 0)
+        )
+
+        val result = CreatureRecruitmentRules.recruit(
+            progress, setOf("umbra-wolf"), creature, requiredLevel = 1
+        )
+
+        requireNotNull(result)
+        assertEquals(creature.id, result.ownedCreatureIds.last())
+        assertFalse(result.progress.inventory.containsKey("forged-negative-stack"))
+        assertFalse(result.progress.inventory.containsKey("zero-stack"))
+        assertFalse(result.progress.inventory.containsKey(fragmentKey))
+    }
 }
