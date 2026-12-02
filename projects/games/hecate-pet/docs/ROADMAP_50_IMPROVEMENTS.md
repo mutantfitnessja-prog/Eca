@@ -17,7 +17,7 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 11. **Recompensas aplicadas:** al finalizar un entrenamiento se pueden reclamar XP y monedas blandas guardadas en la mochila; nunca se conceden puntos PvP y se respeta el límite de inventario.
 12. **Feedback de combate:** el mensaje y registro identifican el efecto y potencia aplicada; los objetivos aliados muestran también su barra de escudo y la mochila nombra las monedas lunares.
 
-## Bloques 13–21 — combate y legibilidad
+## Bloques 13–22 — combate y legibilidad
 
 13. Añadir registro estructurado de eventos con tipo, origen, objetivo y valor aplicado.
 14. Añadir animación de impacto al recibir daño.
@@ -30,42 +30,41 @@ Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como apli
 21. Añadir resumen de daño, curación y escudo al final del duelo.
 22. Ejecutar simulaciones automáticas de los cuatro mazos de referencia para detectar estrategias dominantes.
 
-## Bloques 22–31 — criaturas y progresión
+## Bloques 23–32 — criaturas y progresión
 
-22. Conectar las cartas disponibles a la colección realmente desbloqueada.
-23. Guardar la colección y el mazo activo con versión de esquema.
-24. Migrar guardados antiguos sin perder cartas ni progreso.
-25. Validar que el mazo activo solo use cartas poseídas.
-26. Añadir recibos de recompensa e historial local para auditar créditos.
-27. Evitar reclamar dos veces una recompensa de una misma partida.
-28. Añadir historial local de resultados y estadísticas de combate.
-29. Añadir progreso de maestría por criatura mediante uso en combate.
-30. Conectar materiales, objetos y evolución con el inventario persistente.
-31. Añadir pruebas de progresión hasta nivel 100 y de evolución con requisitos completos.
+23. Conectar las cartas disponibles a la colección realmente desbloqueada.
+24. Guardar la colección y el mazo activo con versión de esquema.
+25. Migrar guardados antiguos sin perder cartas ni progreso.
+26. Validar que el mazo activo solo use cartas poseídas.
+27. Añadir recibos de recompensa e historial local para auditar créditos.
+28. Evitar reclamar dos veces una recompensa de una misma partida.
+29. Añadir historial local de resultados y estadísticas de combate.
+30. Añadir progreso de maestría por criatura mediante uso en combate.
+31. Conectar materiales, objetos y evolución con el inventario persistente.
+32. Añadir pruebas de progresión hasta nivel 100 y de evolución con requisitos completos.
 
-## Bloques 32–41 — preparación de PvP real
+## Bloques 33–42 — preparación de PvP real
 
-32. Definir contratos API versionados para cuentas, colección y mazos.
-33. Implementar autenticación segura y recuperación de sesión.
-34. Crear almacenamiento de perfiles en servidor.
-35. Crear validación autoritativa del mazo en servidor.
-36. Mover la resolución competitiva al servidor; el cliente solo envía intenciones.
-37. Añadir matchmaking por rango y latencia.
-38. Añadir reconexión y recuperación de partidas interrumpidas.
-39. Añadir protección contra repetición de acciones y manipulación del cliente.
-40. Guardar replay verificable de partidas y eventos.
-41. Crear temporadas, clasificación y recompensas competitivas equilibradas.
+33. Definir contratos API versionados para cuentas, colección y mazos.
+34. Implementar autenticación segura y recuperación de sesión.
+35. Crear almacenamiento de perfiles en servidor.
+36. Crear validación autoritativa del mazo en servidor.
+37. Mover la resolución competitiva al servidor; el cliente solo envía intenciones.
+38. Añadir matchmaking por rango y latencia.
+39. Añadir reconexión y recuperación de partidas interrumpidas.
+40. Añadir protección contra repetición de acciones y manipulación del cliente.
+41. Guardar replay verificable de partidas y eventos.
+42. Crear temporadas, clasificación y recompensas competitivas equilibradas.
 
-## Bloques 42–50 — presentación y lanzamiento
+## Bloques 43–50 — presentación y lanzamiento
 
-42. Construir escena 2D con cámara, profundidad y navegación entre islas.
-43. Añadir animaciones idle, desplazamiento y ataque para criaturas.
-44. Añadir reacción al impacto, derrota y victoria.
-45. Crear efectos visuales de habilidades y partículas con límites de rendimiento.
-46. Diseñar mapas de islas con puntos de interés y desbloqueos visibles.
-47. Añadir sonido ambiente, música y efectos con controles de volumen.
-48. Optimizar memoria, batería y rendimiento en Android de gama media.
-49. Validar accesibilidad, escalado de texto, contraste y controles táctiles.
+43. Construir escena 2D con cámara, profundidad y navegación entre islas.
+44. Añadir animaciones idle, desplazamiento y ataque para criaturas.
+45. Añadir reacción al impacto, derrota y victoria.
+46. Crear efectos visuales de habilidades y partículas con límites de rendimiento.
+47. Diseñar mapas de islas con puntos de interés y desbloqueos visibles.
+48. Añadir sonido ambiente, música y efectos con controles de volumen.
+49. Optimizar rendimiento en Android de gama media y validar accesibilidad, escalado de texto, contraste y controles táctiles.
 50. Completar pruebas en dispositivos Android reales y generar APK/AAB solo después de superar el hito visual jugable 30.
 
 ## Regla de aceptación
