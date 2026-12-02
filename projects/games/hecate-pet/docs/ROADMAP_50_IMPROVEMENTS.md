@@ -2,7 +2,7 @@
 
 Este plan separa mejoras aplicadas de trabajo pendiente. Solo se marca como aplicado lo que ya está escrito en la rama; los bloques pendientes no se presentan como funciones existentes.
 
-## Bloques 1–14 — aplicados
+## Bloques 1–16 — aplicados
 
 1. **Reglas de objetivo:** daño normal y perforante solo pueden apuntar a rivales.
 2. **Reglas de apoyo:** curación y escudo solo pueden apuntar a aliados.
