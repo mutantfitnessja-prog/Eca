@@ -22,6 +22,6 @@ object Progression {
         }
 
         if (level == MAX_LEVEL) experience = 0L
-        return progress.copy(level = level, experience = experience.toInt())
+        return safeProgress.copy(level = level, experience = experience.toInt())
     }
 }
