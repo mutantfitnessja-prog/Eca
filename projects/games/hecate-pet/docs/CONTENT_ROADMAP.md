@@ -84,3 +84,12 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - El catálogo comprueba al inicializarse el total de 40 entradas, la unicidad de IDs y la distribución por familia.
 - Añadidas pruebas JUnit para integridad del catálogo, afinidades y registro por ID.
 - El set utiliza los cuatro efectos disponibles en el motor actual; estados alterados, robo extra, contraataques y efectos persistentes quedan para una siguiente versión del motor, no se simulan como si ya existieran.
+
+
+## Tercer bloque implementado — archivo de cartas en Android
+- Añadida la pestaña **Cartas** a la navegación inferior de Compose.
+- Nueva pantalla de archivo táctico que muestra las 40 cartas desde el catálogo de dominio, sin duplicar datos en la interfaz.
+- Filtros por familia: Todas, Asalto, Guardia, Vínculo, Ritual y Reliquia.
+- Cada ficha muestra nombre, familia, afinidad, coste de energía, rareza, efecto, potencia y tipo de objetivo.
+- La pantalla es de consulta; no afirma que la colección, el constructor de mazos o el combate con cartas estén conectados todavía.
+- Pendiente: ejecutar compilación y pruebas Gradle, validar el diseño en móvil, conectar selección/propiedad de cartas y construir el editor de mazos.
