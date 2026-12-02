@@ -39,6 +39,14 @@ class IslandExpeditionRulesTest {
     }
 
     @Test
+    fun expeditionRejectsLevelThatDoesNotMatchSavedProgress() {
+        val island = StarterCatalog.islands.first { it.id == "veil" }
+        assertNull(IslandExpeditionRules.explore(
+            island, 100, PlayerProgress(level = 1), emptySet(), rarityRoll = 0, creatureRoll = 0
+        ))
+    }
+
+    @Test
     fun expeditionSanitizesInventoryBeforeGrantingFragments() {
         val island = StarterCatalog.islands.first { it.id == "veil" }
         val target = StarterCatalog.creatures.filter { it.element == Element.SHADOW && it.rarity == "Común" }
