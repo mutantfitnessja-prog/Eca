@@ -141,11 +141,10 @@ class TacticalCardEngineTest {
     @Test fun deckValidationRejectsMismatchedCatalogKeys() {
         var rejected = false
         try {
-            TacticalCardEngine.validateDeck(
-                listOf(strike.id) + List(19) { ward.id },
-                cards.keys,
-                mapOf(strike.id to ward, ward.id to ward)
-            )
+            val malformed = (0 until 20).associate { index ->
+                "card_$index" to strike.copy(id = "wrong_$index")
+            }
+            TacticalCardEngine.validateDeck(malformed.keys.toList(), malformed.keys, malformed)
         } catch (_: IllegalArgumentException) {
             rejected = true
         }
