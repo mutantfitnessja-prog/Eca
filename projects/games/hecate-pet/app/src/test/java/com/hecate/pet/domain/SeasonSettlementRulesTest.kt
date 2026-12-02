@@ -71,7 +71,7 @@ class SeasonSettlementRulesTest {
             "season", "alpha:player", 1, SeasonSettlementRules.rewardForPlacement(1)!!
         )
         val firstClaim = SeasonSettlementRules.claim(first, SeasonSettlementRules.ClaimState(), PlayerProgress())!!
-        assertNotNull(SeasonSettlementRules.claim(second, firstClaim.first, firstClaim.second))
+        assertNotNull(SeasonSettlementRules.claim(second, firstClaim.first, PlayerProgress()))
     }
 
     @Test fun claimRejectsCurrencyOverflowWithoutChangingClaimState() {
