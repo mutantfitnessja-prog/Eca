@@ -1223,6 +1223,17 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
             }
         }
         Text(message, color = Gold, fontSize = 10.sp)
+        lastCombatEvent?.let { event ->
+            val absorbed = (event.shieldBefore - event.shieldAfter).coerceAtLeast(0)
+            if (absorbed > 0) {
+                Text("ESCUDO · ha absorbido $absorbed de daño. Protección restante: ${event.shieldAfter}.", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            } else if (event.effect == TacticalEffect.SHIELD) {
+                Text("BARRERA LUNAR · +${event.appliedPower} de escudo.", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            if (event.effect == TacticalEffect.HEAL) {
+                Text("+${event.appliedPower} HP · la criatura recupera salud.", color = Color(0xFF75D6A0), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("REGISTRO DEL DUELO", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
             battleLog.forEach { entry -> Text("• $entry", color = Muted, fontSize = 9.sp) }
