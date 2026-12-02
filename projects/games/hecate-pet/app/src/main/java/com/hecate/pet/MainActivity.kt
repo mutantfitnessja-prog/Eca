@@ -66,7 +66,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -159,6 +159,7 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
+                "Cartas" -> TacticalCardsPage(Modifier.padding(padding))
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
                     if (guardian != null) GuardianBattlePage(
@@ -1181,4 +1182,76 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(9.dp),
         content = content
     )
+}
+
+
+@Composable
+private fun TacticalCardsPage(modifier: Modifier) {
+    var selectedFamily by remember { mutableStateOf<TacticalCardFamily?>(null) }
+    val families = listOf(
+        TacticalCardFamily.ASSAULT,
+        TacticalCardFamily.GUARD,
+        TacticalCardFamily.BOND,
+        TacticalCardFamily.RITUAL,
+        TacticalCardFamily.RELIC
+    )
+    val visibleCards = TacticalCardCatalog.cards.filter { selectedFamily == null || it.family == selectedFamily }
+
+    Page(modifier) {
+        SectionLabel("ARCHIVO TÁCTICO", "Las 40 cartas del primer grimorio")
+        Text("Colección de prototipo · cartas tácticas para la Arena 3 contra 3", color = Muted, fontSize = 10.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            FilterChip(
+                selected = selectedFamily == null,
+                onClick = { selectedFamily = null },
+                label = { Text("Todas · 40", fontSize = 9.sp) }
+            )
+            families.forEach { family ->
+                FilterChip(
+                    selected = selectedFamily == family,
+                    onClick = { selectedFamily = if (selectedFamily == family) null else family },
+                    label = { Text(family.displayName(), fontSize = 9.sp) }
+                )
+            }
+        }
+        visibleCards.forEach { card ->
+            PanelCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(card.family.displayName() + " · " + card.affinity.uppercase(), color = Gold, fontSize = 9.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("✦ " + card.energyCost, color = Violet, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(card.rarity.displayName(), color = Muted, fontSize = 9.sp)
+                    }
+                }
+                Text(card.effect.displayName() + " · potencia " + card.power, color = Muted, fontSize = 10.sp)
+                Text(if (card.target == TacticalTarget.ENEMY) "Objetivo: rival" else "Objetivo: aliado", color = Muted, fontSize = 9.sp)
+            }
+        }
+        Text("Las cartas están catalogadas; la conexión con la partida y la edición de mazos siguen en desarrollo.", color = Muted, fontSize = 9.sp)
+    }
+}
+
+private fun TacticalCardFamily.displayName(): String = when (this) {
+    TacticalCardFamily.ASSAULT -> "Asalto"
+    TacticalCardFamily.GUARD -> "Guardia"
+    TacticalCardFamily.BOND -> "Vínculo"
+    TacticalCardFamily.RITUAL -> "Ritual"
+    TacticalCardFamily.RELIC -> "Reliquia"
+}
+
+private fun TacticalRarity.displayName(): String = when (this) {
+    TacticalRarity.COMMON -> "Común"
+    TacticalRarity.RARE -> "Rara"
+    TacticalRarity.EPIC -> "Épica"
+    TacticalRarity.LEGENDARY -> "Legendaria"
+}
+
+private fun TacticalEffect.displayName(): String = when (this) {
+    TacticalEffect.DAMAGE -> "Daño"
+    TacticalEffect.PIERCING_DAMAGE -> "Daño perforante"
+    TacticalEffect.SHIELD -> "Escudo"
+    TacticalEffect.HEAL -> "Curación"
 }
