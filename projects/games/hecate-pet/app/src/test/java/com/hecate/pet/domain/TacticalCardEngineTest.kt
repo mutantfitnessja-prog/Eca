@@ -138,6 +138,20 @@ class TacticalCardEngineTest {
         assertTrue(rejected)
     }
 
+    @Test fun deckValidationRejectsMismatchedCatalogKeys() {
+        var rejected = false
+        try {
+            TacticalCardEngine.validateDeck(
+                listOf(strike.id) + List(19) { ward.id },
+                cards.keys,
+                mapOf(strike.id to ward, ward.id to ward)
+            )
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+        assertTrue(rejected)
+    }
+
     @Test fun finishedBattleCannotDrawOrGainEnergy() {
         val finished = TacticalBattleState(
             allies = listOf(TacticalFighter(30, 0), fighters()[1].copy(health = 0), fighters()[2].copy(health = 0)),
