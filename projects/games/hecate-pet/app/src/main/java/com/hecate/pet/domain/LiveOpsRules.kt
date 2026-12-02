@@ -127,8 +127,8 @@ object ShopRules {
 
     fun purchase(inventory: Map<String, Int>, offer: Offer, maxStack: Int = 9999): Map<String, Int>? {
         val price = finalPrice(offer) ?: return null
-        if (maxStack <= 0) return null
-        val safe = inventory.filterKeys { it.isNotBlank() }.mapValues { it.value.coerceIn(0, maxStack) }
+        if (maxStack !in 1..9999 || offer.itemId == "coins") return null
+        val safe = inventory.filterKeys { it.isNotBlank() }.mapValues { it.value.coerceIn(0, maxStack) }.filterValues { it > 0 }
         val coins = safe["coins"] ?: 0
         val owned = safe[offer.itemId] ?: 0
         if (coins < price || owned.toLong() + offer.quantity > maxStack) return null
@@ -153,10 +153,11 @@ object PvpIntegrityRules {
         if (report.surrenderedBy != null && report.surrenderedBy != report.playerId && report.surrenderedBy != report.opponentId) add("Abandono ajeno a la partida.")
         if (report.turns !in 1..500 || report.actionCount !in 0..5000) add("Estadísticas de partida fuera de rango.")
         if (report.winnerId != null && report.surrenderedBy == report.winnerId) add("El jugador que abandona no puede figurar como ganador.")
+        if (report.surrenderedBy != null && report.winnerId == null) add("Una rendición debe identificar al ganador.")
     }
 
     fun isRewardEligible(report: MatchReport): Boolean =
-        validate(report).isEmpty() && report.turns >= 2 && report.actionCount >= 2 && report.surrenderedBy != report.playerId
+        validate(report).isEmpty() && report.winnerId != null && report.turns >= 2 && report.actionCount >= 2 && report.surrenderedBy != report.playerId
 }
 
 object SeasonRules {
