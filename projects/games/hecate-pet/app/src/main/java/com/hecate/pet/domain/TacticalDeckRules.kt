@@ -5,7 +5,7 @@ object TacticalDeckRules {
     fun count(deck: List<String>, cardId: String): Int = deck.count { it == cardId }
 
     fun canAdd(deck: List<String>, card: TacticalDeckCard): Boolean {
-        if (deck.size >= TacticalDeckCardEngine.DECK_SIZE) return false
+        if (deck.size >= TacticalCardEngine.DECK_SIZE) return false
         val copyLimit = if (card.rarity == TacticalRarity.LEGENDARY) 1 else 2
         return count(deck, card.id) < copyLimit
     }
@@ -24,7 +24,7 @@ object TacticalDeckRules {
         collection: Set<String>,
         cards: Map<String, TacticalDeckCard>
     ): String? = try {
-        TacticalDeckCardEngine.validateDeck(deck, collection, cards)
+        TacticalCardEngine.validateDeck(deck, collection, cards)
         null
     } catch (error: IllegalArgumentException) {
         error.message ?: "Mazo no válido."
