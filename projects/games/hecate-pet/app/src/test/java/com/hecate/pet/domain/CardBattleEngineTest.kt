@@ -322,4 +322,28 @@ class CardBattleEngineTest {
         assertFalse(CardBattleEngine.playCard(badEnergy, state.hand.first().id).accepted)
         assertEquals(badEnergy, CardBattleEngine.endTurn(badEnergy))
     }
+
+    @Test
+    fun competitiveFlagPersistsAndRejectsTamperedCardsOnEveryAction() {
+        val official = CardCatalog.starterDecks.getValue("agresion")
+        val allies = listOf(
+            CardUnit("a1", "Aliada 1", 100), CardUnit("a2", "Aliada 2", 100), CardUnit("a3", "Aliada 3", 100)
+        )
+        val enemies = listOf(
+            CardUnit("e1", "Rival 1", 100), CardUnit("e2", "Rival 2", 100), CardUnit("e3", "Rival 3", 100)
+        )
+        val state = CardBattleEngine.startCompetitiveBattle(official, allies, enemies)!!
+        assertTrue(state.competitive)
+
+        val forged = state.copy(
+            hand = state.hand.drop(1) + state.hand.first().copy(value = state.hand.first().value + 500)
+        )
+        assertFalse(CardBattleEngine.playCard(forged, forged.hand.last().id, "e1").accepted)
+        assertEquals(forged, CardBattleEngine.endTurn(forged))
+
+        val validNextTurn = CardBattleEngine.endTurn(state)
+        assertTrue(validNextTurn.competitive)
+        assertTrue(CompetitiveSystems.validateBattleState(validNextTurn, competitive = validNextTurn.competitive).isEmpty())
+    }
+
 }
