@@ -1017,6 +1017,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
     LaunchedEffect(selectedCardId) { showFullCardRules = false }
     var message by remember { mutableStateOf("Elige una carta de tu mano y después selecciona un objetivo.") }
     var battleLog by remember { mutableStateOf(listOf("El duelo comienza. La primera mano está preparada.")) }
+    var combatEvents by remember { mutableStateOf(emptyList<TacticalBattleEvent>()) }
     var lastCombatEvent by remember { mutableStateOf<TacticalBattleEvent?>(null) }
     LaunchedEffect(lastCombatEvent) {
         if (lastCombatEvent != null) {
@@ -1106,6 +1107,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 selectedCardId = null
                                 message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
                                 val event = result.event
+                                combatEvents = combatEvents + event
                                 lastCombatEvent = event
                                 val kindLabel = when (event.kind) {
                                     com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
@@ -1212,6 +1214,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                                 selectedCardId = null
                                 message = "${selectedCard.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · aliado derrotado" else ""}."
                                 val event = result.event
+                                combatEvents = combatEvents + event
                                 lastCombatEvent = event
                                 val kindLabel = when (event.kind) {
                                     com.hecate.pet.domain.TacticalEventKind.DAMAGE -> "Daño"
@@ -1247,6 +1250,16 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
             }
         }
         Text(message, color = Gold, fontSize = 10.sp)
+        if (outcome != TacticalWinner.NONE) {
+            val totalDamage = combatEvents.filter { it.effect == TacticalEffect.DAMAGE || it.effect == TacticalEffect.PIERCING_DAMAGE }.sumOf { it.appliedPower }
+            val totalHealing = combatEvents.filter { it.effect == TacticalEffect.HEAL }.sumOf { it.appliedPower }
+            val totalShield = combatEvents.filter { it.effect == TacticalEffect.SHIELD }.sumOf { it.appliedPower }
+            PanelCard {
+                Text("RESUMEN DE TU EQUIPO", color = Gold, fontSize = 9.sp, letterSpacing = 1.sp)
+                Text("Daño aplicado: $totalDamage · Salud restaurada: $totalHealing · Escudo generado: $totalShield", color = Ink, fontSize = 10.sp)
+                Text("${combatEvents.size} cartas resueltas en este duelo.", color = Muted, fontSize = 9.sp)
+            }
+        }
         lastCombatEvent?.let { event ->
             val absorbed = (event.shieldBefore - event.shieldAfter).coerceAtLeast(0)
             if (absorbed > 0) {
@@ -1304,6 +1317,8 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                     rivalState = rivalInitial
                     selectedCardId = null
                     rewardClaimed = false
+                    combatEvents = emptyList()
+                    lastCombatEvent = null
                     message = "Duelo táctico reiniciado."
                     battleLog = listOf("Nuevo duelo: la arena vuelve a estar preparada.")
                 },
