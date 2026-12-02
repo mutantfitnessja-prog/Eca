@@ -23,7 +23,7 @@ object TacticalCardCatalog {
         CardSpec("umbra_cut", "Tajo umbrío", TacticalCardFamily.ASSAULT, TacticalRarity.COMMON, "sombra", 2, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 7),
         CardSpec("storm_lance", "Lanza de tormenta", TacticalCardFamily.ASSAULT, TacticalRarity.RARE, "tormenta", 2, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 5),
         CardSpec("frost_bite", "Mordisco glacial", TacticalCardFamily.ASSAULT, TacticalRarity.COMMON, "hielo", 1, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 4),
-        CardSpec("moon_spear", "Pica lunar", TacticalCardFamily.ASSAULT, TacticalCardFamily.ASSAULT.let { TacticalRarity.RARE }, "luna", 2, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 6),
+        CardSpec("moon_spear", "Pica lunar", TacticalCardFamily.ASSAULT, TacticalRarity.RARE, "luna", 2, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 6),
         CardSpec("wild_thorns", "Espinas salvajes", TacticalCardFamily.ASSAULT, TacticalRarity.COMMON, "naturaleza", 2, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 6),
         CardSpec("eclipse_break", "Ruptura del eclipse", TacticalCardFamily.ASSAULT, TacticalRarity.EPIC, "sombra", 3, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 9),
         CardSpec("inferno_claw", "Garra infernal", TacticalCardFamily.ASSAULT, TacticalRarity.RARE, "fuego", 2, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 7),
@@ -48,25 +48,25 @@ object TacticalCardCatalog {
         CardSpec("ember_pact", "Pacto de brasas", TacticalCardFamily.BOND, TacticalRarity.COMMON, "fuego", 1, TacticalTarget.ALLY, TacticalEffect.HEAL, 5),
         CardSpec("frost_recall", "Recuerdo de escarcha", TacticalCardFamily.BOND, TacticalRarity.RARE, "hielo", 2, TacticalTarget.ALLY, TacticalEffect.HEAL, 6),
         CardSpec("wild_heart", "Corazón indómito", TacticalCardFamily.BOND, TacticalRarity.EPIC, "naturaleza", 3, TacticalTarget.ALLY, TacticalEffect.HEAL, 10),
-        CardSpec("shadow_thread", "Hilo de sombras", TacticalCardFamily.BOND, TacticalCardRarity.COMMON, "sombra", 1, TacticalTarget.ALLY, TacticalEffect.HEAL, 3),
-        CardSpec("storm_resonance", "Resonancia eléctrica", TacticalCardFamily.BOND, TacticalCardRarity.RARE, "tormenta", 2, TacticalTarget.ALLY, TacticalEffect.HEAL, 7),
-        CardSpec("eternal_bond", "Vínculo eterno", TacticalCardFamily.BOND, TacticalCardRarity.LEGENDARY, "luna", 4, TacticalTarget.ALLY, TacticalEffect.HEAL, 13),
+        CardSpec("shadow_thread", "Hilo de sombras", TacticalCardFamily.BOND, TacticalRarity.COMMON, "sombra", 1, TacticalTarget.ALLY, TacticalEffect.HEAL, 3),
+        CardSpec("storm_resonance", "Resonancia eléctrica", TacticalCardFamily.BOND, TacticalRarity.RARE, "tormenta", 2, TacticalTarget.ALLY, TacticalEffect.HEAL, 7),
+        CardSpec("eternal_bond", "Vínculo eterno", TacticalCardFamily.BOND, TacticalRarity.LEGENDARY, "luna", 4, TacticalTarget.ALLY, TacticalEffect.HEAL, 13),
 
         // 8 Ritual
-        CardSpec("ritual_cinder", "Ritual de la brasa", TacticalCardFamily.RITUAL, TacticalCardRarity.COMMON, "fuego", 1, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 4),
-        CardSpec("ritual_void", "Rito del vacío", TacticalCardFamily.RITUAL, TacticalCardRarity.RARE, "sombra", 2, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 6),
-        CardSpec("ritual_tempest", "Círculo de tempestad", TacticalCardFamily.RITUAL, TacticalCardRarity.EPIC, "tormenta", 3, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 8),
-        CardSpec("ritual_thaw", "Deshielo ancestral", TacticalCardFamily.RITUAL, TacticalCardRarity.COMMON, "hielo", 1, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 4),
-        CardSpec("ritual_moon", "Invocación de luna", TacticalCardFamily.RITUAL, TacticalCardRarity.RARE, "luna", 2, TacticalTarget.ALLY, TacticalEffect.SHIELD, 7),
-        CardSpec("ritual_bloom", "Floración espectral", TacticalCardFamily.RITUAL, TacticalCardRarity.COMMON, "naturaleza", 1, TacticalTarget.ALLY, TacticalEffect.HEAL, 4),
-        CardSpec("ritual_nightfall", "Caída de la noche", TacticalCardFamily.RITUAL, TacticalCardRarity.EPIC, "sombra", 3, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 10),
-        CardSpec("ritual_horizon", "Horizonte quebrado", TacticalCardFamily.RITUAL, TacticalCardRarity.LEGENDARY, "tormenta", 4, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 12),
+        CardSpec("ritual_cinder", "Ritual de la brasa", TacticalCardFamily.RITUAL, TacticalRarity.COMMON, "fuego", 1, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 4),
+        CardSpec("ritual_void", "Rito del vacío", TacticalCardFamily.RITUAL, TacticalRarity.RARE, "sombra", 2, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 6),
+        CardSpec("ritual_tempest", "Círculo de tempestad", TacticalCardFamily.RITUAL, TacticalRarity.EPIC, "tormenta", 3, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 8),
+        CardSpec("ritual_thaw", "Deshielo ancestral", TacticalCardFamily.RITUAL, TacticalRarity.COMMON, "hielo", 1, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 4),
+        CardSpec("ritual_moon", "Invocación de luna", TacticalCardFamily.RITUAL, TacticalRarity.RARE, "luna", 2, TacticalTarget.ALLY, TacticalEffect.SHIELD, 7),
+        CardSpec("ritual_bloom", "Floración espectral", TacticalCardFamily.RITUAL, TacticalRarity.COMMON, "naturaleza", 1, TacticalTarget.ALLY, TacticalEffect.HEAL, 4),
+        CardSpec("ritual_nightfall", "Caída de la noche", TacticalCardFamily.RITUAL, TacticalRarity.EPIC, "sombra", 3, TacticalTarget.ENEMY, TacticalEffect.DAMAGE, 10),
+        CardSpec("ritual_horizon", "Horizonte quebrado", TacticalCardFamily.RITUAL, TacticalRarity.LEGENDARY, "tormenta", 4, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 12),
 
         // 4 Reliquias
-        CardSpec("relic_moon_eye", "Ojo de la luna", TacticalCardFamily.RELIC, TacticalCardRarity.RARE, "luna", 2, TacticalTarget.ALLY, TacticalEffect.SHIELD, 7),
-        CardSpec("relic_wolf_fang", "Colmillo del lobo", TacticalCardFamily.RELIC, TacticalCardRarity.EPIC, "sombra", 3, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 9),
-        CardSpec("relic_world_root", "Raíz del mundo", TacticalCardFamily.RELIC, TacticalCardRarity.RARE, "naturaleza", 2, TacticalTarget.ALLY, TacticalEffect.HEAL, 7),
-        CardSpec("relic_first_flame", "Primera llama", TacticalCardFamily.RELIC, TacticalCardRarity.LEGENDARY, "fuego", 4, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 13)
+        CardSpec("relic_moon_eye", "Ojo de la luna", TacticalCardFamily.RELIC, TacticalRarity.RARE, "luna", 2, TacticalTarget.ALLY, TacticalEffect.SHIELD, 7),
+        CardSpec("relic_wolf_fang", "Colmillo del lobo", TacticalCardFamily.RELIC, TacticalRarity.EPIC, "sombra", 3, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 9),
+        CardSpec("relic_world_root", "Raíz del mundo", TacticalCardFamily.RELIC, TacticalRarity.RARE, "naturaleza", 2, TacticalTarget.ALLY, TacticalEffect.HEAL, 7),
+        CardSpec("relic_first_flame", "Primera llama", TacticalCardFamily.RELIC, TacticalRarity.LEGENDARY, "fuego", 4, TacticalTarget.ENEMY, TacticalEffect.PIERCING_DAMAGE, 13)
     )
 
     val cards: List<TacticalCard> = specs.map { spec ->
