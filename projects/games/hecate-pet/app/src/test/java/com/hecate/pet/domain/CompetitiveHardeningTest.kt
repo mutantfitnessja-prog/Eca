@@ -107,4 +107,30 @@ class CompetitiveHardeningTest {
         )
         assertNull(CompetitiveSystems.findOpponent(player, invalids, 60))
     }
+
+    @Test
+    fun safeBattleStateAlwaysProducesValidatorCompatibleEnergyAndHandLimits() {
+        val state = CardBattleState(
+            turn = Int.MIN_VALUE,
+            energy = Int.MAX_VALUE,
+            maxEnergy = Int.MAX_VALUE,
+            handLimit = Int.MAX_VALUE,
+            hand = emptyList(),
+            drawPile = emptyList(),
+            discardPile = emptyList(),
+            allies = emptyList(),
+            enemies = emptyList()
+        )
+
+        val safe = CompetitiveSystems.safeBattleState(state)
+
+        assertEquals(1, safe.turn)
+        assertEquals(CompetitiveSystems.MAX_BATTLE_ENERGY, safe.maxEnergy)
+        assertEquals(CompetitiveSystems.MAX_BATTLE_ENERGY, safe.energy)
+        assertEquals(CompetitiveSystems.MAX_BATTLE_HAND, safe.handLimit)
+        assertTrue(safe.hand.size <= safe.handLimit)
+        assertTrue(CompetitiveSystems.validateBattleState(safe).none {
+            it.contains("energía") || it.contains("límite de mano") || it.contains("supera su límite")
+        })
+    }
 }
