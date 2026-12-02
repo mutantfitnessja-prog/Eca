@@ -204,6 +204,8 @@ object CompetitiveSystems {
         val errors = mutableListOf<String>()
         if (allies.isEmpty()) errors += "El equipo aliado está vacío."
         if (enemies.isEmpty()) errors += "El equipo rival está vacío."
+        if (allies.isNotEmpty() && allies.none { it.health > 0 }) errors += "El equipo aliado no tiene criaturas en pie."
+        if (enemies.isNotEmpty() && enemies.none { it.health > 0 }) errors += "El equipo rival no tiene criaturas en pie."
         val all = allies + enemies
         if (all.any { it.id.isBlank() || it.name.isBlank() }) errors += "Hay criaturas sin identificador o nombre."
         if (all.map { it.id }.distinct().size != all.size) errors += "Los identificadores de criatura deben ser únicos."
