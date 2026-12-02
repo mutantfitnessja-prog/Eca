@@ -158,3 +158,11 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 - La barra de progreso del constructor queda acotada al intervalo 0–100 % incluso si el guardado contiene datos antiguos.
 - Añadida una acción de GitHub para ejecutar la tarea :app:testDebugUnitTest con Java 17 y Gradle 8.13. No genera APK/AAB y solo se activa ante cambios del proyecto o del propio workflow.
 - Pendiente de ejecución: el workflow se acaba de incorporar y todavía no hay resultado de CI que certifique compilación o pruebas.
+
+
+## Bloques 14–15 — integración de modelos y objetivos
+- Resuelto el conflicto de nombres con el motor de cartas previo: el modelo del constructor táctico ahora se llama TacticalDeckCard, evitando colisionar con TacticalCard que ya existe en CardBattleEngine.kt.
+- Añadida validación centralizada de objetivos: no permite seleccionar criaturas derrotadas ni gastar curación sobre criaturas con la salud completa.
+- La IA y los controles de Arena comparten esa validación; se evita que el rival o el jugador desperdicien una acción de curación.
+- Añadidas pruebas de objetivos curables y de IA que descarta curaciones inútiles.
+- La compilación inicial de CI detectó la colisión de modelos; el cambio de nombre está aplicado y una nueva ejecución de pruebas está en curso.
