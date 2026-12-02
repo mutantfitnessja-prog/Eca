@@ -1096,16 +1096,18 @@ private fun TacticalDuelPanel(
             if (!rewardClaimed) {
                 Button(
                     onClick = {
-                        val claim = TacticalCollectionRules.claimPracticeReward(
-                            collection, progress, battleId, outcome, state.turn
-                        )
-                        if (claim != null) {
-                            onPracticeReward(claim)
-                            rewardClaimed = true
-                            message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas. Registro guardado."
-                        } else {
-                            rewardClaimed = true
-                            message = "Esta partida ya fue reclamada o no cumple los requisitos de recompensa."
+                        if (!rewardClaimed) {
+                            val claim = TacticalCollectionRules.claimPracticeReward(
+                                collection, progress, battleId, outcome, state.turn
+                            )
+                            if (claim != null) {
+                                onPracticeReward(claim)
+                                rewardClaimed = true
+                                message = "Recompensa añadida al refugio: +${reward.experience} XP y +${reward.coins} monedas. Registro guardado."
+                            } else {
+                                rewardClaimed = true
+                                message = "Esta partida ya fue reclamada o no cumple los requisitos de recompensa."
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
