@@ -324,6 +324,28 @@ class CardBattleEngineTest {
     }
 
     @Test
+    fun battleFinishedFlagMustMatchKnockoutState() {
+        val official = CardCatalog.starterDecks.getValue("agresion")
+        val allies = listOf(
+            CardUnit("a1", "Aliada 1", 100), CardUnit("a2", "Aliada 2", 100), CardUnit("a3", "Aliada 3", 100)
+        )
+        val enemies = listOf(
+            CardUnit("e1", "Rival 1", 100), CardUnit("e2", "Rival 2", 100), CardUnit("e3", "Rival 3", 100)
+        )
+        val state = CardBattleEngine.startCompetitiveBattle(official, allies, enemies)!!
+        val falseFinished = state.copy(finished = true)
+        assertTrue(CompetitiveSystems.validateBattleState(falseFinished, competitive = true).isNotEmpty())
+        assertEquals(falseFinished, CardBattleEngine.endTurn(falseFinished))
+
+        val hiddenKnockout = state.copy(
+            enemies = state.enemies.mapIndexed { index, unit -> if (index == 0) unit.copy(health = 0) else unit },
+            finished = false
+        )
+        assertTrue(CompetitiveSystems.validateBattleState(hiddenKnockout, competitive = true).isNotEmpty())
+        assertEquals(hiddenKnockout, CardBattleEngine.endTurn(hiddenKnockout))
+    }
+
+    @Test
     fun competitiveFlagPersistsAndRejectsTamperedCardsOnEveryAction() {
         val official = CardCatalog.starterDecks.getValue("agresion")
         val allies = listOf(

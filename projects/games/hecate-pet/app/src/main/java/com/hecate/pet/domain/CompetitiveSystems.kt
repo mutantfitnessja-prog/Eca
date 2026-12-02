@@ -286,6 +286,8 @@ object CompetitiveSystems {
                 }) errors += "Hay copias de cartas incompatibles o por encima del límite."
         }
         errors += validateBattleUnits(state.allies, state.enemies)
+        val knockoutReached = state.allies.none { it.health > 0 } || state.enemies.none { it.health > 0 }
+        if (state.finished != knockoutReached) errors += "El estado de finalización no coincide con los equipos."
         if (competitive) errors += validateCompetitiveBattleUnits(state.allies, state.enemies)
         return errors.distinct()
     }
