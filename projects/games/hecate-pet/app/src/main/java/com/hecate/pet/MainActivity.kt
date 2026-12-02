@@ -35,7 +35,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,6 +62,7 @@ import com.hecate.pet.domain.TacticalPracticeRewards
 import com.hecate.pet.domain.TacticalDeckRules
 import com.hecate.pet.domain.TacticalDeckAnalysis
 import com.hecate.pet.domain.TacticalDeckPresets
+import com.hecate.pet.domain.TacticalDeckBalanceSimulator
 import com.hecate.pet.domain.TacticalCardFamily
 import com.hecate.pet.domain.TacticalEffect
 import com.hecate.pet.domain.TacticalFighter
