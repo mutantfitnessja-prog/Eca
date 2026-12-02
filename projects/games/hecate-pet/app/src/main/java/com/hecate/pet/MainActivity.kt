@@ -1082,7 +1082,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                             .onSuccess { result ->
                                 state = result.state
                                 selectedCardId = null
-                                message = "Carta resuelta: potencia aplicada ${result.appliedPower}."
+                                message = "${card.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · objetivo derrotado" else ""}."
                                 battleLog = (battleLog + "Has usado ${card.name} sobre Rival ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · rival derrotado" else ""}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     } else message = "Selecciona primero una carta de ataque."
@@ -1155,7 +1155,7 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                             .onSuccess { result ->
                                 state = result.state
                                 selectedCardId = null
-                                message = "Efecto aplicado: ${result.appliedPower}."
+                                message = "${selectedCard.effect.displayName()}: ${result.appliedPower} aplicados${if (result.defeatedTarget) " · aliado derrotado" else ""}."
                                 battleLog = (battleLog + "Has usado ${selectedCard.name} sobre Aliado ${index + 1}: ${result.appliedPower} aplicado${if (result.defeatedTarget) " · aliado derrotado" else ""}.").takeLast(5)
                             }.onFailure { message = it.message ?: "No se pudo jugar la carta." }
                     },
@@ -1168,6 +1168,12 @@ private fun TacticalDuelPanel(progress: PlayerProgress, onPracticeReward: (Playe
                             progress = { fighter.health.toFloat() / fighter.maxHealth.toFloat() },
                             modifier = Modifier.fillMaxWidth().height(5.dp),
                             color = Gold,
+                            trackColor = Edge
+                        )
+                        LinearProgressIndicator(
+                            progress = { fighter.shield.toFloat() / TacticalCardEngine.MAX_SHIELD.toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                            color = Violet,
                             trackColor = Edge
                         )
                     }
