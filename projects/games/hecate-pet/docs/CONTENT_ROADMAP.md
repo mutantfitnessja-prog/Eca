@@ -246,3 +246,6 @@ La compilación Gradle y las pruebas en dispositivo aún no se han ejecutado en 
 
 - La Arena ahora genera un identificador de duelo, reclama recompensas mediante `TacticalCollectionRules.claimPracticeReward` y persiste el recibo/historial junto con la colección; el botón también tiene protección contra pulsaciones repetidas.
 - El archivo táctico muestra las cinco partidas locales más recientes. Estas recompensas son de entrenamiento local y nunca otorgan puntos PvP.
+
+- La Arena de criaturas registra maestría para las tres criaturas participantes al terminar un combate de prueba; el registro se ejecuta una sola vez por partida y se reinicia al iniciar la siguiente.
+- El Bestiario muestra nivel de maestría, XP acumulada, duelos utilizados y barra de progreso individual.
