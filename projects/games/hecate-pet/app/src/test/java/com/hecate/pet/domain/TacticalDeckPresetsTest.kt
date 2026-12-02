@@ -1,7 +1,7 @@
 package com.hecate.pet.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TacticalDeckPresetsTest {
@@ -9,7 +9,7 @@ class TacticalDeckPresetsTest {
         TacticalDeckPresets.validate(TacticalCardCatalog.byId)
         TacticalDeckPresets.all.values.forEach { deck ->
             assertEquals(TacticalCardEngine.DECK_SIZE, deck.size)
-            assertNotNull(TacticalDeckRules.validationMessage(deck, TacticalCardCatalog.byId.keys, TacticalCardCatalog.byId).let { if (it == null) Unit else null })
+            assertNull(TacticalDeckRules.validationMessage(deck, TacticalCardCatalog.byId.keys, TacticalCardCatalog.byId))
         }
     }
 
