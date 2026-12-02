@@ -664,6 +664,13 @@ private fun BestiaryPage(
             }
             if (recruitmentMessage != null) Text(recruitmentMessage, color = Violet, fontSize = 11.sp)
         }
+        if (visibleCreatures.isEmpty()) item {
+            PanelCard {
+                Text("NINGUNA CRIATURA ENCONTRADA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Prueba otra búsqueda o restablece los filtros del bestiario.", color = Muted, fontSize = 11.sp)
+                TextButton(onClick = { searchText = ""; ownershipFilter = "Todas"; rarityFilter = "Todas"; sortByPower = false }) { Text("Restablecer filtros", color = Gold) }
+            }
+        }
         items(visibleCreatures, key = { it.id }) { creature ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1189,6 +1196,13 @@ private fun CardLibraryPage(modifier: Modifier) {
             }
         }
         item { Text("${cards.size} CARTAS ENCONTRADAS · 40 EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp) }
+        if (cards.isEmpty()) item {
+            PanelCard {
+                Text("NINGUNA CARTA ENCONTRADA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Cambia el texto o la disciplina seleccionada para ver más cartas.", color = Muted, fontSize = 11.sp)
+                TextButton(onClick = { cardSearch = ""; selectedFamily = null; cardRarity = "Todas" }) { Text("Restablecer archivo", color = Gold) }
+            }
+        }
         items(cards, key = { it.id }) { card ->
             val accent = when (card.family) {
                 com.hecate.pet.domain.CardFamily.ASSAULT -> Color(0xFFC66A68)
