@@ -134,7 +134,8 @@ internal fun PvpOnlinePanel(
     val ownActive = ownTeam?.optInt("activeIndex", 0) ?: 0
     val rivalActive = rivalTeam?.optInt("activeIndex", 0) ?: 0
     val activeFighter = ownFighters?.optJSONObject(ownActive)
-    val myTurn = snapshot?.optString("status") == "ACTIVE" &&
+    val myTurn = snapshot != null &&
+        snapshot.optString("status") == "ACTIVE" &&
         snapshot.optString("turnPlayerId") == playerId && playerId.isNotBlank()
     val revision = snapshot?.optInt("revision", 0) ?: 0
 
