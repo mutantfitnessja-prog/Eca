@@ -30,19 +30,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate JavaScript
-        run: node --check projects/games/hecate-pet/storefront/app.js
+        run: |
+          node --check projects/games/hecate-pet/storefront/app.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          root = Path("projects/games/hecate-pet/storefront")
+          for name in ("jugar.html", "online.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+              assert scripts, f"No inline script found in {name}"
+              Path(f"/tmp/{name}.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/jugar.html.js
+          node --check /tmp/online.html.js
+      - name: Test PvP API and CORS
+        run: |
+          python -m pip install -r projects/games/hecate-pet/server/requirements.txt pytest
+          cd projects/games/hecate-pet/server
+          pytest -q
       - name: Validate storefront structure
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           root = Path("projects/games/hecate-pet/storefront")
-          required = ["index.html", "styles.css", "app.js"]
+          required = ["index.html", "styles.css", "app.js", "jugar.html", "online.html"]
           for name in required:
               path = root / name
               assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
           html = (root / "index.html").read_text(encoding="utf-8")
-          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js']:
+          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js', 'online.html', 'jugar.html']:
               assert token in html, f"Missing storefront element: {token}"
           class CheckMarkup(HTMLParser):
               pass
