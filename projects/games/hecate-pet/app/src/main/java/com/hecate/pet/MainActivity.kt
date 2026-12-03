@@ -1302,6 +1302,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
     var previewCard by remember { mutableStateOf<com.hecate.pet.domain.TacticalCard?>(null) }
     val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
     val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
+    val deckAnalysis = com.hecate.pet.domain.CardCollectionRules.analyzeDeck(deck)
     val cards = com.hecate.pet.domain.CardCatalog.all.filter { card ->
         (selectedFamily == null || card.family == selectedFamily) &&
             (cardRarity == "Todas" || card.rarity.name == cardRarity) &&
@@ -1377,6 +1378,18 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
                         )
                         Text(count.toString(), color = Ink, fontSize = 9.sp)
                     }
+                }
+                Divider(color = Edge.copy(alpha = .8f))
+                Text("ANÁLISIS TÁCTICO · ${deckAnalysis.balanceLabel}", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "Coste medio ${String.format(java.util.Locale.ROOT, "%.1f", deckAnalysis.averageEnergyCost)} · " +
+                        "${deckAnalysis.lowCostCards} baratas · ${deckAnalysis.mediumCostCards} medias · ${deckAnalysis.highCostCards} caras",
+                    color = Muted, fontSize = 9.sp
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatCard("DAÑO", deckAnalysis.damageCards.toString(), Modifier.weight(1f))
+                    StatCard("DEFENSA", deckAnalysis.defenseCards.toString(), Modifier.weight(1f))
+                    StatCard("APOYO", deckAnalysis.supportCards.toString(), Modifier.weight(1f))
                 }
             }
         }
