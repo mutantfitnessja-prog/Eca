@@ -1,6 +1,7 @@
 package com.hecate.pet
 
 import android.os.Bundle
+import org.json.JSONObject
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -70,7 +71,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -168,6 +169,7 @@ fun HecatePetApp() {
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> CardLibraryPage(Modifier.padding(padding)) { tab = "Duelo" }
                 "Pase" -> BattlePassPage(Modifier.padding(padding))
+                "Misiones" -> MissionsPage(Modifier.padding(padding))
                 "Duelo" -> CardDuelPage(Modifier.padding(padding)) { tab = "Cartas" }
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
@@ -1729,6 +1731,99 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
             }
         }
         TextButton(onClick = onBack) { Text("Volver al Archivo Arcano", color = Gold) }
+    }
+}
+
+@Composable
+private fun MissionsPage(modifier: Modifier) {
+    val context = LocalContext.current
+    val api = remember(context) { PvpApiClient(context) }
+    val scope = rememberCoroutineScope()
+    var daily by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var weekly by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+    var message by remember { mutableStateOf("Inicia sesión y configura el servidor PvP para sincronizar.") }
+    var busy by remember { mutableStateOf(false) }
+
+    suspend fun refresh() {
+        val payload = api.missions()
+        fun read(period: String): List<JSONObject> {
+            val array = payload.optJSONObject(period)?.optJSONArray("missions") ?: return emptyList()
+            return buildList { for (index in 0 until array.length()) array.optJSONObject(index)?.let { add(it) } }
+        }
+        daily = read("daily")
+        weekly = read("weekly")
+        message = "Misiones sincronizadas con resultados PvP."
+    }
+
+    LaunchedEffect(api) {
+        if (api.isAuthenticated() && api.configuredBaseUrl().isNotBlank()) {
+            runCatching { refresh() }.onFailure { message = it.message ?: "No se pudieron cargar las misiones." }
+        }
+    }
+
+    Page(modifier) {
+        SectionLabel("MISIONES", "Desafíos del Eclipse")
+        Text(message, color = Violet, fontSize = 10.sp)
+        Button(
+            onClick = {
+                busy = true
+                scope.launch {
+                    runCatching { refresh() }.onFailure { message = it.message ?: "Error al actualizar." }
+                    busy = false
+                }
+            },
+            enabled = !busy && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+        ) { Text("Actualizar misiones") }
+
+        @Composable
+        fun MissionGroup(title: String, period: String, missions: List<JSONObject>) {
+            SectionLabel(title, if (period == "daily") "Reinicio cada día · UTC" else "Reinicio semanal · UTC")
+            if (missions.isEmpty()) {
+                PanelCard { Text("Conecta tu cuenta para ver los desafíos.", color = Muted, fontSize = 11.sp) }
+            }
+            missions.forEach { mission ->
+                val id = mission.optString("id")
+                val progress = mission.optInt("progress")
+                val target = mission.optInt("target")
+                val coins = mission.optInt("coins")
+                val completed = mission.optBoolean("completed")
+                val claimed = mission.optBoolean("claimed")
+                PanelCard {
+                    Text(mission.optString("title"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("$progress / $target · +$coins monedas lunares", color = Muted, fontSize = 11.sp)
+                    LinearProgressIndicator(
+                        progress = { if (target <= 0) 0f else (progress.toFloat() / target).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+                    )
+                    Button(
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                runCatching {
+                                    api.claimMission(period, id)
+                                    refresh()
+                                    message = "Recompensa añadida al inventario de cuenta."
+                                }.onFailure { message = it.message ?: "No se pudo reclamar." }
+                                busy = false
+                            }
+                        },
+                        enabled = !busy && completed && !claimed && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                    ) {
+                        Text(if (claimed) "Reclamada" else if (completed) "Reclamar recompensa" else "En progreso")
+                    }
+                }
+            }
+        }
+        MissionGroup("DESAFÍOS DIARIOS", "daily", daily)
+        MissionGroup("DESAFÍOS SEMANALES", "weekly", weekly)
+        PanelCard {
+            Text("JUEGO LIMPIO", color = Gold, fontSize = 11.sp)
+            Text("El progreso solo cuenta partidas PvP reales liquidadas por el servidor. No se pueden enviar victorias ni monedas desde el móvil.", color = Muted, fontSize = 11.sp)
+        }
     }
 }
 
