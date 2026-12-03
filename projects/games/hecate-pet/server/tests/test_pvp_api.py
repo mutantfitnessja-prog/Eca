@@ -265,6 +265,8 @@ def test_guard_reduces_next_hit_on_active_creature(client):
     guarded_state = guard.json()["state"]
     guarded_team = next(team for team in guarded_state["teams"] if team["playerId"] == state["turnPlayerId"])
     guarded_hp = guarded_team["fighters"][guarded_team["activeIndex"]]["hp"]
+    attacking_team = next(team for team in state["teams"] if team["playerId"] == state["turnPlayerId"])
+    attacker_power = attacking_team["fighters"][attacking_team["activeIndex"]]["power"]
     hit = client.post(
         f"/v1/pvp/matches/{match_id}/actions", headers=second,
         json={"actionId": str(uuid.uuid4()), "expectedRevision": 1, "type": "BASIC_ATTACK"},
@@ -273,4 +275,4 @@ def test_guard_reduces_next_hit_on_active_creature(client):
     after = hit.json()["state"]
     after_team = next(team for team in after["teams"] if team["playerId"] == state["turnPlayerId"])
     after_hp = after_team["fighters"][after_team["activeIndex"]]["hp"]
-    assert guarded_hp - after_hp < 30
+    assert guarded_hp - after_hp == max(1, attacker_power - 30)
