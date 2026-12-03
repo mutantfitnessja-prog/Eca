@@ -87,6 +87,16 @@ def init_db() -> None:
           claimed_at INTEGER NOT NULL,
           PRIMARY KEY(player_id,season_id,reward_id)
         );
+        CREATE TABLE IF NOT EXISTS mission_claims (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          period TEXT NOT NULL CHECK(period IN ('daily','weekly')),
+          period_key TEXT NOT NULL,
+          mission_id TEXT NOT NULL,
+          claimed_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,period,period_key,mission_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_mission_claims_player_period
+          ON mission_claims(player_id,period,period_key);
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           joined_at INTEGER NOT NULL
@@ -181,6 +191,11 @@ class BattlePassClaimRequest(BaseModel):
     seasonId: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
     tier: int = Field(ge=1, le=100)
     track: str = Field(default="FREE", pattern=r"^FREE$")
+
+class MissionClaimRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    period: str = Field(pattern=r"^(daily|weekly)$")
+    missionId: str = Field(min_length=1, max_length=40, pattern=r"^[a-z0-9_-]+$")
 
 
 STORE_PRODUCTS = [
@@ -357,6 +372,114 @@ def battle_pass_reward(tier: int) -> dict:
         "itemId": item_id,
         "itemQuantity": 5 if milestone else 0,
     }
+
+
+MISSION_DEFINITIONS = {
+    "daily": [
+        {"id": "play_one", "title": "Primer duelo", "target": 1, "metric": "matches", "coins": 100},
+        {"id": "win_one", "title": "Victoria diaria", "target": 1, "metric": "wins", "coins": 150},
+    ],
+    "weekly": [
+        {"id": "play_five", "title": "Combatiente semanal", "target": 5, "metric": "matches", "coins": 500},
+        {"id": "win_three", "title": "Tres victorias", "target": 3, "metric": "wins", "coins": 600},
+    ],
+}
+
+
+def mission_period(period: str, now: int | None = None) -> tuple[str, int, int]:
+    timestamp = int(time.time()) if now is None else int(now)
+    utc = time.gmtime(timestamp)
+    day_start = timestamp - (utc.tm_hour * 3600 + utc.tm_min * 60 + utc.tm_sec)
+    if period == "daily":
+        return time.strftime("%Y-%m-%d", utc), day_start, day_start + 86400
+    if period == "weekly":
+        monday_start = day_start - ((utc.tm_wday) * 86400)
+        return time.strftime("%G-W%V", time.gmtime(monday_start)), monday_start, monday_start + 7 * 86400
+    raise HTTPException(422, "Periodo de misión no válido.")
+
+
+def mission_progress(db: sqlite3.Connection, player_id: str, metric: str, start: int, end: int) -> int:
+    if metric == "matches":
+        row = db.execute(
+            "SELECT COUNT(*) AS amount FROM settlements WHERE settled_at>=? AND settled_at<? "
+            "AND (winner_id=? OR loser_id=?)", (start, end, player_id, player_id)
+        ).fetchone()
+    elif metric == "wins":
+        row = db.execute(
+            "SELECT COUNT(*) AS amount FROM settlements WHERE settled_at>=? AND settled_at<? "
+            "AND winner_id=?", (start, end, player_id)
+        ).fetchone()
+    else:
+        raise HTTPException(500, "Métrica de misión desconocida.")
+    return int(row["amount"])
+
+
+@app.get("/v1/missions")
+def missions_status(player_id: Player):
+    now = int(time.time())
+    result = {}
+    with connect() as db:
+        for period in ("daily", "weekly"):
+            period_key, start, end = mission_period(period, now)
+            claims = {row["mission_id"] for row in db.execute(
+                "SELECT mission_id FROM mission_claims WHERE player_id=? AND period=? AND period_key=?",
+                (player_id, period, period_key),
+            ).fetchall()}
+            missions = []
+            for definition in MISSION_DEFINITIONS[period]:
+                progress = mission_progress(db, player_id, definition["metric"], start, end)
+                missions.append({
+                    "id": definition["id"], "title": definition["title"],
+                    "progress": min(progress, definition["target"]),
+                    "target": definition["target"], "coins": definition["coins"],
+                    "completed": progress >= definition["target"],
+                    "claimed": definition["id"] in claims,
+                })
+            result[period] = {"periodKey": period_key, "resetsAt": end, "missions": missions}
+    return result
+
+
+@app.post("/v1/missions/claim")
+def claim_mission(body: MissionClaimRequest, player_id: Player):
+    period_key, start, end = mission_period(body.period)
+    definition = next((item for item in MISSION_DEFINITIONS[body.period]
+                       if item["id"] == body.missionId), None)
+    if definition is None:
+        raise HTTPException(404, "Misión inexistente.")
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        progress = mission_progress(db, player_id, definition["metric"], start, end)
+        if progress < definition["target"]:
+            db.rollback()
+            raise HTTPException(409, "La misión todavía no está completada.")
+        already = db.execute(
+            "SELECT 1 FROM mission_claims WHERE player_id=? AND period=? AND period_key=? AND mission_id=?",
+            (player_id, body.period, period_key, body.missionId),
+        ).fetchone()
+        if already:
+            db.rollback()
+            raise HTTPException(409, "La recompensa de esta misión ya fue reclamada.")
+        balance = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='coins'",
+            (player_id,),
+        ).fetchone()
+        next_balance = (int(balance["quantity"]) if balance else 0) + definition["coins"]
+        if next_balance > 2_147_483_647:
+            db.rollback()
+            raise HTTPException(409, "El saldo de monedas alcanzó el límite.")
+        now = int(time.time())
+        db.execute(
+            "INSERT INTO mission_claims(player_id,period,period_key,mission_id,claimed_at) VALUES(?,?,?,?,?)",
+            (player_id, body.period, period_key, body.missionId, now),
+        )
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,item_id) DO UPDATE SET quantity=excluded.quantity,updated_at=excluded.updated_at",
+            (player_id, "coins", next_balance, now),
+        )
+        db.commit()
+    return {"claimed": True, "missionId": body.missionId, "period": body.period,
+            "coinsGranted": definition["coins"], "newCoinBalance": next_balance}
 
 
 @app.get("/v1/battle-pass/{season_id}")
