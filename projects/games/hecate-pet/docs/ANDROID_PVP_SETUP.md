@@ -2,7 +2,7 @@
 
 ## Estado
 
-La pantalla Arena incluye un panel de conexión real: crear cuenta, iniciar sesión, guardar un equipo oficial de tres criaturas, entrar en matchmaking, consultar la cola y recuperar una partida. El cliente Android usa el backend autenticado; no simula resultados competitivos localmente.
+La pantalla Arena incluye conexión real, identidad autenticada, matchmaking y combate online 3v3. La vista privada separa tu equipo del rival, sincroniza snapshots cada tres segundos, envía heartbeat y habilita ataque, habilidad elemental, defensa, cambio de criatura y rendición solo en tu turno. El servidor valida cada acción y conserva la autoridad del resultado.
 
 El transporte está implementado en `app/src/main/java/com/hecate/pet/PvpApiClient.kt`. La interfaz está en `PvpOnlinePanel.kt`. Las llamadas de red se ejecutan fuera del hilo principal y conservan el token de sesión en almacenamiento privado de la aplicación.
 
@@ -33,8 +33,8 @@ En Arena Online, configura `http://127.0.0.1:8000`. Esta dirección HTTP solo se
 
 ## Límites actuales
 
-- La integración Android cubre autenticación, selección de equipo, cola, estado, heartbeat y reconexión.
-- La interfaz de acciones de combate online (ataque, habilidad, guardia y cambio de criatura) y la representación visual completa del snapshot del servidor todavía están pendientes.
+- La integración Android cubre autenticación, selección de equipo, cola, identidad autenticada, sincronización del snapshot, heartbeat y reconexión.
+- Los controles de combate online envían acciones con UUID y revisión esperada; el servidor conserva la autoridad del daño, turno y liquidación.
 - El simulador local que aparece debajo está etiquetado como entrenamiento técnico y no es el modo competitivo final.
 - No hay dominio público, servidor de producción, TLS gestionado, PostgreSQL ni publicación en tiendas configurados.
 - No se deben introducir secretos del servidor en el repositorio ni en la aplicación Android.
