@@ -141,6 +141,9 @@ def set_player_team(body: TeamRequest, player_id: Player):
     if unknown:
         raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
     with connect() as db:
+        queued = db.execute("SELECT 1 FROM queue WHERE player_id=?", (player_id,)).fetchone()
+        if queued:
+            raise HTTPException(409, "Cancela la cola antes de cambiar tu equipo.")
         active = db.execute(
             "SELECT state_json FROM matches WHERE (player_a=? OR player_b=?)",
             (player_id, player_id),
