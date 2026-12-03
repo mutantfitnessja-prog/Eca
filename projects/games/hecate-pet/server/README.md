@@ -22,8 +22,8 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 
 - La cola empareja exclusivamente dos cuentas registradas; no genera bots.
 - El servidor valida identidad, pertenencia a partida, turno, revisión e idempotencia.
-- El prototipo usa tres luchadores de prueba por equipo con 100 HP; todavía no está conectado al catálogo real ni a las estadísticas/skills de las criaturas.
-- Solo están implementados ataque básico, guardia y rendición. Cartas, habilidades elementales, cambio de criatura, rating competitivo, recompensas y reconexión quedan bloqueados hasta su implementación.
+- El servidor carga las 100 criaturas y seis islas exportadas desde StarterCatalog.kt. Cada jugador debe elegir tres IDs oficiales; el servidor calcula HP y potencia a partir del catálogo y rechaza IDs falsos o repetidos.
+- Solo están implementados ataque básico, guardia y rendición. Cartas, habilidades elementales, cambio de criatura, rating competitivo, recompensas y reconexión quedan bloqueados hasta su implementación. Endpoints nuevos: GET /v1/catalog/creatures y PUT /v1/pvp/team.
 - SQLite es para desarrollo y pruebas de un único servicio; antes de producción se necesita PostgreSQL, migraciones, rate limiting, observabilidad, política de abuso y despliegue TLS.
 - No hay dominio público ni conexión desde Android todavía.
 
