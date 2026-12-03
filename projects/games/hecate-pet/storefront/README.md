@@ -36,7 +36,7 @@ Después visitar `http://localhost:8080` desde el navegador en el dispositivo.
 No rellenar `CHECKOUT_URLS` con enlaces inventados. La cesta muestra una advertencia mientras no exista una integración real.
 
 ## Publicación
-El workflow `.github/workflows/hecate-pet-storefront.yml` valida JavaScript y estructura HTML y publica el contenido en GitHub Pages. En GitHub, abrir Settings → Pages y elegir **GitHub Actions** como Build and deployment source. La URL pública aparecerá en el deployment del workflow.
+El workflow `.github/workflows/hecate-pet-storefront.yml` valida JavaScript y estructura HTML y publica el contenido en GitHub Pages. Para publicarla gratis, en GitHub abrir Settings → Pages y elegir **GitHub Actions** como Build and deployment source. Después, en Settings → Secrets and variables → Actions → Variables, crear `HECATE_PAGES_ENABLED` con valor `true`. La URL pública aparecerá en el deployment del workflow. Hasta entonces, CI valida el sitio pero omite el despliegue.
 
 ## Política comercial
 Los pases pueden desbloquear aspectos, emotes, marcos, efectos visuales y otros elementos cosméticos. No vender estadísticas, victorias, puntos PvP ni ventajas de combate.
