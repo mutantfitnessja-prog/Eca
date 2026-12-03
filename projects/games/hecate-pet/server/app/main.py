@@ -264,7 +264,6 @@ def battle_pass_reward(tier: int) -> dict:
         "requiredXp": battle_pass_required_xp(tier),
         "coins": 35 + tier * 2,
         "pvpPoints": 0,
-        "experience": 15 + tier // 2,
         "itemId": item_id,
         "itemQuantity": 5 if milestone else 0,
     }
