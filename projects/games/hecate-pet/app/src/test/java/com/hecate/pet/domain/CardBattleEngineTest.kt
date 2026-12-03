@@ -186,7 +186,7 @@ class CardBattleEngineTest {
         val state = CardBattleState(
             hand = cards.take(2),
             drawPile = cards.drop(2),
-            allies = listOf(CardUnit("ally", "Aliada", 10)),
+            allies = listOf(CardUnit("ally", "Aliada", 5)),
             enemies = listOf(CardUnit("enemy", "Rival", 100))
         )
 
