@@ -156,7 +156,7 @@ object CardCatalog {
         "control" to rotated(CardFamily.ASSAULT, 5, 10) + rotated(CardFamily.RITUAL, 4, 12) +
             rotated(CardFamily.GUARD, 4, 8) + rotated(CardFamily.BOND, 4, 14) + rotated(CardFamily.RELIC, 3, 9),
         "defensa" to rotated(CardFamily.ASSAULT, 4, 16) + rotated(CardFamily.RITUAL, 3, 15) +
-            rotated(CardFamily.GUARD, 7, 13) + rotated(CardFamily.BOND, 4, 3) + rotated(CardFamily.RELIC, 2, 11),
+            rotated(CardFamily.GUARD, 7, 13) + rotated(CardFamily.BOND, 4, 3) + rotated(CardFamily.RELIC, 2, 12),
         "sinergia" to rotated(CardFamily.ASSAULT, 6, 6) + rotated(CardFamily.RITUAL, 4, 3) +
             rotated(CardFamily.GUARD, 4, 16) + rotated(CardFamily.BOND, 4, 6) + rotated(CardFamily.RELIC, 2, 5)
     )
