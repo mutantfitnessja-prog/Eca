@@ -106,6 +106,23 @@ class SeasonSettlementRulesTest {
     }
 
     @Test
+    fun seasonClaimsRejectCorruptLevelAndExperienceWithoutConsumingClaim() {
+        val settlement = SeasonSettlementRules.settle("s1", listOf(result("p", 2000))).single()
+        val state = SeasonSettlementRules.ClaimState()
+        val invalidProgress = listOf(
+            PlayerProgress(level = 0),
+            PlayerProgress(level = 1, experience = -1),
+            PlayerProgress(level = 1, experience = 126),
+            PlayerProgress(level = Progression.MAX_LEVEL, experience = 1)
+        )
+        invalidProgress.forEachIndexed { index, player ->
+            assertNull("invalid progression rejected #$index",
+                SeasonSettlementRules.claim(settlement, state, player))
+            assertTrue("claim ledger remains empty #$index", state.claimedKeys.isEmpty())
+        }
+    }
+
+    @Test
     fun seasonClaimsRejectNegativePvpPointsWithoutMutation() {
         val settlement = SeasonSettlementRules.settle("s1", listOf(result("p", 2000))).single()
         val state = SeasonSettlementRules.ClaimState()

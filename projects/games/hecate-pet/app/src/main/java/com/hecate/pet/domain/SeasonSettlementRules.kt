@@ -75,9 +75,14 @@ object SeasonSettlementRules {
         val key = "${settlement.seasonId.length}:${settlement.seasonId}${settlement.playerId.length}:${settlement.playerId}"
         if (key in state.claimedKeys) return null
         // Rechazar datos corruptos antes de sanear: nunca convertir una cartera inválida en reclamable.
-        val validProgress = progress.pvpPoints >= 0 && progress.inventory.all { (id, quantity) ->
-            id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
-        }
+        val experienceLimit = Progression.experienceRequiredForNextLevel(progress.level)
+        val validProgress = progress.level in 1..Progression.MAX_LEVEL &&
+            progress.experience >= 0 &&
+            (experienceLimit == null && progress.experience == 0 ||
+                experienceLimit != null && progress.experience < experienceLimit) &&
+            progress.pvpPoints >= 0 && progress.inventory.all { (id, quantity) ->
+                id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
+            }
         if (!validProgress) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val coins = (safe.inventory["coins"] ?: 0).toLong() + settlement.reward.coins
