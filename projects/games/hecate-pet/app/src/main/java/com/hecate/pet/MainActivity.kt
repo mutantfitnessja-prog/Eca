@@ -1531,7 +1531,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                 Button(onClick = {
                     val selectedDeck = com.hecate.pet.domain.CardCatalog.starterDecks[deckId]
                     val started = selectedDeck?.let {
-                        com.hecate.pet.domain.CardBattleEngine.startBattle(it, allies, enemies)
+                        com.hecate.pet.domain.CardBattleEngine.startBattle(it, allies, enemies, shuffleSeed = System.nanoTime())
                     }
                     if (started == null) {
                         message = "No se pudo iniciar: revisa el mazo y los equipos."
