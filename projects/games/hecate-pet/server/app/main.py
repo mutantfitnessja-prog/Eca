@@ -26,6 +26,9 @@ JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
+CATALOG_PATH = Path(__file__).with_name("catalog.json")
+CATALOG_DATA = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
@@ -47,6 +50,11 @@ def init_db() -> None:
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           joined_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS player_teams (
+          player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+          creature_ids_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
         );
         CREATE TABLE IF NOT EXISTS matches (
           id TEXT PRIMARY KEY, player_a TEXT NOT NULL REFERENCES players(id),
@@ -106,6 +114,11 @@ class ActionRequest(BaseModel):
     targetSlot: int | None = Field(default=None, ge=0, le=2)
 
 
+class TeamRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    creatureIds: list[str] = Field(min_length=3, max_length=3)
+
+
 app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
 init_db()
 
@@ -113,6 +126,33 @@ init_db()
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "hecate-pet-pvp", "mode": "early-mvp"}
+
+
+@app.get("/v1/catalog/creatures")
+def get_creature_catalog():
+    return {"source": CATALOG_DATA["source"], "count": len(CREATURES), "creatures": CATALOG_DATA["creatures"]}
+
+
+@app.put("/v1/pvp/team")
+def set_player_team(body: TeamRequest, player_id: Player):
+    if len(set(body.creatureIds)) != 3:
+        raise HTTPException(422, "El equipo necesita tres criaturas diferentes.")
+    unknown = [creature_id for creature_id in body.creatureIds if creature_id not in CREATURES]
+    if unknown:
+        raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
+    with connect() as db:
+        active = db.execute(
+            "SELECT state_json FROM matches WHERE (player_a=? OR player_b=?)",
+            (player_id, player_id),
+        ).fetchall()
+        if any(json.loads(row["state_json"])["status"] == "ACTIVE" for row in active):
+            raise HTTPException(409, "No puedes cambiar el equipo durante una partida.")
+        db.execute(
+            "INSERT INTO player_teams(player_id,creature_ids_json,updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(player_id) DO UPDATE SET creature_ids_json=excluded.creature_ids_json,updated_at=excluded.updated_at",
+            (player_id, json.dumps(body.creatureIds), int(time.time())),
+        )
+    return {"playerId": player_id, "creatureIds": body.creatureIds}
 
 
 @app.post("/v1/auth/register", status_code=201)
@@ -161,6 +201,10 @@ def join_queue(player_id: Player):
             if state["status"] == "ACTIVE":
                 db.rollback()
                 raise HTTPException(409, "Ya tienes una partida activa.")
+        own_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (player_id,)).fetchone()
+        if not own_team:
+            db.rollback()
+            raise HTTPException(409, "Configura primero tu equipo PvP de tres criaturas.")
         existing = db.execute("SELECT player_id FROM queue WHERE player_id=?", (player_id,)).fetchone()
         if existing:
             db.rollback()
@@ -172,13 +216,30 @@ def join_queue(player_id: Player):
             db.commit()
             return {"ticketId": player_id, "status": "QUEUED"}
         other = opponent["player_id"]
+        opponent_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (other,)).fetchone()
+        if not opponent_team:
+            db.rollback()
+            raise HTTPException(409, "El rival todavía no tiene un equipo configurado.")
         db.execute("DELETE FROM queue WHERE player_id IN (?,?)", (player_id, other))
         match_id = str(uuid.uuid4())
-        fighters_a = [{"creatureId": f"starter-{i+1}", "hp": 100, "maxHp": 100} for i in range(3)]
-        fighters_b = [{"creatureId": f"starter-{i+1}", "hp": 100, "maxHp": 100} for i in range(3)]
+
+        def build_fighters(creature_ids_json: str):
+            fighters = []
+            for creature_id in json.loads(creature_ids_json):
+                creature = CREATURES[creature_id]
+                max_hp = 90 + creature["basePower"] // 2
+                fighters.append({
+                    "creatureId": creature["id"], "name": creature["name"],
+                    "element": creature["element"], "power": creature["basePower"],
+                    "hp": max_hp, "maxHp": max_hp, "guard": 0,
+                })
+            return fighters
+
+        fighters_a = build_fighters(opponent_team["creature_ids_json"])
+        fighters_b = build_fighters(own_team["creature_ids_json"])
         state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
-                 "teams": [{"playerId": other, "fighters": fighters_b, "guard": False},
-                           {"playerId": player_id, "fighters": fighters_a, "guard": False}]}
+                 "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False},
+                           {"playerId": player_id, "fighters": fighters_b, "activeIndex": 0, "guard": False}]}
         db.execute("INSERT INTO matches(id,player_a,player_b,state_json,created_at) VALUES(?,?,?,?,?)",
                    (match_id, other, player_id, json.dumps(state), int(time.time())))
         db.commit()
@@ -267,7 +328,10 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
             if target is None or enemy["fighters"][target]["hp"] <= 0:
                 db.rollback()
                 raise HTTPException(422, "Objetivo inválido o ya derrotado.")
-            damage = 15 if not enemy["guard"] else 7
+            attacker = own["fighters"][own.get("activeIndex", 0)]
+            damage = max(8, attacker["power"] // 8)
+            if enemy["guard"]:
+                damage = max(1, damage // 2)
             enemy["fighters"][target]["hp"] = max(0, enemy["fighters"][target]["hp"] - damage)
             enemy["guard"] = False
         elif body.type == "GUARD":
