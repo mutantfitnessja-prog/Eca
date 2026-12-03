@@ -1325,7 +1325,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
     ) {
         item {
             SectionLabel("ARCHIVO ARCANO", "Construye tu estrategia")
-            Text("40 cartas · 5 disciplinas · 4 mazos de inicio", color = Muted, fontSize = 11.sp)
+            Text("90 cartas · 5 disciplinas · 4 mazos de inicio", color = Muted, fontSize = 11.sp)
         }
         item {
             PanelCard {
