@@ -34,6 +34,8 @@ def main() -> None:
         raise SystemExit(1)
 
     creatures = seed["creatures"]
+    if seed["catalogScope"] != "sample" or seed["catalogCreatureCount"] != len(creatures):
+        fail("El tamaño declarado del seed de muestra no coincide con sus criaturas.")
     creature_ids = [item["id"] for item in creatures]
     if len(creature_ids) != len(set(creature_ids)):
         fail("Hay IDs de criatura duplicados.")
@@ -62,7 +64,7 @@ def main() -> None:
         fail("La configuración PvP no respeta el formato competitivo definido.")
 
     print(
-        f"OK: esquema válido; {len(creatures)} criaturas, "
+        f"OK: esquema válido; seed de muestra con {len(creatures)} criaturas, "
         f"{len(islands)} islas, {len(known_elements)} afinidades; "
         "evoluciones y conexiones verificadas."
     )
