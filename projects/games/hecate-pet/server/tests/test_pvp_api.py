@@ -143,10 +143,10 @@ def test_action_id_cannot_be_reused_by_another_player_or_match(client):
 
 
 
-def test_server_catalog_matches_full_official_roster(client):
+def test_server_catalog_matches_one_hundred_fifty_official_creatures(client):
     response = client.get("/v1/catalog/creatures")
     assert response.status_code == 200
-    assert response.json()["count"] == 100
+    assert response.json()["count"] == 150
     ids = [creature["id"] for creature in response.json()["creatures"]]
     assert len(ids) == len(set(ids))
     assert "umbra-wolf" in ids and "solar-oracle-moth" in ids
