@@ -112,6 +112,7 @@ class ActionRequest(BaseModel):
     expectedRevision: int = Field(ge=0)
     type: str
     targetSlot: int | None = Field(default=None, ge=0, le=2)
+    switchTo: int | None = Field(default=None, ge=0, le=2)
 
 
 class TeamRequest(BaseModel):
@@ -325,20 +326,67 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
             raise HTTPException(409, "Revisión obsoleta.")
         own = next(team for team in state["teams"] if team["playerId"] == player_id)
         enemy = next(team for team in state["teams"] if team["playerId"] != player_id)
-        if body.type == "BASIC_ATTACK":
-            target = body.targetSlot if body.targetSlot is not None else next(
-                (i for i, f in enumerate(enemy["fighters"]) if f["hp"] > 0), None)
-            if target is None or enemy["fighters"][target]["hp"] <= 0:
+        if body.type in {"BASIC_ATTACK", "ELEMENTAL_SKILL"}:
+            own_index = own.get("activeIndex", 0)
+            enemy_index = enemy.get("activeIndex", 0)
+            attacker = own["fighters"][own_index]
+            defender = enemy["fighters"][enemy_index]
+            if attacker["hp"] <= 0 or defender["hp"] <= 0:
                 db.rollback()
-                raise HTTPException(422, "Objetivo inválido o ya derrotado.")
-            attacker = own["fighters"][own.get("activeIndex", 0)]
-            damage = max(8, attacker["power"] // 8)
-            if enemy["guard"]:
-                damage = max(1, damage // 2)
-            enemy["fighters"][target]["hp"] = max(0, enemy["fighters"][target]["hp"] - damage)
-            enemy["guard"] = False
+                raise HTTPException(409, "No hay criatura activa válida.")
+            if body.targetSlot is not None and body.targetSlot != enemy_index:
+                db.rollback()
+                raise HTTPException(422, "Solo puedes atacar a la criatura rival activa.")
+            skill = None
+            if body.type == "ELEMENTAL_SKILL":
+                if attacker.get("skillUsed", False):
+                    db.rollback()
+                    raise HTTPException(409, "Esta criatura ya ha usado su habilidad elemental.")
+                skill = {
+                    "SHADOW": (1.35, 0, 0, 0.5),
+                    "MOON": (0.95, 16, 0, 0.0),
+                    "FIRE": (1.55, 0, 0, 0.0),
+                    "FROST": (0.8, 0, 22, 0.0),
+                    "NATURE": (1.0, 22, 0, 0.0),
+                    "STORM": (1.4, 0, 0, 0.0),
+                }.get(attacker["element"])
+                if skill is None:
+                    db.rollback()
+                    raise HTTPException(422, "Afinidad elemental no válida.")
+                multiplier, heal, guard_bonus, guard_pierce = skill
+            else:
+                multiplier, heal, guard_bonus, guard_pierce = 1.0, 0, 0, 0.0
+            advantages = {("FIRE", "NATURE"), ("NATURE", "STORM"), ("STORM", "FROST"), ("FROST", "FIRE"), ("SHADOW", "MOON")}
+            if (attacker["element"], defender["element"]) in advantages:
+                elemental_multiplier = 1.25
+            elif (defender["element"], attacker["element"]) in advantages:
+                elemental_multiplier = 0.8
+            else:
+                elemental_multiplier = 1.0
+            raw_damage = max(1, int(attacker["power"] * multiplier * elemental_multiplier))
+            effective_guard = int(defender.get("guard", 0) * (1.0 - guard_pierce))
+            dealt = max(1, raw_damage - effective_guard)
+            defender["hp"] = max(0, defender["hp"] - dealt)
+            defender["guard"] = 0
+            if skill:
+                attacker["hp"] = min(attacker["maxHp"], attacker["hp"] + heal)
+                attacker["guard"] = guard_bonus
+                attacker["skillUsed"] = True
         elif body.type == "GUARD":
-            own["guard"] = True
+            actor = own["fighters"][own.get("activeIndex", 0)]
+            if actor["hp"] <= 0:
+                db.rollback()
+                raise HTTPException(409, "La criatura activa está derrotada.")
+            actor["guard"] = 30
+        elif body.type == "SWITCH":
+            target = body.switchTo
+            if body.targetSlot is not None or target is None:
+                db.rollback()
+                raise HTTPException(422, "Indica switchTo para cambiar de criatura.")
+            if target == own.get("activeIndex", 0) or own["fighters"][target]["hp"] <= 0:
+                db.rollback()
+                raise HTTPException(422, "No puedes cambiar a esa criatura.")
+            own["activeIndex"] = target
         else:
             state["status"] = "FINISHED"
             state["winnerPlayerId"] = enemy["playerId"]
@@ -349,6 +397,14 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                 state["winnerPlayerId"] = player_id
                 state["turnPlayerId"] = None
             else:
+                if own["fighters"][own.get("activeIndex", 0)]["hp"] <= 0:
+                    next_alive = next((i for i, fighter in enumerate(own["fighters"]) if fighter["hp"] > 0), None)
+                    if next_alive is not None:
+                        own["activeIndex"] = next_alive
+                if enemy["fighters"][enemy.get("activeIndex", 0)]["hp"] <= 0:
+                    next_alive = next((i for i, fighter in enumerate(enemy["fighters"]) if fighter["hp"] > 0), None)
+                    if next_alive is not None:
+                        enemy["activeIndex"] = next_alive
                 state["turnPlayerId"] = enemy["playerId"]
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
