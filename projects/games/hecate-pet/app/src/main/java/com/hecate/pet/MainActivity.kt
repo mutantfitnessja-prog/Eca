@@ -1527,7 +1527,11 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                     Text("FIN DE LA PRÁCTICA", color = Gold, fontWeight = FontWeight.Bold)
                     Button(onClick = { battle = null }, modifier = Modifier.fillMaxWidth()) { Text("Elegir otro mazo") }
                 } else {
-                    Button(onClick = { battle = com.hecate.pet.domain.CardBattleEngine.endTurn(state); message = "Turno finalizado." }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Terminar turno") }
+                    Button(onClick = {
+                        battle = com.hecate.pet.domain.CardBattleEngine.endPracticeTurn(state)
+                        message = if (battle?.finished == true) "Los rivales han derrotado a tu equipo."
+                            else "Los rivales han actuado. Comienza tu siguiente turno."
+                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Terminar turno · resolver ataque rival") }
                 }
             }
         }
