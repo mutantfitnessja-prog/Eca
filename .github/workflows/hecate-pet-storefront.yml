@@ -50,12 +50,17 @@ jobs:
           print("Storefront structure OK")
           PY
       - name: Configure GitHub Pages
+        if: vars.HECATE_PAGES_ENABLED == 'true'
         uses: actions/configure-pages@v5
       - name: Upload GitHub Pages artifact
+        if: vars.HECATE_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: projects/games/hecate-pet/storefront
       - name: Deploy to GitHub Pages
         id: deployment
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.HECATE_PAGES_ENABLED == 'true'
         uses: actions/deploy-pages@v4
+      - name: Keep deployment optional until Pages is enabled
+        if: vars.HECATE_PAGES_ENABLED != 'true'
+        run: echo "Storefront validated. Enable Pages and set HECATE_PAGES_ENABLED=true to publish."
