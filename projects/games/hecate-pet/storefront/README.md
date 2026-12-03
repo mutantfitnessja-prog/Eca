@@ -5,9 +5,9 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 ## Incluye
 - Portada de fantasía oscura con identidad negro, violeta y oro lunar.
 - Temporada Eclipse Eterno.
-- Previsualización interactiva de las dos rutas del pase de batalla y sus 100 niveles.
+- Pase de batalla conectado al XP y recompensas gratuitas del servidor (requiere iniciar sesión); ruta premium bloqueada mientras no exista pago verificado.
 - Catálogo filtrable de pases, cosméticos y cristales.
-- Cesta persistente en el navegador.
+- Cesta de demostración persistente en el navegador; no procesa pagos.\n- Acceso de cuenta desde el panel «Cuenta del jugador»: registro, inicio/cierre de sesión, inventario y reclamación de recompensas gratuitas.
 - Diseño adaptable a móvil y escritorio y soporte de movimiento reducido.
 
 ## Herramientas gratuitas
@@ -24,6 +24,15 @@ python -m http.server 8080
 ```
 
 Después visitar `http://localhost:8080` desde el navegador en el dispositivo.
+
+## Conectar la cuenta de juego
+1. Desplegar el backend de `projects/games/hecate-pet/server` con HTTPS y configurar `HECATE_PVP_JWT_SECRET` (mínimo 32 caracteres aleatorios) y una base de datos persistente mediante `HECATE_PVP_DB`.
+2. Configurar `HECATE_CORS_ORIGINS` con el origen exacto del sitio web publicado, por ejemplo `https://<usuario>.github.io`; no usar comodines en producción.
+3. En la web, abrir «Cuenta del jugador», introducir la URL HTTPS del backend y crear cuenta o iniciar sesión.
+4. La web consulta `/v1/auth/me`, `/v1/battle-pass/eclipse-1` y `/v1/store/inventory`. El XP del pase se concede en el servidor al liquidar duelos PvP (100 XP por victoria y 60 por derrota); la web no puede inventar niveles.
+5. Las recompensas gratuitas se reclaman con `POST /v1/battle-pass/claim`; el servidor valida XP, evita duplicados y actualiza inventario. El token solo se mantiene en `sessionStorage` durante la sesión del navegador.
+
+La tienda no puede conectarse a un backend HTTP desde una página HTTPS; usa siempre HTTPS en producción. Si el servidor no está desplegado o CORS no permite el origen del frontend, la cuenta mostrará el error de conexión.
 
 ## Pagos y entrega de recompensas
 **Desactivados en esta versión.** Los importes son ejemplos editables y no se procesa ningún cobro. Antes de vender:
