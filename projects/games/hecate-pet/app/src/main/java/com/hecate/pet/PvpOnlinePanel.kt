@@ -29,7 +29,6 @@ import java.util.UUID
 internal fun PvpOnlinePanel(
     client: PvpApiClient,
     selectedCreatureIds: List<String>,
-    panelColor: Color,
     accentColor: Color,
     textColor: Color,
     mutedColor: Color
@@ -103,8 +102,10 @@ internal fun PvpOnlinePanel(
             Button(enabled = !busy && username.isNotBlank() && password.length >= 10, onClick = {
                 runRequest {
                     client.configureBaseUrl(baseUrl)
-                    client.login(username.trim(), password)
-                }.also { authenticated = client.isAuthenticated() }
+                    val result = client.login(username.trim(), password)
+                    authenticated = client.isAuthenticated()
+                    result
+                }
             }, modifier = Modifier.weight(1f)) { Text("Iniciar sesión") }
             OutlinedButton(enabled = !busy && username.isNotBlank() && password.length >= 10, onClick = {
                 runRequest {
