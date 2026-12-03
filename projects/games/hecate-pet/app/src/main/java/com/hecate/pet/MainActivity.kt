@@ -1116,6 +1116,8 @@ private fun GuardianBattlePage(
 
 @Composable
 private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+    val context = LocalContext.current
+    val pvpClient = remember { PvpApiClient(context) }
     val roster = StarterCatalog.creatures
     val ownedCreatures = roster.filter { it.id in ownedIds }
     var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
@@ -1168,8 +1170,19 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         }
         item {
-            SectionLabel("ARENA · 3 CONTRA 3", "Combate local contra la IA")
-            Text("Esta versión permite entrenar contra la IA local. El PvP online, el matchmaking y las clasificaciones aún necesitan un servidor.", color = Muted, fontSize = 11.sp)
+            PanelCard {
+                PvpOnlinePanel(
+                    client = pvpClient,
+                    selectedCreatureIds = selectedIds.toList(),
+                    accentColor = Gold,
+                    textColor = Ink,
+                    mutedColor = Muted
+                )
+            }
+        }
+        item {
+            SectionLabel("ENTRENAMIENTO TÉCNICO", "Combate local de pruebas")
+            Text("Este simulador local solo sirve para comprobar las reglas. El modo competitivo oficial es Arena Online contra otra persona real.", color = Muted, fontSize = 11.sp)
         }
         item { BattleStage(battle) }
         item {
