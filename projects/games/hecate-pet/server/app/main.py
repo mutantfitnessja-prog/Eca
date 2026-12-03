@@ -301,6 +301,30 @@ def store_entitlements(player_id: Player):
     ]}
 
 
+@app.get("/v1/store/history")
+def store_purchase_history(player_id: Player):
+    """Return sanitized purchase/entitlement history for the authenticated account."""
+    product_prices = {item["id"]: item["priceCents"] for item in STORE_PRODUCTS}
+    with connect() as db:
+        rows = db.execute(
+            "SELECT product_id,provider,provider_transaction_id,status,granted_at,revoked_at "
+            "FROM store_entitlements WHERE player_id=? ORDER BY granted_at DESC",
+            (player_id,),
+        ).fetchall()
+    return {"currency": "EUR", "transactions": [
+        {
+            "productId": row["product_id"],
+            "provider": row["provider"],
+            "transactionId": row["provider_transaction_id"],
+            "status": row["status"],
+            "amountCents": product_prices.get(row["product_id"]),
+            "grantedAt": row["granted_at"],
+            "revokedAt": row["revoked_at"],
+        }
+        for row in rows
+    ]}
+
+
 @app.get("/v1/store/inventory")
 def store_inventory(player_id: Player):
     """Return the authenticated player's server-owned item balances."""
