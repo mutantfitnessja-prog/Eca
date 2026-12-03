@@ -76,7 +76,8 @@ byId("checkoutButton").addEventListener("click",()=>{
 byId("progressDemo").addEventListener("input",event=>{
   const level=Number(event.target.value);byId("levelValue").textContent=level;
   byId("progressBar").style.width=level+"%";document.querySelector(".progress-track i").style.left=level+"%";
-  byId("xpValue").textContent=new Intl.NumberFormat("es-ES").format(Math.round(level*205));
+  const seasonXp=level===0?0:1000*level+25*(level-1)*level;
+  byId("xpValue").textContent=new Intl.NumberFormat("es-ES").format(seasonXp);
   renderRewards(level);
 });
 byId("menuToggle").addEventListener("click",()=>{const nav=byId("mainNav");const open=nav.classList.toggle("open");byId("menuToggle").setAttribute("aria-expanded",String(open))});
