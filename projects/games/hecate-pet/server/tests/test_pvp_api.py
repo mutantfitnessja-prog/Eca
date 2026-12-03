@@ -387,3 +387,13 @@ def test_nonparticipant_cannot_heartbeat_or_reconnect(client):
     match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
     assert client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=stranger).status_code == 403
     assert client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=stranger).status_code == 403
+
+
+def test_authenticated_identity_returns_only_current_player_id_and_username(client):
+    headers = account(client, "identity_player")
+    identity = client.get("/v1/auth/me", headers=headers)
+    assert identity.status_code == 200
+    assert identity.json()["username"] == "identity_player"
+    assert identity.json()["playerId"]
+    assert set(identity.json()) == {"playerId", "username"}
+    assert client.get("/v1/auth/me").status_code == 401
