@@ -25,6 +25,7 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - El servidor carga las 100 criaturas y seis islas exportadas desde StarterCatalog.kt. Cada jugador debe elegir tres IDs oficiales; el servidor calcula HP y potencia a partir del catálogo y rechaza IDs falsos o repetidos.
 - Acciones activas: ataque básico, habilidad elemental (una vez por criatura), guardia (30 puntos de mitigación en la próxima recepción) y cambio de criatura; rendición termina el duelo. El daño elemental aplica la misma matriz de afinidades del motor Android. Endpoints: GET /v1/catalog/creatures y PUT /v1/pvp/team.
 - Al finalizar un duelo se aplica una liquidación atómica: Elo K=32, +25 puntos PvP al ganador y +5 al perdedor; cada partida solo puede liquidarse una vez. Perfil, historial y clasificación exponen estadísticas competitivas.
+- Heartbeat y reconexión: POST /v1/pvp/matches/{matchId}/heartbeat renueva la presencia; POST /v1/pvp/matches/{matchId}/reconnect restaura el snapshot persistido. Si un jugador permanece más de 90 segundos sin actividad mientras el rival mantiene presencia reciente, el servidor cierra la partida a favor del jugador conectado y liquida el resultado. Si ambos estuvieron desconectados, el primero que regresa no obtiene una victoria automática.
 - SQLite es para desarrollo y pruebas de un único servicio; antes de producción se necesita PostgreSQL, migraciones, rate limiting, observabilidad, política de abuso y despliegue TLS.
 - No hay dominio público ni conexión desde Android todavía.
 
