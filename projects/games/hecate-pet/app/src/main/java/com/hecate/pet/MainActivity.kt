@@ -1325,7 +1325,19 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
     ) {
         item {
             SectionLabel("ARCHIVO ARCANO", "Construye tu estrategia")
-            Text("${com.hecate.pet.domain.CardCatalog.all.size} cartas · ${com.hecate.pet.domain.CardFamily.values().size} disciplinas · ${com.hecate.pet.domain.CardCatalog.starterDecks.size} mazos de inicio", color = Muted, fontSize = 11.sp)
+            val catalogSummary = com.hecate.pet.domain.CardCollectionRules.summarize(com.hecate.pet.domain.CardCatalog.all)
+            val catalogErrors = com.hecate.pet.domain.CardCollectionRules.validateCatalog(com.hecate.pet.domain.CardCatalog.all)
+            Text("${catalogSummary.total} cartas · ${catalogSummary.familyCount} disciplinas · ${com.hecate.pet.domain.CardCatalog.starterDecks.size} mazos de inicio", color = Muted, fontSize = 11.sp)
+            Text(
+                "Comunes ${catalogSummary.rarityCounts[com.hecate.pet.domain.CardRarity.COMMON] ?: 0} · Raras ${catalogSummary.rarityCounts[com.hecate.pet.domain.CardRarity.RARE] ?: 0} · Épicas ${catalogSummary.rarityCounts[com.hecate.pet.domain.CardRarity.EPIC] ?: 0} · Legendarias ${catalogSummary.legendaryCount}",
+                color = Gold, fontSize = 9.sp
+            )
+            Text(
+                if (catalogErrors.isEmpty()) "ARCHIVO ÍNTEGRO · ${catalogSummary.total} DEFINICIONES VÁLIDAS"
+                else "ERROR EN ARCHIVO · ${catalogErrors.size} PROBLEMAS",
+                color = if (catalogErrors.isEmpty()) Color(0xFF8FD7A6) else Color(0xFFFF8B8B),
+                fontSize = 9.sp, fontWeight = FontWeight.Bold
+            )
         }
         item {
             PanelCard {
