@@ -341,6 +341,62 @@
           }
         }
       }
+    },
+    "/v1/pvp/matches/{matchId}/heartbeat": {
+      "parameters": [
+        {
+          "name": "matchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "heartbeatPvpMatch",
+        "summary": "Renovar presencia y detectar desconexión del rival",
+        "responses": {
+          "200": {
+            "description": "Presencia actualizada o partida liquidada por inactividad"
+          },
+          "403": {
+            "description": "No pertenece a la partida"
+          },
+          "404": {
+            "description": "Partida inexistente"
+          }
+        }
+      }
+    },
+    "/v1/pvp/matches/{matchId}/reconnect": {
+      "parameters": [
+        {
+          "name": "matchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "reconnectPvpMatch",
+        "summary": "Reanudar una partida persistida tras recuperar conexión",
+        "responses": {
+          "200": {
+            "description": "Snapshot restaurado o partida ya finalizada"
+          },
+          "403": {
+            "description": "No pertenece a la partida"
+          },
+          "404": {
+            "description": "Partida inexistente"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -569,6 +625,18 @@
                 }
               }
             }
+          },
+          "presence": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Última actividad por ID de jugador, epoch seconds"
+          },
+          "disconnectGraceSeconds": {
+            "type": "integer",
+            "const": 90
           }
         }
       },
