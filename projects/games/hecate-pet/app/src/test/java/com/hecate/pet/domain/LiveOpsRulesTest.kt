@@ -30,6 +30,25 @@ class LiveOpsRulesTest {
         ))
     }
 
+    @Test
+    fun energyRegenerationBoundsExtremeCapsAndIntervals() {
+        val extreme = EnergyRules.regenerate(
+            EnergyRules.EnergyState(0, 0),
+            nowEpochSeconds = 20_000,
+            cap = Int.MAX_VALUE,
+            secondsPerPoint = Long.MIN_VALUE
+        )
+        assertEquals(EnergyRules.EnergyState(10_000, 10_000), extreme)
+
+        val minimumCap = EnergyRules.regenerate(
+            EnergyRules.EnergyState(0, 0),
+            nowEpochSeconds = 5,
+            cap = Int.MIN_VALUE,
+            secondsPerPoint = Long.MIN_VALUE
+        )
+        assertEquals(EnergyRules.EnergyState(1, 1), minimumCap)
+    }
+
     @Test fun energySpendingIsAtomicAndRejectsInvalidAmounts() {
         val state = EnergyRules.EnergyState(5, 100)
         assertEquals(2, EnergyRules.spend(state, 3)!!.value)
@@ -40,7 +59,6 @@ class LiveOpsRulesTest {
     @Test fun energySpendingUsesBoundedCapAndRejectsCorruptEnergyWithoutMutation() {
         val overCap = EnergyRules.EnergyState(11, 100)
         assertNull(EnergyRules.spend(overCap, 1, cap = 10))
-        assertEquals(overCap, overCap)
         val valid = EnergyRules.EnergyState(10, 100)
         assertEquals(9, EnergyRules.spend(valid, 1, cap = Int.MAX_VALUE)!!.value)
         assertNull(EnergyRules.spend(valid, 1, cap = Int.MIN_VALUE))
