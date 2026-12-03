@@ -84,6 +84,21 @@ class CompetitiveSystemsTest {
     }
 
     @Test
+    fun purchaseRejectsInvalidLevelAndExperienceWithoutChangingWallet() {
+        val invalidStates = listOf(
+            PlayerProgress(level = 0, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = 1, experience = -1, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = 1, experience = 125, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = Progression.MAX_LEVEL, experience = 1, inventory = mapOf("coins" to 100))
+        )
+        invalidStates.forEachIndexed { index, invalid ->
+            assertNull("purchase rejects corrupt progression #$index",
+                CompetitiveSystems.purchase(invalid, CompetitiveSystems.ShopItem("skin", 10)))
+            assertEquals("wallet remains unchanged #$index", 100, invalid.inventory["coins"])
+        }
+    }
+
+    @Test
     fun inventoryMutationsRejectCorruptProgressionWithoutChangingWallet() {
         val invalidStates = listOf(
             PlayerProgress(level = 0, inventory = mapOf("coins" to 100)),
