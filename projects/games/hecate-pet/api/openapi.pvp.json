@@ -307,6 +307,40 @@
           }
         }
       }
+    },
+    "/v1/pvp/profile": {
+      "get": {
+        "operationId": "getPvpProfile",
+        "summary": "Consultar perfil competitivo propio",
+        "responses": {
+          "200": {
+            "description": "Rating, estadísticas y puntos PvP"
+          }
+        }
+      }
+    },
+    "/v1/pvp/history": {
+      "get": {
+        "operationId": "getPvpHistory",
+        "summary": "Consultar historial personal de partidas liquidadas",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial competitivo"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -419,6 +453,9 @@
           },
           "replayed": {
             "type": "boolean"
+          },
+          "settlement": {
+            "$ref": "#/components/schemas/Settlement"
           }
         }
       },
@@ -549,7 +586,12 @@
               "required": [
                 "rank",
                 "playerId",
-                "rating"
+                "username",
+                "rating",
+                "wins",
+                "losses",
+                "pvpPoints",
+                "matchesPlayed"
               ],
               "properties": {
                 "rank": {
@@ -563,6 +605,25 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 10000
+                },
+                "username": {
+                  "type": "string"
+                },
+                "wins": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "losses": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pvpPoints": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "matchesPlayed": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               }
             }
@@ -679,6 +740,89 @@
             ]
           },
           "evolutionPvpPoints": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Settlement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matchId",
+          "winnerPlayerId",
+          "loserPlayerId",
+          "winnerRatingDelta",
+          "loserRatingDelta",
+          "winnerPoints",
+          "loserPoints",
+          "settledAt"
+        ],
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "winnerPlayerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "loserPlayerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "winnerRatingDelta": {
+            "type": "integer"
+          },
+          "loserRatingDelta": {
+            "type": "integer"
+          },
+          "winnerPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "loserPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "settledAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "PvpProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "rating",
+          "wins",
+          "losses",
+          "pvpPoints",
+          "matchesPlayed"
+        ],
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pvpPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matchesPlayed": {
             "type": "integer",
             "minimum": 0
           }
