@@ -425,6 +425,35 @@ def test_store_catalog_is_server_owned_and_has_no_pay_to_win_items(client):
     assert all(item["competitiveImpact"] == "none" for item in payload["products"])
 
 
+def test_store_inventory_is_authenticated_and_player_scoped(client):
+    owner = account(client, "inventory_owner")
+    other = account(client, "inventory_other")
+    assert client.get("/v1/store/inventory").status_code == 401
+
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?)",
+            (owner_id, "crystal-lunar", 25, 123456),
+        )
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?)",
+            (owner_id, "skin-eclipse", 1, 123457),
+        )
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?)",
+            (owner_id, "empty-item", 0, 123458),
+        )
+
+    owner_items = client.get("/v1/store/inventory", headers=owner).json()["items"]
+    other_items = client.get("/v1/store/inventory", headers=other).json()["items"]
+    assert owner_items == [
+        {"itemId": "crystal-lunar", "quantity": 25, "updatedAt": 123456},
+        {"itemId": "skin-eclipse", "quantity": 1, "updatedAt": 123457},
+    ]
+    assert other_items == []
+
+
 def test_store_entitlements_require_authentication_and_are_player_scoped(client):
     owner = account(client, "store_owner")
     other = account(client, "store_other")
