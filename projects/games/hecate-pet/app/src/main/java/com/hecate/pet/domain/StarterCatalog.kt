@@ -109,6 +109,7 @@ object StarterCatalog {
         Creature("shadow-lynx", "Lince de Sombra", Element.SHADOW, "Rara", 114, "nightmare-lynx", 31, "garra-de-pesadilla", 108),
         Creature("nightmare-lynx", "Lince de la Pesadilla", Element.SHADOW, "Legendaria", 210),
         Creature("sun-moth", "Polilla del Sol Velado", Element.MOON, "Rara", 112, "solar-oracle-moth", 30, "polvo-solar", 104),
+        Creature("solar-oracle-moth", "Oráculo Solar Alado", Element.MOON, "Legendaria", 208),
 
         // Expansión de 25 linajes evolutivos: 50 criaturas nuevas.
         Creature("gloom-jackal", "Chacal de Penumbra", Element.SHADOW, "Común", 86, "gloom-hellhound", 20, "colmillo-de-bruma", 72),
@@ -119,8 +120,6 @@ object StarterCatalog {
         Creature("mourning-sovereign", "Soberano del Luto", Element.SHADOW, "Legendaria", 214),
         Creature("blackthorn-cat", "Gato de Espino Negro", Element.SHADOW, "Común", 82, "blackthorn-panther", 21, "espina-negra", 76),
         Creature("blackthorn-panther", "Pantera de Espino Negro", Element.SHADOW, "Épica", 178),
-        Creature("hollow-stag", "Ciervo Hueco", Element.SHADOW, "Rara", 120, "hollow-wraith-stag", 35, "asta-hueca", 122),
-        Creature("hollow-wraith-stag", "Ciervo Espectral del Vacío", Element.SHADOW, "Legendaria", 220),
 
         Creature("dawn-hare", "Liebre del Alba", Element.MOON, "Común", 84, "dawn-moon-herald", 20, "polvo-del-alba", 72),
         Creature("dawn-moon-herald", "Heraldo de la Luna Naciente", Element.MOON, "Épica", 172),
@@ -130,8 +129,6 @@ object StarterCatalog {
         Creature("moonfire-immortal", "Inmortal de Fuego Lunar", Element.MOON, "Legendaria", 218),
         Creature("starlit-ram", "Carnero Estelar", Element.MOON, "Común", 88, "astral-horn-king", 23, "cuerno-estelar", 84),
         Creature("astral-horn-king", "Rey del Cuerno Astral", Element.MOON, "Épica", 184),
-        Creature("lunar-serpent", "Serpiente Lunar", Element.MOON, "Rara", 122, "celestial-serpent", 36, "escama-celestial", 126),
-        Creature("celestial-serpent", "Serpiente Celestial", Element.MOON, "Legendaria", 224),
 
         Creature("coal-rat", "Rata de Carbón", Element.FIRE, "Común", 80, "coal-mauler", 18, "diente-de-carbon", 66),
         Creature("coal-mauler", "Devastador de Carbón", Element.FIRE, "Épica", 170),
@@ -141,8 +138,6 @@ object StarterCatalog {
         Creature("basalt-dreadlord", "Señor del Terror de Basalto", Element.FIRE, "Legendaria", 222),
         Creature("flame-mantis", "Mantis Flamígera", Element.FIRE, "Común", 83, "flame-blade-empress", 21, "filo-ardiente", 76),
         Creature("flame-blade-empress", "Emperatriz del Filo Ardiente", Element.FIRE, "Épica", 180),
-        Creature("magma-whale", "Ballena de Magma", Element.FIRE, "Rara", 130, "worldfire-leviathan", 39, "corazon-volcanico", 136),
-        Creature("worldfire-leviathan", "Leviatán del Fuego Primordial", Element.FIRE, "Legendaria", 232),
 
         Creature("rime-ferret", "Hurón de Rima", Element.FROST, "Común", 79, "rime-stalker", 19, "bigote-de-rima", 68),
         Creature("rime-stalker", "Acechador de Rima", Element.FROST, "Épica", 168),
@@ -152,8 +147,6 @@ object StarterCatalog {
         Creature("glacier-king-bison", "Rey Bisonte del Glaciar", Element.FROST, "Legendaria", 226),
         Creature("snow-leopard", "Leopardo de Nieve", Element.FROST, "Común", 88, "white-fang-phantom", 23, "colmillo-blanco", 84),
         Creature("white-fang-phantom", "Fantasma del Colmillo Blanco", Element.FROST, "Épica", 186),
-        Creature("frost-whale", "Ballena de Escarcha", Element.FROST, "Rara", 132, "polar-worldbreaker", 40, "corazon-polar", 140),
-        Creature("polar-worldbreaker", "Quebrantamundos Polar", Element.FROST, "Legendaria", 234),
 
         Creature("moss-raccoon", "Mapache de Musgo", Element.NATURE, "Común", 78, "mosswood-guardian", 18, "musgo-viviente", 64),
         Creature("mosswood-guardian", "Guardián del Bosque Musgoso", Element.NATURE, "Épica", 166),
@@ -163,8 +156,6 @@ object StarterCatalog {
         Creature("elderwood-colossus", "Coloso del Bosque Anciano", Element.NATURE, "Legendaria", 218),
         Creature("fern-drake", "Draco de Helecho", Element.NATURE, "Común", 86, "verdant-emerald-drake", 23, "escama-de-helecho", 82),
         Creature("verdant-emerald-drake", "Draco Esmeralda Verdante", Element.NATURE, "Épica", 186),
-        Creature("worldroot-serpent", "Serpiente de Raíz del Mundo", Element.NATURE, "Rara", 128, "worldroot-ancient-king", 38, "semilla-del-mundo", 134),
-        Creature("worldroot-ancient-king", "Rey Ancestral de la Raíz del Mundo", Element.NATURE, "Legendaria", 230),
 
         Creature("spark-marten", "Marta Chispeante", Element.STORM, "Común", 88, "thunderclap-marten", 21, "chispa-azul", 76),
         Creature("thunderclap-marten", "Marta del Trueno", Element.STORM, "Épica", 180),
