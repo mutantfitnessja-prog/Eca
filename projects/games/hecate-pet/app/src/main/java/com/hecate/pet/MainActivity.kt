@@ -1542,6 +1542,18 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
         com.hecate.pet.domain.CardUnit("practice-e2", "Acechador del velo", 90),
         com.hecate.pet.domain.CardUnit("practice-e3", "Bestia abisal", 120)
     )
+    val deckDisplayNames = mapOf(
+        "agresion" to "Filo del Eclipse",
+        "control" to "Dominio del Velo",
+        "defensa" to "Bastión Lunar",
+        "sinergia" to "Pacto Ancestral"
+    )
+    val deckDescriptions = mapOf(
+        "agresion" to "Presión ofensiva y daño directo.",
+        "control" to "Veneno, control de ritmo y recursos.",
+        "defensa" to "Escudos y resistencia prolongada.",
+        "sinergia" to "Apoyo, robo y combinaciones."
+    )
     Page(modifier) {
         SectionLabel("CAMPO DE PRÁCTICAS", "Duelo de cartas")
         Text("Entrenamiento local. No concede puntos PvP ni simula partidas online.", color = Muted, fontSize = 10.sp)
@@ -1551,7 +1563,11 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                 listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = deckId == id, onClick = { deckId = id; GameSaveStore.saveSelectedDeck(context, id) })
-                        Text(id.uppercase(), color = Ink, fontSize = 11.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(deckDisplayNames[id] ?: id.uppercase(), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(deckDescriptions[id] ?: "Mazo de inicio.", color = Muted, fontSize = 9.sp)
+                        }
+                        Text("20", color = Gold, fontSize = 10.sp)
                     }
                 }
                 Button(onClick = {
