@@ -53,7 +53,7 @@ object AchievementRules {
     }
 
     fun isUnlocked(definition: Definition, state: State): Boolean =
-        definition.id.isNotBlank() && definition.target > 0 &&
+        validate(listOf(definition)).isEmpty() &&
             state.counters.values.none { it < 0 } &&
             (state.counters[definition.metric] ?: 0L) >= definition.target
 
