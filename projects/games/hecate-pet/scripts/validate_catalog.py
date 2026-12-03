@@ -71,7 +71,7 @@ def main() -> None:
     if seed["status"] == "design-seed-not-yet-loaded-by-app":
         print(
             "AVISO: este seed es una muestra de diseño y aún no está cargado "
-            "por la app; el catálogo Kotlin mantiene su propio control de 100 criaturas."
+            "por la app; el catálogo Kotlin mantiene su propio control de 150 criaturas."
         )
 
 
