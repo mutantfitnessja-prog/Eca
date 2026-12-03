@@ -1,0 +1,410 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HÉCATE PET PvP API",
+    "version": "0.1.0",
+    "description": "Contrato propuesto. No implica que el servicio backend esté desplegado ni implementado."
+  },
+  "servers": [
+    {
+      "url": "https://api.example.invalid",
+      "description": "Marcador de posición; sustituir por el dominio del backend real antes de integrar."
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/pvp/queue": {
+      "post": {
+        "operationId": "joinPvpQueue",
+        "summary": "Entrar en cola PvP",
+        "responses": {
+          "200": {
+            "description": "Ticket de cola propio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "409": {
+            "description": "Ya existe una partida activa"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "leavePvpQueue",
+        "summary": "Cancelar el ticket propio",
+        "responses": {
+          "204": {
+            "description": "Cancelado"
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/v1/pvp/queue/status": {
+      "get": {
+        "operationId": "getPvpQueueStatus",
+        "summary": "Consultar estado de cola propio",
+        "responses": {
+          "200": {
+            "description": "Estado de cola",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueTicket"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
+          }
+        }
+      }
+    },
+    "/v1/pvp/matches/{matchId}": {
+      "parameters": [
+        {
+          "name": "matchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getPvpMatch",
+        "summary": "Obtener snapshot si el jugador pertenece a la partida",
+        "responses": {
+          "200": {
+            "description": "Snapshot autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchSnapshot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No pertenece a la partida"
+          },
+          "404": {
+            "description": "Partida inexistente"
+          }
+        }
+      }
+    },
+    "/v1/pvp/matches/{matchId}/actions": {
+      "parameters": [
+        {
+          "name": "matchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "post": {
+        "operationId": "submitPvpAction",
+        "summary": "Enviar una acción idempotente",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acción confirmada o repetición idempotente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión obsoleta o acción fuera de turno"
+          },
+          "422": {
+            "description": "Acción ilegal"
+          }
+        }
+      }
+    },
+    "/v1/pvp/leaderboard": {
+      "get": {
+        "operationId": "getPvpLeaderboard",
+        "summary": "Consultar clasificación pública",
+        "security": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clasificación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Leaderboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "QueueTicket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticketId",
+          "status"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "MATCHED",
+              "CANCELLED"
+            ]
+          },
+          "estimatedWaitSeconds": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actionId",
+          "expectedRevision",
+          "type"
+        ],
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "BASIC_ATTACK",
+              "ELEMENTAL_SKILL",
+              "GUARD",
+              "SWITCH",
+              "PLAY_CARD",
+              "SURRENDER"
+            ]
+          },
+          "targetSlot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "cardId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ActionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actionId",
+          "accepted",
+          "revision",
+          "state"
+        ],
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "$ref": "#/components/schemas/MatchSnapshot"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FighterSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "creatureId",
+          "hp",
+          "maxHp"
+        ],
+        "properties": {
+          "creatureId": {
+            "type": "string"
+          },
+          "hp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxHp": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "MatchSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matchId",
+          "revision",
+          "status",
+          "turnPlayerId",
+          "teams"
+        ],
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PREPARING",
+              "ACTIVE",
+              "FINISHED",
+              "ABANDONED"
+            ]
+          },
+          "turnPlayerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "playerId",
+                "fighters"
+              ],
+              "properties": {
+                "playerId": {
+                  "type": "string"
+                },
+                "fighters": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/components/schemas/FighterSnapshot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Leaderboard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rank",
+                "playerId",
+                "rating"
+              ],
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "playerId": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
