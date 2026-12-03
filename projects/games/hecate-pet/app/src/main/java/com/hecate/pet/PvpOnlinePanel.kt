@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.height
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -231,13 +236,15 @@ internal fun PvpOnlinePanel(
                 for (index in 0 until ownFighters.length()) {
                     val fighter = ownFighters.optJSONObject(index) ?: continue
                     val activeMark = if (index == ownActive) "▶ " else "  "
-                    Text(
-                        activeMark + fighter.optString("name") + " · " +
-                            fighter.optInt("hp") + "/" + fighter.optInt("maxHp") + " HP · " +
-                            fighter.optString("element") +
+                    FighterStatusRow(
+                        name = activeMark + fighter.optString("name"),
+                        hp = fighter.optInt("hp"),
+                        maxHp = fighter.optInt("maxHp"),
+                        detail = fighter.optString("element") +
                             if (fighter.optInt("hp") <= 0) " · DERROTADA" else "",
-                        color = if (fighter.optInt("hp") <= 0) mutedColor else textColor,
-                        fontSize = 10.sp
+                        accentColor = accentColor,
+                        textColor = textColor,
+                        mutedColor = mutedColor
                     )
                 }
             }
@@ -246,11 +253,14 @@ internal fun PvpOnlinePanel(
                 for (index in 0 until rivalFighters.length()) {
                     val fighter = rivalFighters.optJSONObject(index) ?: continue
                     val activeMark = if (index == rivalActive) "▶ " else "  "
-                    Text(
-                        activeMark + fighter.optString("name") + " · " +
-                            fighter.optInt("hp") + "/" + fighter.optInt("maxHp") + " HP",
-                        color = if (fighter.optInt("hp") <= 0) mutedColor else textColor,
-                        fontSize = 10.sp
+                    FighterStatusRow(
+                        name = activeMark + fighter.optString("name"),
+                        hp = fighter.optInt("hp"),
+                        maxHp = fighter.optInt("maxHp"),
+                        detail = "RIVAL",
+                        accentColor = accentColor,
+                        textColor = textColor,
+                        mutedColor = mutedColor
                     )
                 }
             }
@@ -297,5 +307,38 @@ internal fun PvpOnlinePanel(
         Text(message, color = mutedColor, fontSize = 10.sp)
         if (!authenticated) Text("Sesión no iniciada", color = mutedColor, fontSize = 9.sp)
         else Text("Sesión autenticada · sincronización automática y heartbeat", color = accentColor, fontSize = 9.sp)
+    }
+}
+
+
+@Composable
+private fun FighterStatusRow(
+    name: String,
+    hp: Int,
+    maxHp: Int,
+    detail: String,
+    accentColor: Color,
+    textColor: Color,
+    mutedColor: Color
+) {
+    val safeMax = maxHp.coerceAtLeast(1)
+    val ratio = (hp.coerceIn(0, safeMax).toFloat() / safeMax).coerceIn(0f, 1f)
+    val animatedRatio by animateFloatAsState(
+        targetValue = ratio,
+        animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
+        label = "fighter_hp"
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text(name, color = if (hp <= 0) mutedColor else textColor, fontSize = 10.sp)
+            Text("$hp/$maxHp HP", color = mutedColor, fontSize = 9.sp)
+        }
+        LinearProgressIndicator(
+            progress = { animatedRatio },
+            modifier = Modifier.fillMaxWidth().height(6.dp),
+            color = if (hp <= safeMax / 4) Color(0xFFE05A72) else accentColor,
+            trackColor = Color(0xFF30283A)
+        )
+        if (detail.isNotBlank()) Text(detail, color = mutedColor, fontSize = 8.sp)
     }
 }
