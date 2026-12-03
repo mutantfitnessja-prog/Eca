@@ -39,8 +39,8 @@ def main() -> None:
             "recommendedLevel": int(values[3]),
             "unlockLevel": int(values[4] or values[3]),
         })
-    if len(creatures) != 100:
-        raise SystemExit(f"ERROR: Kotlin source expected 100 creatures, found {len(creatures)}")
+    if len(creatures) != 150:
+        raise SystemExit(f"ERROR: Kotlin source expected 150 creatures, found {len(creatures)}")
     if len({item["id"] for item in creatures}) != len(creatures):
         raise SystemExit("ERROR: duplicate creature IDs in Kotlin source")
     if exported.get("creatures") != creatures:
@@ -49,7 +49,7 @@ def main() -> None:
         raise SystemExit("ERROR: backend island data differs from StarterCatalog.kt")
     if exported.get("creatureCount") != len(creatures):
         raise SystemExit("ERROR: backend creatureCount is inconsistent")
-    print("OK: backend export matches all 100 Android creatures and all islands.")
+    print("OK: backend export matches all 150 Android creatures and all islands.")
 
 
 if __name__ == "__main__":
