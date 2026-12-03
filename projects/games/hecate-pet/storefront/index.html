@@ -18,7 +18,7 @@
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
     <nav id="mainNav" aria-label="Navegación principal">
-      <a href="./jugar.html">Jugar</a><a href="#temporada">Temporada</a><a href="#pase">Pase de batalla</a><a href="#tienda">Tienda</a><a href="#faq">Ayuda</a>
+      <a href="./jugar.html">Jugar</a><a href="#temporada">Temporada</a><a href="#pase">Pase de batalla</a><a href="#grimorio">Cartas</a><a href="#tienda">Tienda</a><a href="#faq">Ayuda</a>
     </nav>
     <div class="header-actions">
       <button class="icon-button" id="cartOpen" aria-label="Abrir cesta">♧ <span class="cart-count" id="cartCount">0</span></button>
@@ -78,6 +78,14 @@
         <div class="reward-grid" id="rewardGrid" aria-live="polite"></div>
         <div class="pass-bottom"><p>El XP se concede únicamente al liquidar duelos PvP en el servidor. Las recompensas gratuitas se reclaman en la cuenta; no se aceptan niveles enviados desde el navegador.</p><span class="button button-outline" aria-disabled="true">Ruta premium · desactivada</span></div>
       </div>
+    </section>
+
+<section class="section grimoire-section" id="grimorio">
+      <div class="section-heading"><div><div class="eyebrow">03 / ESTRATEGIA Y COLECCIÓN</div><h2>GRIMORIO <em>TÁCTICO</em></h2><p class="section-lead">Las 90 cartas oficiales del catálogo. Construye un mazo de 20 cartas.</p></div><div class="pass-badge">90 <span>✦</span></div></div>
+      <div class="card-tools"><label class="card-search-label" for="cardSearch">BUSCAR CARTA</label><input id="cardSearch" type="search" placeholder="Nombre, efecto o ID…"><div class="card-filters" role="group" aria-label="Filtrar cartas"><button class="card-filter active" data-card-family="ALL">Todas</button><button class="card-filter" data-card-family="ASSAULT">Asalto</button><button class="card-filter" data-card-family="GUARD">Guardia</button><button class="card-filter" data-card-family="BOND">Vínculo</button><button class="card-filter" data-card-family="RITUAL">Ritual</button><button class="card-filter" data-card-family="RELIC">Reliquia</button></div></div>
+      <p class="card-catalog-status" id="cardCatalogStatus" role="status">Cargando las cartas oficiales…</p>
+      <div class="card-catalog-grid" id="cardCatalogGrid"></div>
+      <div class="deck-builder"><div class="deck-heading"><div><span class="eyebrow">TU ESTRATEGIA</span><h3>CONSTRUCTOR DE <em>MAZOS</em></h3></div><strong><span id="deckCount">0</span> / 20</strong></div><div class="deck-meter"><span id="deckMeterFill"></span></div><div class="deck-summary" id="deckSummary">Añade cartas del grimorio. Máximo 2 copias por carta y 1 por legendaria.</div><div class="deck-list" id="deckList"></div><p class="deck-note">Mazo guardado en este dispositivo. La sincronización con la cuenta y su uso en PvP online requieren integrar el endpoint de mazos.</p></div>
     </section>
 
     <section class="section shop-section" id="tienda">
