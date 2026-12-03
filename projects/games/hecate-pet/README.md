@@ -21,7 +21,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Cuatro mazos de inicio legales de 20 cartas (agresión, control, defensa y sinergia), con pruebas unitarias de integridad y composición.
 - Motor de cartas local con mano inicial de 5, energía inicial 3, máximo de energía 6 y mano máxima 7.
 - Biblioteca de cartas Compose con búsqueda, filtros por disciplina/rareza, vista previa y selección de cuatro mazos de inicio.
-- Campo de prácticas local conectado al motor: inicio de duelo, mano jugable, energía, objetivos automáticos, efectos y cierre de turno.
+- Campo de prácticas local conectado al motor: inicio de duelo, mano jugable, energía, selección manual de objetivos, efectos, ataque determinista de los rivales al cerrar turno y cierre de partida.
 - CI ejecuta pruebas unitarias. La generación de APK y AAB queda pausada hasta alcanzar el hito 30 y validar el prototipo visual/jugable en dispositivos.
 - Seis islas con niveles recomendados y expediciones diarias con recompensas locales.
 - Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias.
