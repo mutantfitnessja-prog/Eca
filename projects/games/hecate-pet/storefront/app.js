@@ -1,0 +1,60 @@
+/* HÉCATE PET storefront — front-end preview. No payment is processed here. */
+const CHECKOUT_URLS = Object.freeze({
+  "pass-premium": "",
+  "skin-eclipse": "",
+  "crystal-pack": "",
+  "emote-moon": ""
+});
+const products = [
+  {id:"pass-premium",name:"Pase Eclipse Premium",category:"pass",price:9.99,label:"TEMPORADA 01",glyph:"☾",description:"Desbloquea la ruta premium y sus recompensas cosméticas."},
+  {id:"skin-eclipse",name:"Aspecto Guardián Umbrío",category:"cosmetic",price:6.49,label:"LEGENDARIO",glyph:"♜",description:"Una apariencia ceremonial para tu criatura favorita."},
+  {id:"crystal-pack",name:"Saco de cristales lunares",category:"currency",price:3.49,label:"RECURSO",glyph:"◇",description:"Paquete de cristales para contenido de personalización."},
+  {id:"emote-moon",name:"Emote Danza Lunar",category:"cosmetic",price:2.49,label:"EXPRESIÓN",glyph:"✧",description:"Celebra tus victorias con una animación especial."}
+];
+const money = value => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(value);
+const byId = id => document.getElementById(id);
+let cart = loadCart();
+function loadCart(){try{const saved=JSON.parse(localStorage.getItem("hecate-store-cart")||"[]");return Array.isArray(saved)?saved.filter(x=>products.some(p=>p.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<20):[]}catch{return[]}}
+function saveCart(){localStorage.setItem("hecate-store-cart",JSON.stringify(cart));renderCart()}
+function showToast(message){const toast=byId("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),2800)}
+function renderProducts(filter="all"){
+  const list=products.filter(p=>filter==="all"||p.category===filter);
+  byId("productGrid").innerHTML=list.map(p=>`<article class="product-card"><div class="product-visual"><span class="product-label">${p.label}</span><span class="product-glyph">${p.glyph}</span></div><div class="product-info"><h3>${p.name}</h3><p>${p.description}</p><div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add-button" data-add="${p.id}" aria-label="Añadir ${p.name} a la cesta">＋</button></div></div></article>`).join("");
+}
+function renderCart(){
+  const count=cart.reduce((sum,item)=>sum+item.qty,0);
+  byId("cartCount").textContent=count;
+  const total=cart.reduce((sum,item)=>sum+products.find(p=>p.id===item.id).price*item.qty,0);
+  byId("cartTotal").textContent=money(total);
+  byId("cartItems").innerHTML=cart.length?cart.map(item=>{const p=products.find(x=>x.id===item.id);return `<div class="cart-row"><div><b>${p.name}</b><small>${item.qty} × ${money(p.price)}</small></div><div><b>${money(p.price*item.qty)}</b><button class="remove-item" data-remove="${p.id}" aria-label="Quitar ${p.name}">Quitar</button></div></div>`}).join(""):'<p class="empty-cart">Tu cesta está esperando su primera reliquia.</p>';
+}
+function setCart(open){byId("cartDrawer").classList.toggle("open",open);byId("cartBackdrop").classList.toggle("open",open);byId("cartDrawer").setAttribute("aria-hidden",String(!open));document.body.style.overflow=open?"hidden":""}
+function addToCart(id){const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5){showToast("Máximo de cinco unidades por producto.");return}item.qty++}else cart.push({id,qty:1});saveCart();showToast("Añadido a tu cesta lunar.");}
+function renderRewards(level){
+  const rewards=[["✧","Polvo lunar","x25"],["◇","Fragmentos","x10"],["☾","Emblema","Perfil"],["♜","Tinte astral","Cosmético"],["✦","Reliquia","Épica"]];
+  byId("rewardGrid").innerHTML=rewards.map((r,i)=>{const tier=i*5+1;return `<div class="reward-card ${tier<=level?"unlocked":"locked"}"><span class="tier">NIV. ${tier}</span><div class="reward-art">${r[0]}</div><b>${r[1]}</b><small>${r[2]}</small></div><div class="reward-card premium ${tier+2<=level?"unlocked":"locked"}"><span class="tier">NIV. ${tier+2}</span><div class="reward-art">${["♛","✦","☽","◇","♜"][i]}</div><b>${["Aura eclipse","Cristal real","Aspecto lunar","Reliquia","Marco ancestral"][i]}</b><small>PREMIUM</small></div>`}).join("");
+}
+document.addEventListener("click",event=>{
+  const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return}
+  const remove=event.target.closest("[data-remove]");if(remove){cart=cart.filter(x=>x.id!==remove.dataset.remove);saveCart();return}
+  const filter=event.target.closest("[data-filter]");if(filter){document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===filter));renderProducts(filter.dataset.filter);return}
+  const productLink=event.target.closest("[data-product]");if(productLink){event.preventDefault();addToCart(productLink.dataset.product);setCart(true)}
+});
+byId("cartOpen").addEventListener("click",()=>setCart(true));
+byId("cartClose").addEventListener("click",()=>setCart(false));
+byId("cartBackdrop").addEventListener("click",()=>setCart(false));
+byId("checkoutButton").addEventListener("click",()=>{
+  if(!cart.length){showToast("Tu cesta está vacía.");return}
+  const urls=[...new Set(cart.map(x=>CHECKOUT_URLS[x.id]).filter(Boolean))];
+  if(cart.length===1&&urls.length===1){window.open(urls[0],"_blank","noopener,noreferrer");return}
+  showToast("Pago desactivado: primero hay que conectar el proveedor y validar la entrega de objetos.");
+});
+byId("progressDemo").addEventListener("input",event=>{
+  const level=Number(event.target.value);byId("levelValue").textContent=level;
+  byId("progressBar").style.width=level+"%";document.querySelector(".progress-track i").style.left=level+"%";
+  byId("xpValue").textContent=new Intl.NumberFormat("es-ES").format(Math.round(level*205));
+  renderRewards(level);
+});
+byId("menuToggle").addEventListener("click",()=>{const nav=byId("mainNav");const open=nav.classList.toggle("open");byId("menuToggle").setAttribute("aria-expanded",String(open))});
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{byId("mainNav").classList.remove("open");byId("menuToggle").setAttribute("aria-expanded","false")}));
+renderProducts();renderCart();renderRewards(12);
