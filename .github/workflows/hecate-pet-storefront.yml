@@ -42,7 +42,7 @@ jobs:
               path = root / name
               assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
           html = (root / "index.html").read_text(encoding="utf-8")
-          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js']:
+          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="accountLogin"', 'id="passStatus"', 'styles.css', 'app.js']:
               assert token in html, f"Missing storefront element: {token}"
           class CheckMarkup(HTMLParser):
               pass
