@@ -112,3 +112,24 @@ def test_login_unknown_user_and_wrong_password_share_error(client):
     wrong = client.post("/v1/auth/login", json={"username": "player_theta", "password": "wrong-pass-123"})
     assert unknown.status_code == wrong.status_code == 401
     assert unknown.json()["detail"] == wrong.json()["detail"]
+
+
+
+def test_action_id_cannot_be_reused_by_another_player_or_match(client):
+    a = account(client, "player_iota")
+    b = account(client, "player_kappa")
+    c_headers = account(client, "player_lambda")
+    d_headers = account(client, "player_mu")
+    client.post("/v1/pvp/queue", headers=a)
+    match_one = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    client.post("/v1/pvp/queue", headers=c_headers)
+    match_two = client.post("/v1/pvp/queue", headers=d_headers).json()["matchId"]
+    first_state = client.get(f"/v1/pvp/matches/{match_one}", headers=a).json()
+    first_headers = a if first_state["turnPlayerId"] == first_state["teams"][0]["playerId"] else b
+    action_id = str(uuid.uuid4())
+    payload = {"actionId": action_id, "expectedRevision": 0, "type": "GUARD"}
+    assert client.post(f"/v1/pvp/matches/{match_one}/actions", headers=first_headers, json=payload).status_code == 200
+    second_state = client.get(f"/v1/pvp/matches/{match_two}", headers=c_headers).json()
+    second_headers = c_headers if second_state["turnPlayerId"] == second_state["teams"][0]["playerId"] else d_headers
+    collision = client.post(f"/v1/pvp/matches/{match_two}/actions", headers=second_headers, json=payload)
+    assert collision.status_code == 409
