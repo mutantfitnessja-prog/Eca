@@ -36,6 +36,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - `app/`: aplicación Android.
 - `app/src/main/java/com/hecate/pet/domain/`: modelos, catálogo y progresión.
 - `docs/GAME_DESIGN.md`: reglas iniciales y sistemas.
+- `docs/PVP_ONLINE_CONTRACT.md`: contrato de API, seguridad, idempotencia, reconexión y criterios de aceptación del PvP online.
 - `docs/CONTENT_ROADMAP.md`: contenido y expansión.
 - `docs/PLAY_RELEASE.md`: requisitos de preparación para Google Play.
 
