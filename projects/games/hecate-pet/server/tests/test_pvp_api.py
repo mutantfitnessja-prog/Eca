@@ -140,3 +140,38 @@ def test_action_id_cannot_be_reused_by_another_player_or_match(client):
     second_headers = c_headers if second_state["turnPlayerId"] == second_state["teams"][0]["playerId"] else d_headers
     collision = client.post(f"/v1/pvp/matches/{match_two}/actions", headers=second_headers, json=payload)
     assert collision.status_code == 409
+
+
+
+def test_server_catalog_matches_full_official_roster(client):
+    response = client.get("/v1/catalog/creatures")
+    assert response.status_code == 200
+    assert response.json()["count"] == 100
+    ids = [creature["id"] for creature in response.json()["creatures"]]
+    assert len(ids) == len(set(ids))
+    assert "umbra-wolf" in ids and "solar-oracle-moth" in ids
+
+
+def test_team_rejects_duplicate_or_unknown_creatures(client):
+    headers = account(client, "player_nu")
+    duplicate = client.put(
+        "/v1/pvp/team",
+        headers=headers,
+        json={"creatureIds": ["umbra-wolf", "umbra-wolf", "ash-kitten"]},
+    )
+    unknown = client.put(
+        "/v1/pvp/team",
+        headers=headers,
+        json={"creatureIds": ["umbra-wolf", "not-a-creature", "ash-kitten"]},
+    )
+    assert duplicate.status_code == 422
+    assert unknown.status_code == 422
+
+
+def test_queue_requires_a_validated_player_team(client):
+    headers = account(client, "player_xi")
+    with main.connect() as db:
+        player_id = main.jwt.decode(headers["Authorization"][7:], main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
+        db.execute("DELETE FROM player_teams WHERE player_id=?", (player_id,))
+    response = client.post("/v1/pvp/queue", headers=headers)
+    assert response.status_code == 409
