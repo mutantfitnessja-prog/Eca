@@ -20,11 +20,11 @@
 - Se diseñarán temporadas, protección contra desconexiones y medidas anti-trampas antes de activar partidas clasificatorias.
 
 ## Prototipo de combate local
-- La Arena actual es un banco de pruebas individual con rival controlado por una política de IA determinista; no es un modo PvE definitivo ni concede puntos PvP competitivos reales.
-- Cada guardián forma un equipo de tres criaturas distintas a partir de sus criaturas vinculadas.
+- El simulador local contra IA es exclusivamente un banco técnico temporal para probar turnos y reglas; no forma parte del juego final, no concede puntos PvP y no debe exponerse como modo de juego.
+- Los guardianes e islas pueden existir como contenido narrativo, coleccionable o de progresión, pero nunca como enemigos de combate controlados por el sistema.
 - La selección mantiene siempre tres plazas ocupadas: al añadir una criatura con el equipo completo, sustituye la selección más antigua; al retirar una, se incorpora automáticamente otra disponible.
 - El motor alterna turnos, valida el lado activo, aplica guardias, habilidades de un solo uso, cambios y derrota total.
-- Las pruebas unitarias cubren decisiones del rival y reglas de formación. La IA local sirve únicamente para validar el motor hasta que exista el servidor PvP.
+- Las pruebas unitarias del simulador local no sustituyen las pruebas de partidas entre dos cuentas reales. La IA no será un oponente jugable ni se usará en matchmaking.
 
 ## Sistema de cartas tácticas PvP — diseño aprobado para prototipo
 Las cartas amplían las decisiones tácticas de las criaturas; no sustituyen al equipo de criaturas ni crean un modo de combate independiente.
@@ -91,7 +91,7 @@ No generar APK ni AAB hasta que exista una primera versión 2D o 3D jugable en m
 7. Prototipo de cartas tácticas local con mazo de 20, mano de 5 y energía por turno.
 8. Pruebas automatizadas de mazos, costes, objetivos, límites y combinaciones.
 9. Backend de cuentas, guardado en nube y perfiles.
-10. PvP online validado en servidor con matchmaking, reconexión y clasificación.
+10. Implementar el contrato técnico de `PVP_ONLINE_CONTRACT.md`: autenticación, matchmaking, acciones idempotentes, reconexión, settlement y clasificación autoritativa.
 11. Ampliar el catálogo original de forma equilibrada hacia el objetivo de más de 500 criaturas.
 
 ## Criterio de publicación
