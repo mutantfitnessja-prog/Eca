@@ -26,6 +26,7 @@ DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
 JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
+DISCONNECT_GRACE_SECONDS = 90
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
 CATALOG_DATA = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -301,7 +302,10 @@ def join_queue(player_id: Player):
 
         fighters_a = build_fighters(opponent_team["creature_ids_json"])
         fighters_b = build_fighters(own_team["creature_ids_json"])
+        created_at = int(time.time())
         state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
+                 "presence": {other: created_at, player_id: created_at},
+                 "disconnectGraceSeconds": DISCONNECT_GRACE_SECONDS,
                  "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False},
                            {"playerId": player_id, "fighters": fighters_b, "activeIndex": 0, "guard": False}]}
         db.execute("INSERT INTO matches(id,player_a,player_b,state_json,created_at) VALUES(?,?,?,?,?)",
@@ -342,6 +346,54 @@ def get_authorized_match(db: sqlite3.Connection, match_id: str, player_id: str):
     if player_id not in (row["player_a"], row["player_b"]):
         raise HTTPException(403, "No perteneces a esta partida.")
     return row
+
+
+def update_presence(match_id: str, player_id: str) -> dict:
+    now = int(time.time())
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = get_authorized_match(db, match_id, player_id)
+        state = json.loads(row["state_json"])
+        if state["status"] != "ACTIVE":
+            db.rollback()
+            return snapshot(match_id, state)
+        presence = state.setdefault("presence", {
+            row["player_a"]: row["created_at"], row["player_b"]: row["created_at"]
+        })
+        own_last_seen = int(presence.get(player_id, row["created_at"]))
+        opponent_id = row["player_b"] if player_id == row["player_a"] else row["player_a"]
+        opponent_last_seen = int(presence.get(opponent_id, row["created_at"]))
+        # Only a player who was recently online can claim an inactivity win.
+        # If both clients disappeared, the first one returning cannot steal a win.
+        if now - own_last_seen <= DISCONNECT_GRACE_SECONDS and now - opponent_last_seen > DISCONNECT_GRACE_SECONDS:
+            state["status"] = "FINISHED"
+            state["winnerPlayerId"] = player_id
+            state["finishReason"] = "OPPONENT_DISCONNECTED"
+            state["turnPlayerId"] = None
+            state["revision"] += 1
+            settlement = settle_match(db, match_id, state)
+            state["settlement"] = settlement
+        else:
+            presence[player_id] = now
+            state["presence"] = presence
+            state["revision"] += 1
+        db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
+        db.commit()
+    return snapshot(match_id, state)
+
+
+@app.post("/v1/pvp/matches/{match_id}/heartbeat")
+def match_heartbeat(match_id: str, player_id: Player):
+    state = update_presence(match_id, player_id)
+    return {"status": state["status"], "revision": state["revision"],
+            "opponentDisconnected": state.get("finishReason") == "OPPONENT_DISCONNECTED",
+            "match": state}
+
+
+@app.post("/v1/pvp/matches/{match_id}/reconnect")
+def reconnect_match(match_id: str, player_id: Player):
+    state = update_presence(match_id, player_id)
+    return {"reconnected": state["status"] == "ACTIVE", "status": state["status"], "match": state}
 
 
 @app.get("/v1/pvp/matches/{match_id}")
