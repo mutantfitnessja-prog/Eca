@@ -5,6 +5,55 @@ const CHECKOUT_URLS = Object.freeze({
   "crystal-pack": "",
   "emote-moon": ""
 });
+const CARD_FAMILY_LABELS={ASSAULT:"Asalto",GUARD:"Guardia",BOND:"Vínculo",RITUAL:"Ritual",RELIC:"Reliquia"};
+const CARD_RARITY_LABELS={COMMON:"Común",RARE:"Rara",EPIC:"Épica",LEGENDARY:"Legendaria"};
+const CARD_EFFECT_LABELS={DAMAGE:"Daño",SHIELD:"Escudo",HEAL:"Curación",POISON:"Veneno",DRAW:"Robo",ENERGY:"Energía"};
+const CARD_GLYPHS={ASSAULT:"⚔",GUARD:"⬡",BOND:"♡",RITUAL:"☾",RELIC:"✧"};
+let officialCards=[],deckIds=loadDeck(),cardFamily="ALL";
+function loadDeck(){try{const saved=JSON.parse(localStorage.getItem("hecate-card-deck")||"[]");return Array.isArray(saved)?saved.filter(x=>typeof x==="string").slice(0,20):[]}catch{return[]}}
+function saveDeck(){localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderDeck();renderCardCatalog()}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+function cardLimit(card){return card.rarity==="LEGENDARY"?1:2}
+function deckCount(id){return deckIds.filter(x=>x===id).length}
+function renderCardCatalog(){
+  if(!officialCards.length)return;
+  const query=(byId("cardSearch").value||"").trim().toLocaleLowerCase("es");
+  const visible=officialCards.filter(card=>(cardFamily==="ALL"||card.family===cardFamily)&&(!query||[card.id,card.name,card.description,CARD_FAMILY_LABELS[card.family],CARD_EFFECT_LABELS[card.effect]].join(" ").toLocaleLowerCase("es").includes(query)));
+  byId("cardCatalogGrid").innerHTML=visible.map(card=>{
+    const count=deckCount(card.id),blocked=deckIds.length>=20||count>=cardLimit(card);
+    return '<article class="tactical-card rarity-'+card.rarity.toLowerCase()+'"><div class="tactical-card-top"><span>'+CARD_FAMILY_LABELS[card.family]+'</span><span class="card-cost">'+card.cost+' EN</span></div><div class="tactical-glyph">'+CARD_GLYPHS[card.family]+'</div><h3>'+escapeHtml(card.name)+'</h3><p>'+escapeHtml(card.description)+'</p><div class="tactical-card-meta"><span>'+CARD_RARITY_LABELS[card.rarity]+'</span><span>'+CARD_EFFECT_LABELS[card.effect]+' · '+card.value+'</span></div><button data-card-add="'+card.id+'" '+(blocked?"disabled":"")+'>'+(count?"Añadir · "+count+"/"+cardLimit(card):"Añadir al mazo")+'</button></article>';
+  }).join("")||'<p class="card-empty">No hay cartas que coincidan con la búsqueda.</p>';
+  byId("cardCatalogStatus").textContent=visible.length+" de "+officialCards.length+" cartas oficiales · catálogo sincronizado desde CardCatalog.kt";
+}
+function renderDeck(){
+  const count=deckIds.length,selected=deckIds.map(id=>officialCards.find(card=>card.id===id)).filter(Boolean);
+  byId("deckCount").textContent=count;byId("deckMeterFill").style.width=(count/20*100)+"%";
+  const average=selected.length?selected.reduce((sum,card)=>sum+card.cost,0)/selected.length:0;
+  byId("deckSummary").textContent=count===20?"Mazo completo · coste medio "+average.toFixed(1)+" de energía.": "Faltan "+(20-count)+" cartas · coste medio "+average.toFixed(1)+" de energía.";
+  const grouped=selected.reduce((acc,card)=>{acc[card.id]=(acc[card.id]||0)+1;return acc},{});
+  byId("deckList").innerHTML=Object.entries(grouped).map(([id,qty])=>{const card=officialCards.find(item=>item.id===id);return '<div class="deck-entry"><span>'+escapeHtml(card.name)+' <small>×'+qty+'</small></span><button data-deck-remove="'+id+'" aria-label="Quitar '+escapeHtml(card.name)+'">−</button></div>'}).join("")||'<p class="card-empty">Tu mazo está vacío.</p>';
+}
+async function loadOfficialCards(){
+  try{
+    const response=await fetch("./assets/cards.json",{cache:"no-cache"});if(!response.ok)throw new Error("No se pudo cargar el catálogo.");
+    const data=await response.json();if(!Array.isArray(data.cards)||data.cards.length!==90||new Set(data.cards.map(card=>card.id)).size!==90)throw new Error("El catálogo no supera la validación de integridad.");
+    officialCards=data.cards;deckIds=deckIds.filter(id=>officialCards.some(card=>card.id===id));renderCardCatalog();renderDeck();
+  }catch(error){byId("cardCatalogStatus").textContent=error.message+" Ejecuta la tienda mediante un servidor web local."}
+}
+function addCardToDeck(id){
+  const card=officialCards.find(item=>item.id===id);if(!card)return;
+  if(deckIds.length>=20){showToast("El mazo ya tiene 20 cartas.");return}
+  if(deckCount(id)>=cardLimit(card)){showToast("Límite de copias alcanzado para esta carta.");return}
+  deckIds.push(id);saveDeck();
+}
+function removeCardFromDeck(id){const index=deckIds.lastIndexOf(id);if(index>=0){deckIds.splice(index,1);saveDeck()}}
+byId("cardSearch").addEventListener("input",renderCardCatalog);
+document.addEventListener("click",event=>{
+  const family=event.target.closest("[data-card-family]");if(family){cardFamily=family.dataset.cardFamily;document.querySelectorAll(".card-filter").forEach(button=>button.classList.toggle("active",button===family));renderCardCatalog();return}
+  const add=event.target.closest("[data-card-add]");if(add){addCardToDeck(add.dataset.cardAdd);return}
+  const remove=event.target.closest("[data-deck-remove]");if(remove)removeCardFromDeck(remove.dataset.deckRemove);
+});
+loadOfficialCards();
 const products = [
   {id:"pass-premium",name:"Pase Eclipse Premium",category:"pass",price:9.99,label:"TEMPORADA 01",glyph:"☾",description:"Desbloquea la ruta premium y sus recompensas cosméticas."},
   {id:"skin-eclipse",name:"Aspecto Guardián Umbrío",category:"cosmetic",price:6.49,label:"LEGENDARIO",glyph:"♜",description:"Una apariencia ceremonial para tu criatura favorita."},
