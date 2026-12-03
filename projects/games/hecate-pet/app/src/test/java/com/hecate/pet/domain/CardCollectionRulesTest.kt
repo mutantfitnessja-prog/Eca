@@ -51,6 +51,33 @@ class CardCollectionRulesTest {
     }
 
     @Test
+    fun deckAnalysisReportsCurveRoleAndCompetitiveValidity() {
+        val deck = CardCatalog.starterDecks.getValue("agresion")
+        val analysis = CardCollectionRules.analyzeDeck(deck)
+        assertEquals(20, analysis.totalCards)
+        assertTrue(analysis.averageEnergyCost in 0.0..6.0)
+        assertEquals(analysis.totalCards, analysis.lowCostCards + analysis.mediumCostCards + analysis.highCostCards)
+        assertEquals(analysis.totalCards, analysis.damageCards + analysis.defenseCards + analysis.supportCards)
+        assertTrue(analysis.isValid)
+        assertTrue(analysis.balanceLabel in setOf("AGRESIVO", "DEFENSIVO", "TÁCTICO", "EQUILIBRADO"))
+    }
+
+    @Test
+    fun deckAnalysisFlagsForgedCompetitiveCardsAndHandlesEmptyDeck() {
+        val forged = CardCatalog.starterDecks.getValue("agresion").toMutableList().also {
+            it[0] = it[0].copy(value = it[0].value + 1)
+        }
+        val invalid = CardCollectionRules.analyzeDeck(forged)
+        assertTrue(invalid.validationErrors.isNotEmpty())
+        assertTrue(!invalid.isValid)
+
+        val empty = CardCollectionRules.analyzeDeck(emptyList())
+        assertEquals(0, empty.totalCards)
+        assertEquals(0.0, empty.averageEnergyCost, 0.0)
+        assertEquals("SIN CARTAS", empty.balanceLabel)
+    }
+
+    @Test
     fun emptyCatalogSummaryIsSafe() {
         val summary = CardCollectionRules.summarize(emptyList())
         assertEquals(0, summary.total)
