@@ -387,31 +387,44 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                     drawCircle(Color(0xFFFFE8B0).copy(alpha = .38f + .35f * pulse), (2f + (i % 2)).dp.toPx(), Offset(orbitX, orbitY))
                 }
             }
-            Surface(
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp),
-                color = Color(0xCC160F25),
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, Violet.copy(alpha = .7f))
-            ) {
-                Column(modifier = Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconButton(onClick = {
-                        manualOffsetY = (manualOffsetY - movementStep).coerceIn(verticalMin, verticalMax)
-                    }) { Text("▲", color = Gold, fontSize = 15.sp) }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = {
-                            manualOffset = (manualOffset - movementStep).coerceIn(-horizontalLimit, horizontalLimit)
-                        }) { Text("◀", color = Gold, fontSize = 15.sp) }
-                        IconButton(onClick = {
-                            manualOffset = 0f
-                            manualOffsetY = 0f
-                        }) { Text("●", color = Violet, fontSize = 11.sp) }
-                        IconButton(onClick = {
-                            manualOffset = (manualOffset + movementStep).coerceIn(-horizontalLimit, horizontalLimit)
-                        }) { Text("▶", color = Gold, fontSize = 15.sp) }
+            val joystickRadius = with(LocalDensity.current) { 43.dp.toPx() }
+            var joystickPosition by remember { mutableStateOf(Offset.Zero) }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 12.dp, bottom = 10.dp)
+                    .size(112.dp)
+                    .background(Color(0xCC160F25), CircleShape)
+                    .border(BorderStroke(1.dp, Violet.copy(alpha = .8f)), CircleShape)
+                    .pointerInput(Unit) {
+                        detectDragGestures(
+                            onDragEnd = {
+                                manualOffset = (manualOffset + joystickPosition.x * 1.65f)
+                                    .coerceIn(-horizontalLimit, horizontalLimit)
+                                manualOffsetY = (manualOffsetY + joystickPosition.y * 1.65f)
+                                    .coerceIn(verticalMin, verticalMax)
+                                joystickPosition = Offset.Zero
+                            },
+                            onDragCancel = { joystickPosition = Offset.Zero }
+                        ) { change, dragAmount ->
+                            change.consume()
+                            val next = joystickPosition + dragAmount
+                            val distance = kotlin.math.sqrt(next.x * next.x + next.y * next.y)
+                            joystickPosition = if (distance > joystickRadius) {
+                                Offset(next.x / distance * joystickRadius, next.y / distance * joystickRadius)
+                            } else next
+                        }
                     }
-                    IconButton(onClick = {
-                        manualOffsetY = (manualOffsetY + movementStep).coerceIn(verticalMin, verticalMax)
-                    }) { Text("▼", color = Gold, fontSize = 15.sp) }
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val center = Offset(size.width / 2f, size.height / 2f)
+                    drawCircle(Color(0xFF342448), radius = size.minDimension * .43f, center = center)
+                    drawCircle(Gold.copy(alpha = .35f), radius = size.minDimension * .43f, center = center,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+                    drawCircle(Violet.copy(alpha = .35f), radius = size.minDimension * .27f, center = center)
+                    drawCircle(Gold, radius = size.minDimension * .17f, center = center + joystickPosition)
+                    drawCircle(Color.White.copy(alpha = .45f), radius = size.minDimension * .07f,
+                        center = center + joystickPosition + Offset(-3.dp.toPx(), -3.dp.toPx()))
                 }
             }
             Column(
@@ -438,7 +451,7 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 color = Color(0xCC160F25), shape = RoundedCornerShape(30.dp),
                 border = BorderStroke(1.dp, Violet.copy(alpha = .65f))
             ) {
-                Text("✦  USA EL CONTROL O ARRASTRA · TOCA EL CRISTAL  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text("✦  JOYSTICK O ARRASTRA · TOCA EL CRISTAL  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
             }
         }
