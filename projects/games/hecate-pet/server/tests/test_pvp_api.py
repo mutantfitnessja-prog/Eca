@@ -19,7 +19,14 @@ def account(client, username):
     assert response.status_code == 201
     token = client.post("/v1/auth/login", json={"username": username, "password": "secure-pass-123"})
     assert token.status_code == 200
-    return {"Authorization": "Bearer " + token.json()["accessToken"]}
+    headers = {"Authorization": "Bearer " + token.json()["accessToken"]}
+    team = client.put(
+        "/v1/pvp/team",
+        headers=headers,
+        json={"creatureIds": ["umbra-wolf", "moon-raven", "ash-kitten"]},
+    )
+    assert team.status_code == 200
+    return headers
 
 
 def test_two_human_players_match_and_take_server_validated_turns(client):
