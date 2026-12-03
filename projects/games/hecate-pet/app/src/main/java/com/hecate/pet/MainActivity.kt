@@ -218,6 +218,7 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
     var manualOffset by remember { mutableStateOf(0f) }
+    var manualOffsetY by remember { mutableStateOf(0f) }
     var lunarCrystalCollected by remember { mutableStateOf(GameSaveStore.hasClaimedDailyCrystal(context)) }
     var lunarCrystalTotal by remember {
         mutableIntStateOf(GameSaveStore.load(context).progress.inventory["lunar-crystal"] ?: 0)
@@ -256,7 +257,8 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                     .pointerInput(Unit) {
                         detectDragGestures { change, dragAmount ->
                             change.consume()
-                            manualOffset = (manualOffset + dragAmount.x).coerceIn(-size.width * .22f, size.width * .22f)
+                            manualOffset = (manualOffset + dragAmount.x).coerceIn(-size.width * .30f, size.width * .30f)
+                            manualOffsetY = (manualOffsetY + dragAmount.y).coerceIn(-size.height * .08f, size.height * .27f)
                         }
                     }
                     .pointerInput(lunarCrystalCollected) {
@@ -348,7 +350,7 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 }
                 // Criatura lunar: cuerpo, orejas, hocico y ojos
                 val cx = w * .49f + wander.dp.toPx() + manualOffset
-                val cy = h * .54f + drift.dp.toPx()
+                val cy = h * .54f + drift.dp.toPx() + manualOffsetY
                 val stride = kotlin.math.sin(step).toFloat() * 4.dp.toPx()
                 // Sombra que acompaña el paseo y pequeñas huellas animadas.
                 drawOval(Color(0xFF080610).copy(alpha = .42f), topLeft = Offset(cx - 29.dp.toPx(), cy + 34.dp.toPx()), size = androidx.compose.ui.geometry.Size(58.dp.toPx(), 9.dp.toPx()))
