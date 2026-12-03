@@ -218,7 +218,6 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 @Composable
 private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
-    val movementStep = with(LocalDensity.current) { 18.dp.toPx() }
     val horizontalLimit = with(LocalDensity.current) { 110.dp.toPx() }
     val verticalMin = with(LocalDensity.current) { (-55).dp.toPx() }
     val verticalMax = with(LocalDensity.current) { 150.dp.toPx() }
@@ -398,13 +397,7 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                     .border(BorderStroke(1.dp, Violet.copy(alpha = .8f)), CircleShape)
                     .pointerInput(Unit) {
                         detectDragGestures(
-                            onDragEnd = {
-                                manualOffset = (manualOffset + joystickPosition.x * 1.65f)
-                                    .coerceIn(-horizontalLimit, horizontalLimit)
-                                manualOffsetY = (manualOffsetY + joystickPosition.y * 1.65f)
-                                    .coerceIn(verticalMin, verticalMax)
-                                joystickPosition = Offset.Zero
-                            },
+                            onDragEnd = { joystickPosition = Offset.Zero },
                             onDragCancel = { joystickPosition = Offset.Zero }
                         ) { change, dragAmount ->
                             change.consume()
@@ -413,6 +406,10 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                             joystickPosition = if (distance > joystickRadius) {
                                 Offset(next.x / distance * joystickRadius, next.y / distance * joystickRadius)
                             } else next
+                            manualOffset = (manualOffset + dragAmount.x * 1.65f)
+                                .coerceIn(-horizontalLimit, horizontalLimit)
+                            manualOffsetY = (manualOffsetY + dragAmount.y * 1.65f)
+                                .coerceIn(verticalMin, verticalMax)
                         }
                     }
             ) {
