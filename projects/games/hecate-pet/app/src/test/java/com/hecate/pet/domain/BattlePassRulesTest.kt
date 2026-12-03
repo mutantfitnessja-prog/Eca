@@ -123,6 +123,22 @@ class BattlePassRulesTest {
     }
 
     @Test
+    fun claimsRejectCorruptPlayerProgressionWithoutConsumingReward() {
+        val xp = BattlePassRules.requiredXpForTier(1)
+        val invalidProgress = listOf(
+            PlayerProgress(level = 0),
+            PlayerProgress(level = 1, experience = -1),
+            PlayerProgress(level = 1, experience = 126),
+            PlayerProgress(level = Progression.MAX_LEVEL, experience = 1)
+        )
+        invalidProgress.forEachIndexed { index, progress ->
+            assertNull("invalid progression rejected #$index", BattlePassRules.claim(
+                progress, xp, 1, BattlePassRules.Track.FREE, false, emptySet()
+            ))
+        }
+    }
+
+    @Test
     fun claimRejectsCorruptWalletWithoutSanitizingOrConsumingReward() {
         val xp = BattlePassRules.requiredXpForTier(1)
         val invalidInventories = listOf(
