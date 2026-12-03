@@ -369,18 +369,27 @@
             "type": "string",
             "enum": [
               "BASIC_ATTACK",
+              "ELEMENTAL_SKILL",
               "GUARD",
+              "SWITCH",
               "SURRENDER"
             ]
           },
           "targetSlot": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 2
+            "maximum": 2,
+            "description": "Debe coincidir con la criatura rival activa; opcional para BASIC_ATTACK."
           },
           "cardId": {
             "type": "string",
             "minLength": 1
+          },
+          "switchTo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Índice del compañero al que cambiar; obligatorio para SWITCH."
           }
         }
       },
@@ -432,6 +441,32 @@
           "maxHp": {
             "type": "integer",
             "minimum": 1
+          },
+          "element": {
+            "type": "string",
+            "enum": [
+              "SHADOW",
+              "MOON",
+              "FIRE",
+              "FROST",
+              "NATURE",
+              "STORM"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "power": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "guard": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "skillUsed": {
+            "type": "boolean"
           }
         }
       },
@@ -489,6 +524,11 @@
                   "items": {
                     "$ref": "#/components/schemas/FighterSnapshot"
                   }
+                },
+                "activeIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
                 }
               }
             }
