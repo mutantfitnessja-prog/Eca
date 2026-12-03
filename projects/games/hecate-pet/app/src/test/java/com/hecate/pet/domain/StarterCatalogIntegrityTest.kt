@@ -6,9 +6,9 @@ import org.junit.Test
 
 class StarterCatalogIntegrityTest {
     @Test
-    fun catalogContainsExactlyOneHundredUniqueCreatures() {
-        assertEquals(100, StarterCatalog.creatures.size)
-        assertEquals(100, StarterCatalog.creatures.map { it.id }.toSet().size)
+    fun catalogContainsOneHundredFiftyUniqueCreatures() {
+        assertEquals(150, StarterCatalog.creatures.size)
+        assertEquals(150, StarterCatalog.creatures.map { it.id }.toSet().size)
     }
 
     @Test
