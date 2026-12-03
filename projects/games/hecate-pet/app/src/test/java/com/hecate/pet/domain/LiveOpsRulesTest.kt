@@ -104,6 +104,7 @@ class LiveOpsRulesTest {
         assertEquals("shard", result.itemId)
         assertEquals(4, result.quantity)
         assertNull(LootRules.draw(listOf(LootRules.Drop("shard", 0, 100)), 0, 0))
+        assertNull(LootRules.draw(listOf(LootRules.Drop("shard", 1, 100, pityPriority = -1)), 0, 0))
         assertNull(LootRules.draw(drops, 0, -1))
         assertNull(LootRules.draw(drops, 0, 0, -1))
     }

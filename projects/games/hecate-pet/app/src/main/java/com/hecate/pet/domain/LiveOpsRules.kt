@@ -107,7 +107,7 @@ object LootRules {
     /** roll debe proceder del servidor; rango [0,totalWeight). */
     fun draw(drops: List<Drop>, roll: Int, pityCounter: Int, guaranteedEvery: Int = 20): Result? {
         if (drops.isEmpty() || pityCounter < 0 || guaranteedEvery < 0 ||
-            drops.any { it.itemId.isBlank() || it.quantity !in 1..9999 || it.weight <= 0 }) return null
+            drops.any { it.itemId.isBlank() || it.quantity !in 1..9999 || it.weight <= 0 || it.pityPriority < 0 }) return null
         val total = drops.sumOf { it.weight.toLong() }
         if (total <= 0 || total > Int.MAX_VALUE || roll !in 0 until total.toInt()) return null
         val safePity = pityCounter
