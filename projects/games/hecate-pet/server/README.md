@@ -18,6 +18,16 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe subir a Git ni usar el servidor de desarrollo directamente en producción.
 
+## Cliente web de PvP
+
+Se incluye `../storefront/online.html`, un cliente de navegador para registro/inicio de sesión, selección de tres criaturas del catálogo oficial, cola de emparejamiento, sincronización de turnos y acciones validadas por servidor. Sirve la carpeta `storefront` en desarrollo en `http://127.0.0.1:8081` y abre `/online.html`. La URL del backend se introduce en la pantalla.
+
+Configura los orígenes permitidos antes de desplegar:
+```bash
+export HECATE_CORS_ORIGINS="https://tu-dominio-del-juego.example"
+```
+Se admiten varios orígenes separados por comas. No uses `*` en producción. El cliente guarda el token solo en `sessionStorage`; aun así, publícalo únicamente bajo HTTPS y con un dominio de confianza. El backend debe tener JWT secreto, base de datos persistente y despliegue TLS. El cliente no hace matchmaking local ni simula rivales.
+
 ## Estado y límites conocidos
 
 - La cola empareja exclusivamente dos cuentas registradas; no genera bots.

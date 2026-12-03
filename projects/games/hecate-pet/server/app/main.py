@@ -21,6 +21,7 @@ from typing import Annotated
 
 import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
@@ -282,6 +283,24 @@ def fulfill_verified_store_purchase(
 
 
 app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
+# Exact origins only: configure the deployed web client through HECATE_CORS_ORIGINS.
+# Local defaults support development without opening the API to every website.
+CORS_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "HECATE_CORS_ORIGINS",
+        "http://127.0.0.1:8081,http://localhost:8081,http://127.0.0.1:5500,http://localhost:5500",
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
+)
 init_db()
 
 
