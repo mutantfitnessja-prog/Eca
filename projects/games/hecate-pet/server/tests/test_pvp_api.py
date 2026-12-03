@@ -412,3 +412,38 @@ def test_heartbeat_refresh_does_not_change_combat_revision(client):
     assert ping.status_code == 200
     assert after["revision"] == before["revision"]
     assert ping.json()["revision"] == before["revision"]
+
+def test_store_catalog_is_server_owned_and_has_no_pay_to_win_items(client):
+    response = client.get("/v1/store/catalog")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["paymentsEnabled"] is False
+    assert {item["id"] for item in payload["products"]} == {
+        "pass-premium", "skin-eclipse", "crystal-pack", "emote-moon"
+    }
+    assert all(item["priceCents"] > 0 for item in payload["products"])
+    assert all(item["competitiveImpact"] == "none" for item in payload["products"])
+
+
+def test_store_entitlements_require_authentication_and_are_player_scoped(client):
+    owner = account(client, "store_owner")
+    other = account(client, "store_other")
+    assert client.get("/v1/store/entitlements").status_code == 401
+
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO store_entitlements(id,player_id,product_id,provider,"
+            "provider_transaction_id,status,granted_at) VALUES(?,?,?,?,?,?,?)",
+            ("entitlement-1", owner_id, "skin-eclipse", "test-provider",
+             "txn-store-owner-1", "ACTIVE", 123456),
+        )
+
+    owner_items = client.get("/v1/store/entitlements", headers=owner).json()["entitlements"]
+    other_items = client.get("/v1/store/entitlements", headers=other).json()["entitlements"]
+    assert owner_items == [{
+        "productId": "skin-eclipse", "provider": "test-provider",
+        "transactionId": "txn-store-owner-1", "grantedAt": 123456,
+    }]
+    assert other_items == []
+
