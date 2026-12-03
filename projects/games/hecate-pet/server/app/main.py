@@ -64,6 +64,15 @@ def init_db() -> None:
         );
         CREATE INDEX IF NOT EXISTS idx_store_entitlements_player_status
           ON store_entitlements(player_id,status);
+        CREATE TABLE IF NOT EXISTS player_inventory (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          item_id TEXT NOT NULL,
+          quantity INTEGER NOT NULL CHECK(quantity >= 0),
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,item_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_player_inventory_player
+          ON player_inventory(player_id);
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           joined_at INTEGER NOT NULL
@@ -202,6 +211,20 @@ def store_entitlements(player_id: Player):
     return {"entitlements": [
         {"productId": row["product_id"], "provider": row["provider"],
          "transactionId": row["provider_transaction_id"], "grantedAt": row["granted_at"]}
+        for row in rows
+    ]}
+
+
+@app.get("/v1/store/inventory")
+def store_inventory(player_id: Player):
+    """Return the authenticated player's server-owned item balances."""
+    with connect() as db:
+        rows = db.execute(
+            "SELECT item_id,quantity,updated_at FROM player_inventory "
+            "WHERE player_id=? AND quantity>0 ORDER BY item_id", (player_id,)
+        ).fetchall()
+    return {"items": [
+        {"itemId": row["item_id"], "quantity": row["quantity"], "updatedAt": row["updated_at"]}
         for row in rows
     ]}
 
