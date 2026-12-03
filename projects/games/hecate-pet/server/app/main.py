@@ -73,6 +73,20 @@ def init_db() -> None:
         );
         CREATE INDEX IF NOT EXISTS idx_player_inventory_player
           ON player_inventory(player_id);
+        CREATE TABLE IF NOT EXISTS battle_pass_progress (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          season_id TEXT NOT NULL,
+          season_xp INTEGER NOT NULL DEFAULT 0 CHECK(season_xp >= 0),
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,season_id)
+        );
+        CREATE TABLE IF NOT EXISTS battle_pass_claims (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          season_id TEXT NOT NULL,
+          reward_id TEXT NOT NULL,
+          claimed_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,season_id,reward_id)
+        );
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           joined_at INTEGER NOT NULL
@@ -162,6 +176,12 @@ class TeamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     creatureIds: list[str] = Field(min_length=3, max_length=3)
 
+class BattlePassClaimRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seasonId: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_-]+$")
+    tier: int = Field(ge=1, le=100)
+    track: str = Field(default="FREE", pattern=r"^FREE$")
+
 
 STORE_PRODUCTS = [
     {"id": "pass-premium", "name": "Pase Eclipse Premium", "category": "pass",
@@ -227,6 +247,112 @@ def store_inventory(player_id: Player):
         {"itemId": row["item_id"], "quantity": row["quantity"], "updatedAt": row["updated_at"]}
         for row in rows
     ]}
+
+
+def battle_pass_required_xp(tier: int) -> int:
+    n = tier - 1
+    return 1_000 * tier + 25 * n * (n + 1)
+
+
+def battle_pass_reward(tier: int) -> dict:
+    milestone = tier % 10 == 0
+    item_id = "polvo-lunar" if milestone else None
+    return {
+        "id": f"season_free_tier_{tier}",
+        "tier": tier,
+        "track": "FREE",
+        "requiredXp": battle_pass_required_xp(tier),
+        "coins": 35 + tier * 2,
+        "pvpPoints": 0,
+        "experience": 15 + tier // 2,
+        "itemId": item_id,
+        "itemQuantity": 5 if milestone else 0,
+    }
+
+
+@app.get("/v1/battle-pass/{season_id}")
+def battle_pass_status(season_id: str, player_id: Player):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", season_id):
+        raise HTTPException(422, "Temporada no válida.")
+    with connect() as db:
+        progress = db.execute(
+            "SELECT season_xp FROM battle_pass_progress WHERE player_id=? AND season_id=?",
+            (player_id, season_id),
+        ).fetchone()
+        claims = db.execute(
+            "SELECT reward_id FROM battle_pass_claims WHERE player_id=? AND season_id=? ORDER BY reward_id",
+            (player_id, season_id),
+        ).fetchall()
+    xp = int(progress["season_xp"]) if progress else 0
+    tier = 0
+    for candidate in range(1, 101):
+        if battle_pass_required_xp(candidate) <= xp:
+            tier = candidate
+        else:
+            break
+    return {
+        "seasonId": season_id, "seasonXp": xp, "tier": tier,
+        "premiumOwned": False, "claimedRewardIds": [row["reward_id"] for row in claims],
+        "premiumTrackEnabled": False,
+    }
+
+
+@app.post("/v1/battle-pass/claim")
+def claim_battle_pass_reward(body: BattlePassClaimRequest, player_id: Player):
+    reward = battle_pass_reward(body.tier)
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        progress = db.execute(
+            "SELECT season_xp FROM battle_pass_progress WHERE player_id=? AND season_id=?",
+            (player_id, body.seasonId),
+        ).fetchone()
+        season_xp = int(progress["season_xp"]) if progress else 0
+        if season_xp < reward["requiredXp"]:
+            db.rollback()
+            raise HTTPException(409, "Aún no has alcanzado este nivel del pase.")
+        already = db.execute(
+            "SELECT 1 FROM battle_pass_claims WHERE player_id=? AND season_id=? AND reward_id=?",
+            (player_id, body.seasonId, reward["id"]),
+        ).fetchone()
+        if already:
+            db.rollback()
+            raise HTTPException(409, "Esta recompensa ya fue reclamada.")
+        player = db.execute(
+            "SELECT pvp_points FROM players WHERE id=?", (player_id,)
+        ).fetchone()
+        coins = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='coins'",
+            (player_id,),
+        ).fetchone()
+        next_coins = (int(coins["quantity"]) if coins else 0) + reward["coins"]
+        if next_coins > 2_147_483_647:
+            db.rollback()
+            raise HTTPException(409, "El saldo de monedas alcanzó el límite.")
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,item_id) DO UPDATE SET quantity=excluded.quantity,updated_at=excluded.updated_at",
+            (player_id, "coins", next_coins, int(time.time())),
+        )
+        if reward["itemId"]:
+            item = db.execute(
+                "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id=?",
+                (player_id, reward["itemId"]),
+            ).fetchone()
+            quantity = (int(item["quantity"]) if item else 0) + reward["itemQuantity"]
+            if quantity > 9999:
+                db.rollback()
+                raise HTTPException(409, "No hay espacio para el objeto de temporada.")
+            db.execute(
+                "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?) "
+                "ON CONFLICT(player_id,item_id) DO UPDATE SET quantity=excluded.quantity,updated_at=excluded.updated_at",
+                (player_id, reward["itemId"], quantity, int(time.time())),
+            )
+        db.execute(
+            "INSERT INTO battle_pass_claims(player_id,season_id,reward_id,claimed_at) VALUES(?,?,?,?)",
+            (player_id, body.seasonId, reward["id"], int(time.time())),
+        )
+        db.commit()
+    return {"claimed": True, "reward": reward, "pvpPointsGranted": 0}
 
 
 @app.get("/health")
@@ -324,6 +450,16 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
         (loser_delta, loser_points, loser_id),
     )
     settled_at = int(time.time())
+    # Competitive matches are the sole source of season XP; client values are never accepted.
+    season_id = os.getenv("HECATE_CURRENT_SEASON", "eclipse-1")
+    for participant_id, earned_xp in ((winner_id, 100), (loser_id, 60)):
+        db.execute(
+            "INSERT INTO battle_pass_progress(player_id,season_id,season_xp,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,season_id) DO UPDATE SET "
+            "season_xp=MIN(1000000,battle_pass_progress.season_xp+excluded.season_xp),"
+            "updated_at=excluded.updated_at",
+            (participant_id, season_id, earned_xp, settled_at),
+        )
     db.execute(
         "INSERT INTO settlements(match_id,winner_id,loser_id,winner_rating_delta,loser_rating_delta,winner_points,loser_points,settled_at) VALUES(?,?,?,?,?,?,?,?)",
         (match_id, winner_id, loser_id, winner_delta, loser_delta, winner_points, loser_points, settled_at),
