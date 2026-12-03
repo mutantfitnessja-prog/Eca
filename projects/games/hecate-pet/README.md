@@ -20,14 +20,16 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Catálogo de 40 cartas tácticas añadido al dominio: 10 asalto, 10 guardia, 8 vínculo, 8 ritual y 4 reliquias.
 - Cuatro mazos de inicio legales de 20 cartas (agresión, control, defensa y sinergia), con pruebas unitarias de integridad y composición.
 - Motor de cartas local con mano inicial de 5, energía inicial 3, máximo de energía 6 y mano máxima 7.
-- Integración continua limitada a pruebas unitarias. La generación de APK y AAB queda pausada hasta alcanzar el hito 30 y validar el prototipo visual/jugable en dispositivos.
+- Biblioteca de cartas Compose con búsqueda, filtros por disciplina/rareza, vista previa y selección de cuatro mazos de inicio.
+- Campo de prácticas local conectado al motor: inicio de duelo, mano jugable, energía, objetivos automáticos, efectos y cierre de turno.
+- CI ejecuta pruebas unitarias. La generación de APK y AAB queda pausada hasta alcanzar el hito 30 y validar el prototipo visual/jugable en dispositivos.
 - Seis islas con niveles recomendados y expediciones diarias con recompensas locales.
 - Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
 - Comprobación de requisitos de evolución: nivel, objeto, puntos PvP y criatura destino.
 - Refugio con entrenamiento diario y misión diaria persistidos por fecha.
 
-**Estado:** prototipo en desarrollo activo. No se producirán nuevas APK ni AAB hasta alcanzar el nivel 30 de desarrollo y disponer de una experiencia 2D o 3D en movimiento validada. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. La Arena actual es combate individual contra IA local; no es PvP online ni concede puntos competitivos reales. Las cartas están implementadas en el dominio, pero su integración visual en el combate Compose sigue pendiente. El AAB de release aún necesita firma y validación en dispositivos antes de Google Play.
+**Estado:** prototipo en desarrollo activo. No se producirán nuevas APK ni AAB hasta alcanzar el nivel 30 de desarrollo y disponer de una experiencia 2D o 3D en movimiento validada. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. La Arena actual es combate individual contra IA local; no es PvP online ni concede puntos competitivos reales. Las cartas ya tienen biblioteca visual y un campo de prácticas local en Compose. Este campo sigue siendo una prueba contra objetivos controlados localmente: no es PvP online ni un sustituto de la Arena competitiva. El AAB de release aún necesita firma y validación en dispositivos antes de Google Play.
 
 ## Estructura
 - `app/`: aplicación Android.
