@@ -137,15 +137,27 @@ object CardCatalog {
 
     private fun family(family: CardFamily) = all.filter { it.family == family }
 
-    /** Cuatro mazos completos de 20 cartas para pruebas y tutorial. */
+    /**
+     * Selección circular para que los mazos de inicio incluyan también las
+     * expansiones recientes, en vez de quedarse siempre con las primeras cartas.
+     */
+    private fun rotated(family: CardFamily, count: Int, offset: Int): List<TacticalCard> {
+        val cards = family(family)
+        if (cards.isEmpty() || count <= 0) return emptyList()
+        require(count <= cards.size) { "La selección supera el tamaño de la familia $family." }
+        val start = offset.mod(cards.size)
+        return List(count) { index -> cards[(start + index) % cards.size] }
+    }
+
+    /** Cuatro mazos completos de 20 cartas con rotaciones distintas del catálogo. */
     val starterDecks: Map<String, List<TacticalCard>> = mapOf(
-        "agresion" to family(CardFamily.ASSAULT).take(10) + family(CardFamily.RITUAL).take(4) +
-            family(CardFamily.BOND).take(3) + family(CardFamily.GUARD).take(2) + family(CardFamily.RELIC).take(1),
-        "control" to family(CardFamily.ASSAULT).take(5) + family(CardFamily.RITUAL).take(4) +
-            family(CardFamily.GUARD).take(4) + family(CardFamily.BOND).take(4) + family(CardFamily.RELIC).take(3),
-        "defensa" to family(CardFamily.ASSAULT).take(4) + family(CardFamily.RITUAL).take(3) +
-            family(CardFamily.GUARD).take(7) + family(CardFamily.BOND).take(4) + family(CardFamily.RELIC).take(2),
-        "sinergia" to family(CardFamily.ASSAULT).take(6) + family(CardFamily.RITUAL).take(4) +
-            family(CardFamily.GUARD).take(4) + family(CardFamily.BOND).take(4) + family(CardFamily.RELIC).take(2)
+        "agresion" to rotated(CardFamily.ASSAULT, 10, 0) + rotated(CardFamily.RITUAL, 4, 8) +
+            rotated(CardFamily.BOND, 3, 9) + rotated(CardFamily.GUARD, 2, 10) + rotated(CardFamily.RELIC, 1, 7),
+        "control" to rotated(CardFamily.ASSAULT, 5, 10) + rotated(CardFamily.RITUAL, 4, 12) +
+            rotated(CardFamily.GUARD, 4, 8) + rotated(CardFamily.BOND, 4, 12) + rotated(CardFamily.RELIC, 3, 9),
+        "defensa" to rotated(CardFamily.ASSAULT, 4, 16) + rotated(CardFamily.RITUAL, 3, 5) +
+            rotated(CardFamily.GUARD, 7, 13) + rotated(CardFamily.BOND, 4, 3) + rotated(CardFamily.RELIC, 2, 11),
+        "sinergia" to rotated(CardFamily.ASSAULT, 6, 6) + rotated(CardFamily.RITUAL, 4, 3) +
+            rotated(CardFamily.GUARD, 4, 16) + rotated(CardFamily.BOND, 4, 6) + rotated(CardFamily.RELIC, 2, 5)
     )
 }
