@@ -30,9 +30,33 @@ function renderCart(){
 }
 function setCart(open){byId("cartDrawer").classList.toggle("open",open);byId("cartBackdrop").classList.toggle("open",open);byId("cartDrawer").setAttribute("aria-hidden",String(!open));document.body.style.overflow=open?"hidden":""}
 function addToCart(id){const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5){showToast("Máximo de cinco unidades por producto.");return}item.qty++}else cart.push({id,qty:1});saveCart();showToast("Añadido a tu cesta lunar.");}
+function battlePassReward(tier,premium){
+  const milestone=tier%10===0;
+  let item=null,quantity=0,glyph=premium?"♛":"✧";
+  if(premium&&milestone){item="Reliquia de temporada";quantity=1;glyph="✦"}
+  else if(premium&&tier%5===0){item="Fragmento oscuro";quantity=2;glyph="◇"}
+  else if(!premium&&milestone){item="Polvo lunar";quantity=5;glyph="☾"}
+  const coins=premium?80+tier*4:35+tier*2;
+  const pvp=premium?(milestone?8:2):0;
+  const xp=premium?30+tier:15+Math.floor(tier/2);
+  return {glyph,item,quantity,coins,pvp,xp};
+}
 function renderRewards(level){
-  const rewards=[["✧","Polvo lunar","x25"],["◇","Fragmentos","x10"],["☾","Emblema","Perfil"],["♜","Tinte astral","Cosmético"],["✦","Reliquia","Épica"]];
-  byId("rewardGrid").innerHTML=rewards.map((r,i)=>{const tier=i*5+1;return `<div class="reward-card ${tier<=level?"unlocked":"locked"}"><span class="tier">NIV. ${tier}</span><div class="reward-art">${r[0]}</div><b>${r[1]}</b><small>${r[2]}</small></div><div class="reward-card premium ${tier+2<=level?"unlocked":"locked"}"><span class="tier">NIV. ${tier+2}</span><div class="reward-art">${["♛","✦","☽","◇","♜"][i]}</div><b>${["Aura eclipse","Cristal real","Aspecto lunar","Reliquia","Marco ancestral"][i]}</b><small>PREMIUM</small></div>`}).join("");
+  const start=Math.min(Math.floor(Math.max(0,level-1)/10)*10+1,91);
+  const end=Math.min(start+9,100);
+  const rows=[];
+  for(let tier=start;tier<=end;tier++){
+    for(const premium of [false,true]){
+      const reward=battlePassReward(tier,premium);
+      const unlocked=tier<=level;
+      const title=reward.item?reward.item:"Monedas";
+      const detail=reward.item?`x${reward.quantity} · ${reward.coins} monedas`:`${reward.coins} monedas`;
+      rows.push(`<div class="reward-card ${premium?"premium":""} ${unlocked?"unlocked":"locked"}"><span class="tier">NIV. ${tier} · ${premium?"PREMIUM":"GRATUITO"}</span><div class="reward-art">${reward.glyph}</div><div class="reward-copy"><b>${title}</b><small>${detail} · ${reward.xp} XP${reward.pvp?" · "+reward.pvp+" PVP":""}</small></div></div>`);
+    }
+  }
+  byId("rewardGrid").innerHTML=rows.join("");
+  const rangeLabel=byId("rewardRange");
+  if(rangeLabel)rangeLabel.textContent=`MOSTRANDO NIVELES ${start}–${end} DE 100`;
 }
 document.addEventListener("click",event=>{
   const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return}
