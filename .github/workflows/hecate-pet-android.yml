@@ -28,6 +28,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate creature and island data
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python scripts/validate_catalog.py
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
