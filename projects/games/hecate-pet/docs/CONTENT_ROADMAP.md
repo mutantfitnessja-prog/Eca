@@ -37,7 +37,7 @@ Criterios de salida:
 9. Crear backend autoritativo y persistencia de cuentas.
 10. Implementar PvP online con matchmaking, reconexión y clasificación.
 
-## Cartas tácticas PvP — bloque de contenido 1 completado
+## Cartas tácticas PvP — biblioteca y práctica local integradas
 ### Integrado en el dominio Android
 - Catálogo original de 40 cartas: 10 de asalto, 10 de guardia, 8 de vínculo, 8 de ritual y 4 reliquias.
 - IDs estables, rareza, familia, coste, objetivo, efecto y descripción en español.
@@ -45,12 +45,17 @@ Criterios de salida:
 - Pruebas unitarias de cantidad, unicidad de IDs, distribución por familia, reglas de objetivos y validación de los cuatro mazos.
 - El motor existente conserva mazo de 20, mano inicial de 5, robo por turno, máximo de mano 7 y energía inicial 3 con máximo 6.
 
+### Integración actual verificada en el código
+- Biblioteca Compose con cuatro mazos iniciales, filtros, búsqueda y vista previa de cartas.
+- Campo de prácticas local conectado a `CardBattleEngine`, con selección de mazo, mano, coste de energía, aplicación de efectos, objetivos de prueba y registro de resultado.
+- El acceso desde la biblioteca abre el campo de prácticas y permite volver al archivo arcano.
+- La práctica es local y no concede puntos PvP; todavía no representa una partida online ni la integración definitiva con la Arena competitiva.
+
 ### Próximo bloque de integración
-- Conectar selección y guardado de mazo con la interfaz Compose.
-- Mostrar las tres criaturas aliadas y rivales, mano desplazable, coste, objetivos y registro de efectos.
-- Integrar cartas en la misma batalla 3 contra 3; no crear un segundo modo de combate.
+- Añadir selección manual de objetivos y una interfaz de campo de batalla 3 contra 3 más clara.
 - Persistir colección y mazos localmente con versión de esquema y recuperación ante datos inválidos.
-- Ejecutar pruebas de motor, simulaciones de enfrentamientos y validación en Android real.
+- Integrar el sistema de cartas en el flujo competitivo común, sin crear un segundo modo de combate.
+- Ejecutar simulaciones de enfrentamientos y validación en Android real.
 
 ### Balance y expansión
 - Simular enfrentamientos entre los cuatro mazos de prueba y detectar cartas dominantes.
@@ -68,4 +73,4 @@ Criterios de salida:
 - Medir retención, equilibrio y satisfacción antes de activar compras reales.
 
 ## Pendiente de verificación
-La compilación Gradle y las pruebas en dispositivo no se han ejecutado en esta sesión. El PvP online, la integración de cartas en la interfaz, el arte final y las animaciones de combate siguen pendientes. El catálogo de 40 cartas y sus mazos de inicio ya están añadidos al dominio y cubiertos por pruebas, pero todavía deben ejecutarse en CI y conectarse a la interfaz.
+La última ejecución registrada de GitHub Actions (2 de diciembre de 2026, ejecución 680) terminó correctamente: `gradle testDebugUnitTest` pasó. Esto acredita las pruebas unitarias en CI, no una instalación ni prueba física en Android. Siguen pendientes el PvP online autoritativo, la persistencia de mazos, el arte final, animaciones de combate, validación en dispositivos y el proceso de firma/publicación.
