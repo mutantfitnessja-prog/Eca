@@ -1,6 +1,6 @@
 package com.hecate.pet.domain
 
-/** Catálogo jugable: 100 criaturas originales con familias evolutivas. */
+/** Catálogo jugable: 150 criaturas originales con familias evolutivas. */
 object StarterCatalog {
     val creatures = listOf(
         Creature("umbra-wolf", "Lobo Umbrío", Element.SHADOW, "Rara", 120, "umbra-alpha", 20, "colmillo-lunar", 80),
