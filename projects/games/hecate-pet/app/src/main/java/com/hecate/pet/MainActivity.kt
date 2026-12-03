@@ -1209,6 +1209,7 @@ private const val CardBattleDeckSize = 20
 
 @Composable
 private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
+    val context = LocalContext.current
     val families = listOf(
         "Todas" to null,
         "Asalto" to com.hecate.pet.domain.CardFamily.ASSAULT,
@@ -1218,7 +1219,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
         "Reliquia" to com.hecate.pet.domain.CardFamily.RELIC
     )
     var selectedFamily by remember { mutableStateOf<com.hecate.pet.domain.CardFamily?>(null) }
-    var selectedDeck by remember { mutableStateOf("agresion") }
+    var selectedDeck by remember { mutableStateOf(GameSaveStore.loadSelectedDeck(context)) }
     var cardSearch by remember { mutableStateOf("") }
     var cardRarity by remember { mutableStateOf("Todas") }
     var cardSort by remember { mutableStateOf("cost") }
@@ -1264,7 +1265,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
                     listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
                         FilterChip(
                             selected = selectedDeck == id,
-                            onClick = { selectedDeck = id },
+                            onClick = { selectedDeck = id; GameSaveStore.saveSelectedDeck(context, id) },
                             label = { Text(when(id) { "agresion" -> "Asalto"; "control" -> "Control"; "defensa" -> "Defensa"; else -> "Vínculo" }, fontSize = 10.sp) },
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = VioletDeep, selectedLabelColor = Ink)
                         )
@@ -1423,9 +1424,10 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
 
 @Composable
 private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
+    val context = LocalContext.current
     var battle by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
     var message by remember { mutableStateOf("Elige un mazo para comenzar.") }
-    var deckId by remember { mutableStateOf("agresion") }
+    var deckId by remember { mutableStateOf(GameSaveStore.loadSelectedDeck(context)) }
     var selectedEnemyId by remember { mutableStateOf("practice-e1") }
     var selectedAllyId by remember { mutableStateOf("practice-a1") }
     val allies = listOf(
@@ -1446,7 +1448,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                 Text("SELECCIONA TU MAZO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = deckId == id, onClick = { deckId = id })
+                        RadioButton(selected = deckId == id, onClick = { deckId = id; GameSaveStore.saveSelectedDeck(context, id) })
                         Text(id.uppercase(), color = Ink, fontSize = 11.sp)
                     }
                 }
