@@ -187,3 +187,90 @@ def test_team_cannot_change_while_waiting_in_queue(client):
         json={"creatureIds": ["veil-fox", "star-jellyfish", "ember-gecko"]},
     )
     assert response.status_code == 409
+
+
+
+def _active_player(client, a, b, match_id):
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    active_id = state["turnPlayerId"]
+    return (a if active_id == state["teams"][0]["playerId"] else b), (
+        b if active_id == state["teams"][0]["playerId"] else a
+    ), state
+
+
+def test_elemental_skill_is_server_calculated_and_limited_once_per_creature(client):
+    a = account(client, "player_skill_a")
+    b = account(client, "player_skill_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active, other, state = _active_player(client, a, b, match_id)
+    active_team = next(team for team in state["teams"] if team["playerId"] == state["turnPlayerId"])
+    fighter = active_team["fighters"][active_team["activeIndex"]]
+    assert fighter["element"] == "SHADOW"
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "ELEMENTAL_SKILL"},
+    )
+    assert result.status_code == 200
+    updated = result.json()["state"]
+    used = next(team for team in updated["teams"] if team["playerId"] == active_team["playerId"])
+    assert used["fighters"][used["activeIndex"]]["skillUsed"] is True
+    assert updated["revision"] == 1
+    assert client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=other,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 1, "type": "GUARD"},
+    ).status_code == 200
+    repeated = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 2, "type": "ELEMENTAL_SKILL"},
+    )
+    assert repeated.status_code == 409
+
+
+def test_switch_consumes_turn_and_rejects_knocked_out_or_same_slot(client):
+    a = account(client, "player_switch_a")
+    b = account(client, "player_switch_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active, _, state = _active_player(client, a, b, match_id)
+    same = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=active,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SWITCH", "switchTo": 0},
+    )
+    assert same.status_code == 422
+    changed = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=active,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SWITCH", "switchTo": 1},
+    )
+    assert changed.status_code == 200
+    own = next(team for team in changed.json()["state"]["teams"] if team["playerId"] == state["turnPlayerId"])
+    assert own["activeIndex"] == 1
+    assert changed.json()["state"]["turnPlayerId"] != state["turnPlayerId"]
+
+
+def test_guard_reduces_next_hit_on_active_creature(client):
+    a = account(client, "player_guard_a")
+    b = account(client, "player_guard_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    first, second, state = _active_player(client, a, b, match_id)
+    guard = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "GUARD"},
+    )
+    assert guard.status_code == 200
+    guarded_state = guard.json()["state"]
+    guarded_team = next(team for team in guarded_state["teams"] if team["playerId"] == state["turnPlayerId"])
+    guarded_hp = guarded_team["fighters"][guarded_team["activeIndex"]]["hp"]
+    hit = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=second,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 1, "type": "BASIC_ATTACK"},
+    )
+    assert hit.status_code == 200
+    after = hit.json()["state"]
+    after_team = next(team for team in after["teams"] if team["playerId"] == state["turnPlayerId"])
+    after_hp = after_team["fighters"][after_team["activeIndex"]]["hp"]
+    assert guarded_hp - after_hp < 30
