@@ -476,3 +476,62 @@ def test_store_entitlements_require_authentication_and_are_player_scoped(client)
     }]
     assert other_items == []
 
+
+
+
+def test_battle_pass_claim_is_server_owned_idempotent_and_non_competitive(client):
+    headers = account(client, "pass_claim_player")
+    player_id = main.jwt.decode(
+        headers["Authorization"][7:], main.JWT_SECRET,
+        algorithms=["HS256"], issuer=main.JWT_ISSUER
+    )["sub"]
+    assert client.get("/v1/battle-pass/eclipse-1").status_code == 401
+    status = client.get("/v1/battle-pass/eclipse-1", headers=headers)
+    assert status.status_code == 200
+    assert status.json()["seasonXp"] == 0
+    assert status.json()["premiumOwned"] is False
+
+    too_early = client.post(
+        "/v1/battle-pass/claim", headers=headers,
+        json={"seasonId": "eclipse-1", "tier": 1, "track": "FREE"},
+    )
+    assert too_early.status_code == 409
+
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO battle_pass_progress(player_id,season_id,season_xp,updated_at) VALUES(?,?,?,?)",
+            (player_id, "eclipse-1", main.battle_pass_required_xp(1), int(main.time.time())),
+        )
+        before = db.execute("SELECT pvp_points FROM players WHERE id=?", (player_id,)).fetchone()["pvp_points"]
+
+    claimed = client.post(
+        "/v1/battle-pass/claim", headers=headers,
+        json={"seasonId": "eclipse-1", "tier": 1, "track": "FREE"},
+    )
+    assert claimed.status_code == 200
+    assert claimed.json()["claimed"] is True
+    assert claimed.json()["reward"]["pvpPoints"] == 0
+    assert claimed.json()["pvpPointsGranted"] == 0
+    replay = client.post(
+        "/v1/battle-pass/claim", headers=headers,
+        json={"seasonId": "eclipse-1", "tier": 1, "track": "FREE"},
+    )
+    assert replay.status_code == 409
+
+    with main.connect() as db:
+        after = db.execute("SELECT pvp_points FROM players WHERE id=?", (player_id,)).fetchone()["pvp_points"]
+        coins = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='coins'",
+            (player_id,),
+        ).fetchone()["quantity"]
+    assert after == before
+    assert coins == 37
+
+
+def test_battle_pass_only_accepts_free_track_until_premium_is_configured(client):
+    headers = account(client, "pass_premium_disabled")
+    response = client.post(
+        "/v1/battle-pass/claim", headers=headers,
+        json={"seasonId": "eclipse-1", "tier": 1, "track": "PREMIUM"},
+    )
+    assert response.status_code == 422
