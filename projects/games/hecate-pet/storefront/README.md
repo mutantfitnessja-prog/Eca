@@ -7,7 +7,8 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - Temporada Eclipse Eterno.
 - Pase de batalla conectado al XP y recompensas gratuitas del servidor (requiere iniciar sesión); ruta premium bloqueada mientras no exista pago verificado.
 - Catálogo filtrable de pases, cosméticos y cristales.
-- Cesta de demostración persistente en el navegador; no procesa pagos.\n- Acceso de cuenta desde el panel «Cuenta del jugador»: registro, inicio/cierre de sesión, inventario y reclamación de recompensas gratuitas.
+- Cesta de demostración persistente en el navegador; no procesa pagos.
+- Acceso de cuenta desde el panel «Cuenta del jugador»: registro, inicio/cierre de sesión, inventario y reclamación de recompensas gratuitas.
 - Diseño adaptable a móvil y escritorio y soporte de movimiento reducido.
 
 ## Herramientas gratuitas
