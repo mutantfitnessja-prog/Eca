@@ -297,8 +297,12 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
         uuid.UUID(body.actionId)
     except ValueError:
         raise HTTPException(422, "actionId debe ser UUID.")
-    if body.type not in {"BASIC_ATTACK", "GUARD", "SURRENDER"}:
-        raise HTTPException(422, "Acción aún no disponible en esta versión del servidor.")
+    if body.type not in {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER"}:
+        raise HTTPException(422, "Acción no reconocida.")
+    if body.type != "SWITCH" and body.switchTo is not None:
+        raise HTTPException(422, "switchTo solo se admite al cambiar de criatura.")
+    if body.type != "BASIC_ATTACK" and body.targetSlot is not None:
+        raise HTTPException(422, "targetSlot solo se admite al atacar.")
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         previous = db.execute(
