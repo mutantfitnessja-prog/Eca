@@ -1,0 +1,59 @@
+name: Hecate Pet storefront
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "projects/games/hecate-pet/storefront/**"
+      - ".github/workflows/hecate-pet-storefront.yml"
+  pull_request:
+    paths:
+      - "projects/games/hecate-pet/storefront/**"
+      - ".github/workflows/hecate-pet-storefront.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: hecate-pet-storefront
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate JavaScript
+        run: node --check projects/games/hecate-pet/storefront/app.js
+      - name: Validate storefront structure
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          root = Path("projects/games/hecate-pet/storefront")
+          required = ["index.html", "styles.css", "app.js"]
+          for name in required:
+              path = root / name
+              assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
+          html = (root / "index.html").read_text(encoding="utf-8")
+          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js']:
+              assert token in html, f"Missing storefront element: {token}"
+          class CheckMarkup(HTMLParser):
+              pass
+          CheckMarkup().feed(html)
+          print("Storefront structure OK")
+          PY
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: projects/games/hecate-pet/storefront
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: github.event_name != 'pull_request'
+        uses: actions/deploy-pages@v4
