@@ -15,3 +15,9 @@
 .reward-copy b{font-size:9px}
 .reward-copy small{font-size:8px;line-height:1.4}
 @media(max-width:640px){.reward-grid{grid-template-columns:1fr}.reward-card{min-height:70px}.reward-card:nth-child(n+5){display:flex}}
+
+/* ORIGINAL WORLD KEY ART · ECLIPSE ARCHIPELAGO */
+.hero-art{background:url('./assets/archipelago-eclipse.svg') center 52%/contain no-repeat;filter:saturate(.95)}
+.hero-art>*{display:none}
+.hero:after{background:linear-gradient(90deg,#090711 0%,#090711e8 34%,#09071130 72%,transparent 100%),linear-gradient(0deg,#090711 0%,transparent 25%)}
+@media(max-width:640px){.hero-art{background-size:145% auto;background-position:58% 55%;opacity:.78}.hero:after{background:linear-gradient(90deg,#090711f2,#09071190 72%,transparent),linear-gradient(0deg,#090711 0%,transparent 40%)}}
