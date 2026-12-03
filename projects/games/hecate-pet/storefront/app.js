@@ -47,7 +47,10 @@ function addCardToDeck(id){
   deckIds.push(id);saveDeck();
 }
 function removeCardFromDeck(id){const index=deckIds.lastIndexOf(id);if(index>=0){deckIds.splice(index,1);saveDeck()}}
-byId("cardSearch").addEventListener("input",renderCardCatalog);\nbyId("cardRarity").addEventListener("change",renderCardCatalog);byId("cardSort").addEventListener("change",renderCardCatalog);\nbyId("clearDeck").addEventListener("click",()=>{deckIds=[];saveDeck();});\nbyId("exportDeck").addEventListener("click",async()=>{if(deckIds.length!==20){showToast("Completa las 20 cartas antes de copiar el mazo.");return}try{await navigator.clipboard.writeText(JSON.stringify({version:1,cards:deckIds},null,2));showToast("Mazo copiado.");}catch{showToast("No se pudo acceder al portapapeles en este navegador.");}});
+byId("cardSearch").addEventListener("input",renderCardCatalog);
+byId("cardRarity").addEventListener("change",renderCardCatalog);byId("cardSort").addEventListener("change",renderCardCatalog);
+byId("clearDeck").addEventListener("click",()=>{deckIds=[];saveDeck();});
+byId("exportDeck").addEventListener("click",async()=>{if(deckIds.length!==20){showToast("Completa las 20 cartas antes de copiar el mazo.");return}try{await navigator.clipboard.writeText(JSON.stringify({version:1,cards:deckIds},null,2));showToast("Mazo copiado.");}catch{showToast("No se pudo acceder al portapapeles en este navegador.");}});
 document.addEventListener("click",event=>{
   const family=event.target.closest("[data-card-family]");if(family){cardFamily=family.dataset.cardFamily;document.querySelectorAll(".card-filter").forEach(button=>button.classList.toggle("active",button===family));renderCardCatalog();return}
   const add=event.target.closest("[data-card-add]");if(add){addCardToDeck(add.dataset.cardAdd);return}
