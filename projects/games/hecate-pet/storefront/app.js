@@ -37,7 +37,7 @@ function battlePassReward(tier,premium){
   else if(premium&&tier%5===0){item="Fragmento oscuro";quantity=2;glyph="◇"}
   else if(!premium&&milestone){item="Polvo lunar";quantity=5;glyph="☾"}
   const coins=premium?80+tier*4:35+tier*2;
-  const pvp=premium?(milestone?8:2):0;
+  const pvp=0;
   const xp=premium?30+tier:15+Math.floor(tier/2);
   return {glyph,item,quantity,coins,pvp,xp};
 }
