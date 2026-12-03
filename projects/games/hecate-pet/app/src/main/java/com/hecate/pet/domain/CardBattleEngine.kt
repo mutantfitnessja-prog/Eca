@@ -1,5 +1,7 @@
 package com.hecate.pet.domain
 
+import kotlin.random.Random
+
 enum class CardRarity { COMMON, RARE, EPIC, LEGENDARY }
 enum class CardFamily { ASSAULT, GUARD, BOND, RITUAL, RELIC }
 enum class CardEffect { DAMAGE, SHIELD, HEAL, POISON, DRAW, ENERGY }
@@ -75,22 +77,36 @@ object CardBattleEngine {
         return errors.distinct()
     }
 
-    fun startBattle(deck: List<TacticalCard>, allies: List<CardUnit>, enemies: List<CardUnit>): CardBattleState? {
+    fun startBattle(
+        deck: List<TacticalCard>,
+        allies: List<CardUnit>,
+        enemies: List<CardUnit>,
+        shuffleSeed: Long? = null
+    ): CardBattleState? {
         if (validateDeck(deck).isNotEmpty() || CompetitiveSystems.validateBattleUnits(allies, enemies).isNotEmpty()) return null
-        return CardBattleState(hand = deck.take(STARTING_HAND), drawPile = deck.drop(STARTING_HAND), allies = allies, enemies = enemies)
+        // Un seed permite partidas reproducibles en pruebas; la app usa uno nuevo por duelo.
+        val orderedDeck = if (shuffleSeed == null) deck else deck.shuffled(Random(shuffleSeed))
+        return CardBattleState(
+            hand = orderedDeck.take(STARTING_HAND),
+            drawPile = orderedDeck.drop(STARTING_HAND),
+            allies = allies,
+            enemies = enemies
+        )
     }
 
     /** Entrada exclusiva para cola competitiva: solo admite cartas oficiales sin modificaciones. */
     fun startCompetitiveBattle(
         deck: List<TacticalCard>,
         allies: List<CardUnit>,
-        enemies: List<CardUnit>
+        enemies: List<CardUnit>,
+        shuffleSeed: Long? = null
     ): CardBattleState? {
         if (validateCompetitiveDeck(deck).isNotEmpty() ||
             CompetitiveSystems.validateCompetitiveBattleUnits(allies, enemies).isNotEmpty()) return null
+        val orderedDeck = if (shuffleSeed == null) deck else deck.shuffled(Random(shuffleSeed))
         return CardBattleState(
-            hand = deck.take(STARTING_HAND),
-            drawPile = deck.drop(STARTING_HAND),
+            hand = orderedDeck.take(STARTING_HAND),
+            drawPile = orderedDeck.drop(STARTING_HAND),
             allies = allies,
             enemies = enemies,
             competitive = true
