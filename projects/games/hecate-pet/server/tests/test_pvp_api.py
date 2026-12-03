@@ -558,3 +558,65 @@ def test_battle_pass_xp_thresholds_increase_monotonically():
     assert thresholds[-1] == 347500
     assert thresholds == sorted(set(thresholds))
 
+def test_verified_store_fulfilment_is_idempotent_and_player_scoped(client):
+    owner = account(client, "fulfil_owner")
+    other = account(client, "fulfil_other")
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+    other_id = client.get("/v1/auth/me", headers=other).json()["playerId"]
+
+    first = main.fulfill_verified_store_purchase(
+        owner_id, "crystal-pack", "stripe", "txn-fulfil-001"
+    )
+    assert first == {
+        "fulfilled": True, "duplicate": False, "productId": "crystal-pack",
+        "itemId": "crystal-lunar", "quantityGranted": 100,
+    }
+    replay = main.fulfill_verified_store_purchase(
+        owner_id, "crystal-pack", "stripe", "txn-fulfil-001"
+    )
+    assert replay["duplicate"] is True
+
+    with main.connect() as db:
+        owner_balance = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='crystal-lunar'",
+            (owner_id,),
+        ).fetchone()["quantity"]
+        other_balance = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='crystal-lunar'",
+            (other_id,),
+        ).fetchone()
+        entitlement_count = db.execute(
+            "SELECT COUNT(*) AS n FROM store_entitlements WHERE provider_transaction_id='txn-fulfil-001'"
+        ).fetchone()["n"]
+    assert owner_balance == 100
+    assert other_balance is None
+    assert entitlement_count == 1
+
+
+def test_store_fulfilment_rejects_reused_transaction_and_unavailable_premium(client):
+    owner = account(client, "fulfil_conflict_owner")
+    other = account(client, "fulfil_conflict_other")
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+    other_id = client.get("/v1/auth/me", headers=other).json()["playerId"]
+
+    main.fulfill_verified_store_purchase(
+        owner_id, "skin-eclipse", "stripe", "txn-conflict-001"
+    )
+    with pytest.raises(main.HTTPException) as reused:
+        main.fulfill_verified_store_purchase(
+            other_id, "skin-eclipse", "stripe", "txn-conflict-001"
+        )
+    assert reused.value.status_code == 409
+
+    with pytest.raises(main.HTTPException) as premium:
+        main.fulfill_verified_store_purchase(
+            owner_id, "pass-premium", "stripe", "txn-premium-001"
+        )
+    assert premium.value.status_code == 409
+
+    with pytest.raises(main.HTTPException) as unknown:
+        main.fulfill_verified_store_purchase(
+            owner_id, "unknown-product", "stripe", "txn-unknown-001"
+        )
+    assert unknown.value.status_code == 404
+
