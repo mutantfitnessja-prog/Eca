@@ -1,6 +1,6 @@
 # HÉCATE PET — PvP backend MVP
 
-Primer servicio ejecutable de PvP entre personas reales. Incluye registro e inicio de sesión, JWT, cola emparejada de dos jugadores, snapshot privado y turnos autoritativos con BASIC_ATTACK, GUARD y SURRENDER.
+Primer servicio ejecutable de PvP entre personas reales. Incluye registro e inicio de sesión, JWT, cola emparejada de dos jugadores, snapshot privado y turnos autoritativos con BASIC_ATTACK, ELEMENTAL_SKILL, GUARD, SWITCH y SURRENDER.
 
 ## Ejecutar en local
 
@@ -23,7 +23,7 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - La cola empareja exclusivamente dos cuentas registradas; no genera bots.
 - El servidor valida identidad, pertenencia a partida, turno, revisión e idempotencia.
 - El servidor carga las 100 criaturas y seis islas exportadas desde StarterCatalog.kt. Cada jugador debe elegir tres IDs oficiales; el servidor calcula HP y potencia a partir del catálogo y rechaza IDs falsos o repetidos.
-- Solo están implementados ataque básico, guardia y rendición. Cartas, habilidades elementales, cambio de criatura, rating competitivo, recompensas y reconexión quedan bloqueados hasta su implementación. Endpoints nuevos: GET /v1/catalog/creatures y PUT /v1/pvp/team.
+- Acciones activas: ataque básico, habilidad elemental (una vez por criatura), guardia (30 puntos de mitigación en la próxima recepción) y cambio de criatura; rendición termina el duelo. El daño elemental aplica la misma matriz de afinidades del motor Android. Endpoints: GET /v1/catalog/creatures y PUT /v1/pvp/team.
 - SQLite es para desarrollo y pruebas de un único servicio; antes de producción se necesita PostgreSQL, migraciones, rate limiting, observabilidad, política de abuso y despliegue TLS.
 - No hay dominio público ni conexión desde Android todavía.
 
