@@ -51,6 +51,8 @@ class PvpApiClient(context: Context) {
         return response
     }
 
+    suspend fun identity(): JSONObject = request("GET", "/v1/auth/me")
+
     suspend fun setTeam(creatureIds: List<String>): JSONObject {
         require(creatureIds.size == 3 && creatureIds.distinct().size == 3) {
             "El equipo PvP debe contener tres criaturas diferentes."
