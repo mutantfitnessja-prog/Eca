@@ -642,3 +642,62 @@ def test_store_purchase_history_is_authenticated_and_player_scoped(client):
     assert other_history.status_code == 200
     assert other_history.json()["transactions"] == []
 
+def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client, monkeypatch):
+    owner = account(client, "mission_owner")
+    rival = account(client, "mission_rival")
+    stranger = account(client, "mission_stranger")
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+    rival_id = client.get("/v1/auth/me", headers=rival).json()["playerId"]
+    now = int(main.time.time())
+
+    initial = client.get("/v1/missions", headers=owner)
+    assert initial.status_code == 200
+    assert initial.json()["daily"]["missions"][0]["progress"] == 0
+    assert client.get("/v1/missions").status_code == 401
+    assert client.post("/v1/missions/claim", headers=owner,
+                       json={"period": "daily", "missionId": "play_one"}).status_code == 409
+
+    # Seed five distinct, already-settled human matches in the current UTC period.
+    with main.connect() as db:
+        for index in range(5):
+            match_id = str(uuid.uuid4())
+            db.execute(
+                "INSERT INTO matches(id,player_a,player_b,state_json,created_at) VALUES(?,?,?,?,?)",
+                (match_id, owner_id, rival_id, "{}", now),
+            )
+            winner_id = owner_id if index < 3 else rival_id
+            loser_id = rival_id if index < 3 else owner_id
+            db.execute(
+                "INSERT INTO settlements(match_id,winner_id,loser_id,winner_rating_delta,loser_rating_delta,winner_points,loser_points,settled_at) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (match_id, winner_id, loser_id, 10, -10, 25, 5, now),
+            )
+
+    status = client.get("/v1/missions", headers=owner).json()
+    daily = {item["id"]: item for item in status["daily"]["missions"]}
+    weekly = {item["id"]: item for item in status["weekly"]["missions"]}
+    assert daily["play_one"]["completed"] is True
+    assert daily["win_one"]["completed"] is True
+    assert weekly["play_five"]["progress"] == 5
+    assert weekly["win_three"]["progress"] == 3
+
+    claim = client.post("/v1/missions/claim", headers=owner,
+                        json={"period": "daily", "missionId": "play_one"})
+    assert claim.status_code == 200 and claim.json()["coinsGranted"] == 100
+    assert client.post("/v1/missions/claim", headers=owner,
+                       json={"period": "daily", "missionId": "play_one"}).status_code == 409
+    assert client.get("/v1/missions", headers=stranger).json()["daily"]["missions"][0]["progress"] == 0
+    coins = client.get("/v1/store/inventory", headers=owner).json()["items"]
+    assert next(item["quantity"] for item in coins if item["itemId"] == "coins") == 100
+
+
+def test_mission_period_keys_use_utc_day_and_iso_week():
+    # 2026-12-07 00:00:00 UTC is the start of ISO week 2026-W50.
+    timestamp = 1796601600
+    daily_key, daily_start, daily_end = main.mission_period("daily", timestamp)
+    weekly_key, weekly_start, weekly_end = main.mission_period("weekly", timestamp)
+    assert daily_key == "2026-12-07"
+    assert daily_start == timestamp and daily_end == timestamp + 86400
+    assert weekly_key == "2026-W50"
+    assert weekly_start == timestamp and weekly_end == timestamp + 7 * 86400
+
