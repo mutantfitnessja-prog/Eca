@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -45,7 +46,9 @@ def init_db() -> None:
         CREATE TABLE IF NOT EXISTS players (
           id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
           password_salt BLOB NOT NULL, password_hash BLOB NOT NULL,
-          rating INTEGER NOT NULL DEFAULT 1000, created_at INTEGER NOT NULL
+          rating INTEGER NOT NULL DEFAULT 1000, created_at INTEGER NOT NULL,
+          wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
+          pvp_points INTEGER NOT NULL DEFAULT 0, matches_played INTEGER NOT NULL DEFAULT 0
         );
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
@@ -65,7 +68,24 @@ def init_db() -> None:
           action_id TEXT PRIMARY KEY, match_id TEXT NOT NULL REFERENCES matches(id),
           player_id TEXT NOT NULL REFERENCES players(id), result_json TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS settlements (
+          match_id TEXT PRIMARY KEY REFERENCES matches(id),
+          winner_id TEXT NOT NULL REFERENCES players(id),
+          loser_id TEXT NOT NULL REFERENCES players(id),
+          winner_rating_delta INTEGER NOT NULL, loser_rating_delta INTEGER NOT NULL,
+          winner_points INTEGER NOT NULL, loser_points INTEGER NOT NULL,
+          settled_at INTEGER NOT NULL
+        );
         """)
+        player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
+        for column, definition in (
+            ("wins", "INTEGER NOT NULL DEFAULT 0"),
+            ("losses", "INTEGER NOT NULL DEFAULT 0"),
+            ("pvp_points", "INTEGER NOT NULL DEFAULT 0"),
+            ("matches_played", "INTEGER NOT NULL DEFAULT 0"),
+        ):
+            if column not in player_columns:
+                db.execute(f"ALTER TABLE players ADD COLUMN {column} {definition}")
 
 
 def password_digest(password: str, salt: bytes) -> bytes:
@@ -188,6 +208,46 @@ def login(body: Credentials):
     if not row or not hmac.compare_digest(candidate, expected):
         raise HTTPException(401, "Credenciales incorrectas.")
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
+
+
+def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | None:
+    """Apply one atomic Elo/stat/reward settlement for a finished human match."""
+    if state.get("status") != "FINISHED":
+        return None
+    winner_id = state.get("winnerPlayerId")
+    participants = [team["playerId"] for team in state["teams"]]
+    if winner_id not in participants or len(participants) != 2:
+        raise HTTPException(500, "Resultado final inválido; no se puede liquidar.")
+    loser_id = next(player_id for player_id in participants if player_id != winner_id)
+    existing = db.execute("SELECT * FROM settlements WHERE match_id=?", (match_id,)).fetchone()
+    if existing:
+        return dict(existing)
+    winner = db.execute("SELECT rating FROM players WHERE id=?", (winner_id,)).fetchone()
+    loser = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()
+    if not winner or not loser:
+        raise HTTPException(500, "Participante inexistente al liquidar la partida.")
+    expected_winner = 1.0 / (1.0 + 10 ** ((loser["rating"] - winner["rating"]) / 400.0))
+    winner_delta = max(1, round(32 * (1.0 - expected_winner)))
+    loser_delta = -winner_delta
+    winner_points, loser_points = 25, 5
+    db.execute(
+        "UPDATE players SET rating=rating+?,wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (winner_delta, winner_points, winner_id),
+    )
+    db.execute(
+        "UPDATE players SET rating=MAX(0,rating+?),losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (loser_delta, loser_points, loser_id),
+    )
+    settled_at = int(time.time())
+    db.execute(
+        "INSERT INTO settlements(match_id,winner_id,loser_id,winner_rating_delta,loser_rating_delta,winner_points,loser_points,settled_at) VALUES(?,?,?,?,?,?,?,?)",
+        (match_id, winner_id, loser_id, winner_delta, loser_delta, winner_points, loser_points, settled_at),
+    )
+    return {
+        "matchId": match_id, "winnerPlayerId": winner_id, "loserPlayerId": loser_id,
+        "winnerRatingDelta": winner_delta, "loserRatingDelta": loser_delta,
+        "winnerPoints": winner_points, "loserPoints": loser_points, "settledAt": settled_at,
+    }
 
 
 def snapshot(match_id: str, state: dict) -> dict:
@@ -413,6 +473,9 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
                   "state": snapshot(match_id, state), "replayed": False}
+        settlement = settle_match(db, match_id, state)
+        if settlement:
+            result["settlement"] = settlement
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
         db.execute("INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
                    (body.actionId, match_id, player_id, json.dumps(result)))
@@ -425,5 +488,48 @@ def leaderboard(limit: int = 50):
     if not 1 <= limit <= 100:
         raise HTTPException(422, "limit debe estar entre 1 y 100.")
     with connect() as db:
-        rows = db.execute("SELECT id,rating FROM players ORDER BY rating DESC,created_at ASC LIMIT ?", (limit,)).fetchall()
-    return {"entries": [{"rank": i + 1, "playerId": row["id"], "rating": row["rating"]} for i, row in enumerate(rows)]}
+        rows = db.execute(
+            "SELECT id,username,rating,wins,losses,pvp_points,matches_played FROM players "
+            "ORDER BY rating DESC,created_at ASC LIMIT ?", (limit,)
+        ).fetchall()
+    return {"entries": [
+        {"rank": i + 1, "playerId": row["id"], "username": row["username"],
+         "rating": row["rating"], "wins": row["wins"], "losses": row["losses"],
+         "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"]}
+        for i, row in enumerate(rows)
+    ]}
+
+
+
+@app.get("/v1/pvp/profile")
+def pvp_profile(player_id: Player):
+    with connect() as db:
+        row = db.execute(
+            "SELECT username,rating,wins,losses,pvp_points,matches_played FROM players WHERE id=?",
+            (player_id,),
+        ).fetchone()
+    return {
+        "username": row["username"], "rating": row["rating"],
+        "wins": row["wins"], "losses": row["losses"],
+        "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"],
+    }
+
+
+@app.get("/v1/pvp/history")
+def pvp_history(player_id: Player, limit: int = 20):
+    if not 1 <= limit <= 50:
+        raise HTTPException(422, "limit debe estar entre 1 y 50.")
+    with connect() as db:
+        rows = db.execute(
+            "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
+            "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
+            "FROM settlements s WHERE s.winner_id=? OR s.loser_id=? "
+            "ORDER BY s.settled_at DESC LIMIT ?", (player_id, player_id, limit)
+        ).fetchall()
+    return {"matches": [
+        {"matchId": row["match_id"], "result": "WIN" if row["winner_id"] == player_id else "LOSS",
+         "ratingDelta": row["winner_rating_delta"] if row["winner_id"] == player_id else row["loser_rating_delta"],
+         "pvpPoints": row["winner_points"] if row["winner_id"] == player_id else row["loser_points"],
+         "settledAt": row["settled_at"]}
+        for row in rows
+    ]}
