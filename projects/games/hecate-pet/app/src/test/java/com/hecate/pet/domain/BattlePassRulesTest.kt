@@ -62,7 +62,7 @@ class BattlePassRulesTest {
         val reward = BattlePassRules.rewardFor(100, BattlePassRules.Track.PREMIUM)!!
         assertEquals("reliquia_temporada_100", reward.itemId)
         assertEquals(1, reward.itemQuantity)
-        assertTrue(reward.pvpPoints > 0)
+        assertEquals(0, reward.pvpPoints)
     }
 
     @Test fun claimRejectsWalletOverflowWithoutConsumingReward() {
@@ -71,10 +71,13 @@ class BattlePassRulesTest {
             PlayerProgress(inventory = mapOf("coins" to SaveRules.MAX_ITEM_STACK)),
             xp, 1, BattlePassRules.Track.FREE, false, emptySet()
         ))
-        assertNull(BattlePassRules.claim(
+        val premiumClaim = BattlePassRules.claim(
             PlayerProgress(pvpPoints = Int.MAX_VALUE),
-            xp, 10, BattlePassRules.Track.PREMIUM, true, emptySet()
-        ))
+            BattlePassRules.requiredXpForTier(10), 10,
+            BattlePassRules.Track.PREMIUM, true, emptySet()
+        )
+        assertNotNull(premiumClaim)
+        assertEquals(Int.MAX_VALUE, premiumClaim!!.progress.pvpPoints)
     }
 
     @Test
@@ -94,7 +97,7 @@ class BattlePassRulesTest {
             assertEquals(track, reward.track)
             assertEquals(BattlePassRules.requiredXpForTier(tier), reward.requiredXp)
             assertTrue("non-negative coins tier=$tier track=$track", reward.coins >= 0)
-            assertTrue("non-negative PvP points tier=$tier track=$track", reward.pvpPoints >= 0)
+            assertEquals("purchases never grant PvP points tier=$tier track=$track", 0, reward.pvpPoints)
             assertTrue("non-negative experience tier=$tier track=$track", reward.experience >= 0)
             assertTrue("valid item quantity tier=$tier track=$track",
                 (reward.itemId == null && reward.itemQuantity == 0) ||
