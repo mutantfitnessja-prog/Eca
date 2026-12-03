@@ -570,7 +570,7 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
         com.hecate.pet.domain.Element.STORM -> Color(0xFFE7D5FF)
         else -> Gold
     }
-    val variant = creature.id.hashCode().let { kotlin.math.abs(it % 4) }
+    val variant = creature.id.hashCode().let { kotlin.math.abs(it % 8) }
     val motion = rememberInfiniteTransition(label = "creature-motion")
     val bob by motion.animateFloat(
         initialValue = -2.5f,
@@ -616,15 +616,36 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
                     lineTo(w*.59f,h*.91f); lineTo(w*.49f,h*.91f); lineTo(w*.46f,h*.76f)
                     lineTo(w*.27f,h*.84f); close()
                 }
-                else -> {
+                3 -> {
                     moveTo(w*.22f,h*.67f); quadraticTo(w*.22f,h*.40f,w*.48f,h*.40f)
                     quadraticTo(w*.76f,h*.37f,w*.82f,h*.68f); lineTo(w*.70f,h*.86f)
                     lineTo(w*.35f,h*.86f); close()
                 }
+                4 -> {
+                    moveTo(w*.18f,h*.70f); quadraticTo(w*.05f,h*.48f,w*.35f,h*.42f)
+                    quadraticTo(w*.46f,h*.23f,w*.62f,h*.42f); quadraticTo(w*.94f,h*.47f,w*.82f,h*.73f)
+                    quadraticTo(w*.66f,h*.92f,w*.34f,h*.86f); close()
+                }
+                5 -> {
+                    moveTo(w*.24f,h*.76f); lineTo(w*.16f,h*.53f); lineTo(w*.34f,h*.46f)
+                    lineTo(w*.39f,h*.28f); quadraticTo(w*.63f,h*.24f,w*.72f,h*.47f)
+                    lineTo(w*.86f,h*.58f); lineTo(w*.72f,h*.83f); lineTo(w*.43f,h*.91f); close()
+                }
+                6 -> {
+                    moveTo(w*.14f,h*.68f); quadraticTo(w*.12f,h*.39f,w*.40f,h*.43f)
+                    lineTo(w*.51f,h*.18f); lineTo(w*.62f,h*.43f)
+                    quadraticTo(w*.91f,h*.39f,w*.84f,h*.70f)
+                    quadraticTo(w*.69f,h*.95f,w*.37f,h*.85f); close()
+                }
+                else -> {
+                    moveTo(w*.20f,h*.64f); quadraticTo(w*.31f,h*.35f,w*.52f,h*.43f)
+                    quadraticTo(w*.72f,h*.32f,w*.82f,h*.59f)
+                    lineTo(w*.74f,h*.80f); quadraticTo(w*.48f,h*.96f,w*.26f,h*.82f); close()
+                }
             }
         }
         drawPath(body, main)
-        if (variant == 2 || variant == 3) {
+        if (variant == 2 || variant == 3 || variant == 5 || variant == 7) {
             val leftWing = Path().apply {
                 moveTo(w*.34f,h*.51f); quadraticTo(w*.02f,h*.25f,w*.10f,h*.65f)
                 quadraticTo(w*.22f,h*.61f,w*.34f,h*.72f); close()
@@ -636,7 +657,7 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
             drawPath(leftWing, main.copy(alpha=.82f))
             drawPath(rightWing, main.copy(alpha=.82f))
         }
-        if (variant == 1) {
+        if (variant == 1 || variant == 4) {
             val tail = Path().apply {
                 moveTo(w*.25f,h*.68f); quadraticTo(w*.02f,h*.76f,w*.15f,h*.92f)
                 quadraticTo(w*.18f,h*.79f,w*.34f,h*.79f); close()
@@ -644,7 +665,7 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
             drawPath(tail, main)
         }
         drawOval(main.copy(alpha=.96f), topLeft=Offset(w*.34f,h*.19f), size=Size(w*.39f,h*.39f))
-        if (variant == 0 || creature.element == com.hecate.pet.domain.Element.SHADOW) {
+        if (variant == 0 || variant == 6 || creature.element == com.hecate.pet.domain.Element.SHADOW) {
             val horns = Path().apply { moveTo(w*.38f,h*.30f); lineTo(w*.27f,h*.04f); lineTo(w*.48f,h*.22f); close()
                 moveTo(w*.66f,h*.29f); lineTo(w*.79f,h*.04f); lineTo(w*.57f,h*.22f); close() }
             drawPath(horns, main)
