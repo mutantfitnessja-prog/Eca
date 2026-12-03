@@ -199,6 +199,72 @@ STORE_PRODUCTS = [
 ]
 STORE_PRODUCT_IDS = {item["id"] for item in STORE_PRODUCTS}
 
+# Fulfilment is callable only after a payment provider's signature and payment
+# status have been verified by a future webhook. It is deliberately not exposed
+# as a player-facing endpoint.
+STORE_DELIVERIES = {
+    "skin-eclipse": ("skin-eclipse", 1),
+    "crystal-pack": ("crystal-lunar", 100),
+    "emote-moon": ("emote-moon", 1),
+}
+
+
+def fulfill_verified_store_purchase(
+    player_id: str, product_id: str, provider: str, provider_transaction_id: str
+) -> dict:
+    if product_id not in STORE_PRODUCT_IDS:
+        raise HTTPException(404, "Producto inexistente.")
+    if product_id == "pass-premium":
+        raise HTTPException(409, "El pase prémium aún no está habilitado.")
+    if not provider or len(provider) > 40 or not re.fullmatch(r"[A-Za-z0-9_-]+", provider):
+        raise HTTPException(422, "Proveedor de pago no válido.")
+    if not provider_transaction_id or len(provider_transaction_id) > 180:
+        raise HTTPException(422, "Identificador de transacción no válido.")
+
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        existing = db.execute(
+            "SELECT player_id,product_id,provider FROM store_entitlements "
+            "WHERE provider_transaction_id=?", (provider_transaction_id,)
+        ).fetchone()
+        if existing:
+            db.rollback()
+            if (existing["player_id"], existing["product_id"], existing["provider"]) == (
+                player_id, product_id, provider
+            ):
+                return {"fulfilled": True, "duplicate": True, "productId": product_id}
+            raise HTTPException(409, "La transacción ya está vinculada a otra compra.")
+
+        if not db.execute("SELECT 1 FROM players WHERE id=?", (player_id,)).fetchone():
+            db.rollback()
+            raise HTTPException(404, "Jugador inexistente.")
+
+        delivery = STORE_DELIVERIES[product_id]
+        item_id, amount = delivery
+        current = db.execute(
+            "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id=?",
+            (player_id, item_id),
+        ).fetchone()
+        quantity = (int(current["quantity"]) if current else 0) + amount
+        if quantity > 9999:
+            db.rollback()
+            raise HTTPException(409, "El inventario ha alcanzado el límite del objeto.")
+
+        now = int(time.time())
+        db.execute(
+            "INSERT INTO store_entitlements(id,player_id,product_id,provider,"
+            "provider_transaction_id,status,granted_at) VALUES(?,?,?,?,?,'ACTIVE',?)",
+            (str(uuid.uuid4()), player_id, product_id, provider, provider_transaction_id, now),
+        )
+        db.execute(
+            "INSERT INTO player_inventory(player_id,item_id,quantity,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,item_id) DO UPDATE SET quantity=excluded.quantity,updated_at=excluded.updated_at",
+            (player_id, item_id, quantity, now),
+        )
+        db.commit()
+    return {"fulfilled": True, "duplicate": False, "productId": product_id,
+            "itemId": item_id, "quantityGranted": amount}
+
 
 app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
 init_db()
