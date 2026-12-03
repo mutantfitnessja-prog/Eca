@@ -31,6 +31,8 @@ def main() -> None:
         ("/v1/pvp/matches/{matchId}", "get"),
         ("/v1/pvp/matches/{matchId}/actions", "post"),
         ("/v1/pvp/leaderboard", "get"),
+        ("/v1/catalog/creatures", "get"),
+        ("/v1/pvp/team", "put"),
     }
     missing = sorted(f"{method.upper()} {path}" for path, method in required if method not in paths.get(path, {}))
     if missing:
@@ -48,8 +50,10 @@ def main() -> None:
         fail("Cada acción necesita actionId UUID para idempotencia.")
     if props.get("expectedRevision", {}).get("minimum") != 0:
         fail("expectedRevision debe ser un contador no negativo.")
-    if props.get("type", {}).get("enum") is None:
-        fail("Las acciones deben pertenecer a una lista cerrada.")
+    if set(props.get("type", {}).get("enum", [])) != {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER"}:
+        fail("El contrato debe enumerar solo las cinco acciones implementadas.")
+    if props.get("switchTo", {}).get("maximum") != 2:
+        fail("SWITCH debe limitar el índice al equipo 3v3.")
     teams = schemas.get("MatchSnapshot", {}).get("properties", {}).get("teams", {})
     if (teams.get("minItems"), teams.get("maxItems")) != (2, 2):
         fail("Una partida debe tener exactamente dos equipos.")
