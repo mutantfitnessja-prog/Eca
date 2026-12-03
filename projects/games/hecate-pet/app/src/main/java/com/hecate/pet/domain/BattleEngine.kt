@@ -180,20 +180,15 @@ object BattleEngine {
 
     private fun isValidTeam(team: BattleTeam, allowGuardian: Boolean): Boolean {
         if (team.name.isBlank() || team.activeIndex !in team.fighters.indices) return false
-        val isGuardianTeam = allowGuardian && team.fighters.size == 1
+        val isGuardianTeam = allowGuardian
+        if (isGuardianTeam && team.fighters.size != 1) return false
         if (!isGuardianTeam && team.fighters.size != 3) return false
         return team.fighters.all { fighter ->
             if (fighter.creatureId.isBlank() || fighter.name.isBlank() ||
                 fighter.power <= 0 || fighter.maxHp <= 0 ||
                 fighter.hp !in 0..fighter.maxHp || fighter.guard !in 0..100) return@all false
 
-            val creature = StarterCatalog.creatures.firstOrNull { it.id == fighter.creatureId }
-            if (creature != null) {
-                fighter.name == creature.name &&
-                    fighter.element == creature.element &&
-                    fighter.power == creature.basePower &&
-                    fighter.maxHp == 90 + creature.basePower / 2
-            } else if (isGuardianTeam) {
+            if (isGuardianTeam) {
                 val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == fighter.creatureId }
                     ?: return@all false
                 fighter.name == guardian.name &&
@@ -201,7 +196,12 @@ object BattleEngine {
                     fighter.power == 42 + guardian.requiredLevel * 2 &&
                     fighter.maxHp == 420 + guardian.requiredLevel * 18
             } else {
-                false
+                val creature = StarterCatalog.creatures.firstOrNull { it.id == fighter.creatureId }
+                    ?: return@all false
+                fighter.name == creature.name &&
+                    fighter.element == creature.element &&
+                    fighter.power == creature.basePower &&
+                    fighter.maxHp == 90 + creature.basePower / 2
             }
         }
     }

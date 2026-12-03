@@ -171,6 +171,20 @@ class BattleEngineTest {
     }
 
     @Test
+    fun rivalCannotUseASingleStarterCreatureAsAForgedGuardian() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        val singleStarter = match.rival.fighters.first()
+        val forgedGuardianMatch = match.copy(
+            rival = BattleTeam("Guardián falso", listOf(singleStarter))
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(
+                forgedGuardianMatch, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK
+            )
+        }
+    }
+
+    @Test
     fun combatRejectsForgedHealthPowerAndDuplicateCreatureIdsBeforeAction() {
         val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
         val forgedHp = match.copy(challenger = match.challenger.copy(
