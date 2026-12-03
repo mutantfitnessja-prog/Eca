@@ -3,7 +3,7 @@
   "info": {
     "title": "HÉCATE PET PvP API",
     "version": "0.1.0",
-    "description": "Contrato propuesto. No implica que el servicio backend esté desplegado ni implementado."
+    "description": "Contrato OpenAPI del backend PvP MVP. El servicio está implementado para desarrollo, pero no implica que exista un despliegue público o de producción."
   },
   "servers": [
     {
@@ -394,6 +394,40 @@
           },
           "404": {
             "description": "Partida inexistente"
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "getAuthenticatedPlayerIdentity",
+        "summary": "Obtener la identidad de la cuenta autenticada para filtrar el snapshot propio",
+        "responses": {
+          "200": {
+            "description": "Identificador y nombre de la cuenta autenticada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "playerId",
+                    "username"
+                  ],
+                  "properties": {
+                    "playerId": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado"
           }
         }
       }
