@@ -269,7 +269,8 @@
             "enum": [
               "QUEUED",
               "MATCHED",
-              "CANCELLED"
+              "CANCELLED",
+              "FINISHED"
             ]
           },
           "estimatedWaitSeconds": {
