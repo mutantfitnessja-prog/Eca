@@ -62,6 +62,19 @@ class PvpApiClient(context: Context) {
     /** Inventario de objetos concedidos por el servidor a la cuenta autenticada. */
     suspend fun storeInventory(): JSONObject = request("GET", "/v1/store/inventory")
 
+    /** Estado del pase calculado por el servidor para una temporada. */
+    suspend fun battlePassStatus(seasonId: String): JSONObject =
+        request("GET", "/v1/battle-pass/${pathSegment(seasonId)}")
+
+    /** Reclama una recompensa gratuita; el servidor valida XP e idempotencia. */
+    suspend fun claimFreeBattlePassReward(seasonId: String, tier: Int): JSONObject {
+        require(tier in 1..100) { "Nivel del pase no válido." }
+        return request(
+            "POST", "/v1/battle-pass/claim",
+            JSONObject().put("seasonId", seasonId).put("tier", tier).put("track", "FREE")
+        )
+    }
+
     suspend fun setTeam(creatureIds: List<String>): JSONObject {
         require(creatureIds.size == 3 && creatureIds.distinct().size == 3) {
             "El equipo PvP debe contener tres criaturas diferentes."
