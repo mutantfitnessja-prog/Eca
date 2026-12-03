@@ -69,7 +69,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘")
 )
 
 class MainActivity : ComponentActivity() {
@@ -166,6 +166,7 @@ fun HecatePetApp() {
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> CardLibraryPage(Modifier.padding(padding)) { tab = "Duelo" }
+                "Pase" -> BattlePassPage(Modifier.padding(padding))
                 "Duelo" -> CardDuelPage(Modifier.padding(padding)) { tab = "Cartas" }
                 "Guardianes" -> {
                     val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
@@ -1727,6 +1728,103 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
             }
         }
         TextButton(onClick = onBack) { Text("Volver al Archivo Arcano", color = Gold) }
+    }
+}
+
+@Composable
+private fun BattlePassPage(modifier: Modifier) {
+    val context = LocalContext.current
+    val api = remember(context) { PvpApiClient(context) }
+    val scope = rememberCoroutineScope()
+    val seasonId = "eclipse-1"
+    var seasonXp by remember { mutableIntStateOf(0) }
+    var tier by remember { mutableIntStateOf(0) }
+    var claimed by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var message by remember { mutableStateOf("Conecta tu cuenta para consultar el pase.") }
+    var busy by remember { mutableStateOf(false) }
+
+    fun requiredXp(level: Int): Int {
+        val n = level - 1
+        return 1_000 * level + 25 * n * (n + 1)
+    }
+
+    suspend fun refresh() {
+        val status = api.battlePassStatus(seasonId)
+        seasonXp = status.optInt("seasonXp")
+        tier = status.optInt("tier")
+        val claims = status.optJSONArray("claimedRewardIds")
+        claimed = buildSet {
+            if (claims != null) for (i in 0 until claims.length()) add(claims.optString(i))
+        }
+        message = "Temporada Eclipse · progreso sincronizado"
+    }
+
+    LaunchedEffect(api) {
+        if (api.isAuthenticated() && api.configuredBaseUrl().isNotBlank()) {
+            runCatching { refresh() }.onFailure {
+                message = it.message ?: "No se pudo cargar el pase."
+            }
+        }
+    }
+
+    val nextTier = (1..100).firstOrNull { it <= tier && "season_free_tier_$it" !in claimed }
+    Page(modifier) {
+        SectionLabel("PASE DE TEMPORADA", "La senda del Eclipse")
+        PanelCard {
+            Text("TEMPORADA ECLIPSE", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("Nivel $tier / 100", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text("$seasonXp XP de temporada", color = Muted, fontSize = 11.sp)
+            LinearProgressIndicator(
+                progress = { if (tier >= 100) 1f else (seasonXp.toFloat() / requiredXp(tier + 1)).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+            )
+            Text(if (tier >= 100) "Temporada completada" else "Siguiente nivel: ${requiredXp(tier + 1)} XP",
+                color = Muted, fontSize = 10.sp)
+            Text(message, color = Violet, fontSize = 10.sp)
+            Button(
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        runCatching { refresh() }.onFailure { message = it.message ?: "Error al actualizar." }
+                        busy = false
+                    }
+                },
+                enabled = !busy && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+            ) { Text("Actualizar progreso") }
+        }
+        PanelCard {
+            Text("RECOMPENSA GRATUITA", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
+            if (nextTier == null) {
+                Text("No hay recompensas gratuitas pendientes para tu nivel.", color = Muted, fontSize = 11.sp)
+            } else {
+                Text("Nivel $nextTier · ${35 + nextTier * 2} monedas lunares", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(if (nextTier % 10 == 0) "+5 polvo lunar · +${15 + nextTier / 2} XP" else "+${15 + nextTier / 2} XP",
+                    color = Muted, fontSize = 11.sp)
+                Button(
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            runCatching {
+                                api.claimFreeBattlePassReward(seasonId, nextTier)
+                                refresh()
+                                message = "Recompensa del nivel $nextTier añadida a tu inventario."
+                            }.onFailure { message = it.message ?: "No se pudo reclamar la recompensa." }
+                            busy = false
+                        }
+                    },
+                    enabled = !busy && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                ) { Text("Reclamar nivel $nextTier") }
+            }
+        }
+        PanelCard {
+            Text("PROGRESO COMPETITIVO", color = Gold, fontSize = 11.sp)
+            Text("La experiencia se obtiene jugando PvP real. Las recompensas del pase no conceden puntos PvP.", color = Muted, fontSize = 11.sp)
+            Text("Carril prémium: bloqueado hasta verificar pagos.", color = Muted, fontSize = 10.sp)
+        }
     }
 }
 
