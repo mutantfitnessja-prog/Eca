@@ -47,7 +47,16 @@ jobs:
           class CheckMarkup(HTMLParser):
               pass
           CheckMarkup().feed(html)
-          print("Storefront structure OK")
+          app_js = (root / "app.js").read_text(encoding="utf-8")
+          for token in ['id="grimorio"', 'id="cardCatalogGrid"', 'id="deckList"', 'id="accountLogin"', 'id="passStatus"']:
+              assert token in html, f"Missing game feature: {token}"
+          assert "progressDemo" not in html and "progressDemo" not in app_js, "Demo pass slider must not return"
+          cards = __import__("json").loads((root / "assets" / "cards.json").read_text(encoding="utf-8"))
+          assert cards.get("total") == 90 and len(cards.get("cards", [])) == 90, "Expected 90 official cards"
+          ids = [card["id"] for card in cards["cards"]]
+          assert len(set(ids)) == 90, "Card IDs must be unique"
+          assert all(card.get("name") and card.get("description") and card.get("family") and card.get("rarity") for card in cards["cards"]), "Card data incomplete"
+          print("Storefront, account, pass and 90-card catalog OK")
           PY
       - name: Configure GitHub Pages
         if: vars.HECATE_PAGES_ENABLED == 'true'
