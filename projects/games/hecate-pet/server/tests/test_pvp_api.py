@@ -34,7 +34,15 @@ def test_two_human_players_match_and_take_server_validated_turns(client):
     assert all(len(team["fighters"]) == 3 for team in state["teams"])
     # The first queued player owns the first turn.
     first = state["turnPlayerId"]
-    headers = a if first == client.get("/v1/pvp/matches/{match_id}", headers=a).json()["teams"][0]["playerId"] else b
+    headers = a if first == state["teams"][0]["playerId"] else b
+    other_headers = b if headers is a else a
+    # The non-active player cannot submit a move.
+    rejected = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "BASIC_ATTACK", "targetSlot": 0},
+        headers=other_headers,
+    )
+    assert rejected.status_code == 409
     action = {"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "BASIC_ATTACK", "targetSlot": 0}
     accepted = client.post(f"/v1/pvp/matches/{match_id}/actions", json=action, headers=headers)
     assert accepted.status_code == 200
@@ -68,3 +76,39 @@ def test_unsupported_card_action_is_rejected_not_simulated(client):
 
 def test_missing_auth_is_rejected(client):
     assert client.post("/v1/pvp/queue").status_code == 401
+
+
+
+def test_stale_revision_and_invalid_target_are_rejected(client):
+    a = account(client, "player_zeta")
+    b = account(client, "player_eta")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    first = a if state["turnPlayerId"] == state["teams"][0]["playerId"] else b
+    invalid = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "BASIC_ATTACK", "targetSlot": 3},
+    )
+    assert invalid.status_code == 422
+    accepted = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "GUARD"},
+    )
+    assert accepted.status_code == 200
+    stale = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "GUARD"},
+    )
+    assert stale.status_code == 409
+
+
+def test_login_unknown_user_and_wrong_password_share_error(client):
+    unknown = client.post("/v1/auth/login", json={"username": "not_registered", "password": "secure-pass-123"})
+    account(client, "player_theta")
+    wrong = client.post("/v1/auth/login", json={"username": "player_theta", "password": "wrong-pass-123"})
+    assert unknown.status_code == wrong.status_code == 401
+    assert unknown.json()["detail"] == wrong.json()["detail"]
