@@ -292,9 +292,9 @@ class CardBattleEngineTest {
     }
 
     @Test
-    fun catalogAndStarterDecksContainFortyUniqueCardsAndValidTwentyCardDecks() {
-        assertEquals(40, CardCatalog.all.size)
-        assertEquals(40, CardCatalog.all.map { it.id }.distinct().size)
+    fun catalogAndStarterDecksContainNinetyUniqueCardsAndValidTwentyCardDecks() {
+        assertEquals(90, CardCatalog.all.size)
+        assertEquals(90, CardCatalog.all.map { it.id }.distinct().size)
         assertEquals(setOf("agresion", "control", "defensa", "sinergia"), CardCatalog.starterDecks.keys)
 
         CardCatalog.starterDecks.forEach { (name, deck) ->
