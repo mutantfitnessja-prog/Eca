@@ -4,6 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,9 +18,11 @@ class PvpApiClient(context: Context) {
 
     fun configureBaseUrl(value: String) {
         val normalized = value.trim().trimEnd('/')
-        require(normalized.startsWith("https://") ||
-            normalized.startsWith("http://127.0.0.1") ||
-            normalized.startsWith("http://localhost")) {
+        val uri = runCatching { URI(normalized) }.getOrNull()
+        val secureRemote = uri?.scheme.equals("https", ignoreCase = true)
+        val localLoopback = uri?.scheme.equals("http", ignoreCase = true) &&
+            uri?.host?.lowercase() in setOf("127.0.0.1", "localhost")
+        require(uri != null && uri.userInfo == null && (secureRemote || localLoopback)) {
             "El servidor remoto debe usar HTTPS. HTTP solo se permite en localhost."
         }
         preferences.edit().putString("base_url", normalized).apply()
