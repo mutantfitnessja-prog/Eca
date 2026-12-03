@@ -397,3 +397,18 @@ def test_authenticated_identity_returns_only_current_player_id_and_username(clie
     assert identity.json()["playerId"]
     assert set(identity.json()) == {"playerId", "username"}
     assert client.get("/v1/auth/me").status_code == 401
+
+
+def test_heartbeat_refresh_does_not_change_combat_revision(client):
+    a = account(client, "revision_ping_a")
+    b = account(client, "revision_ping_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    before = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    ping = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    after = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+
+    assert ping.status_code == 200
+    assert after["revision"] == before["revision"]
+    assert ping.json()["revision"] == before["revision"]
