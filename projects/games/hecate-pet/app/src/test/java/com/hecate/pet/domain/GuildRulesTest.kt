@@ -138,6 +138,26 @@ class GuildRulesTest {
         }
     }
 
+    @Test
+    fun contributionAndWarCountersSaturateInsteadOfOverflowing() {
+        val nearLimit = guild().copy(
+            members = listOf(leader().copy(contribution = Long.MAX_VALUE - 2))
+        )
+        val donated = GuildRules.donate(nearLimit, "leader", 10)
+        requireNotNull(donated)
+        assertEquals(Long.MAX_VALUE, donated.members.single().contribution)
+        assertTrue(GuildRules.validate(donated).isEmpty())
+
+        val three = GuildRules.join(
+            GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!,
+            GuildRules.Member("p3", "P3")
+        )!!.copy(warWins = Int.MAX_VALUE)
+        val recorded = GuildRules.recordWarResult(three, true, 100)
+        requireNotNull(recorded)
+        assertEquals(Int.MAX_VALUE, recorded.warWins)
+        assertTrue(GuildRules.validate(recorded).isEmpty())
+    }
+
     @Test fun warStartRejectsNegativeTimeAndInvalidCooldown() {
         val three = GuildRules.join(GuildRules.join(guild(), GuildRules.Member("p2", "P2"))!!,
             GuildRules.Member("p3", "P3"))!!
