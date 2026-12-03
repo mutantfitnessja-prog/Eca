@@ -115,6 +115,9 @@ object CardBattleEngine {
         if (card.requiresEnemyTarget && card.requiresAllyTarget) {
             return CardActionResult(state, false, "La carta tiene objetivos incompatibles.")
         }
+        if (!card.requiresEnemyTarget && !card.requiresAllyTarget && targetId != null) {
+            return CardActionResult(state, false, "Esta carta no admite un objetivo.")
+        }
 
         val enemyIndex = if (card.requiresEnemyTarget) safeState.enemies.indexOfFirst { it.id == targetId && it.health > 0 } else -1
         val allyIndex = if (card.requiresAllyTarget) safeState.allies.indexOfFirst { it.id == targetId && it.health > 0 } else -1

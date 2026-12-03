@@ -76,6 +76,24 @@ class CardBattleEngineTest {
     }
 
     @Test
+    fun targetlessCardsRejectUnexpectedTargetWithoutConsumingResources() {
+        val draw = TacticalCard(
+            id = "draw-no-target", name = "Robo", family = CardFamily.RITUAL,
+            rarity = CardRarity.COMMON, energyCost = 1, effect = CardEffect.DRAW,
+            value = 1, description = "Roba una carta."
+        )
+        val cards = deck(damageCard()).toMutableList().also { it[0] = draw }
+        val state = CardBattleEngine.startBattle(
+            cards,
+            listOf(CardUnit("ally", "Aliada", 100)),
+            listOf(CardUnit("enemy", "Rival", 100))
+        )!!
+        val result = CardBattleEngine.playCard(state, draw.id, "enemy")
+        assertFalse(result.accepted)
+        assertEquals(state, result.state)
+    }
+
+    @Test
     fun deckRejectsMoreThanTwoCopiesAndAcceptsTwentyValidCards() {
         val valid = deck(damageCard())
         assertTrue(CardBattleEngine.validateDeck(valid).isEmpty())
