@@ -57,6 +57,42 @@ object CardCollectionRules {
         return errors.distinct()
     }
 
+    data class DeckAnalysis(
+        val totalCards: Int,
+        val averageEnergyCost: Double,
+        val lowCostCards: Int,
+        val mediumCostCards: Int,
+        val highCostCards: Int,
+        val damageCards: Int,
+        val defenseCards: Int,
+        val supportCards: Int,
+        val legendaryCards: Int,
+        val validationErrors: List<String>
+    ) {
+        val isValid: Boolean get() = validationErrors.isEmpty()
+        val balanceLabel: String get() = when {
+            totalCards == 0 -> "SIN CARTAS"
+            damageCards >= totalCards * 0.55 -> "AGRESIVO"
+            defenseCards >= totalCards * 0.45 -> "DEFENSIVO"
+            supportCards >= totalCards * 0.45 -> "TÁCTICO"
+            else -> "EQUILIBRADO"
+        }
+    }
+
+    /** Analiza curva de energía y función táctica sin modificar ni recompensar el mazo. */
+    fun analyzeDeck(deck: List<TacticalCard>): DeckAnalysis = DeckAnalysis(
+        totalCards = deck.size,
+        averageEnergyCost = if (deck.isEmpty()) 0.0 else deck.map { it.energyCost.coerceIn(0, 6) }.average(),
+        lowCostCards = deck.count { it.energyCost <= 1 },
+        mediumCostCards = deck.count { it.energyCost in 2..3 },
+        highCostCards = deck.count { it.energyCost >= 4 },
+        damageCards = deck.count { it.effect == CardEffect.DAMAGE || it.effect == CardEffect.POISON },
+        defenseCards = deck.count { it.effect == CardEffect.SHIELD },
+        supportCards = deck.count { it.effect == CardEffect.HEAL || it.effect == CardEffect.DRAW || it.effect == CardEffect.ENERGY },
+        legendaryCards = deck.count { it.rarity == CardRarity.LEGENDARY },
+        validationErrors = CardBattleEngine.validateCompetitiveDeck(deck)
+    )
+
     fun completionPercent(ownedIds: Set<String>, catalog: List<TacticalCard> = CardCatalog.all): Int {
         val validIds = catalog.map { it.id }.toSet()
         if (validIds.isEmpty()) return 0
