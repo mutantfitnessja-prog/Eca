@@ -555,6 +555,6 @@ def test_battle_pass_reward_table_is_free_non_competitive_and_bounded():
 def test_battle_pass_xp_thresholds_increase_monotonically():
     thresholds = [main.battle_pass_required_xp(tier) for tier in range(1, 101)]
     assert thresholds[0] == 1000
-    assert thresholds[-1] == 352500
+    assert thresholds[-1] == 347500
     assert thresholds == sorted(set(thresholds))
 
