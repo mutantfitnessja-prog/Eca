@@ -67,6 +67,22 @@ class CompetitiveSystemsTest {
         ))
     }
 
+    @Test
+    fun purchaseRejectsNegativePvpBalanceWithoutNormalizingPlayerProgress() {
+        val corrupted = PlayerProgress(
+            pvpPoints = -7,
+            inventory = mapOf("coins" to 100)
+        )
+        val result = CompetitiveSystems.purchase(
+            corrupted,
+            CompetitiveSystems.ShopItem("skin", 10)
+        )
+
+        assertNull(result)
+        assertEquals(-7, corrupted.pvpPoints)
+        assertEquals(100, corrupted.inventory["coins"])
+    }
+
     @Test fun inventoryGrantsAndSpendingNeverCreateNegativeBalances() {
         assertNull(CompetitiveSystems.grantItem(progress(), "shard", -1))
         assertNull(CompetitiveSystems.spendItem(progress(), "missing", 1))
