@@ -42,6 +42,18 @@ class LiveOpsRulesTest {
         assertNull(DailyQuestRules.markClaimed(quest, DailyQuestRules.Progress("wins", 3, true)))
     }
 
+    @Test
+    fun dailyQuestProgressRejectsNegativeRewardDefinitionsWithoutMutation() {
+        val progress = DailyQuestRules.Progress("daily-win", 2, false)
+        val invalidCoinReward = DailyQuestRules.Quest("daily-win", 5, -1, 10)
+        val invalidExperienceReward = DailyQuestRules.Quest("daily-win", 5, 10, -1)
+
+        assertNull(DailyQuestRules.advance(invalidCoinReward, progress, 1))
+        assertNull(DailyQuestRules.advance(invalidExperienceReward, progress, 1))
+        assertEquals(2, progress.count)
+        assertFalse(progress.claimed)
+    }
+
     @Test fun craftingConsumesInputsAndAddsOutputAtomically() {
         val recipe = CraftingRules.Recipe("amulet", mapOf("shard" to 3, "herb" to 2), "shard", 1)
         assertNull(CraftingRules.craft(mapOf("shard" to 3, "herb" to 2), recipe))

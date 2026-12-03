@@ -37,6 +37,7 @@ object DailyQuestRules {
 
     fun advance(quest: Quest, progress: Progress, amount: Int): Progress? {
         if (quest.id.isBlank() || progress.questId != quest.id || quest.target <= 0 ||
+            quest.coins < 0 || quest.experience < 0 ||
             progress.count !in 0..quest.target || amount <= 0 || progress.claimed) return null
         return progress.copy(count = (progress.count.toLong() + amount.toLong())
             .coerceAtMost(quest.target.toLong()).toInt())
