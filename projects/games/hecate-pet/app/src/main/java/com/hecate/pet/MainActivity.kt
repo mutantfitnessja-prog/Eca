@@ -1528,6 +1528,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
     val context = LocalContext.current
     var battle by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
     var message by remember { mutableStateOf("Elige un mazo para comenzar.") }
+    var battleLog by remember { mutableStateOf(listOf<String>()) }
     var deckId by remember { mutableStateOf(GameSaveStore.loadSelectedDeck(context)) }
     var selectedEnemyId by remember { mutableStateOf("practice-e1") }
     var selectedAllyId by remember { mutableStateOf("practice-a1") }
@@ -1563,6 +1564,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                     } else {
                         battle = started
                         message = "Práctica iniciada. Tu turno."
+                        battleLog = listOf("Comienza el duelo · mazo ${deckId.uppercase()}.")
                     }
                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Comenzar práctica") }
                 if (message.startsWith("No se pudo")) {
@@ -1653,6 +1655,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                         val result = com.hecate.pet.domain.CardBattleEngine.playCard(state, card.id, target)
                         battle = result.state
                         message = result.message
+                        if (result.accepted) battleLog = (battleLog + result.message).takeLast(12)
                     }, enabled = !state.finished && state.energy >= card.energyCost && (!card.requiresEnemyTarget && !card.requiresAllyTarget || target != null), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.fillMaxWidth()) {
                             Text(card.name + " · " + card.energyCost + " energía", color = Gold, fontSize = 11.sp)
@@ -1662,14 +1665,26 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                     }
                 }
                 Text(message, color = Ink, fontSize = 10.sp)
+                if (battleLog.isNotEmpty()) {
+                    Divider(color = Edge.copy(alpha = .8f))
+                    Text("REGISTRO DEL DUELO", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    battleLog.asReversed().forEach { entry ->
+                        Text("· $entry", color = Muted, fontSize = 9.sp)
+                    }
+                }
                 if (state.finished) {
                     Text("FIN DE LA PRÁCTICA", color = Gold, fontWeight = FontWeight.Bold)
                     Button(onClick = { battle = null }, modifier = Modifier.fillMaxWidth()) { Text("Elegir otro mazo") }
                 } else {
                     Button(onClick = {
-                        battle = com.hecate.pet.domain.CardBattleEngine.endPracticeTurn(state)
-                        message = if (battle?.finished == true) "Los rivales han derrotado a tu equipo."
+                        val resolved = com.hecate.pet.domain.CardBattleEngine.endPracticeTurn(state)
+                        val damage = state.allies.sumOf { it.health } - resolved.allies.sumOf { it.health }
+                        battle = resolved
+                        message = if (resolved.finished) "Los rivales han derrotado a tu equipo."
                             else "Los rivales han actuado. Comienza tu siguiente turno."
+                        val turnSummary = if (damage > 0) "Turno ${state.turn}: los rivales infligen $damage PS."
+                            else "Turno ${state.turn}: los rivales no causan daño."
+                        battleLog = (battleLog + turnSummary + message).takeLast(12)
                     }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Terminar turno · resolver ataque rival") }
                 }
             }
