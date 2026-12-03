@@ -535,3 +535,26 @@ def test_battle_pass_only_accepts_free_track_until_premium_is_configured(client)
         json={"seasonId": "eclipse-1", "tier": 1, "track": "PREMIUM"},
     )
     assert response.status_code == 422
+
+def test_battle_pass_reward_table_is_free_non_competitive_and_bounded():
+    for tier in range(1, 101):
+        reward = main.battle_pass_reward(tier)
+        assert reward["tier"] == tier
+        assert reward["track"] == "FREE"
+        assert reward["requiredXp"] == main.battle_pass_required_xp(tier)
+        assert reward["coins"] == 35 + tier * 2
+        assert reward["pvpPoints"] == 0
+        if tier % 10 == 0:
+            assert reward["itemId"] == "polvo-lunar"
+            assert reward["itemQuantity"] == 5
+        else:
+            assert reward["itemId"] is None
+            assert reward["itemQuantity"] == 0
+
+
+def test_battle_pass_xp_thresholds_increase_monotonically():
+    thresholds = [main.battle_pass_required_xp(tier) for tier in range(1, 101)]
+    assert thresholds[0] == 1000
+    assert thresholds[-1] == 352500
+    assert thresholds == sorted(set(thresholds))
+
