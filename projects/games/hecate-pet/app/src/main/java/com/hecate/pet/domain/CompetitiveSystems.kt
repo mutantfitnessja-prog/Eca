@@ -155,7 +155,7 @@ object CompetitiveSystems {
 
     /** Aplica una recompensa PvP verificada solo si cartera y cantidades son íntegros. */
     fun applyMatchReward(progress: PlayerProgress, reward: MatchReward): PlayerProgress {
-        if (!hasValidInventory(progress) || progress.pvpPoints < 0 ||
+        if (!hasValidPlayerProgress(progress) || progress.pvpPoints < 0 ||
             reward.coins < 0 || reward.pvpPoints < 0 || reward.experience < 0) return progress
         val safe = SaveRules.sanitizeProgress(progress)
         val coins = (safe.inventory["coins"] ?: 0).toLong() + reward.coins.toLong()
@@ -189,13 +189,20 @@ object CompetitiveSystems {
         return safe.copy(inventory = inventory)
     }
 
-    private fun hasValidInventory(progress: PlayerProgress): Boolean =
-        progress.inventory.all { (id, quantity) ->
+    private fun hasValidPlayerProgress(progress: PlayerProgress): Boolean {
+        if (progress.level !in 1..Progression.MAX_LEVEL || progress.experience < 0 || progress.pvpPoints < 0) {
+            return false
+        }
+        val experienceLimit = Progression.experienceRequiredForNextLevel(progress.level)
+        if (experienceLimit == null && progress.experience != 0) return false
+        if (experienceLimit != null && progress.experience >= experienceLimit) return false
+        return progress.inventory.all { (id, quantity) ->
             id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
         }
+    }
 
     fun grantItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
-        if (!hasValidInventory(progress) || itemId.isBlank() || quantity <= 0) return null
+        if (!hasValidPlayerProgress(progress) || itemId.isBlank() || quantity <= 0) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val current = safe.inventory[itemId] ?: 0
         if (current.toLong() + quantity > SaveRules.MAX_ITEM_STACK) return null
@@ -203,7 +210,7 @@ object CompetitiveSystems {
     }
 
     fun spendItem(progress: PlayerProgress, itemId: String, quantity: Int): PlayerProgress? {
-        if (!hasValidInventory(progress) || itemId.isBlank() || quantity <= 0) return null
+        if (!hasValidPlayerProgress(progress) || itemId.isBlank() || quantity <= 0) return null
         val safe = SaveRules.sanitizeProgress(progress)
         val current = safe.inventory[itemId] ?: 0
         if (current < quantity) return null
@@ -222,7 +229,7 @@ object CompetitiveSystems {
         rewardExperience: Int
     ): DailyClaim? {
         if (alreadyClaimedToday !in 0 until MAX_DAILY_REWARDS) return null
-        if (!hasValidInventory(progress) || progress.pvpPoints < 0) return null
+        if (!hasValidPlayerProgress(progress) || progress.pvpPoints < 0) return null
         if (rewardCoins < 0 || rewardExperience < 0) return null
         val granted = if (rewardCoins == 0) SaveRules.sanitizeProgress(progress) else grantItem(progress, "coins", rewardCoins) ?: return null
         return DailyClaim(

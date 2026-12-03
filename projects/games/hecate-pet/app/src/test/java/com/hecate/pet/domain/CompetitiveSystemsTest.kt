@@ -83,6 +83,26 @@ class CompetitiveSystemsTest {
         assertEquals(100, corrupted.inventory["coins"])
     }
 
+    @Test
+    fun inventoryMutationsRejectCorruptProgressionWithoutChangingWallet() {
+        val invalidStates = listOf(
+            PlayerProgress(level = 0, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = 1, experience = -1, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = 1, experience = 125, inventory = mapOf("coins" to 100)),
+            PlayerProgress(level = Progression.MAX_LEVEL, experience = 1, inventory = mapOf("coins" to 100)),
+            PlayerProgress(pvpPoints = -1, inventory = mapOf("coins" to 100))
+        )
+        invalidStates.forEachIndexed { index, invalid ->
+            assertNull("grant rejects invalid progress #$index",
+                CompetitiveSystems.grantItem(invalid, "shard", 1))
+            assertNull("spend rejects invalid progress #$index",
+                CompetitiveSystems.spendItem(invalid, "coins", 1))
+            assertNull("purchase rejects invalid progress #$index",
+                CompetitiveSystems.purchase(invalid, CompetitiveSystems.ShopItem("skin", 1)))
+            assertEquals("source wallet unchanged #$index", 100, invalid.inventory["coins"])
+        }
+    }
+
     @Test fun inventoryGrantsAndSpendingNeverCreateNegativeBalances() {
         assertNull(CompetitiveSystems.grantItem(progress(), "shard", -1))
         assertNull(CompetitiveSystems.spendItem(progress(), "missing", 1))
