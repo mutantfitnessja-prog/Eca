@@ -8,10 +8,10 @@
 
 ## Estado funcional comprobado en el repositorio
 - Catálogo local de 100 criaturas con identificadores únicos.
-- Seis islas, desbloqueos por nivel, expediciones y guardianes.
+- Seis islas y desbloqueos por nivel; el combate contra guardianes no forma parte del modo final PvP exclusivo.
 - Progresión hasta nivel 100, inventario, fragmentos y evolución condicionada.
 - Guardado local privado y recompensas diarias protegidas contra reclamaciones repetidas.
-- Combate local 3 contra 3 por turnos contra IA.
+- Simulador local 3 contra 3 contra IA, solo como banco técnico; no es PvP online ni modalidad final para jugadores.
 - Pruebas unitarias ejecutadas en CI.
 
 ## Límites que deben quedar claros en la beta
@@ -22,11 +22,9 @@
 - No existe todavía una versión firmada o publicada en Google Play.
 
 ## Compilación candidata
-El workflow de GitHub Actions ejecuta las pruebas en cada push. Al ejecutarlo manualmente desde Actions, genera:
-- APK debug para instalación y pruebas internas.
-- Android App Bundle release (`.aab`) como candidato técnico de Play.
+El workflow de GitHub Actions ejecuta las pruebas en cada push. En el estado actual, el workflow de CI ejecuta validación de datos y pruebas unitarias; el empaquetado APK/AAB permanece pausado hasta alcanzar el hito visual y jugable 30 descrito en `GAME_DESIGN.md`. No hay todavía un APK/AAB de publicación generado por este flujo.
 
-El AAB generado por este workflow **no está firmado**. No se puede subir a Play Console hasta configurar una clave de subida y la firma de release de forma segura mediante GitHub Actions Secrets. Nunca se debe subir el keystore ni contraseñas al repositorio.
+Cuando se habilite el empaquetado, el AAB de release deberá firmarse con una clave de subida custodiada mediante GitHub Actions Secrets. Nunca se debe subir el keystore ni contraseñas al repositorio.
 
 ## Requisitos pendientes antes de una prueba cerrada/abierta en Google Play
 1. Configurar y custodiar la clave de subida; firmar el AAB de release.
