@@ -41,7 +41,7 @@ jobs:
         working-directory: projects/games/hecate-pet/server
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
-          pytest -q
+          PYTHONPATH=. pytest -q
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
