@@ -33,7 +33,7 @@ En Arena Online, configura `http://127.0.0.1:8000`. Esta dirección HTTP solo se
 
 ## Límites actuales
 
-- La integración Android cubre autenticación, selección de equipo, cola, identidad autenticada, sincronización del snapshot, heartbeat y reconexión.
+- La integración Android cubre autenticación, selección de equipo, cola, identidad autenticada, sincronización del snapshot, heartbeat y reconexión. Los heartbeat actualizan presencia sin modificar la revisión de combate, evitando invalidar acciones por una actualización de conexión.
 - Los controles de combate online envían acciones con UUID y revisión esperada; el servidor conserva la autoridad del daño, turno y liquidación.
 - El simulador local que aparece debajo está etiquetado como entrenamiento técnico y no es el modo competitivo final.
 - No hay dominio público, servidor de producción, TLS gestionado, PostgreSQL ni publicación en tiendas configurados.
