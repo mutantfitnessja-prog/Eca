@@ -80,6 +80,17 @@ class BattleEngineTest {
     }
 
     @Test
+    fun switchTargetIsRejectedWhenActionIsNotSwitch() {
+        val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.BASIC_ATTACK, switchTo = 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BattleEngine.act(match, BattleSide.CHALLENGER, BattleAction.GUARD, switchTo = 2)
+        }
+    }
+
+    @Test
     fun wrongSideCannotTakeTheCurrentTurn() {
         val match = BattleEngine.createMatch(roster.take(3), roster.drop(3).take(3))
         assertThrows(IllegalArgumentException::class.java) {

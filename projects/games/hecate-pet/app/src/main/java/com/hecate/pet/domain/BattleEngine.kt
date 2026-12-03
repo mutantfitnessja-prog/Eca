@@ -100,6 +100,9 @@ object BattleEngine {
         require(isValidState(state)) { "El estado del combate no es válido." }
         require(state.winner == null) { "El combate ya ha terminado." }
         require(state.turn == side) { "No es el turno de este equipo." }
+        require(action == BattleAction.SWITCH || switchTo == null) {
+            "El índice de cambio solo se admite al cambiar de criatura."
+        }
         require(state.turn != BattleSide.RIVAL || state.round < Int.MAX_VALUE) {
             "El contador de rondas ha alcanzado su límite."
         }
