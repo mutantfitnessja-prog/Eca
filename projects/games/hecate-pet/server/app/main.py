@@ -1,0 +1,294 @@
+"""HÉCATE PET PvP MVP: authenticated human-vs-human queue and server-owned turns.
+
+This is an early backend slice. It deliberately implements only BASIC_ATTACK,
+GUARD and SURRENDER; unsupported card/skill actions are rejected, never faked.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+import uuid
+from pathlib import Path
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, FastAPI, Header, HTTPException, Response
+from pydantic import BaseModel, ConfigDict, Field
+
+DB_PATH = os.getenv("HECATE_PVP_DB", str(Path(__file__).resolve().parents[1] / "hecate-pvp.sqlite3"))
+JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
+JWT_ISSUER = "hecate-pet-pvp"
+TOKEN_TTL_SECONDS = 3600
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
+
+
+def connect() -> sqlite3.Connection:
+    db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    db.execute("PRAGMA journal_mode = WAL")
+    return db
+
+
+def init_db() -> None:
+    with connect() as db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS players (
+          id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          password_salt BLOB NOT NULL, password_hash BLOB NOT NULL,
+          rating INTEGER NOT NULL DEFAULT 1000, created_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS queue (
+          player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+          joined_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS matches (
+          id TEXT PRIMARY KEY, player_a TEXT NOT NULL REFERENCES players(id),
+          player_b TEXT NOT NULL REFERENCES players(id), state_json TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS actions (
+          action_id TEXT PRIMARY KEY, match_id TEXT NOT NULL REFERENCES matches(id),
+          player_id TEXT NOT NULL REFERENCES players(id), result_json TEXT NOT NULL
+        );
+        """)
+
+
+def password_digest(password: str, salt: bytes) -> bytes:
+    return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=32)
+
+
+def issue_token(player_id: str) -> str:
+    if len(JWT_SECRET) < 32:
+        raise HTTPException(503, "Autenticación no configurada: define HECATE_PVP_JWT_SECRET (mínimo 32 caracteres).")
+    now = int(time.time())
+    return jwt.encode({"sub": player_id, "iss": JWT_ISSUER, "iat": now, "exp": now + TOKEN_TTL_SECONDS}, JWT_SECRET, algorithm="HS256")
+
+
+def current_player(authorization: Annotated[str | None, Header()] = None) -> str:
+    if len(JWT_SECRET) < 32:
+        raise HTTPException(503, "Autenticación no configurada.")
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Se requiere Bearer token.")
+    try:
+        claims = jwt.decode(authorization[7:], JWT_SECRET, algorithms=["HS256"], issuer=JWT_ISSUER)
+        player_id = claims.get("sub")
+        if not isinstance(player_id, str) or not player_id:
+            raise ValueError("missing subject")
+    except (jwt.PyJWTError, ValueError):
+        raise HTTPException(401, "Token inválido o caducado.")
+    with connect() as db:
+        if not db.execute("SELECT 1 FROM players WHERE id=?", (player_id,)).fetchone():
+            raise HTTPException(401, "Cuenta inexistente.")
+    return player_id
+
+
+Player = Annotated[str, Depends(current_player)]
+
+
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    username: str = Field(min_length=3, max_length=24, pattern=r"^[A-Za-z0-9_]+$")
+    password: str = Field(min_length=10, max_length=128)
+
+
+class ActionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    actionId: str
+    expectedRevision: int = Field(ge=0)
+    type: str
+    targetSlot: int | None = Field(default=None, ge=0, le=2)
+
+
+app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
+init_db()
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "hecate-pet-pvp", "mode": "early-mvp"}
+
+
+@app.post("/v1/auth/register", status_code=201)
+def register(body: Credentials):
+    if len(JWT_SECRET) < 32:
+        raise HTTPException(503, "Autenticación no configurada.")
+    salt = secrets.token_bytes(16)
+    player_id = str(uuid.uuid4())
+    try:
+        with connect() as db:
+            db.execute("INSERT INTO players(id,username,password_salt,password_hash,created_at) VALUES(?,?,?,?,?)",
+                       (player_id, body.username, salt, password_digest(body.password, salt), int(time.time())))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Nombre de jugador no disponible.")
+    return {"playerId": player_id, "username": body.username}
+
+
+@app.post("/v1/auth/login")
+def login(body: Credentials):
+    if len(JWT_SECRET) < 32:
+        raise HTTPException(503, "Autenticación no configurada.")
+    with connect() as db:
+        row = db.execute("SELECT id,password_salt,password_hash FROM players WHERE username=? COLLATE NOCASE",
+                         (body.username,)).fetchone()
+    if not row or not hmac.compare_digest(password_digest(body.password, row["password_salt"]), row["password_hash"]):
+        raise HTTPException(401, "Credenciales incorrectas.")
+    return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
+
+
+def snapshot(match_id: str, state: dict) -> dict:
+    return {"matchId": match_id, **state}
+
+
+@app.post("/v1/pvp/queue")
+def join_queue(player_id: Player):
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        active = db.execute("SELECT id FROM matches WHERE (player_a=? OR player_b=?)",
+                            (player_id, player_id)).fetchall()
+        for row in active:
+            state = json.loads(db.execute("SELECT state_json FROM matches WHERE id=?", (row["id"],)).fetchone()[0])
+            if state["status"] == "ACTIVE":
+                db.rollback()
+                raise HTTPException(409, "Ya tienes una partida activa.")
+        existing = db.execute("SELECT player_id FROM queue WHERE player_id=?", (player_id,)).fetchone()
+        if existing:
+            db.rollback()
+            return {"ticketId": player_id, "status": "QUEUED"}
+        opponent = db.execute("SELECT player_id FROM queue WHERE player_id<>? ORDER BY joined_at,player_id LIMIT 1",
+                              (player_id,)).fetchone()
+        if not opponent:
+            db.execute("INSERT INTO queue(player_id,joined_at) VALUES(?,?)", (player_id, int(time.time())))
+            db.commit()
+            return {"ticketId": player_id, "status": "QUEUED"}
+        other = opponent["player_id"]
+        db.execute("DELETE FROM queue WHERE player_id IN (?,?)", (player_id, other))
+        match_id = str(uuid.uuid4())
+        fighters_a = [{"creatureId": f"starter-{i+1}", "hp": 100, "maxHp": 100} for i in range(3)]
+        fighters_b = [{"creatureId": f"starter-{i+1}", "hp": 100, "maxHp": 100} for i in range(3)]
+        state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
+                 "teams": [{"playerId": other, "fighters": fighters_b, "guard": False},
+                           {"playerId": player_id, "fighters": fighters_a, "guard": False}]}
+        db.execute("INSERT INTO matches(id,player_a,player_b,state_json,created_at) VALUES(?,?,?,?,?)",
+                   (match_id, other, player_id, json.dumps(state), int(time.time())))
+        db.commit()
+    return {"ticketId": player_id, "status": "MATCHED", "matchId": match_id}
+
+
+@app.delete("/v1/pvp/queue", status_code=204)
+def leave_queue(player_id: Player):
+    with connect() as db:
+        db.execute("DELETE FROM queue WHERE player_id=?", (player_id,))
+    return Response(status_code=204)
+
+
+@app.get("/v1/pvp/queue/status")
+def queue_status(player_id: Player):
+    with connect() as db:
+        queued = db.execute("SELECT 1 FROM queue WHERE player_id=?", (player_id,)).fetchone()
+        match = db.execute("SELECT id FROM matches WHERE player_a=? OR player_b=? ORDER BY created_at DESC LIMIT 1",
+                           (player_id, player_id)).fetchone()
+    if queued:
+        return {"ticketId": player_id, "status": "QUEUED"}
+    if match:
+        with connect() as db:
+            state = json.loads(db.execute("SELECT state_json FROM matches WHERE id=?", (match["id"],)).fetchone()[0])
+        if state["status"] == "ACTIVE":
+            return {"ticketId": player_id, "status": "MATCHED", "matchId": match["id"]}
+    return {"ticketId": player_id, "status": "CANCELLED"}
+
+
+def get_authorized_match(db: sqlite3.Connection, match_id: str, player_id: str):
+    row = db.execute("SELECT * FROM matches WHERE id=?", (match_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Partida inexistente.")
+    if player_id not in (row["player_a"], row["player_b"]):
+        raise HTTPException(403, "No perteneces a esta partida.")
+    return row
+
+
+@app.get("/v1/pvp/matches/{match_id}")
+def get_match(match_id: str, player_id: Player):
+    with connect() as db:
+        row = get_authorized_match(db, match_id, player_id)
+        return snapshot(match_id, json.loads(row["state_json"]))
+
+
+@app.post("/v1/pvp/matches/{match_id}/actions")
+def submit_action(match_id: str, body: ActionRequest, player_id: Player):
+    try:
+        uuid.UUID(body.actionId)
+    except ValueError:
+        raise HTTPException(422, "actionId debe ser UUID.")
+    if body.type not in {"BASIC_ATTACK", "GUARD", "SURRENDER"}:
+        raise HTTPException(422, "Acción aún no disponible en esta versión del servidor.")
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        previous = db.execute("SELECT result_json FROM actions WHERE action_id=?", (body.actionId,)).fetchone()
+        if previous:
+            result = json.loads(previous["result_json"])
+            if result["playerId"] != player_id or result["matchId"] != match_id:
+                db.rollback()
+                raise HTTPException(409, "actionId ya utilizado.")
+            db.rollback()
+            result["replayed"] = True
+            return result
+        row = get_authorized_match(db, match_id, player_id)
+        state = json.loads(row["state_json"])
+        if state["status"] != "ACTIVE":
+            db.rollback()
+            raise HTTPException(409, "La partida no está activa.")
+        if state["turnPlayerId"] != player_id:
+            db.rollback()
+            raise HTTPException(409, "No es tu turno.")
+        if state["revision"] != body.expectedRevision:
+            db.rollback()
+            raise HTTPException(409, "Revisión obsoleta.")
+        own = next(team for team in state["teams"] if team["playerId"] == player_id)
+        enemy = next(team for team in state["teams"] if team["playerId"] != player_id)
+        if body.type == "BASIC_ATTACK":
+            target = body.targetSlot if body.targetSlot is not None else next(
+                (i for i, f in enumerate(enemy["fighters"]) if f["hp"] > 0), None)
+            if target is None or enemy["fighters"][target]["hp"] <= 0:
+                db.rollback()
+                raise HTTPException(422, "Objetivo inválido o ya derrotado.")
+            damage = 15 if not enemy["guard"] else 7
+            enemy["fighters"][target]["hp"] = max(0, enemy["fighters"][target]["hp"] - damage)
+            enemy["guard"] = False
+        elif body.type == "GUARD":
+            own["guard"] = True
+        else:
+            state["status"] = "FINISHED"
+            state["winnerPlayerId"] = enemy["playerId"]
+            state["turnPlayerId"] = None
+        if body.type != "SURRENDER":
+            if all(f["hp"] == 0 for f in enemy["fighters"]):
+                state["status"] = "FINISHED"
+                state["winnerPlayerId"] = player_id
+                state["turnPlayerId"] = None
+            else:
+                state["turnPlayerId"] = enemy["playerId"]
+        state["revision"] += 1
+        result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
+                  "state": snapshot(match_id, state), "replayed": False,
+                  "playerId": player_id, "matchId": match_id}
+        db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
+        db.execute("INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
+                   (body.actionId, match_id, player_id, json.dumps(result)))
+        db.commit()
+    return result
+
+
+@app.get("/v1/pvp/leaderboard")
+def leaderboard(limit: int = 50):
+    if not 1 <= limit <= 100:
+        raise HTTPException(422, "limit debe estar entre 1 y 100.")
+    with connect() as db:
+        rows = db.execute("SELECT id,rating FROM players ORDER BY rating DESC,created_at ASC LIMIT ?", (limit,)).fetchall()
+    return {"entries": [{"rank": i + 1, "playerId": row["id"], "rating": row["rating"]} for i, row in enumerate(rows)]}
