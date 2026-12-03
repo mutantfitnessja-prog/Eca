@@ -67,7 +67,7 @@ object BattlePassRules {
             track = track,
             requiredXp = requiredXpForTier(tier),
             coins = if (premium) 80 + tier * 4 else 35 + tier * 2,
-            pvpPoints = if (premium && milestone) 8 else if (premium) 2 else 0,
+            pvpPoints = 0,
             experience = if (premium) 30 + tier else 15 + tier / 2,
             itemId = item,
             itemQuantity = quantity
