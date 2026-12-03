@@ -55,6 +55,7 @@ import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val Void = Color(0xFF090710)
 private val Night = Color(0xFF120D1C)
@@ -1800,7 +1801,7 @@ private fun BattlePassPage(modifier: Modifier) {
                 Text("No hay recompensas gratuitas pendientes para tu nivel.", color = Muted, fontSize = 11.sp)
             } else {
                 Text("Nivel $nextTier · ${35 + nextTier * 2} monedas lunares", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(if (nextTier % 10 == 0) "+5 polvo lunar · +${15 + nextTier / 2} XP" else "+${15 + nextTier / 2} XP",
+                Text(if (nextTier % 10 == 0) "Recompensa especial: +5 polvo lunar" else "Recompensa gratuita de temporada",
                     color = Muted, fontSize = 11.sp)
                 Button(
                     onClick = {
