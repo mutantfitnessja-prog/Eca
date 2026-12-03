@@ -26,7 +26,8 @@ object EnergyRules {
     }
 
     fun spend(state: EnergyState, amount: Int, cap: Int = 100): EnergyState? {
-        if (amount <= 0 || state.value !in 0..cap || state.value < amount) return null
+        val safeCap = cap.coerceIn(1, 10_000)
+        if (amount <= 0 || state.value !in 0..safeCap || state.value < amount) return null
         return state.copy(value = state.value - amount)
     }
 }

@@ -24,6 +24,15 @@ class LiveOpsRulesTest {
         assertNull(EnergyRules.spend(state, 6))
     }
 
+    @Test fun energySpendingUsesBoundedCapAndRejectsCorruptEnergyWithoutMutation() {
+        val overCap = EnergyRules.EnergyState(11, 100)
+        assertNull(EnergyRules.spend(overCap, 1, cap = 10))
+        assertEquals(overCap, overCap)
+        val valid = EnergyRules.EnergyState(10, 100)
+        assertEquals(9, EnergyRules.spend(valid, 1, cap = Int.MAX_VALUE)!!.value)
+        assertNull(EnergyRules.spend(valid, 1, cap = Int.MIN_VALUE))
+    }
+
     @Test fun questProgressCapsAtTargetAndCannotBeClaimedTwice() {
         val quest = DailyQuestRules.Quest("wins", 3, 50, 20)
         val initial = DailyQuestRules.Progress("wins", 0, false)
