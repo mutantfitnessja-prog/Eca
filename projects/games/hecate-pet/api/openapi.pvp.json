@@ -184,6 +184,63 @@
           }
         }
       }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "registerPlayer",
+        "summary": "Crear cuenta de jugador",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta creada"
+          },
+          "409": {
+            "description": "Nombre ocupado"
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "loginPlayer",
+        "summary": "Iniciar sesión y obtener JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token de acceso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciales incorrectas"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -218,6 +275,9 @@
           "estimatedWaitSeconds": {
             "type": "integer",
             "minimum": 0
+          },
+          "matchId": {
+            "type": "string"
           }
         }
       },
@@ -242,10 +302,7 @@
             "type": "string",
             "enum": [
               "BASIC_ATTACK",
-              "ELEMENTAL_SKILL",
               "GUARD",
-              "SWITCH",
-              "PLAY_CARD",
               "SURRENDER"
             ]
           },
@@ -402,6 +459,44 @@
                 }
               }
             }
+          }
+        }
+      },
+      "Credentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 24,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accessToken",
+          "tokenType"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string",
+            "const": "bearer"
           }
         }
       }
