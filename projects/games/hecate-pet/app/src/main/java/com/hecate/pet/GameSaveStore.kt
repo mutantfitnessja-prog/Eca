@@ -29,6 +29,25 @@ object GameSaveStore {
     private const val DAILY_EXPEDITION_PREFIX = "daily_expedition_"
     private const val DEFEATED_GUARDIANS_KEY = "defeated_guardians"
 
+    private const val SELECTED_DECK_KEY = "selected_card_deck_v1"
+
+    /** Recupera un mazo inicial guardado; los valores desconocidos vuelven al mazo seguro. */
+    fun loadSelectedDeck(context: Context): String {
+        val selected = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(SELECTED_DECK_KEY, "agresion")
+        return selected?.takeIf { it in com.hecate.pet.domain.CardCatalog.starterDecks } ?: "agresion"
+    }
+
+    /** Solo persiste identificadores presentes en el catálogo local validado. */
+    @Synchronized
+    fun saveSelectedDeck(context: Context, deckId: String): Boolean {
+        if (deckId !in com.hecate.pet.domain.CardCatalog.starterDecks) return false
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(SELECTED_DECK_KEY, deckId)
+            .commit()
+    }
+
     fun hasDefeatedGuardian(context: Context, guardianId: String): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getStringSet(DEFEATED_GUARDIANS_KEY, emptySet())?.contains(guardianId) == true
