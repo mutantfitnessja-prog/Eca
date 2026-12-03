@@ -145,4 +145,26 @@ class GuildRulesTest {
         assertFalse(GuildRules.canStartWar(three, 100, -1))
         assertNull(GuildRules.recordWarResult(three, true, -1))
     }
+    @Test
+    fun leadershipTransferRejectsSelfAndUnknownTargetsWithoutChangingGuild() {
+        val joined = GuildRules.join(guild(), GuildRules.Member("p2", "Jugador"))!!
+        assertNull(GuildRules.leave(joined, "leader", "leader"))
+        assertNull(GuildRules.leave(joined, "leader", "missing"))
+        assertEquals("leader", joined.leaderId)
+        assertEquals(2, joined.members.size)
+        assertTrue(GuildRules.validate(joined).isEmpty())
+    }
+
+    @Test
+    fun leadershipTransferPromotesExactlyOneLeaderAndPreservesOtherRoles() {
+        val withOfficer = GuildRules.join(guild(), GuildRules.Member("officer", "Oficial"))!!
+        val promoted = GuildRules.changeRole(withOfficer, "leader", "officer", GuildRules.Role.OFFICER)!!
+        val withMember = GuildRules.join(promoted, GuildRules.Member("member", "Miembro"))!!
+        val transferred = GuildRules.leave(withMember, "leader", "member")!!
+        assertEquals("member", transferred.leaderId)
+        assertEquals(1, transferred.members.count { it.role == GuildRules.Role.LEADER })
+        assertEquals(GuildRules.Role.OFFICER, transferred.members.single { it.playerId == "officer" }.role)
+        assertTrue(GuildRules.validate(transferred).isEmpty())
+    }
+
 }
