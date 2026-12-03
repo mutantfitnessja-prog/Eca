@@ -6,14 +6,14 @@ import org.junit.Test
 
 class CardCatalogTest {
     @Test
-    fun catalogContainsFortyStableUniqueCardsInApprovedFamilies() {
-        assertEquals(40, CardCatalog.all.size)
-        assertEquals(40, CardCatalog.all.map { it.id }.distinct().size)
-        assertEquals(10, CardCatalog.all.count { it.family == CardFamily.ASSAULT })
-        assertEquals(10, CardCatalog.all.count { it.family == CardFamily.GUARD })
-        assertEquals(8, CardCatalog.all.count { it.family == CardFamily.BOND })
-        assertEquals(8, CardCatalog.all.count { it.family == CardFamily.RITUAL })
-        assertEquals(4, CardCatalog.all.count { it.family == CardFamily.RELIC })
+    fun catalogContainsNinetyStableUniqueCardsInApprovedFamilies() {
+        assertEquals(90, CardCatalog.all.size)
+        assertEquals(90, CardCatalog.all.map { it.id }.distinct().size)
+        assertEquals(20, CardCatalog.all.count { it.family == CardFamily.ASSAULT })
+        assertEquals(20, CardCatalog.all.count { it.family == CardFamily.GUARD })
+        assertEquals(18, CardCatalog.all.count { it.family == CardFamily.BOND })
+        assertEquals(18, CardCatalog.all.count { it.family == CardFamily.RITUAL })
+        assertEquals(14, CardCatalog.all.count { it.family == CardFamily.RELIC })
     }
 
     @Test
