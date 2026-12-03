@@ -1473,9 +1473,36 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
             PanelCard {
                 Text("TURNO " + state.turn + " · ENERGÍA " + state.energy + "/" + state.maxEnergy, color = Gold, fontWeight = FontWeight.Bold)
                 Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
-                state.allies.forEach { Text(it.name + " · " + it.health + "/" + it.maxHealth + " PS · Escudo " + it.shield, color = Ink, fontSize = 10.sp) }
+                state.allies.forEach { unit ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(unit.name, color = if (unit.health > 0) Ink else Muted, fontSize = 10.sp)
+                            Text(if (unit.health > 0) "${unit.health}/${unit.maxHealth} PS" else "FUERA DE COMBATE", color = if (unit.health > 0) Gold else Muted, fontSize = 9.sp)
+                        }
+                        LinearProgressIndicator(
+                            progress = { unit.health.coerceIn(0, unit.maxHealth.coerceAtLeast(1)).toFloat() / unit.maxHealth.coerceAtLeast(1).toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = Violet,
+                            trackColor = Edge
+                        )
+                        if (unit.shield > 0) Text("Escudo: ${unit.shield}", color = Color(0xFF8FD7FF), fontSize = 9.sp)
+                    }
+                }
                 Text("RIVALES", color = Gold, fontSize = 9.sp)
-                state.enemies.forEach { Text(it.name + " · " + it.health + "/" + it.maxHealth + " PS", color = if (it.health > 0) Ink else Muted, fontSize = 10.sp) }
+                state.enemies.forEach { unit ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(unit.name, color = if (unit.health > 0) Ink else Muted, fontSize = 10.sp)
+                            Text(if (unit.health > 0) "${unit.health}/${unit.maxHealth} PS" else "DERROTADO", color = if (unit.health > 0) Gold else Muted, fontSize = 9.sp)
+                        }
+                        LinearProgressIndicator(
+                            progress = { unit.health.coerceIn(0, unit.maxHealth.coerceAtLeast(1)).toFloat() / unit.maxHealth.coerceAtLeast(1).toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = Color(0xFFD66C86),
+                            trackColor = Edge
+                        )
+                    }
+                }
             }
             PanelCard {
                 Text("OBJETIVO RIVAL", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
