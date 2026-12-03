@@ -331,10 +331,10 @@ def test_leaderboard_exposes_competitive_stats_and_history_limit(client):
 
 
 def test_active_player_wins_after_opponent_exceeds_disconnect_grace(client, monkeypatch):
-    clock = [10_000]
-    monkeypatch.setattr(main.time, "time", lambda: clock[0])
     a = account(client, "player_drop_a")
     b = account(client, "player_drop_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
     client.post("/v1/pvp/queue", headers=a)
     match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
 
@@ -356,10 +356,10 @@ def test_active_player_wins_after_opponent_exceeds_disconnect_grace(client, monk
 
 
 def test_reconnect_restores_active_match_when_both_players_were_offline(client, monkeypatch):
-    clock = [20_000]
-    monkeypatch.setattr(main.time, "time", lambda: clock[0])
     a = account(client, "player_reconnect_a")
     b = account(client, "player_reconnect_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
     client.post("/v1/pvp/queue", headers=a)
     match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
 
