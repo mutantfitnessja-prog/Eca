@@ -21,3 +21,14 @@
 .hero-art>*{display:none}
 .hero:after{background:linear-gradient(90deg,#090711 0%,#090711e8 34%,#09071130 72%,transparent 100%),linear-gradient(0deg,#090711 0%,transparent 25%)}
 @media(max-width:640px){.hero-art{background-size:145% auto;background-position:58% 55%;opacity:.78}.hero:after{background:linear-gradient(90deg,#090711f2,#09071190 72%,transparent),linear-gradient(0deg,#090711 0%,transparent 40%)}}
+
+/* SEASON ARTWORK + AMBIENT MOTION */
+.season-art{background-image:linear-gradient(90deg,#100d19b8,#100d1940),url('./assets/archipelago-eclipse.svg');background-position:center;background-size:cover}
+.season-art:before{border-color:#e4c47e40;box-shadow:0 0 0 35px #d5b9ff0a,0 0 0 80px #d5b9ff08,0 0 55px #a985ef22;animation:sigilBreath 7s ease-in-out infinite}
+.hero-art{animation:worldDrift 24s ease-in-out infinite alternate}
+.hero-art .star{animation:starGlimmer 3.8s ease-in-out infinite alternate}
+.hero-art .star-b{animation-delay:1.2s}.hero-art .star-c{animation-delay:2s}
+@keyframes worldDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-9px,5px,0) scale(1.025)}}
+@keyframes starGlimmer{from{opacity:.35;filter:brightness(.8)}to{opacity:1;filter:brightness(1.5) drop-shadow(0 0 8px #d8b875)}}
+@keyframes sigilBreath{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.035)}}
+@media(prefers-reduced-motion:reduce){.hero-art,.hero-art .star,.season-art:before{animation:none!important}}
