@@ -1740,7 +1740,32 @@ private fun ShelterPage(
     onDailyMission: () -> Unit,
     onDailyTraining: () -> Unit
  ) {
+    val context = LocalContext.current
+    val pvpApi = remember(context) { PvpApiClient(context) }
+    var serverInventory by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
+    var serverInventoryMessage by remember { mutableStateOf("Inicia sesión y configura el servidor para sincronizar.") }
     var craftingMessage by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pvpApi) {
+        if (pvpApi.isAuthenticated() && pvpApi.configuredBaseUrl().isNotBlank()) {
+            try {
+                val payload = pvpApi.storeInventory()
+                val items = payload.optJSONArray("items")
+                serverInventory = buildList {
+                    if (items != null) {
+                        for (index in 0 until items.length()) {
+                            val item = items.optJSONObject(index) ?: continue
+                            val id = item.optString("itemId")
+                            val quantity = item.optInt("quantity")
+                            if (id.isNotBlank() && quantity > 0) add(id to quantity)
+                        }
+                    }
+                }
+                serverInventoryMessage = "Inventario de cuenta sincronizado."
+            } catch (error: Exception) {
+                serverInventoryMessage = error.message ?: "No se pudo sincronizar el inventario."
+            }
+        }
+    }
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
@@ -1791,6 +1816,22 @@ private fun ShelterPage(
                     !canStoreSeed -> "Mochila llena · libera espacio"
                     else -> "Reclamar recompensa de misión"
                 })
+            }
+        }
+        PanelCard {
+            Text("INVENTARIO DE CUENTA", color = Gold, fontSize = 11.sp, letterSpacing = 1.8.sp)
+            Text(serverInventoryMessage, color = Muted, fontSize = 10.sp)
+            when {
+                serverInventory == null -> Text("Los objetos de cuenta aparecerán aquí al conectar el servidor.", color = Muted, fontSize = 10.sp)
+                serverInventory!!.isEmpty() -> Text("No hay objetos de cuenta concedidos todavía.", color = Muted, fontSize = 10.sp)
+                else -> serverInventory!!.forEach { (itemId, quantity) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("✧", color = Gold, fontSize = 15.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(itemId.replace('-', ' ').replaceFirstChar { it.uppercase() }, color = Ink, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        Text("× $quantity", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
         PanelCard {
