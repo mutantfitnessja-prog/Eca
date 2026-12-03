@@ -1,0 +1,140 @@
+package com.hecate.pet
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Thin Android transport for the authoritative human-vs-human PvP service.
+ * Configure an HTTPS URL for remote servers; loopback HTTP is allowed for local Termux testing.
+ */
+class PvpApiClient(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences("hecate_pvp_connection", Context.MODE_PRIVATE)
+
+    fun configureBaseUrl(value: String) {
+        val normalized = value.trim().trimEnd('/')
+        require(normalized.startsWith("https://") ||
+            normalized.startsWith("http://127.0.0.1") ||
+            normalized.startsWith("http://localhost")) {
+            "El servidor remoto debe usar HTTPS. HTTP solo se permite en localhost."
+        }
+        preferences.edit().putString("base_url", normalized).apply()
+    }
+
+    fun configuredBaseUrl(): String = preferences.getString("base_url", "") ?: ""
+
+    fun isAuthenticated(): Boolean = !preferences.getString("access_token", null).isNullOrBlank()
+
+    fun signOut() {
+        preferences.edit().remove("access_token").apply()
+    }
+
+    suspend fun register(username: String, password: String): JSONObject =
+        request("POST", "/v1/auth/register", JSONObject().put("username", username).put("password", password), authenticated = false)
+
+    suspend fun login(username: String, password: String): JSONObject {
+        val response = request(
+            "POST", "/v1/auth/login",
+            JSONObject().put("username", username).put("password", password),
+            authenticated = false
+        )
+        val token = response.optString("accessToken")
+        require(token.isNotBlank()) { "El servidor no devolvió un token de acceso." }
+        preferences.edit().putString("access_token", token).apply()
+        return response
+    }
+
+    suspend fun setTeam(creatureIds: List<String>): JSONObject {
+        require(creatureIds.size == 3 && creatureIds.distinct().size == 3) {
+            "El equipo PvP debe contener tres criaturas diferentes."
+        }
+        val ids = JSONArray().apply { creatureIds.forEach { put(it) } }
+        return request("PUT", "/v1/pvp/team", JSONObject().put("creatureIds", ids))
+    }
+
+    suspend fun joinQueue(): JSONObject = request("POST", "/v1/pvp/queue", JSONObject())
+
+    suspend fun queueStatus(): JSONObject = request("GET", "/v1/pvp/queue/status")
+
+    suspend fun cancelQueue() {
+        request("DELETE", "/v1/pvp/queue", null)
+    }
+
+    suspend fun match(matchId: String): JSONObject =
+        request("GET", "/v1/pvp/matches/${pathSegment(matchId)}")
+
+    suspend fun heartbeat(matchId: String): JSONObject =
+        request("POST", "/v1/pvp/matches/${pathSegment(matchId)}/heartbeat", JSONObject())
+
+    suspend fun reconnect(matchId: String): JSONObject =
+        request("POST", "/v1/pvp/matches/${pathSegment(matchId)}/reconnect", JSONObject())
+
+    suspend fun submitAction(
+        matchId: String,
+        actionId: String,
+        expectedRevision: Int,
+        type: String,
+        targetSlot: Int? = null,
+        switchTo: Int? = null
+    ): JSONObject {
+        require(type in setOf("BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER")) {
+            "Tipo de acción PvP no admitido."
+        }
+        val body = JSONObject()
+            .put("actionId", actionId)
+            .put("expectedRevision", expectedRevision)
+            .put("type", type)
+        targetSlot?.let { body.put("targetSlot", it) }
+        switchTo?.let { body.put("switchTo", it) }
+        return request("POST", "/v1/pvp/matches/${pathSegment(matchId)}/actions", body)
+    }
+
+    private suspend fun request(
+        method: String,
+        path: String,
+        body: JSONObject? = null,
+        authenticated: Boolean = true
+    ): JSONObject = withContext(Dispatchers.IO) {
+        val base = configuredBaseUrl()
+        require(base.isNotBlank()) { "Configura primero la dirección del servidor PvP." }
+        val connection = (URL(base + path).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 8_000
+            readTimeout = 12_000
+            setRequestProperty("Accept", "application/json")
+            if (authenticated) {
+                val token = preferences.getString("access_token", null)
+                require(!token.isNullOrBlank()) { "Inicia sesión para continuar." }
+                setRequestProperty("Authorization", "Bearer $token")
+            }
+            if (body != null) {
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            }
+        }
+        try {
+            if (body != null) connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) {
+                val detail = runCatching { JSONObject(raw).optString("detail") }.getOrDefault("")
+                throw PvpApiException(status, detail.ifBlank { "Error de conexión PvP ($status)." })
+            }
+            if (raw.isBlank()) JSONObject() else JSONObject(raw)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun pathSegment(value: String): String {
+        require(value.matches(Regex("[A-Za-z0-9-]{1,80}"))) { "Identificador de partida no válido." }
+        return value
+    }
+}
+
+class PvpApiException(val statusCode: Int, message: String) : Exception(message)
