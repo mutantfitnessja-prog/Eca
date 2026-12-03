@@ -17,6 +17,16 @@ class CardCatalogTest {
     }
 
     @Test
+    fun starterDecksExposeCardsFromEveryExpansionRange() {
+        val includedIds = CardCatalog.starterDecks.values.flatten().map { it.id }.toSet()
+        assertTrue("La expansión de asalto debe aparecer en los mazos.", "as-020" in includedIds)
+        assertTrue("La expansión de guardia debe aparecer en los mazos.", "gu-020" in includedIds)
+        assertTrue("La expansión de vínculo debe aparecer en los mazos.", "vi-018" in includedIds)
+        assertTrue("La expansión de ritual debe aparecer en los mazos.", "ri-018" in includedIds)
+        assertTrue("La expansión de reliquias debe aparecer en los mazos.", "re-014" in includedIds)
+    }
+
+    @Test
     fun everyCardHasValidRulesAndTargeting() {
         assertTrue(CardBattleEngine.validateDeck(CardCatalog.all.take(20)).isEmpty())
         CardCatalog.all.forEach { card ->
