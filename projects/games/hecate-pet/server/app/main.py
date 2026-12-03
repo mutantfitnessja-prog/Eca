@@ -236,12 +236,15 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
         raise HTTPException(422, "Acción aún no disponible en esta versión del servidor.")
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
-        previous = db.execute("SELECT result_json FROM actions WHERE action_id=?", (body.actionId,)).fetchone()
+        previous = db.execute(
+            "SELECT result_json,player_id,match_id FROM actions WHERE action_id=?",
+            (body.actionId,),
+        ).fetchone()
         if previous:
-            result = json.loads(previous["result_json"])
-            if result["playerId"] != player_id or result["matchId"] != match_id:
+            if previous["player_id"] != player_id or previous["match_id"] != match_id:
                 db.rollback()
                 raise HTTPException(409, "actionId ya utilizado.")
+            result = json.loads(previous["result_json"])
             db.rollback()
             result["replayed"] = True
             return result
@@ -282,8 +285,7 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                 state["turnPlayerId"] = enemy["playerId"]
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
-                  "state": snapshot(match_id, state), "replayed": False,
-                  "playerId": player_id, "matchId": match_id}
+                  "state": snapshot(match_id, state), "replayed": False}
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
         db.execute("INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
                    (body.actionId, match_id, player_id, json.dumps(result)))
