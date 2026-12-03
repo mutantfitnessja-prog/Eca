@@ -1,11 +1,7 @@
 name: Hecate Pet Android debug APK
 
+# APK builds are intentionally manual until the game and storefront are complete.
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - "projects/games/hecate-pet/**"
-      - ".github/workflows/hecate-pet-android-apk.yml"
   workflow_dispatch:
 
 permissions:
