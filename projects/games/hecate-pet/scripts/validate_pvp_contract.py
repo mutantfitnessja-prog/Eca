@@ -60,8 +60,8 @@ def main() -> None:
         for method, operation in operations.items():
             if method == "parameters":
                 continue
-            if route == "/v1/pvp/leaderboard" and method == "get":
-                continue
+            if "security" in operation and operation["security"] == []:
+                continue  # Public auth endpoints and public leaderboard opt out explicitly.
             if not operation.get("security", spec.get("security")):
                 fail(f"La operación privada {method.upper()} {route} no exige autenticación.")
     print(f"OK: contrato OpenAPI 3.1.0; {len(required)} operaciones; auth, idempotencia y PvP 3v3 verificados.")
