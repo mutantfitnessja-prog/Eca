@@ -241,6 +241,72 @@
           }
         }
       }
+    },
+    "/v1/catalog/creatures": {
+      "get": {
+        "operationId": "getCreatureCatalog",
+        "summary": "Consultar el catálogo oficial de criaturas",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Catálogo completo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "count",
+                    "creatures"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "const": 100
+                    },
+                    "creatures": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Creature"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pvp/team": {
+      "put": {
+        "operationId": "setPvpTeam",
+        "summary": "Seleccionar tres criaturas oficiales para PvP",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Equipo validado"
+          },
+          "409": {
+            "description": "No se puede cambiar durante una partida"
+          },
+          "422": {
+            "description": "Criaturas no oficiales o repetidas"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -498,6 +564,83 @@
           "tokenType": {
             "type": "string",
             "const": "bearer"
+          }
+        }
+      },
+      "TeamRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "creatureIds"
+        ],
+        "properties": {
+          "creatureIds": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Creature": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "element",
+          "rarity",
+          "basePower"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "element": {
+            "type": "string",
+            "enum": [
+              "SHADOW",
+              "MOON",
+              "FIRE",
+              "FROST",
+              "NATURE",
+              "STORM"
+            ]
+          },
+          "rarity": {
+            "type": "string"
+          },
+          "basePower": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "evolutionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evolutionLevel": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "evolutionItem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evolutionPvpPoints": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
