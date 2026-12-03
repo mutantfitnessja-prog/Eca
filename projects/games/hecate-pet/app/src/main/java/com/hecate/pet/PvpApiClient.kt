@@ -62,6 +62,17 @@ class PvpApiClient(context: Context) {
     /** Inventario de objetos concedidos por el servidor a la cuenta autenticada. */
     suspend fun storeInventory(): JSONObject = request("GET", "/v1/store/inventory")
 
+    /** Misiones diarias y semanales calculadas desde resultados PvP del servidor. */
+    suspend fun missions(): JSONObject = request("GET", "/v1/missions")
+
+    /** Reclama una misión completada; el servidor controla periodo, saldo e idempotencia. */
+    suspend fun claimMission(period: String, missionId: String): JSONObject {
+        require(period in setOf("daily", "weekly")) { "Periodo de misión no válido." }
+        require(missionId.matches(Regex("[a-z0-9_-]{1,40}"))) { "Misión no válida." }
+        return request("POST", "/v1/missions/claim",
+            JSONObject().put("period", period).put("missionId", missionId))
+    }
+
     /** Estado del pase calculado por el servidor para una temporada. */
     suspend fun battlePassStatus(seasonId: String): JSONObject =
         request("GET", "/v1/battle-pass/${pathSegment(seasonId)}")
