@@ -21,7 +21,7 @@ import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-DB_PATH = os.getenv("HECATE_PVP_DB", str(Path(__file__).resolve().parents[1] / "hecate-pvp.sqlite3"))
+DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
 JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
