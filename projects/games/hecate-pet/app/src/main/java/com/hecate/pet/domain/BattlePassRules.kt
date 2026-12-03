@@ -93,7 +93,7 @@ object BattlePassRules {
             progress.inventory.all { (id, quantity) ->
                 id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
             }
-        if (seasonXp < 0 || claimedRewardIds.any { it.isBlank() } || !validProgress) return null
+        if (seasonXp !in 0..MAX_TRACK_XP || claimedRewardIds.any { it.isBlank() } || !validProgress) return null
         if (tierForXp(seasonXp) < tier) return null
         if (reward.id in claimedRewardIds) return null
         val safeProgress = SaveRules.sanitizeProgress(progress)

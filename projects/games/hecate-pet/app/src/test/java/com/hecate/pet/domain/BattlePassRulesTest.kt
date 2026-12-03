@@ -46,6 +46,18 @@ class BattlePassRulesTest {
             BattlePassRules.Track.FREE, false, setOf("")))
     }
 
+    @Test fun claimRejectsSeasonXpAboveConfiguredMaximumWithoutConsumingReward() {
+        val progress = PlayerProgress()
+        assertNull(BattlePassRules.claim(
+            progress, BattlePassRules.MAX_TRACK_XP + 1, 1,
+            BattlePassRules.Track.FREE, false, emptySet()
+        ))
+        assertNull(BattlePassRules.claim(
+            progress, Int.MAX_VALUE, 100,
+            BattlePassRules.Track.FREE, false, emptySet()
+        ))
+    }
+
     @Test fun premiumMilestoneGrantsUniqueSeasonRelic() {
         val reward = BattlePassRules.rewardFor(100, BattlePassRules.Track.PREMIUM)!!
         assertEquals("reliquia_temporada_100", reward.itemId)
