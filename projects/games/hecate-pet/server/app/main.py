@@ -140,7 +140,7 @@ def login(body: Credentials):
     # Always run scrypt, even for an unknown username, to reduce account-enumeration timing leaks.
     dummy_salt = b"hecate-pvp-dummy!"
     candidate = password_digest(body.password, row["password_salt"] if row else dummy_salt)
-    expected = row["password_hash"] if row else b"\\x00" * 32
+    expected = row["password_hash"] if row else bytes(32)
     if not row or not hmac.compare_digest(candidate, expected):
         raise HTTPException(401, "Credenciales incorrectas.")
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
