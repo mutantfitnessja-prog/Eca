@@ -620,3 +620,25 @@ def test_store_fulfilment_rejects_reused_transaction_and_unavailable_premium(cli
         )
     assert unknown.value.status_code == 404
 
+def test_store_purchase_history_is_authenticated_and_player_scoped(client):
+    owner = account(client, "history_owner")
+    other = account(client, "history_other")
+    owner_id = client.get("/v1/auth/me", headers=owner).json()["playerId"]
+
+    main.fulfill_verified_store_purchase(
+        owner_id, "emote-moon", "stripe", "txn-history-owner-01"
+    )
+
+    assert client.get("/v1/store/history").status_code == 401
+    own_history = client.get("/v1/store/history", headers=owner)
+    other_history = client.get("/v1/store/history", headers=other)
+    assert own_history.status_code == 200
+    assert len(own_history.json()["transactions"]) == 1
+    entry = own_history.json()["transactions"][0]
+    assert entry["productId"] == "emote-moon"
+    assert entry["amountCents"] == 249
+    assert entry["status"] == "ACTIVE"
+    assert entry["transactionId"] == "txn-history-owner-01"
+    assert other_history.status_code == 200
+    assert other_history.json()["transactions"] == []
+
