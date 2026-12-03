@@ -688,6 +688,25 @@ private fun BestiaryPage(
                 StatCard("VINCULADAS", ownedIds.size.toString(), Modifier.weight(1f))
                 StatCard("POR DESCUBRIR", (creatures.size - ownedIds.size).coerceAtLeast(0).toString(), Modifier.weight(1f))
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf("Común", "Rara", "Épica", "Legendaria").forEach { rarity ->
+                    val total = creatures.count { it.rarity == rarity }
+                    val owned = creatures.count { it.rarity == rarity && it.id in ownedIds }
+                    Column(
+                        Modifier.weight(1f).background(Panel, RoundedCornerShape(10.dp)).padding(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(rarity.uppercase(), color = Muted, fontSize = 8.sp, maxLines = 1)
+                        Text("$owned/$total", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        LinearProgressIndicator(
+                            progress = { if (total == 0) 0f else owned.toFloat() / total.toFloat() },
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
+                            color = Violet,
+                            trackColor = Edge
+                        )
+                    }
+                }
+            }
             OutlinedTextField(
                 value = searchText, onValueChange = { searchText = it },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
