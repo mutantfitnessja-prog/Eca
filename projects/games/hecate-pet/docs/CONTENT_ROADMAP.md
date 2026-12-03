@@ -47,12 +47,14 @@ Criterios de salida:
 
 ### Integración actual verificada en el código
 - Biblioteca Compose con cuatro mazos iniciales, filtros, búsqueda y vista previa de cartas.
-- Campo de prácticas local conectado a `CardBattleEngine`, con selección de mazo, mano, coste de energía, aplicación de efectos, objetivos de prueba y registro de resultado.
+- Campo de prácticas local conectado a `CardBattleEngine`, con selección de mazo, mano, coste de energía, aplicación de efectos, selección manual de objetivos y registro de resultado.
+- Al cerrar turno, los rivales locales atacan de forma determinista; el escudo absorbe daño y la derrota cierra la práctica.
+- La resolución de IA se limita a la práctica local; `endPracticeTurn` no modifica partidas marcadas como competitivas.
 - El acceso desde la biblioteca abre el campo de prácticas y permite volver al archivo arcano.
 - La práctica es local y no concede puntos PvP; todavía no representa una partida online ni la integración definitiva con la Arena competitiva.
 
 ### Próximo bloque de integración
-- Añadir selección manual de objetivos y una interfaz de campo de batalla 3 contra 3 más clara.
+- Convertir el campo de prácticas en una presentación 3 contra 3 con ilustraciones, animaciones de ataque e indicadores de daño.
 - Persistir colección y mazos localmente con versión de esquema y recuperación ante datos inválidos.
 - Integrar el sistema de cartas en el flujo competitivo común, sin crear un segundo modo de combate.
 - Ejecutar simulaciones de enfrentamientos y validación en Android real.
