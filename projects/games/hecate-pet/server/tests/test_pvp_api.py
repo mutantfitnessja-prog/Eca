@@ -175,3 +175,15 @@ def test_queue_requires_a_validated_player_team(client):
         db.execute("DELETE FROM player_teams WHERE player_id=?", (player_id,))
     response = client.post("/v1/pvp/queue", headers=headers)
     assert response.status_code == 409
+
+
+
+def test_team_cannot_change_while_waiting_in_queue(client):
+    headers = account(client, "player_omicron")
+    assert client.post("/v1/pvp/queue", headers=headers).json()["status"] == "QUEUED"
+    response = client.put(
+        "/v1/pvp/team",
+        headers=headers,
+        json={"creatureIds": ["veil-fox", "star-jellyfish", "ember-gecko"]},
+    )
+    assert response.status_code == 409
