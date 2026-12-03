@@ -107,4 +107,4 @@ byId("checkoutButton").addEventListener("click",()=>{
 
 byId("menuToggle").addEventListener("click",()=>{const nav=byId("mainNav");const open=nav.classList.toggle("open");byId("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{byId("mainNav").classList.remove("open");byId("menuToggle").setAttribute("aria-expanded","false")}));
-renderProducts();renderCart();renderRewards(12);
+renderProducts();renderCart();
