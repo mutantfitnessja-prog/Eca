@@ -146,6 +146,15 @@ app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
 init_db()
 
 
+@app.get("/v1/auth/me")
+def authenticated_identity(player_id: Player):
+    with connect() as db:
+        row = db.execute("SELECT username FROM players WHERE id=?", (player_id,)).fetchone()
+    if not row:
+        raise HTTPException(401, "Cuenta inexistente.")
+    return {"playerId": player_id, "username": row["username"]}
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "hecate-pet-pvp", "mode": "early-mvp"}
