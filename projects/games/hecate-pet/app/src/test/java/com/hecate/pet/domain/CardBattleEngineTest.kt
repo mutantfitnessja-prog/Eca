@@ -157,6 +157,64 @@ class CardBattleEngineTest {
     }
 
     @Test
+    fun practiceTurnMakesLivingEnemiesAttackAndShieldsAbsorbDamage() {
+        val cards = deck(damageCard())
+        val state = CardBattleState(
+            turn = 1,
+            energy = 2,
+            hand = cards.take(2),
+            drawPile = cards.drop(2),
+            allies = listOf(CardUnit("ally", "Aliada", 100, shield = 10)),
+            enemies = listOf(
+                CardUnit("enemy-1", "Rival 1", 100),
+                CardUnit("enemy-2", "Rival 2", 100)
+            )
+        )
+
+        val next = CardBattleEngine.endPracticeTurn(state)
+
+        // Dos rivales atacan por 6: el escudo absorbe 10 y solo se pierden 2 PS.
+        assertEquals(98, next.allies.single().health)
+        assertEquals(0, next.allies.single().shield)
+        assertEquals(2, next.turn)
+        assertFalse(next.finished)
+    }
+
+    @Test
+    fun practiceTurnCanFinishWhenTheLastAllyFalls() {
+        val cards = deck(damageCard())
+        val state = CardBattleState(
+            hand = cards.take(2),
+            drawPile = cards.drop(2),
+            allies = listOf(CardUnit("ally", "Aliada", 10)),
+            enemies = listOf(CardUnit("enemy", "Rival", 100))
+        )
+
+        val next = CardBattleEngine.endPracticeTurn(state)
+
+        assertEquals(0, next.allies.single().health)
+        assertTrue(next.finished)
+    }
+
+    @Test
+    fun practiceTurnNeverSimulatesAnOnlineCompetitiveOpponent() {
+        val cards = CardCatalog.starterDecks.getValue("agresion")
+        val units = listOf(
+            CardUnit("a1", "Aliada 1", 100),
+            CardUnit("a2", "Aliada 2", 100),
+            CardUnit("a3", "Aliada 3", 100)
+        )
+        val rivals = listOf(
+            CardUnit("e1", "Rival 1", 100),
+            CardUnit("e2", "Rival 2", 100),
+            CardUnit("e3", "Rival 3", 100)
+        )
+        val competitive = CardBattleEngine.startCompetitiveBattle(cards, units, rivals)!!
+
+        assertEquals(competitive, CardBattleEngine.endPracticeTurn(competitive))
+    }
+
+    @Test
     fun endTurnNeverExceedsConfiguredEnergyOrHandLimit() {
         val cards = deck(damageCard())
         val state = CardBattleState(
