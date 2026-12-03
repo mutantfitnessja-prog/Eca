@@ -276,3 +276,54 @@ def test_guard_reduces_next_hit_on_active_creature(client):
     after_team = next(team for team in after["teams"] if team["playerId"] == state["turnPlayerId"])
     after_hp = after_team["fighters"][after_team["activeIndex"]]["hp"]
     assert guarded_hp - after_hp == max(1, attacker_power - 30)
+
+
+
+def test_match_settlement_applies_elo_rewards_and_player_stats_once(client):
+    a = account(client, "player_elo_a")
+    b = account(client, "player_elo_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    loser = a if state["turnPlayerId"] == state["teams"][0]["playerId"] else b
+    winner = b if loser is a else a
+    action_id = str(uuid.uuid4())
+    surrender = {
+        "actionId": action_id, "expectedRevision": 0, "type": "SURRENDER"
+    }
+    finished = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=loser, json=surrender
+    )
+    assert finished.status_code == 200
+    settlement = finished.json()["settlement"]
+    assert settlement["winnerPoints"] == 25
+    assert settlement["loserPoints"] == 5
+    assert settlement["winnerRatingDelta"] == 16
+    assert settlement["loserRatingDelta"] == -16
+
+    winner_profile = client.get("/v1/pvp/profile", headers=winner).json()
+    loser_profile = client.get("/v1/pvp/profile", headers=loser).json()
+    assert (winner_profile["wins"], winner_profile["losses"]) == (1, 0)
+    assert (loser_profile["wins"], loser_profile["losses"]) == (0, 1)
+    assert winner_profile["pvpPoints"] == 25
+    assert loser_profile["pvpPoints"] == 5
+    assert winner_profile["rating"] == 1016
+    assert loser_profile["rating"] == 984
+    assert winner_profile["matchesPlayed"] == loser_profile["matchesPlayed"] == 1
+
+    replay = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=loser, json=surrender
+    )
+    assert replay.status_code == 200 and replay.json()["replayed"] is True
+    assert client.get("/v1/pvp/profile", headers=winner).json()["wins"] == 1
+    assert client.get("/v1/pvp/profile", headers=loser).json()["losses"] == 1
+    assert len(client.get("/v1/pvp/history", headers=winner).json()["matches"]) == 1
+
+
+def test_leaderboard_exposes_competitive_stats_and_history_limit(client):
+    a = account(client, "player_rank_a")
+    response = client.get("/v1/pvp/leaderboard?limit=1")
+    assert response.status_code == 200
+    entry = response.json()["entries"][0]
+    assert {"username", "rating", "wins", "losses", "pvpPoints", "matchesPlayed"} <= set(entry)
+    assert client.get("/v1/pvp/history?limit=0", headers=a).status_code == 422
