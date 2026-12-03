@@ -6,7 +6,7 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - Portada de fantasía oscura con identidad negro, violeta y oro lunar.
 - Temporada Eclipse Eterno.
 - Pase de batalla conectado al XP y recompensas gratuitas del servidor (requiere iniciar sesión); ruta premium bloqueada mientras no exista pago verificado.
-- Catálogo filtrable de pases, cosméticos y cristales.
+- Grimorio web con las 90 cartas tácticas oficiales, búsqueda y filtros por familia.\n- Constructor local de mazos de 20 cartas con límites de copias y rareza.\n- Catálogo filtrable de pases, cosméticos y cristales.
 - Cesta de demostración persistente en el navegador; no procesa pagos.
 - Acceso de cuenta desde el panel «Cuenta del jugador»: registro, inicio/cierre de sesión, inventario y reclamación de recompensas gratuitas.
 - Diseño adaptable a móvil y escritorio y soporte de movimiento reducido.
