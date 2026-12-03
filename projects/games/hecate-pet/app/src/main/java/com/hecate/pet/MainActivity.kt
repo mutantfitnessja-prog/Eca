@@ -1325,7 +1325,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
     ) {
         item {
             SectionLabel("ARCHIVO ARCANO", "Construye tu estrategia")
-            Text("90 cartas · 5 disciplinas · 4 mazos de inicio", color = Muted, fontSize = 11.sp)
+            Text("${com.hecate.pet.domain.CardCatalog.all.size} cartas · ${com.hecate.pet.domain.CardFamily.values().size} disciplinas · ${com.hecate.pet.domain.CardCatalog.starterDecks.size} mazos de inicio", color = Muted, fontSize = 11.sp)
         }
         item {
             PanelCard {
@@ -1401,7 +1401,7 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${cards.size} CARTAS ENCONTRADAS · 40 EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                Text("${cards.size} CARTAS ENCONTRADAS · ${com.hecate.pet.domain.CardCatalog.all.size} EN EL ARCHIVO", color = Muted, fontSize = 9.sp, letterSpacing = 1.2.sp)
                 TextButton(onClick = { cardSort = when (cardSort) { "cost" -> "rarity"; "rarity" -> "name"; else -> "cost" } }) {
                     Text(when (cardSort) { "rarity" -> "Rareza"; "name" -> "Nombre"; else -> "Coste" }, color = Gold, fontSize = 10.sp)
                 }
@@ -1562,6 +1562,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                             trackColor = Edge
                         )
                         if (unit.shield > 0) Text("Escudo: ${unit.shield}", color = Color(0xFF8FD7FF), fontSize = 9.sp)
+                        if (unit.poison > 0) Text("Veneno: ${unit.poison} · pierde PS al cerrar turno", color = Color(0xFFB88AE8), fontSize = 9.sp)
                     }
                 }
                 Text("RIVALES", color = Gold, fontSize = 9.sp)
@@ -1577,7 +1578,13 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                             color = Color(0xFFD66C86),
                             trackColor = Edge
                         )
+                        if (unit.shield > 0) Text("Escudo: ${unit.shield}", color = Color(0xFF8FD7FF), fontSize = 9.sp)
+                        if (unit.poison > 0) Text("Veneno: ${unit.poison} · pierde PS al cerrar turno", color = Color(0xFFB88AE8), fontSize = 9.sp)
                     }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Mazo: ${state.drawPile.size}", color = Muted, fontSize = 9.sp)
+                    Text("Descarte: ${state.discardPile.size}", color = Muted, fontSize = 9.sp)
                 }
             }
             PanelCard {
@@ -1607,7 +1614,8 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                         )
                     }
                 }
-                Text("TU MANO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("TU MANO · ${state.hand.size}/${state.handLimit}", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                if (state.hand.isEmpty()) Text("No tienes cartas en la mano. Termina el turno para robar.", color = Muted, fontSize = 10.sp)
                 state.hand.forEach { card ->
                     val target = if (card.requiresEnemyTarget) {
                         state.enemies.firstOrNull { it.id == selectedEnemyId && it.health > 0 }?.id
@@ -1624,6 +1632,7 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                         Column(Modifier.fillMaxWidth()) {
                             Text(card.name + " · " + card.energyCost + " energía", color = Gold, fontSize = 11.sp)
                             Text(card.description, color = Muted, fontSize = 9.sp)
+                            Text(when { card.requiresEnemyTarget -> "Objetivo: rival"; card.requiresAllyTarget -> "Objetivo: aliado"; else -> "Sin objetivo" }, color = Violet, fontSize = 8.sp)
                         }
                     }
                 }
