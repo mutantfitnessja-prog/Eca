@@ -17,6 +17,19 @@ class LiveOpsRulesTest {
         assertEquals(EnergyRules.EnergyState(4, 0), EnergyRules.regenerate(corrupt, 10, 10, 300).copy(updatedAtEpochSeconds = 0))
     }
 
+    @Test
+    fun energyRegenerationHandlesExtremeTimestampsWithoutOverflow() {
+        val almostMax = EnergyRules.EnergyState(0, Long.MAX_VALUE - 5)
+        assertEquals(almostMax, EnergyRules.regenerate(
+            almostMax, Long.MAX_VALUE, cap = 10, secondsPerPoint = 10
+        ))
+
+        val hugeOfflinePeriod = EnergyRules.EnergyState(0, 0)
+        assertEquals(EnergyRules.EnergyState(1, 1), EnergyRules.regenerate(
+            hugeOfflinePeriod, Long.MAX_VALUE, cap = 1, secondsPerPoint = 1
+        ))
+    }
+
     @Test fun energySpendingIsAtomicAndRejectsInvalidAmounts() {
         val state = EnergyRules.EnergyState(5, 100)
         assertEquals(2, EnergyRules.spend(state, 3)!!.value)
