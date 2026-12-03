@@ -25,6 +25,7 @@ def main() -> None:
         fail("La descripción debe dejar claro que el contrato no significa que el backend esté desplegado.")
     paths = spec.get("paths", {})
     required = {
+        ("/v1/auth/me", "get"),
         ("/v1/pvp/queue", "post"),
         ("/v1/pvp/queue", "delete"),
         ("/v1/pvp/queue/status", "get"),
