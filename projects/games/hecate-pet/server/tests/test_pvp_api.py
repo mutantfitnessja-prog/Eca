@@ -701,3 +701,29 @@ def test_mission_period_keys_use_utc_day_and_iso_week():
     assert weekly_key == "2026-W50"
     assert weekly_start == timestamp and weekly_end == timestamp + 7 * 86400
 
+
+
+def test_browser_pvp_cors_allows_local_storefront_origin(client):
+    allowed = client.options(
+        "/v1/auth/login",
+        headers={
+            "Origin": "http://127.0.0.1:8081",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "http://127.0.0.1:8081"
+
+
+def test_browser_pvp_cors_rejects_unconfigured_origin(client):
+    blocked = client.options(
+        "/v1/auth/login",
+        headers={
+            "Origin": "https://untrusted.invalid",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert blocked.status_code == 400
+    assert "access-control-allow-origin" not in blocked.headers
