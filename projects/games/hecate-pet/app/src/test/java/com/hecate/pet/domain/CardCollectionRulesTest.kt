@@ -16,8 +16,8 @@ class CardCollectionRulesTest {
         assertEquals(18, summary.familyCounts[CardFamily.BOND])
         assertEquals(18, summary.familyCounts[CardFamily.RITUAL])
         assertEquals(14, summary.familyCounts[CardFamily.RELIC])
-        assertEquals(4, summary.effectCounts.size)
-        assertEquals(14, summary.legendaryCount)
+        assertEquals(6, summary.effectCounts.size)
+        assertEquals(10, summary.legendaryCount)
         assertTrue(summary.averageEnergyCost in 0.0..6.0)
     }
 
