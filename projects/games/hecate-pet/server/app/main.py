@@ -52,6 +52,18 @@ def init_db() -> None:
           wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
           pvp_points INTEGER NOT NULL DEFAULT 0, matches_played INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS store_entitlements (
+          id TEXT PRIMARY KEY,
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          product_id TEXT NOT NULL,
+          provider TEXT NOT NULL,
+          provider_transaction_id TEXT NOT NULL UNIQUE,
+          status TEXT NOT NULL CHECK(status IN ('ACTIVE','REVOKED')),
+          granted_at INTEGER NOT NULL,
+          revoked_at INTEGER
+        );
+        CREATE INDEX IF NOT EXISTS idx_store_entitlements_player_status
+          ON store_entitlements(player_id,status);
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           joined_at INTEGER NOT NULL
@@ -142,6 +154,23 @@ class TeamRequest(BaseModel):
     creatureIds: list[str] = Field(min_length=3, max_length=3)
 
 
+STORE_PRODUCTS = [
+    {"id": "pass-premium", "name": "Pase Eclipse Premium", "category": "pass",
+     "priceCents": 999, "currency": "EUR", "delivery": "season_entitlement",
+     "competitiveImpact": "none"},
+    {"id": "skin-eclipse", "name": "Aspecto Guardián Umbrío", "category": "cosmetic",
+     "priceCents": 649, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
+    {"id": "crystal-pack", "name": "Saco de cristales lunares", "category": "currency",
+     "priceCents": 349, "currency": "EUR", "delivery": "cosmetic_currency",
+     "competitiveImpact": "none"},
+    {"id": "emote-moon", "name": "Emote Danza Lunar", "category": "cosmetic",
+     "priceCents": 249, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
+]
+STORE_PRODUCT_IDS = {item["id"] for item in STORE_PRODUCTS}
+
+
 app = FastAPI(title="HÉCATE PET PvP API", version="0.1.0")
 init_db()
 
@@ -153,6 +182,28 @@ def authenticated_identity(player_id: Player):
     if not row:
         raise HTTPException(401, "Cuenta inexistente.")
     return {"playerId": player_id, "username": row["username"]}
+
+
+@app.get("/v1/store/catalog")
+def store_catalog():
+    """Public, server-owned catalog; prices are integer minor units."""
+    return {"currency": "EUR", "products": STORE_PRODUCTS, "paymentsEnabled": False}
+
+
+@app.get("/v1/store/entitlements")
+def store_entitlements(player_id: Player):
+    """Return only active entitlements belonging to the authenticated player."""
+    with connect() as db:
+        rows = db.execute(
+            "SELECT product_id,provider,provider_transaction_id,granted_at "
+            "FROM store_entitlements WHERE player_id=? AND status='ACTIVE' "
+            "ORDER BY granted_at DESC", (player_id,)
+        ).fetchall()
+    return {"entitlements": [
+        {"productId": row["product_id"], "provider": row["provider"],
+         "transactionId": row["provider_transaction_id"], "grantedAt": row["granted_at"]}
+        for row in rows
+    ]}
 
 
 @app.get("/health")
