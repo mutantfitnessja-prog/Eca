@@ -327,3 +327,63 @@ def test_leaderboard_exposes_competitive_stats_and_history_limit(client):
     entry = response.json()["entries"][0]
     assert {"username", "rating", "wins", "losses", "pvpPoints", "matchesPlayed"} <= set(entry)
     assert client.get("/v1/pvp/history?limit=0", headers=a).status_code == 422
+
+
+
+def test_active_player_wins_after_opponent_exceeds_disconnect_grace(client, monkeypatch):
+    clock = [10_000]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    a = account(client, "player_drop_a")
+    b = account(client, "player_drop_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    clock[0] += 60
+    first_ping = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=b)
+    assert first_ping.status_code == 200
+    assert first_ping.json()["status"] == "ACTIVE"
+
+    clock[0] += 60
+    second_ping = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=b)
+    assert second_ping.status_code == 200
+    assert second_ping.json()["status"] == "FINISHED"
+    assert second_ping.json()["opponentDisconnected"] is True
+    assert second_ping.json()["match"]["winnerPlayerId"] == main.jwt.decode(
+        b["Authorization"][7:], main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER
+    )["sub"]
+    assert client.get("/v1/pvp/profile", headers=b).json()["wins"] == 1
+    assert client.get("/v1/pvp/profile", headers=a).json()["losses"] == 1
+
+
+def test_reconnect_restores_active_match_when_both_players_were_offline(client, monkeypatch):
+    clock = [20_000]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    a = account(client, "player_reconnect_a")
+    b = account(client, "player_reconnect_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 30
+    restored = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=a)
+    assert restored.status_code == 200
+    assert restored.json()["reconnected"] is True
+    assert restored.json()["status"] == "ACTIVE"
+    assert restored.json()["match"]["presence"][
+        main.jwt.decode(a["Authorization"][7:], main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
+    ] == clock[0]
+
+    # Reconnecting a second time is safe and does not create a result.
+    again = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=b)
+    assert again.status_code == 200
+    assert again.json()["status"] == "ACTIVE"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
+
+
+def test_nonparticipant_cannot_heartbeat_or_reconnect(client):
+    a = account(client, "player_ping_a")
+    b = account(client, "player_ping_b")
+    stranger = account(client, "player_ping_c")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    assert client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=stranger).status_code == 403
+    assert client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=stranger).status_code == 403
