@@ -142,4 +142,20 @@ class BattlePassRulesTest {
         ))
     }
 
+    @Test
+    fun freeAndPremiumCatalogsTogetherContainTwoHundredUniqueTierRewards() {
+        val free = BattlePassRules.catalog(BattlePassRules.Track.FREE)
+        val premium = BattlePassRules.catalog(BattlePassRules.Track.PREMIUM)
+        val all = free + premium
+
+        assertEquals(100, free.size)
+        assertEquals(100, premium.size)
+        assertEquals(200, all.size)
+        assertEquals(200, all.map { it.id }.distinct().size)
+        assertTrue(free.all { it.track == BattlePassRules.Track.FREE })
+        assertTrue(premium.all { it.track == BattlePassRules.Track.PREMIUM })
+        assertEquals((1..100).toList(), free.map { it.tier })
+        assertEquals((1..100).toList(), premium.map { it.tier })
+    }
+
 }
