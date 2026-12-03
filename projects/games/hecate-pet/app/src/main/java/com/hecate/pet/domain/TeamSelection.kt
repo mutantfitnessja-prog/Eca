@@ -4,7 +4,7 @@ package com.hecate.pet.domain
 object TeamSelection {
     fun initial(availableIds: List<String>, teamSize: Int = 3): Set<String> {
         require(teamSize > 0) { "El tamaño del equipo debe ser positivo." }
-        val unique = availableIds.distinct()
+        val unique = availableIds.filter { it.isNotBlank() }.distinct()
         require(unique.size >= teamSize) { "No hay suficientes criaturas para formar el equipo." }
         return unique.take(teamSize).toSet()
     }
@@ -17,7 +17,7 @@ object TeamSelection {
         teamSize: Int = 3
     ): Set<String> {
         require(teamSize > 0) { "El tamaño del equipo debe ser positivo." }
-        val available = availableIds.distinct()
+        val available = availableIds.filter { it.isNotBlank() }.distinct()
         require(available.size >= teamSize) { "No hay suficientes criaturas para formar el equipo." }
         require(creatureId in available) { "La criatura no está disponible." }
 
