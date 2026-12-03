@@ -1426,6 +1426,8 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
     var battle by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
     var message by remember { mutableStateOf("Elige un mazo para comenzar.") }
     var deckId by remember { mutableStateOf("agresion") }
+    var selectedEnemyId by remember { mutableStateOf("practice-e1") }
+    var selectedAllyId by remember { mutableStateOf("practice-a1") }
     val allies = listOf(
         com.hecate.pet.domain.CardUnit("practice-a1", "Loba lunar", 100),
         com.hecate.pet.domain.CardUnit("practice-a2", "Cuervo espectral", 90),
@@ -1474,9 +1476,41 @@ private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
                 state.enemies.forEach { Text(it.name + " · " + it.health + "/" + it.maxHealth + " PS", color = if (it.health > 0) Ink else Muted, fontSize = 10.sp) }
             }
             PanelCard {
+                Text("OBJETIVO RIVAL", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                state.enemies.filter { it.health > 0 }.forEach { unit ->
+                    OutlinedButton(
+                        onClick = { selectedEnemyId = unit.id },
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, if (selectedEnemyId == unit.id) Gold else Edge)
+                    ) {
+                        Text(
+                            (if (selectedEnemyId == unit.id) "✓ " else "") + unit.name + " · " + unit.health + " PS",
+                            color = if (selectedEnemyId == unit.id) Gold else Muted
+                        )
+                    }
+                }
+                Text("OBJETIVO ALIADO", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                state.allies.filter { it.health > 0 }.forEach { unit ->
+                    OutlinedButton(
+                        onClick = { selectedAllyId = unit.id },
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, if (selectedAllyId == unit.id) Gold else Edge)
+                    ) {
+                        Text(
+                            (if (selectedAllyId == unit.id) "✓ " else "") + unit.name + " · " + unit.health + " PS",
+                            color = if (selectedAllyId == unit.id) Gold else Muted
+                        )
+                    }
+                }
                 Text("TU MANO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 state.hand.forEach { card ->
-                    val target = if (card.requiresEnemyTarget) state.enemies.firstOrNull { it.health > 0 }?.id else if (card.requiresAllyTarget) state.allies.firstOrNull { it.health > 0 }?.id else null
+                    val target = if (card.requiresEnemyTarget) {
+                        state.enemies.firstOrNull { it.id == selectedEnemyId && it.health > 0 }?.id
+                            ?: state.enemies.firstOrNull { it.health > 0 }?.id
+                    } else if (card.requiresAllyTarget) {
+                        state.allies.firstOrNull { it.id == selectedAllyId && it.health > 0 }?.id
+                            ?: state.allies.firstOrNull { it.health > 0 }?.id
+                    } else null
                     OutlinedButton(onClick = {
                         val result = com.hecate.pet.domain.CardBattleEngine.playCard(state, card.id, target)
                         battle = result.state
