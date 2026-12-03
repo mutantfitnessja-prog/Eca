@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -217,6 +218,10 @@ private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 @Composable
 private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProgress) -> Unit) {
     val context = LocalContext.current
+    val movementStep = with(LocalDensity.current) { 18.dp.toPx() }
+    val horizontalLimit = with(LocalDensity.current) { 110.dp.toPx() }
+    val verticalMin = with(LocalDensity.current) { (-55).dp.toPx() }
+    val verticalMax = with(LocalDensity.current) { 150.dp.toPx() }
     var manualOffset by remember { mutableStateOf(0f) }
     var manualOffsetY by remember { mutableStateOf(0f) }
     var lunarCrystalCollected by remember { mutableStateOf(GameSaveStore.hasClaimedDailyCrystal(context)) }
@@ -382,6 +387,33 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                     drawCircle(Color(0xFFFFE8B0).copy(alpha = .38f + .35f * pulse), (2f + (i % 2)).dp.toPx(), Offset(orbitX, orbitY))
                 }
             }
+            Surface(
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp),
+                color = Color(0xCC160F25),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, Violet.copy(alpha = .7f))
+            ) {
+                Column(modifier = Modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(onClick = {
+                        manualOffsetY = (manualOffsetY - movementStep).coerceIn(verticalMin, verticalMax)
+                    }) { Text("▲", color = Gold, fontSize = 15.sp) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = {
+                            manualOffset = (manualOffset - movementStep).coerceIn(-horizontalLimit, horizontalLimit)
+                        }) { Text("◀", color = Gold, fontSize = 15.sp) }
+                        IconButton(onClick = {
+                            manualOffset = 0f
+                            manualOffsetY = 0f
+                        }) { Text("●", color = Violet, fontSize = 11.sp) }
+                        IconButton(onClick = {
+                            manualOffset = (manualOffset + movementStep).coerceIn(-horizontalLimit, horizontalLimit)
+                        }) { Text("▶", color = Gold, fontSize = 15.sp) }
+                    }
+                    IconButton(onClick = {
+                        manualOffsetY = (manualOffsetY + movementStep).coerceIn(verticalMin, verticalMax)
+                    }) { Text("▼", color = Gold, fontSize = 15.sp) }
+                }
+            }
             Column(
                 Modifier.align(Alignment.TopStart).padding(17.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -406,7 +438,7 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 color = Color(0xCC160F25), shape = RoundedCornerShape(30.dp),
                 border = BorderStroke(1.dp, Violet.copy(alpha = .65f))
             ) {
-                Text("✦  ARRASTRA PARA MOVER · TOCA EL CRISTAL  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text("✦  USA EL CONTROL O ARRASTRA · TOCA EL CRISTAL  ✦", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
             }
         }
