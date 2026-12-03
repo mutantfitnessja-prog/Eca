@@ -1,7 +1,8 @@
 """HÉCATE PET PvP MVP: authenticated human-vs-human queue and server-owned turns.
 
-This is an early backend slice. It deliberately implements only BASIC_ATTACK,
-GUARD and SURRENDER; unsupported card/skill actions are rejected, never faked.
+Only real players are matched. The server validates BASIC_ATTACK, ELEMENTAL_SKILL,
+GUARD, SWITCH and SURRENDER, persists match state, handles reconnection and settles
+competitive results. No PvE or bot battle queue is exposed.
 """
 from __future__ import annotations
 
