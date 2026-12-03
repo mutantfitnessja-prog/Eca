@@ -1,7 +1,7 @@
 package com.hecate.pet.domain
 
 /**
- * Catálogo inicial de 40 cartas tácticas. Los IDs son estables para guardar
+ * Catálogo de 90 cartas tácticas. Los IDs son estables para guardar
  * colecciones, mazos y futuras migraciones. Los valores son prototipo de balance.
  */
 object CardCatalog {
@@ -54,7 +54,68 @@ object CardCatalog {
         card("re-001", "Moneda de la Sibila", CardFamily.RELIC, CardRarity.COMMON, 1, CardEffect.DRAW, 1, text = "Roba 1 carta."),
         card("re-002", "Fragmento de Astrolabio", CardFamily.RELIC, CardRarity.RARE, 2, CardEffect.ENERGY, 1, text = "Recupera 1 de energía."),
         card("re-003", "Llave de las Tres Puertas", CardFamily.RELIC, CardRarity.EPIC, 3, CardEffect.DRAW, 2, text = "Roba hasta 2 cartas."),
-        card("re-004", "Corazón del Primer Eclipse", CardFamily.RELIC, CardRarity.LEGENDARY, 4, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía.")
+        card("re-004", "Corazón del Primer Eclipse", CardFamily.RELIC, CardRarity.LEGENDARY, 4, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía."),
+
+        // ASALTO — expansión de 10 cartas
+        card("as-011", "Garra de Medianoche", CardFamily.ASSAULT, CardRarity.COMMON, 1, CardEffect.DAMAGE, 9, enemy = true, text = "Inflige 9 de daño."),
+        card("as-012", "Astilla Carmesí", CardFamily.ASSAULT, CardRarity.COMMON, 2, CardEffect.DAMAGE, 15, enemy = true, text = "Inflige 15 de daño."),
+        card("as-013", "Ráfaga del Cuervo", CardFamily.ASSAULT, CardRarity.COMMON, 2, CardEffect.DAMAGE, 17, enemy = true, text = "Inflige 17 de daño."),
+        card("as-014", "Mordida de Escarcha", CardFamily.ASSAULT, CardRarity.RARE, 2, CardEffect.DAMAGE, 24, enemy = true, text = "Inflige 24 de daño."),
+        card("as-015", "Lluvia de Meteoros", CardFamily.ASSAULT, CardRarity.RARE, 3, CardEffect.DAMAGE, 31, enemy = true, text = "Inflige 31 de daño."),
+        card("as-016", "Filo del Umbral", CardFamily.ASSAULT, CardRarity.RARE, 3, CardEffect.DAMAGE, 36, enemy = true, text = "Inflige 36 de daño."),
+        card("as-017", "Rugido de la Manada", CardFamily.ASSAULT, CardRarity.EPIC, 4, CardEffect.DAMAGE, 49, enemy = true, text = "Inflige 49 de daño."),
+        card("as-018", "Luna Quebrantada", CardFamily.ASSAULT, CardRarity.EPIC, 5, CardEffect.DAMAGE, 63, enemy = true, text = "Inflige 63 de daño."),
+        card("as-019", "Ejecución del Vacío", CardFamily.ASSAULT, CardRarity.EPIC, 5, CardEffect.DAMAGE, 66, enemy = true, text = "Inflige 66 de daño."),
+        card("as-020", "Colmillo del Fin", CardFamily.ASSAULT, CardRarity.LEGENDARY, 6, CardEffect.DAMAGE, 84, enemy = true, text = "Inflige 84 de daño."),
+
+        // GUARDIA — expansión de 10 cartas
+        card("gu-011", "Escamas de Nácar", CardFamily.GUARD, CardRarity.COMMON, 1, CardEffect.SHIELD, 9, ally = true, text = "Otorga 9 de escudo."),
+        card("gu-012", "Manto del Vigía", CardFamily.GUARD, CardRarity.COMMON, 2, CardEffect.SHIELD, 16, ally = true, text = "Otorga 16 de escudo."),
+        card("gu-013", "Placas de Basalto", CardFamily.GUARD, CardRarity.COMMON, 2, CardEffect.SHIELD, 19, ally = true, text = "Otorga 19 de escudo."),
+        card("gu-014", "Cúpula del Alba", CardFamily.GUARD, CardRarity.RARE, 2, CardEffect.SHIELD, 26, ally = true, text = "Otorga 26 de escudo."),
+        card("gu-015", "Baluarte del Cuervo", CardFamily.GUARD, CardRarity.RARE, 3, CardEffect.SHIELD, 33, ally = true, text = "Otorga 33 de escudo."),
+        card("gu-016", "Armadura del Guardián", CardFamily.GUARD, CardRarity.RARE, 3, CardEffect.SHIELD, 39, ally = true, text = "Otorga 39 de escudo."),
+        card("gu-017", "Santuario de Marfil", CardFamily.GUARD, CardRarity.EPIC, 4, CardEffect.SHIELD, 53, ally = true, text = "Otorga 53 de escudo."),
+        card("gu-018", "Bóveda de las Lunas", CardFamily.GUARD, CardRarity.EPIC, 5, CardEffect.SHIELD, 67, ally = true, text = "Otorga 67 de escudo."),
+        card("gu-019", "Pacto Inquebrantable", CardFamily.GUARD, CardRarity.EPIC, 5, CardEffect.SHIELD, 70, ally = true, text = "Otorga 70 de escudo."),
+        card("gu-020", "Égida de la Reina", CardFamily.GUARD, CardRarity.LEGENDARY, 6, CardEffect.SHIELD, 88, ally = true, text = "Otorga 88 de escudo."),
+
+        // VÍNCULO — expansión de 10 cartas
+        card("vi-009", "Caricia del Alba", CardFamily.BOND, CardRarity.COMMON, 1, CardEffect.HEAL, 8, ally = true, text = "Recupera 8 PS."),
+        card("vi-010", "Lazo de Plata", CardFamily.BOND, CardRarity.COMMON, 2, CardEffect.HEAL, 16, ally = true, text = "Recupera 16 PS."),
+        card("vi-011", "Promesa del Refugio", CardFamily.BOND, CardRarity.COMMON, 2, CardEffect.SHIELD, 17, ally = true, text = "Otorga 17 de escudo."),
+        card("vi-012", "Eco de la Manada", CardFamily.BOND, CardRarity.RARE, 2, CardEffect.DRAW, 1, text = "Roba 1 carta."),
+        card("vi-013", "Pulso Gemelo", CardFamily.BOND, CardRarity.RARE, 3, CardEffect.HEAL, 26, ally = true, text = "Recupera 26 PS."),
+        card("vi-014", "Armonía de Cristal", CardFamily.BOND, CardRarity.RARE, 3, CardEffect.ENERGY, 1, text = "Recupera hasta 1 de energía."),
+        card("vi-015", "Alma Compartida", CardFamily.BOND, CardRarity.RARE, 3, CardEffect.SHIELD, 36, ally = true, text = "Otorga 36 de escudo."),
+        card("vi-016", "Abrazo de la Luna", CardFamily.BOND, CardRarity.EPIC, 4, CardEffect.HEAL, 44, ally = true, text = "Recupera 44 PS."),
+        card("vi-017", "Llamado del Linaje", CardFamily.BOND, CardRarity.EPIC, 4, CardEffect.DRAW, 2, text = "Roba hasta 2 cartas."),
+        card("vi-018", "Juramento Eterno", CardFamily.BOND, CardRarity.LEGENDARY, 5, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía."),
+
+        // RITUAL — expansión de 10 cartas
+        card("ri-009", "Espina del Pantano", CardFamily.RITUAL, CardRarity.COMMON, 1, CardEffect.POISON, 4, enemy = true, text = "Aplica 4 de veneno."),
+        card("ri-010", "Polvo de Cripta", CardFamily.RITUAL, CardRarity.COMMON, 2, CardEffect.POISON, 7, enemy = true, text = "Aplica 7 de veneno."),
+        card("ri-011", "Sombra Marchita", CardFamily.RITUAL, CardRarity.COMMON, 2, CardEffect.DAMAGE, 17, enemy = true, text = "Inflige 17 de daño."),
+        card("ri-012", "Sello de la Ruina", CardFamily.RITUAL, CardRarity.RARE, 2, CardEffect.POISON, 10, enemy = true, text = "Aplica 10 de veneno."),
+        card("ri-013", "Aguja Espectral", CardFamily.RITUAL, CardRarity.RARE, 3, CardEffect.DAMAGE, 29, enemy = true, text = "Inflige 29 de daño."),
+        card("ri-014", "Niebla Devoradora", CardFamily.RITUAL, CardRarity.RARE, 3, CardEffect.POISON, 13, enemy = true, text = "Aplica 13 de veneno."),
+        card("ri-015", "Cántico de Ceniza", CardFamily.RITUAL, CardRarity.EPIC, 4, CardEffect.DAMAGE, 43, enemy = true, text = "Inflige 43 de daño."),
+        card("ri-016", "Maldición del Eclipse", CardFamily.RITUAL, CardRarity.EPIC, 4, CardEffect.POISON, 19, enemy = true, text = "Aplica 19 de veneno."),
+        card("ri-017", "Suplicio Astral", CardFamily.RITUAL, CardRarity.EPIC, 5, CardEffect.DAMAGE, 58, enemy = true, text = "Inflige 58 de daño."),
+        card("ri-018", "Veredicto de la Sibila", CardFamily.RITUAL, CardRarity.LEGENDARY, 6, CardEffect.POISON, 26, enemy = true, text = "Aplica 26 de veneno."),
+
+        // RELIQUIA — expansión de 10 cartas
+        card("re-005", "Dado del Destino", CardFamily.RELIC, CardRarity.COMMON, 1, CardEffect.ENERGY, 1, text = "Recupera 1 de energía."),
+        card("re-006", "Mapa de Ceniza", CardFamily.RELIC, CardRarity.COMMON, 2, CardEffect.DRAW, 1, text = "Roba 1 carta."),
+        card("re-007", "Brújula del Velo", CardFamily.RELIC, CardRarity.COMMON, 2, CardEffect.ENERGY, 1, text = "Recupera 1 de energía."),
+        card("re-008", "Espejo de Ónice", CardFamily.RELIC, CardRarity.RARE, 2, CardEffect.DRAW, 2, text = "Roba hasta 2 cartas."),
+        card("re-009", "Reloj de las Mareas", CardFamily.RELIC, CardRarity.RARE, 3, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía."),
+        card("re-010", "Llave del Santuario", CardFamily.RELIC, CardRarity.RARE, 3, CardEffect.DRAW, 2, text = "Roba hasta 2 cartas."),
+        card("re-011", "Orbe de Medianoche", CardFamily.RELIC, CardRarity.EPIC, 3, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía."),
+        card("re-012", "Astrolabio Viviente", CardFamily.RELIC, CardRarity.EPIC, 4, CardEffect.DRAW, 2, text = "Roba hasta 2 cartas."),
+        card("re-013", "Corona de los Ecos", CardFamily.RELIC, CardRarity.EPIC, 4, CardEffect.ENERGY, 2, text = "Recupera hasta 2 de energía."),
+        card("re-014", "Reliquia del Primer Lobo", CardFamily.RELIC, CardRarity.LEGENDARY, 5, CardEffect.DRAW, 3, text = "Roba hasta 3 cartas.")
+
     )
 
     private fun card(
