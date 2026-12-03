@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090711">
+<title>HÉCATE PET — Arena local</title>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#171225;--panel2:#21182e;--violet:#a985ef;--gold:#e4c47e;--muted:#b7acc8;--line:#514064;--red:#e77b88;--green:#87d4b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3b2856 0,transparent 55%),var(--bg);color:#f7f1ff;font:15px system-ui, sans-serif;min-height:100vh}
+header{padding:18px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:700 19px Georgia,serif;letter-spacing:3px;color:var(--gold)}.brand small{display:block;color:var(--muted);font:10px system-ui;letter-spacing:2px;margin-top:3px}
+a{color:var(--gold)}main{max-width:1080px;margin:auto;padding:24px 16px 48px}
+h1{font:500 clamp(28px,5vw,42px) Georgia,serif;margin:4px 0 8px}h1 em{color:var(--gold);font-style:normal}.intro{color:var(--muted);line-height:1.55;margin:0 0 22px}
+.notice{border:1px solid #8e6dba;background:#241a34;border-radius:12px;padding:12px 14px;color:#dfd1f4;font-size:13px;margin:18px 0}
+.scorebar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:18px 0}.turn{background:#332548;color:var(--gold);padding:8px 13px;border-radius:99px;font-weight:700;font-size:12px;letter-spacing:1px}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}.team{background:linear-gradient(145deg,#1c1628,#100d19);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.team h2{font:600 16px Georgia,serif;color:var(--gold);margin:0 0 12px}.fighter{border:1px solid #ffffff18;background:#ffffff06;border-radius:12px;padding:12px;margin:9px 0;transition:.2s}.fighter.active{border-color:var(--gold);box-shadow:0 0 0 1px #e4c47e33}.fighter.down{opacity:.42;filter:grayscale(1)}.fighter-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.fighter-name{font-weight:700}.element{font-size:11px;color:var(--violet);text-transform:uppercase;letter-spacing:1px}.hp-line{height:8px;border-radius:8px;background:#3b3048;margin:10px 0 5px;overflow:hidden}.hp{height:100%;background:linear-gradient(90deg,#7c56c3,#d5b6ff);transition:width .25s}.hp-text{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.controls{margin-top:16px;background:#171225;border:1px solid var(--line);border-radius:16px;padding:16px}.controls h3{margin:0 0 10px;font:600 17px Georgia,serif}.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.actions button,.primary,.secondary{border:1px solid #7d62a3;border-radius:10px;padding:12px 8px;background:#2b203b;color:#f8f2ff;font-weight:700;cursor:pointer;min-height:48px}.actions button:disabled{opacity:.35;cursor:not-allowed}.actions button:not(:disabled):active,.primary:active{transform:scale(.98)}.primary{background:linear-gradient(110deg,#c5a366,#f0d89f);color:#21172b;border:0;padding:13px 20px}.secondary{background:transparent}
+.message{margin:12px 0 0;color:var(--muted);min-height:24px;font-size:13px}.log{margin-top:14px;border-top:1px solid #ffffff16;padding-top:12px;color:#c8bdd8;font-size:12px;max-height:130px;overflow:auto}.log p{margin:5px 0}
+.overlay{position:fixed;inset:0;background:#05030bdc;display:grid;place-items:center;padding:20px;z-index:5}.modal{width:min(440px,100%);background:#1b1428;border:1px solid #8e72b2;border-radius:18px;padding:24px;text-align:center;box-shadow:0 20px 80px #0009}.modal h2{font:500 27px Georgia,serif;color:var(--gold);margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5}.modal button{margin-top:10px;width:100%}.hidden{display:none!important}
+footer{text-align:center;color:#8f849e;font-size:11px;margin-top:22px}
+@media(max-width:620px){.arena{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.scorebar{align-items:flex-start;flex-direction:column}.team{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">HÉCATE <span>PET</span><small>ARENA · ECLIPSE ETERNO</small></div><a href="./index.html">Volver a la tienda ↗</a></header>
+<main>
+<h1>La Arena <em>despierta</em></h1>
+<p class="intro">Duelo táctico 3 contra 3. Elige acciones, protege a tu equipo y derrota a las tres criaturas rivales.</p>
+<div class="notice">PROTOTIPO JUGABLE LOCAL · Dos personas comparten el dispositivo y se turnan. Esta partida no es PvP online, no concede puntos competitivos y no modifica tu cuenta.</div>
+<div class="scorebar"><div id="roundLabel">RONDA 1 · TURNO 1</div><div class="turn" id="turnBadge">TURNO: JUGADOR 1</div></div>
+<section class="arena">
+<div class="team"><h2>☾ JUGADOR 1</h2><div id="team0"></div></div>
+<div class="team"><h2>✦ JUGADOR 2</h2><div id="team1"></div></div>
+</section>
+<section class="controls">
+<h3 id="actionTitle">Acciones del Jugador 1</h3>
+<div class="actions">
+<button id="attack">⚔ Ataque</button><button id="skill">✧ Habilidad</button><button id="guard">⬡ Guardia</button><button id="switch">⇄ Cambiar</button>
+</div>
+<p class="message" id="message" aria-live="polite">Elige una acción para comenzar el duelo.</p>
+<div class="log" id="log" aria-live="polite"><p>La niebla cubre la Arena. Dos equipos se preparan.</p></div>
+</section>
+<div style="display:flex;justify-content:center;margin-top:16px"><button class="secondary" id="reset">Reiniciar duelo</button></div>
+<footer>HÉCATE PET · Se utilizan criaturas ya existentes en el catálogo del proyecto. No se han añadido criaturas nuevas.</footer>
+</main>
+<div class="overlay hidden" id="handoff"><div class="modal"><h2 id="handoffTitle">Pasa el dispositivo</h2><p id="handoffText">Entrega el móvil al siguiente jugador.</p><button class="primary" id="continue">Estoy listo</button></div></div>
+<div class="overlay hidden" id="finished"><div class="modal"><h2 id="winner">Victoria</h2><p id="finishText">El duelo ha terminado.</p><button class="primary" id="playAgain">Jugar otra vez</button></div></div>
+<script>
+const roster=[
+{id:"umbra-wolf",name:"Lobo Umbrío",element:"Sombra",hp:120,attack:24,skill:42},
+{id:"moon-raven",name:"Cuervo Lunar",element:"Luna",hp:105,attack:27,skill:39},
+{id:"ash-kitten",name:"Gato de Ceniza",element:"Fuego",hp:75,attack:31,skill:46},
+{id:"frost-lynx",name:"Lince de Escarcha",element:"Hielo",hp:80,attack:29,skill:43},
+{id:"thorn-fawn",name:"Cervatillo Espina",element:"Naturaleza",hp:70,attack:25,skill:38},
+{id:"storm-fox",name:"Zorro de Tormenta",element:"Tormenta",hp:115,attack:26,skill:41}
+];
+const initial=()=>[
+roster.slice(0,3).map(c=>({...c,current:c.hp,shield:0,skillReady:true})),
+roster.slice(3,6).map(c=>({...c,current:c.hp,shield:0,skillReady:true}))
+];
+let teams=initial(),active=[0,0],turn=0,round=1,done=false,logs=[];
+const $=id=>document.getElementById(id);
+function alive(team){return team.filter(c=>c.current>0).length}
+function activeCreature(player=turn){return teams[player][active[player]]}
+function addLog(t){logs.unshift(t);$("log").innerHTML=logs.slice(0,12).map(x=>"<p>"+x+"</p>").join("")}
+function render(){
+ for(let p=0;p<2;p++){
+  $("team"+p).innerHTML=teams[p].map((c,i)=>{const pct=Math.max(0,c.current/c.hp*100);return '<article class="fighter '+(i===active[p]&&c.current>0?'active ':'')+(c.current<=0?'down':'')+'"><div class="fighter-top"><span class="fighter-name">'+c.name+'</span><span class="element">'+c.element+'</span></div><div class="hp-line"><div class="hp" style="width:'+pct+'%"></div></div><div class="hp-text"><span>♥ '+Math.max(0,c.current)+' / '+c.hp+' PS</span><span>'+(c.shield?'⬡ Escudo '+c.shield:'')+(c.skillReady?'':' · Habilidad usada')+'</span></div></article>'}).join("");
+ }
+ $("turnBadge").textContent="TURNO: JUGADOR "+(turn+1);$("actionTitle").textContent="Acciones del Jugador "+(turn+1);$("roundLabel").textContent="RONDA "+round+" · TURNO "+(turn+1);
+ const can= !done;["attack","skill","guard","switch"].forEach(id=>$(id).disabled=!can);
+ $("skill").disabled=!can||!activeCreature().skillReady;
+ $("switch").disabled=!can||alive(teams[turn])<2;
+}
+function finishIfNeeded(){if(alive(teams[1-turn])===0||alive(teams[turn])===0){done=true;const winner=alive(teams[0])?0:1;$("winner").textContent="VICTORIA · JUGADOR "+(winner+1);$("finishText").textContent="El equipo del Jugador "+(winner+1)+" domina la Arena."; $("finished").classList.remove("hidden");return true}return false}
+function endTurn(message){$("message").textContent=message;if(finishIfNeeded())return;turn=1-turn;if(turn===0)round++;render();$("handoffTitle").textContent="Turno del Jugador "+(turn+1);$("handoffText").textContent="Pasa el dispositivo al Jugador "+(turn+1)+" y pulsa cuando esté preparado.";$("handoff").classList.remove("hidden")}
+function damage(target,amount){const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;target.current=Math.max(0,target.current-(amount-absorbed));return amount-absorbed}
+$("attack").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]],dealt=damage(target,a.attack);addLog("Jugador "+(turn+1)+": "+a.name+" ataca a "+target.name+" ("+dealt+" daño).");render();endTurn("Ataque realizado.")}
+$("skill").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]];if(!a.skillReady)return;const dealt=damage(target,a.skill);a.skillReady=false;addLog("Jugador "+(turn+1)+": "+a.name+" desata su habilidad ("+dealt+" daño).");render();endTurn("Habilidad elemental utilizada.")}
+$("guard").onclick=()=>{const a=activeCreature();a.shield=Math.min(60,a.shield+30);addLog("Jugador "+(turn+1)+": "+a.name+" levanta 30 puntos de guardia.");render();endTurn("Tu criatura queda protegida.")}
+$("switch").onclick=()=>{const team=teams[turn],available=team.map((c,i)=>c.current>0&&i!==active[turn]?i:-1).filter(i=>i>=0);if(!available.length)return;active[turn]=available[0];addLog("Jugador "+(turn+1)+" cambia a "+team[active[turn]].name+".");render();endTurn("Cambio realizado.")}
+$("continue").onclick=()=>$("handoff").classList.add("hidden");
+function reset(){teams=initial();active=[0,0];turn=0;round=1;done=false;logs=[];$("handoff").classList.add("hidden");$("finished").classList.add("hidden");$("message").textContent="Elige una acción para comenzar el duelo.";addLog("La niebla cubre la Arena. Dos equipos se preparan.");render()}
+$("reset").onclick=reset;$("playAgain").onclick=reset;render();
+</script>
+</body></html>
