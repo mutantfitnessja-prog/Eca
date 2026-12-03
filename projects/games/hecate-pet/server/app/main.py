@@ -137,7 +137,11 @@ def login(body: Credentials):
     with connect() as db:
         row = db.execute("SELECT id,password_salt,password_hash FROM players WHERE username=? COLLATE NOCASE",
                          (body.username,)).fetchone()
-    if not row or not hmac.compare_digest(password_digest(body.password, row["password_salt"]), row["password_hash"]):
+    # Always run scrypt, even for an unknown username, to reduce account-enumeration timing leaks.
+    dummy_salt = b"hecate-pvp-dummy!"
+    candidate = password_digest(body.password, row["password_salt"] if row else dummy_salt)
+    expected = row["password_hash"] if row else b"\\x00" * 32
+    if not row or not hmac.compare_digest(candidate, expected):
         raise HTTPException(401, "Credenciales incorrectas.")
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
 
@@ -201,6 +205,8 @@ def queue_status(player_id: Player):
             state = json.loads(db.execute("SELECT state_json FROM matches WHERE id=?", (match["id"],)).fetchone()[0])
         if state["status"] == "ACTIVE":
             return {"ticketId": player_id, "status": "MATCHED", "matchId": match["id"]}
+        if state["status"] == "FINISHED":
+            return {"ticketId": player_id, "status": "FINISHED", "matchId": match["id"]}
     return {"ticketId": player_id, "status": "CANCELLED"}
 
 
