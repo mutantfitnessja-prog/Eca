@@ -3,52 +3,343 @@
   "status": "design-seed-not-yet-loaded-by-app",
   "levelCap": 100,
   "combatMode": "player-vs-player-only",
-  "elements": ["shadow", "moon", "fire", "frost", "nature", "storm"],
+  "elements": [
+    "shadow",
+    "moon",
+    "fire",
+    "frost",
+    "nature",
+    "storm"
+  ],
   "creatures": [
-    {"id":"umbra-wolf","name":"Lobo Umbrío","element":"shadow","rarity":"rare","role":"stalker","evolvesTo":"umbra-alpha"},
-    {"id":"umbra-alpha","name":"Alfa de la Penumbra","element":"shadow","rarity":"epic","role":"striker","evolvesTo":null},
-    {"id":"moon-raven","name":"Cuervo Lunar","element":"moon","rarity":"rare","role":"scout","evolvesTo":"eclipse-raven"},
-    {"id":"eclipse-raven","name":"Cuervo del Eclipse","element":"moon","rarity":"epic","role":"controller","evolvesTo":null},
-    {"id":"ash-kitten","name":"Gato de Ceniza","element":"fire","rarity":"common","role":"striker","evolvesTo":"cinder-panther"},
-    {"id":"cinder-panther","name":"Pantera de Brasas","element":"fire","rarity":"rare","role":"striker","evolvesTo":null},
-    {"id":"frost-lynx","name":"Lince de Escarcha","element":"frost","rarity":"common","role":"defender","evolvesTo":"glacier-lynx"},
-    {"id":"glacier-lynx","name":"Lince Glacial","element":"frost","rarity":"rare","role":"controller","evolvesTo":null},
-    {"id":"thorn-fawn","name":"Cervatillo Espina","element":"nature","rarity":"common","role":"support","evolvesTo":"thorn-stag"},
-    {"id":"thorn-stag","name":"Ciervo Ancestral","element":"nature","rarity":"rare","role":"defender","evolvesTo":null},
-    {"id":"storm-fox","name":"Zorro de Tormenta","element":"storm","rarity":"rare","role":"speedster","evolvesTo":"tempest-fox"},
-    {"id":"tempest-fox","name":"Zorro Tempestad","element":"storm","rarity":"epic","role":"speedster","evolvesTo":null},
-    {"id":"soot-bat","name":"Murciélago de Hollín","element":"shadow","rarity":"common","role":"drain","evolvesTo":"umbral-vampire"},
-    {"id":"umbral-vampire","name":"Vampiro del Umbral","element":"shadow","rarity":"epic","role":"drain","evolvesTo":null},
-    {"id":"pearl-doe","name":"Cierva de Nácar","element":"moon","rarity":"rare","role":"support","evolvesTo":"pearl-queen"},
-    {"id":"pearl-queen","name":"Reina de Nácar","element":"moon","rarity":"epic","role":"defender","evolvesTo":null},
-    {"id":"crimson-salamander","name":"Salamandra Carmesí","element":"fire","rarity":"common","role":"burn","evolvesTo":"slag-dragon"},
-    {"id":"slag-dragon","name":"Dragón de Escoria","element":"fire","rarity":"epic","role":"burn","evolvesTo":null},
-    {"id":"boreal-owl","name":"Búho Boreal","element":"frost","rarity":"rare","role":"controller","evolvesTo":"boreal-oracle"},
-    {"id":"boreal-oracle","name":"Oráculo Boreal","element":"frost","rarity":"epic","role":"controller","evolvesTo":null},
-    {"id":"spore-toad","name":"Sapo de Esporas","element":"nature","rarity":"common","role":"trapper","evolvesTo":"mycelial-sovereign"},
-    {"id":"mycelial-sovereign","name":"Soberano Micelar","element":"nature","rarity":"epic","role":"trapper","evolvesTo":null},
-    {"id":"thunder-ram","name":"Carnero Fulminante","element":"storm","rarity":"rare","role":"charger","evolvesTo":"sky-battering-ram"},
-    {"id":"sky-battering-ram","name":"Ariete del Cielo","element":"storm","rarity":"epic","role":"charger","evolvesTo":null},
-    {"id":"onyx-widow","name":"Viuda de Ónice","element":"shadow","rarity":"rare","role":"debuffer","evolvesTo":"onyx-matriarch"},
-    {"id":"onyx-matriarch","name":"Matriarca de Ónice","element":"shadow","rarity":"epic","role":"debuffer","evolvesTo":null},
-    {"id":"astral-moth","name":"Polilla Astral","element":"moon","rarity":"common","role":"evasion-support","evolvesTo":"dead-moon-butterfly"},
-    {"id":"dead-moon-butterfly","name":"Mariposa de la Luna Muerta","element":"moon","rarity":"epic","role":"evasion-support","evolvesTo":null},
-    {"id":"magma-hound","name":"Sabueso Magmático","element":"fire","rarity":"rare","role":"frontline","evolvesTo":"magma-cerberus"},
-    {"id":"magma-cerberus","name":"Cerbero de Magma","element":"fire","rarity":"epic","role":"frontline","evolvesTo":null}
+    {
+      "id": "umbra-wolf",
+      "name": "Lobo Umbrío",
+      "element": "shadow",
+      "rarity": "rare",
+      "role": "stalker",
+      "evolvesTo": "umbra-alpha"
+    },
+    {
+      "id": "umbra-alpha",
+      "name": "Alfa de la Penumbra",
+      "element": "shadow",
+      "rarity": "epic",
+      "role": "striker",
+      "evolvesTo": null
+    },
+    {
+      "id": "moon-raven",
+      "name": "Cuervo Lunar",
+      "element": "moon",
+      "rarity": "rare",
+      "role": "scout",
+      "evolvesTo": "eclipse-raven"
+    },
+    {
+      "id": "eclipse-raven",
+      "name": "Cuervo del Eclipse",
+      "element": "moon",
+      "rarity": "epic",
+      "role": "controller",
+      "evolvesTo": null
+    },
+    {
+      "id": "ash-kitten",
+      "name": "Gato de Ceniza",
+      "element": "fire",
+      "rarity": "common",
+      "role": "striker",
+      "evolvesTo": "cinder-panther"
+    },
+    {
+      "id": "cinder-panther",
+      "name": "Pantera de Brasas",
+      "element": "fire",
+      "rarity": "rare",
+      "role": "striker",
+      "evolvesTo": null
+    },
+    {
+      "id": "frost-lynx",
+      "name": "Lince de Escarcha",
+      "element": "frost",
+      "rarity": "common",
+      "role": "defender",
+      "evolvesTo": "glacier-lynx"
+    },
+    {
+      "id": "glacier-lynx",
+      "name": "Lince Glacial",
+      "element": "frost",
+      "rarity": "rare",
+      "role": "controller",
+      "evolvesTo": null
+    },
+    {
+      "id": "thorn-fawn",
+      "name": "Cervatillo Espina",
+      "element": "nature",
+      "rarity": "common",
+      "role": "support",
+      "evolvesTo": "thorn-stag"
+    },
+    {
+      "id": "thorn-stag",
+      "name": "Ciervo Ancestral",
+      "element": "nature",
+      "rarity": "rare",
+      "role": "defender",
+      "evolvesTo": null
+    },
+    {
+      "id": "storm-fox",
+      "name": "Zorro de Tormenta",
+      "element": "storm",
+      "rarity": "rare",
+      "role": "speedster",
+      "evolvesTo": "tempest-fox"
+    },
+    {
+      "id": "tempest-fox",
+      "name": "Zorro Tempestad",
+      "element": "storm",
+      "rarity": "epic",
+      "role": "speedster",
+      "evolvesTo": null
+    },
+    {
+      "id": "soot-bat",
+      "name": "Murciélago de Hollín",
+      "element": "shadow",
+      "rarity": "common",
+      "role": "drain",
+      "evolvesTo": "umbral-vampire"
+    },
+    {
+      "id": "umbral-vampire",
+      "name": "Vampiro del Umbral",
+      "element": "shadow",
+      "rarity": "epic",
+      "role": "drain",
+      "evolvesTo": null
+    },
+    {
+      "id": "pearl-doe",
+      "name": "Cierva de Nácar",
+      "element": "moon",
+      "rarity": "rare",
+      "role": "support",
+      "evolvesTo": "pearl-queen"
+    },
+    {
+      "id": "pearl-queen",
+      "name": "Reina de Nácar",
+      "element": "moon",
+      "rarity": "epic",
+      "role": "defender",
+      "evolvesTo": null
+    },
+    {
+      "id": "crimson-salamander",
+      "name": "Salamandra Carmesí",
+      "element": "fire",
+      "rarity": "common",
+      "role": "burn",
+      "evolvesTo": "slag-dragon"
+    },
+    {
+      "id": "slag-dragon",
+      "name": "Dragón de Escoria",
+      "element": "fire",
+      "rarity": "epic",
+      "role": "burn",
+      "evolvesTo": null
+    },
+    {
+      "id": "boreal-owl",
+      "name": "Búho Boreal",
+      "element": "frost",
+      "rarity": "rare",
+      "role": "controller",
+      "evolvesTo": "boreal-oracle"
+    },
+    {
+      "id": "boreal-oracle",
+      "name": "Oráculo Boreal",
+      "element": "frost",
+      "rarity": "epic",
+      "role": "controller",
+      "evolvesTo": null
+    },
+    {
+      "id": "spore-toad",
+      "name": "Sapo de Esporas",
+      "element": "nature",
+      "rarity": "common",
+      "role": "trapper",
+      "evolvesTo": "mycelial-sovereign"
+    },
+    {
+      "id": "mycelial-sovereign",
+      "name": "Soberano Micelar",
+      "element": "nature",
+      "rarity": "epic",
+      "role": "trapper",
+      "evolvesTo": null
+    },
+    {
+      "id": "thunder-ram",
+      "name": "Carnero Fulminante",
+      "element": "storm",
+      "rarity": "rare",
+      "role": "charger",
+      "evolvesTo": "sky-battering-ram"
+    },
+    {
+      "id": "sky-battering-ram",
+      "name": "Ariete del Cielo",
+      "element": "storm",
+      "rarity": "epic",
+      "role": "charger",
+      "evolvesTo": null
+    },
+    {
+      "id": "onyx-widow",
+      "name": "Viuda de Ónice",
+      "element": "shadow",
+      "rarity": "rare",
+      "role": "debuffer",
+      "evolvesTo": "onyx-matriarch"
+    },
+    {
+      "id": "onyx-matriarch",
+      "name": "Matriarca de Ónice",
+      "element": "shadow",
+      "rarity": "epic",
+      "role": "debuffer",
+      "evolvesTo": null
+    },
+    {
+      "id": "astral-moth",
+      "name": "Polilla Astral",
+      "element": "moon",
+      "rarity": "common",
+      "role": "evasion-support",
+      "evolvesTo": "dead-moon-butterfly"
+    },
+    {
+      "id": "dead-moon-butterfly",
+      "name": "Mariposa de la Luna Muerta",
+      "element": "moon",
+      "rarity": "epic",
+      "role": "evasion-support",
+      "evolvesTo": null
+    },
+    {
+      "id": "magma-hound",
+      "name": "Sabueso Magmático",
+      "element": "fire",
+      "rarity": "rare",
+      "role": "frontline",
+      "evolvesTo": "magma-cerberus"
+    },
+    {
+      "id": "magma-cerberus",
+      "name": "Cerbero de Magma",
+      "element": "fire",
+      "rarity": "epic",
+      "role": "frontline",
+      "evolvesTo": null
+    }
   ],
   "islands": [
-    {"id":"veil","name":"Isla del Velo","recommendedLevel":1,"unlocksAtLevel":1,"connections":["ashes","frost"]},
-    {"id":"ashes","name":"Isla de las Cenizas","recommendedLevel":15,"unlocksAtLevel":15,"connections":["veil","eclipse"]},
-    {"id":"frost","name":"Isla del Invierno Eterno","recommendedLevel":30,"unlocksAtLevel":30,"connections":["veil","eclipse"]},
-    {"id":"eclipse","name":"Isla del Eclipse","recommendedLevel":50,"unlocksAtLevel":50,"connections":["ashes","frost","thunder","crown"]},
-    {"id":"thunder","name":"Isla del Trueno","recommendedLevel":70,"unlocksAtLevel":70,"connections":["eclipse","crown"]},
-    {"id":"crown","name":"Isla de la Corona Negra","recommendedLevel":90,"unlocksAtLevel":90,"connections":["thunder","eclipse"]}
+    {
+      "id": "veil",
+      "name": "Isla del Velo",
+      "recommendedLevel": 1,
+      "unlocksAtLevel": 1,
+      "connections": [
+        "ashes",
+        "frost"
+      ]
+    },
+    {
+      "id": "ashes",
+      "name": "Isla de las Cenizas",
+      "recommendedLevel": 15,
+      "unlocksAtLevel": 15,
+      "connections": [
+        "veil",
+        "eclipse"
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "Isla del Invierno Eterno",
+      "recommendedLevel": 30,
+      "unlocksAtLevel": 30,
+      "connections": [
+        "veil",
+        "eclipse"
+      ]
+    },
+    {
+      "id": "eclipse",
+      "name": "Isla del Eclipse",
+      "recommendedLevel": 50,
+      "unlocksAtLevel": 50,
+      "connections": [
+        "ashes",
+        "frost",
+        "thunder",
+        "crown"
+      ]
+    },
+    {
+      "id": "thunder",
+      "name": "Isla del Trueno",
+      "recommendedLevel": 70,
+      "unlocksAtLevel": 70,
+      "connections": [
+        "eclipse",
+        "crown"
+      ]
+    },
+    {
+      "id": "crown",
+      "name": "Isla de la Corona Negra",
+      "recommendedLevel": 90,
+      "unlocksAtLevel": 90,
+      "connections": [
+        "thunder",
+        "eclipse"
+      ]
+    }
   ],
   "pvp": {
     "format": "3v3-turn-based",
     "serverAuthoritative": true,
     "aiOpponentsAllowed": false,
-    "actions": ["basic-attack","affinity-skill","guard","switch","break"],
-    "serverValidates": ["matchmaking","turn-timer","action-costs","cooldowns","effects","damage","result","rewards","rating"]
-  }
+    "actions": [
+      "basic-attack",
+      "affinity-skill",
+      "guard",
+      "switch",
+      "break"
+    ],
+    "serverValidates": [
+      "matchmaking",
+      "turn-timer",
+      "action-costs",
+      "cooldowns",
+      "effects",
+      "damage",
+      "result",
+      "rewards",
+      "rating"
+    ]
+  },
+  "catalogScope": "sample",
+  "catalogCreatureCount": 30
 }
