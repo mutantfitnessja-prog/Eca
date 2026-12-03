@@ -180,8 +180,7 @@ object BattleEngine {
 
     private fun isValidTeam(team: BattleTeam, allowGuardian: Boolean): Boolean {
         if (team.name.isBlank() || team.activeIndex !in team.fighters.indices) return false
-        val isGuardianTeam = allowGuardian
-        if (isGuardianTeam && team.fighters.size != 1) return false
+        val isGuardianTeam = allowGuardian && team.fighters.size == 1
         if (!isGuardianTeam && team.fighters.size != 3) return false
         return team.fighters.all { fighter ->
             if (fighter.creatureId.isBlank() || fighter.name.isBlank() ||
