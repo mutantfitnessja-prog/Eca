@@ -21,7 +21,7 @@ class PvpApiClient(context: Context) {
         val uri = runCatching { URI(normalized) }.getOrNull()
         val secureRemote = uri?.scheme.equals("https", ignoreCase = true)
         val localLoopback = uri?.scheme.equals("http", ignoreCase = true) &&
-            uri?.host?.lowercase() in setOf("127.0.0.1", "localhost")
+            (uri?.host?.lowercase()?.let { it == "127.0.0.1" || it == "localhost" } == true)
         require(uri != null && uri.userInfo == null && (secureRemote || localLoopback)) {
             "El servidor remoto debe usar HTTPS. HTTP solo se permite en localhost."
         }
