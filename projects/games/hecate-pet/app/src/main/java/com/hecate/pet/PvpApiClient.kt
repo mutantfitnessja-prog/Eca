@@ -59,6 +59,9 @@ class PvpApiClient(context: Context) {
     /** Compras verificadas asociadas a la cuenta autenticada. */
     suspend fun storeEntitlements(): JSONObject = request("GET", "/v1/store/entitlements")
 
+    /** Inventario de objetos concedidos por el servidor a la cuenta autenticada. */
+    suspend fun storeInventory(): JSONObject = request("GET", "/v1/store/inventory")
+
     suspend fun setTeam(creatureIds: List<String>): JSONObject {
         require(creatureIds.size == 3 && creatureIds.distinct().size == 3) {
             "El equipo PvP debe contener tres criaturas diferentes."
