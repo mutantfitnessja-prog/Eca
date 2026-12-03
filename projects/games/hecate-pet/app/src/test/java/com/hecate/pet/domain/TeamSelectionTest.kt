@@ -64,4 +64,24 @@ class TeamSelectionTest {
         assertTrue("fox" in updated)
     }
 
+    @Test
+    fun updateDropsStaleIdsAndAlwaysKeepsAFullTeam() {
+        val stale = linkedSetOf("wolf", "removed-creature", "lynx", "raven")
+        val updated = TeamSelection.update(stale, "raven", false, available)
+        assertEquals(3, updated.size)
+        assertTrue(updated.all { it in available })
+        assertTrue("raven" !in updated)
+        assertTrue("fox" in updated)
+    }
+
+    @Test
+    fun rejectsNonPositiveTeamSize() {
+        assertThrows(IllegalArgumentException::class.java) {
+            TeamSelection.initial(available, 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            TeamSelection.update(TeamSelection.initial(available), "fox", true, available, 0)
+        }
+    }
+
 }
