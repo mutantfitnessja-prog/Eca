@@ -27,7 +27,8 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - Al finalizar un duelo se aplica una liquidación atómica: Elo K=32, +25 puntos PvP al ganador y +5 al perdedor; cada partida solo puede liquidarse una vez. Perfil, historial y clasificación exponen estadísticas competitivas.
 - Heartbeat y reconexión: POST /v1/pvp/matches/{matchId}/heartbeat renueva la presencia; POST /v1/pvp/matches/{matchId}/reconnect restaura el snapshot persistido. Si un jugador permanece más de 90 segundos sin actividad mientras el rival mantiene presencia reciente, el servidor cierra la partida a favor del jugador conectado y liquida el resultado. Si ambos estuvieron desconectados, el primero que regresa no obtiene una victoria automática.
 - SQLite es para desarrollo y pruebas de un único servicio; antes de producción se necesita PostgreSQL, migraciones, rate limiting, observabilidad, política de abuso y despliegue TLS.
-- No hay dominio público ni conexión desde Android todavía.
+- La aplicación Android ya incluye cliente de autenticación, selección de equipo, cola, sincronización de snapshots, heartbeat, reconexión y acciones de combate online. El panel requiere configurar manualmente la URL del servicio.
+- No hay dominio público ni despliegue de producción. SQLite sigue siendo solo para desarrollo y pruebas.
 
 ## Pruebas
 
