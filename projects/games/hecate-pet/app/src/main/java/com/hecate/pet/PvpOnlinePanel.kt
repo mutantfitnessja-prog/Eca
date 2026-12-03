@@ -38,22 +38,24 @@ internal fun PvpOnlinePanel(
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var matchId by remember { mutableStateOf("") }
-    var response by remember { mutableStateOf<JSONObject?>(null) }
+    var matchSnapshot by remember { mutableStateOf<JSONObject?>(null) }
     var message by remember { mutableStateOf("Configura el servidor y accede con tu cuenta.") }
     var busy by remember { mutableStateOf(false) }
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
     var queueState by remember { mutableStateOf("SIN CONECTAR") }
+    var playerId by remember { mutableStateOf("") }
 
     fun runRequest(block: suspend () -> JSONObject) {
         if (busy) return
         scope.launch {
             busy = true
             try {
-                response = block()
-                message = "Conexión PvP actualizada."
-                response?.optString("matchId")?.takeIf { it.isNotBlank() }?.let { matchId = it }
-                response?.optJSONObject("match")?.optString("matchId")?.takeIf { it.isNotBlank() }?.let { matchId = it }
-                response?.optString("status")?.takeIf { it.isNotBlank() }?.let { queueState = it }
+                val result = block()
+                message = "Operación completada."
+                result.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
+                result.optString("status").takeIf { it.isNotBlank() }?.let { queueState = it }
+                result.optJSONObject("state")?.let { matchSnapshot = it }
+                result.optJSONObject("match")?.let { matchSnapshot = it }
             } catch (error: Exception) {
                 message = error.message ?: "No se pudo completar la operación."
             } finally {
@@ -62,26 +64,99 @@ internal fun PvpOnlinePanel(
         }
     }
 
-    LaunchedEffect(authenticated, matchId) {
-        if (authenticated && matchId.isNotBlank()) {
-            while (true) {
+    LaunchedEffect(authenticated) {
+        if (authenticated) {
+            try {
+                playerId = client.identity().optString("playerId")
+                if (playerId.isNotBlank()) message = "Sesión verificada."
+            } catch (error: Exception) {
+                message = error.message ?: "No se pudo verificar la sesión."
+            }
+        } else {
+            playerId = ""
+        }
+    }
+
+    LaunchedEffect(authenticated, queueState) {
+        if (authenticated && queueState == "QUEUED") {
+            while (queueState == "QUEUED") {
+                delay(3_000)
                 try {
-                    val heartbeat = client.heartbeat(matchId)
-                    response = heartbeat.optJSONObject("match") ?: heartbeat
-                    queueState = heartbeat.optString("status", queueState)
-                    if (queueState != "ACTIVE") break
-                    delay(20_000)
-                } catch (_: Exception) {
-                    message = "Conexión interrumpida. Puedes reanudar la partida al recuperar la red."
-                    delay(20_000)
+                    val status = client.queueStatus()
+                    val newStatus = status.optString("status", "QUEUED")
+                    queueState = newStatus
+                    status.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
+                } catch (error: Exception) {
+                    message = error.message ?: "No se pudo actualizar la cola."
+                    delay(5_000)
                 }
             }
         }
     }
 
+    LaunchedEffect(authenticated, matchId) {
+        if (authenticated && matchId.isNotBlank()) {
+            var heartbeatCounter = 0
+            while (true) {
+                try {
+                    val latest = client.match(matchId)
+                    matchSnapshot = latest
+                    queueState = latest.optString("status", queueState)
+                    if (queueState != "ACTIVE") break
+                    heartbeatCounter++
+                    if (heartbeatCounter >= 7) {
+                        val heartbeat = client.heartbeat(matchId)
+                        matchSnapshot = heartbeat.optJSONObject("match") ?: latest
+                        queueState = heartbeat.optString("status", queueState)
+                        heartbeatCounter = 0
+                    }
+                    delay(3_000)
+                } catch (error: Exception) {
+                    message = error.message ?: "Conexión interrumpida; reintentando sincronización."
+                    delay(5_000)
+                }
+            }
+        }
+    }
+
+    val snapshot = matchSnapshot
+    val teams = snapshot?.optJSONArray("teams")
+    val ownTeam = if (teams != null && playerId.isNotBlank()) {
+        (0 until teams.length()).map { teams.optJSONObject(it) }
+            .firstOrNull { it?.optString("playerId") == playerId }
+    } else null
+    val rivalTeam = if (teams != null && playerId.isNotBlank()) {
+        (0 until teams.length()).map { teams.optJSONObject(it) }
+            .firstOrNull { it?.optString("playerId") != playerId }
+    } else null
+    val ownFighters = ownTeam?.optJSONArray("fighters")
+    val rivalFighters = rivalTeam?.optJSONArray("fighters")
+    val ownActive = ownTeam?.optInt("activeIndex", 0) ?: 0
+    val rivalActive = rivalTeam?.optInt("activeIndex", 0) ?: 0
+    val activeFighter = ownFighters?.optJSONObject(ownActive)
+    val myTurn = snapshot?.optString("status") == "ACTIVE" &&
+        snapshot.optString("turnPlayerId") == playerId && playerId.isNotBlank()
+    val revision = snapshot?.optInt("revision", 0) ?: 0
+
+    fun sendAction(type: String, switchTo: Int? = null) {
+        val id = matchId
+        if (id.isBlank() || !myTurn) return
+        runRequest {
+            val result = client.submitAction(
+                matchId = id,
+                actionId = UUID.randomUUID().toString(),
+                expectedRevision = revision,
+                type = type,
+                switchTo = switchTo
+            )
+            result.optJSONObject("state")?.let { matchSnapshot = it }
+            result
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("ARENA ONLINE · JUGADORES REALES", color = accentColor, fontSize = 11.sp)
-        Text("El servidor valida turnos, resultados, rating y recompensas. Necesitas conexión a internet o un servidor local.", color = mutedColor, fontSize = 10.sp)
+        Text("Combates 3 contra 3. El servidor decide daño, turnos, resultado, rating y recompensas.", color = mutedColor, fontSize = 10.sp)
         OutlinedTextField(
             value = baseUrl, onValueChange = { baseUrl = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
@@ -114,34 +189,112 @@ internal fun PvpOnlinePanel(
                 }
             }, modifier = Modifier.weight(1f)) { Text("Crear cuenta") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = !busy && authenticated && selectedCreatureIds.size == 3, onClick = {
-                runRequest { client.setTeam(selectedCreatureIds) }
-            }, modifier = Modifier.weight(1f)) { Text("Guardar equipo 3v3") }
-            Button(enabled = !busy && authenticated, onClick = {
-                runRequest { client.joinQueue() }
-            }, modifier = Modifier.weight(1f)) { Text("Buscar rival") }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(enabled = !busy && authenticated, onClick = {
-                runRequest { client.queueStatus() }
-            }, modifier = Modifier.weight(1f)) { Text("Actualizar cola") }
-            OutlinedButton(enabled = !busy && authenticated && matchId.isNotBlank(), onClick = {
-                runRequest { client.reconnect(matchId) }
-            }, modifier = Modifier.weight(1f)) { Text("Reconectar") }
-        }
-        if (matchId.isNotBlank()) {
-            Text("PARTIDA: $matchId", color = accentColor, fontSize = 9.sp)
-            OutlinedButton(enabled = !busy && authenticated, onClick = {
-                runRequest {
-                    client.submitAction(matchId, UUID.randomUUID().toString(),
-                        response?.optInt("revision", 0) ?: 0, "SURRENDER")
-                }
-            }, modifier = Modifier.fillMaxWidth()) { Text("Rendirse") }
+        if (authenticated) {
+            Text("Cuenta: ${username.ifBlank { "autenticada" }}", color = accentColor, fontSize = 9.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy && selectedCreatureIds.size == 3, onClick = {
+                    runRequest { client.setTeam(selectedCreatureIds) }
+                }, modifier = Modifier.weight(1f)) { Text("Guardar equipo 3v3") }
+                Button(enabled = !busy, onClick = {
+                    runRequest { client.joinQueue() }
+                }, modifier = Modifier.weight(1f)) { Text("Buscar rival") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(enabled = !busy, onClick = {
+                    runRequest { client.queueStatus() }
+                }, modifier = Modifier.weight(1f)) { Text("Actualizar cola") }
+                OutlinedButton(enabled = !busy && matchId.isNotBlank(), onClick = {
+                    runRequest { client.reconnect(matchId) }
+                }, modifier = Modifier.weight(1f)) { Text("Reconectar") }
+            }
         }
         Text("Estado: $queueState", color = textColor, fontSize = 12.sp)
+        if (queueState == "QUEUED") Text("Buscando otra persona conectada…", color = mutedColor, fontSize = 10.sp)
+
+        if (matchId.isNotBlank()) {
+            Text("PARTIDA · $matchId", color = accentColor, fontSize = 9.sp)
+        }
+        if (snapshot != null && teams != null && teams.length() == 2) {
+            Text("RONDA ONLINE · revisión $revision", color = accentColor, fontSize = 10.sp)
+            Text(
+                when {
+                    queueState == "FINISHED" -> "COMBATE FINALIZADO"
+                    myTurn -> "TU TURNO"
+                    else -> "TURNO DEL RIVAL"
+                },
+                color = if (myTurn) accentColor else textColor,
+                fontSize = 13.sp
+            )
+            Text("TU EQUIPO", color = accentColor, fontSize = 10.sp)
+            if (ownFighters != null) {
+                for (index in 0 until ownFighters.length()) {
+                    val fighter = ownFighters.optJSONObject(index) ?: continue
+                    val activeMark = if (index == ownActive) "▶ " else "  "
+                    Text(
+                        activeMark + fighter.optString("name") + " · " +
+                            fighter.optInt("hp") + "/" + fighter.optInt("maxHp") + " HP · " +
+                            fighter.optString("element") +
+                            if (fighter.optInt("hp") <= 0) " · DERROTADA" else "",
+                        color = if (fighter.optInt("hp") <= 0) mutedColor else textColor,
+                        fontSize = 10.sp
+                    )
+                }
+            }
+            Text("EQUIPO RIVAL", color = accentColor, fontSize = 10.sp)
+            if (rivalFighters != null) {
+                for (index in 0 until rivalFighters.length()) {
+                    val fighter = rivalFighters.optJSONObject(index) ?: continue
+                    val activeMark = if (index == rivalActive) "▶ " else "  "
+                    Text(
+                        activeMark + fighter.optString("name") + " · " +
+                            fighter.optInt("hp") + "/" + fighter.optInt("maxHp") + " HP",
+                        color = if (fighter.optInt("hp") <= 0) mutedColor else textColor,
+                        fontSize = 10.sp
+                    )
+                }
+            }
+            if (myTurn && queueState == "ACTIVE" && !busy) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { sendAction("BASIC_ATTACK") }, modifier = Modifier.weight(1f)) {
+                        Text("Ataque")
+                    }
+                    Button(
+                        onClick = { sendAction("ELEMENTAL_SKILL") },
+                        enabled = activeFighter?.optBoolean("skillUsed", false) != true,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Habilidad") }
+                    OutlinedButton(onClick = { sendAction("GUARD") }, modifier = Modifier.weight(1f)) {
+                        Text("Defender")
+                    }
+                }
+                if (ownFighters != null) {
+                    for (index in 0 until ownFighters.length()) {
+                        val fighter = ownFighters.optJSONObject(index) ?: continue
+                        if (index != ownActive && fighter.optInt("hp") > 0) {
+                            OutlinedButton(
+                                onClick = { sendAction("SWITCH", index) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Cambiar a ${fighter.optString("name")}") }
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { sendAction("SURRENDER") },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Rendirse") }
+            }
+            if (queueState == "FINISHED") {
+                val winner = snapshot.optString("winnerPlayerId")
+                Text(
+                    if (winner == playerId) "VICTORIA · recompensas liquidadas por el servidor"
+                    else "DERROTA · resultado registrado por el servidor",
+                    color = accentColor,
+                    fontSize = 11.sp
+                )
+            }
+        }
         Text(message, color = mutedColor, fontSize = 10.sp)
         if (!authenticated) Text("Sesión no iniciada", color = mutedColor, fontSize = 9.sp)
-        else Text("Sesión autenticada · heartbeat activo durante la partida", color = accentColor, fontSize = 9.sp)
+        else Text("Sesión autenticada · sincronización automática y heartbeat", color = accentColor, fontSize = 9.sp)
     }
 }
