@@ -384,9 +384,11 @@ def update_presence(match_id: str, player_id: str) -> dict:
             settlement = settle_match(db, match_id, state)
             state["settlement"] = settlement
         else:
+            # Presence refresh is transport metadata, not a game-state mutation.
+            # Keep the combat revision stable so heartbeat cannot invalidate a
+            # player's action while the two clients are polling the same turn.
             presence[player_id] = now
             state["presence"] = presence
-            state["revision"] += 1
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
         db.commit()
     return snapshot(match_id, state)
