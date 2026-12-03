@@ -111,6 +111,21 @@ class AchievementRulesTest {
         assertEquals(AchievementRules.catalogue.map { it.id }.toSet(), state.claimedIds)
     }
 
+    @Test
+    fun invalidRewardDefinitionsCannotAppearUnlocked() {
+        val validProgress = AchievementRules.State(mapOf(first.metric to first.target))
+        val invalidDefinitions = listOf(
+            first.copy(rewardCoins = -1),
+            first.copy(rewardPvpPoints = -1),
+            first.copy(rewardExperience = -1),
+            first.copy(target = 0),
+            first.copy(id = "")
+        )
+        invalidDefinitions.forEach { definition ->
+            assertFalse(AchievementRules.isUnlocked(definition, validProgress))
+        }
+    }
+
     @Test fun invalidDuplicateDefinitionsAreRejected() {
         assertTrue(AchievementRules.validate(listOf(first, first)).isNotEmpty())
         assertEquals(0, AchievementRules.unlockedCount(listOf(first, first), AchievementRules.State()))
