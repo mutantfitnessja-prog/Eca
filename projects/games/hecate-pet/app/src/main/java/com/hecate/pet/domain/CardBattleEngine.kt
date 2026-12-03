@@ -169,6 +169,37 @@ object CardBattleEngine {
         return CardActionResult(next, true, message)
     }
 
+    /**
+     * Resuelve el turno del rival únicamente en el campo de prácticas local.
+     * El motor competitivo permanece neutral: el servidor decidirá las acciones
+     * del oponente real y no se simula una IA dentro de una partida clasificada.
+     */
+    fun endPracticeTurn(state: CardBattleState): CardBattleState {
+        if (state.competitive || state.finished) return state
+        val afterTurn = endTurn(state)
+        if (afterTurn == state || afterTurn.finished) return afterTurn
+
+        var allies = afterTurn.allies
+        val attackDamage = (6 + (afterTurn.turn / 5)).coerceAtMost(12)
+        for (enemy in afterTurn.enemies.filter { it.health > 0 }) {
+            val targetIndex = allies.indices
+                .filter { allies[it].health > 0 }
+                .minByOrNull { index ->
+                    allies[index].health.toDouble() / allies[index].maxHealth.coerceAtLeast(1)
+                } ?: break
+            val target = allies[targetIndex]
+            val absorbed = minOf(target.shield, attackDamage)
+            allies = allies.toMutableList().also { units ->
+                units[targetIndex] = target.copy(
+                    shield = target.shield - absorbed,
+                    health = (target.health - (attackDamage - absorbed)).coerceAtLeast(0)
+                )
+            }
+        }
+        val finished = allies.none { it.health > 0 }
+        return afterTurn.copy(allies = allies, finished = finished)
+    }
+
     private fun validateDeckDefinition(card: TacticalCard): Boolean {
         if (card.id.isBlank() || card.name.isBlank() || card.description.isBlank() || card.energyCost !in 0..6 || card.value < 0) return false
         return when (card.effect) {
