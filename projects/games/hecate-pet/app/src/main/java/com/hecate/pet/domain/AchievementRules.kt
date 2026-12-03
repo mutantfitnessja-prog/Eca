@@ -64,9 +64,15 @@ object AchievementRules {
     ): ClaimResult? {
         val officialDefinition = catalogue.firstOrNull { it.id == definition.id }
         // Never sanitize a corrupt wallet into a claimable state: reject it atomically.
-        val validProgress = progress.pvpPoints >= 0 && progress.inventory.all { (id, quantity) ->
-            id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
-        }
+        val nextLevelXp = Progression.experienceRequiredForNextLevel(progress.level)
+        val validProgress = progress.level in 1..Progression.MAX_LEVEL &&
+            progress.experience >= 0 &&
+            (nextLevelXp == null && progress.experience == 0 ||
+                nextLevelXp != null && progress.experience < nextLevelXp) &&
+            progress.pvpPoints >= 0 &&
+            progress.inventory.all { (id, quantity) ->
+                id.isNotBlank() && quantity in 0..SaveRules.MAX_ITEM_STACK
+            }
         if (!validProgress || officialDefinition != definition || validate(listOf(definition)).isNotEmpty() ||
             definition.id in state.claimedIds || state.counters.values.any { it < 0 } ||
             state.claimedIds.any { it.isBlank() } || !isUnlocked(definition, state)) return null

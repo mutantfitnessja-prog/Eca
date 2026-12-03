@@ -141,7 +141,7 @@ class GuildRulesTest {
     @Test
     fun contributionAndWarCountersSaturateInsteadOfOverflowing() {
         val nearLimit = guild().copy(
-            members = listOf(leader().copy(contribution = Long.MAX_VALUE - 2))
+            members = listOf(leader().copy(role = GuildRules.Role.LEADER, contribution = Long.MAX_VALUE - 2))
         )
         val donated = GuildRules.donate(nearLimit, "leader", 10)
         requireNotNull(donated)

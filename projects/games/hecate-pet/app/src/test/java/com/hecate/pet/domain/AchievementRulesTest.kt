@@ -148,6 +148,21 @@ class AchievementRulesTest {
     }
 
     @Test
+    fun achievementClaimsRejectCorruptLevelAndExperienceWithoutConsuming() {
+        val state = AchievementRules.State(mapOf(first.metric to first.target))
+        val invalidProgress = listOf(
+            PlayerProgress(level = 0),
+            PlayerProgress(level = 1, experience = -1),
+            PlayerProgress(level = 1, experience = 126),
+            PlayerProgress(level = Progression.MAX_LEVEL, experience = 1)
+        )
+        invalidProgress.forEachIndexed { index, player ->
+            assertNull("invalid progression rejected #$index", AchievementRules.claim(first, state, player))
+            assertFalse("achievement remains unclaimed #$index", first.id in state.claimedIds)
+        }
+    }
+
+    @Test
     fun achievementClaimsRejectNegativePvpPointsWithoutMutation() {
         val state = AchievementRules.State(mapOf(first.metric to first.target))
         val player = PlayerProgress(pvpPoints = -1)
