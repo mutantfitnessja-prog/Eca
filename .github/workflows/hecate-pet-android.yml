@@ -36,6 +36,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check jsonschema==4.23.0
           python scripts/validate_catalog.py
+          python scripts/validate_pvp_contract.py
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
