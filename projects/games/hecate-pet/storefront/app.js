@@ -28,8 +28,8 @@ function renderCardCatalog(){
 function renderDeck(){
   const count=deckIds.length,selected=deckIds.map(id=>officialCards.find(card=>card.id===id)).filter(Boolean);
   byId("deckCount").textContent=count;byId("deckMeterFill").style.width=(count/20*100)+"%";
-  const average=selected.length?selected.reduce((sum,card)=>sum+card.cost,0)/selected.length:0;
-  byId("deckSummary").textContent=count===20?"Mazo completo · coste medio "+average.toFixed(1)+" de energía.": "Faltan "+(20-count)+" cartas · coste medio "+average.toFixed(1)+" de energía.";
+  const average=selected.length?selected.reduce((sum,card)=>sum+card.cost,0)/selected.length:0,damage=selected.filter(card=>["DAMAGE","POISON"].includes(card.effect)).length,defense=selected.filter(card=>card.effect==="SHIELD").length,support=selected.filter(card=>["HEAL","DRAW","ENERGY"].includes(card.effect)).length,style=selected.length===0?"SIN CARTAS":damage>=count*.55?"AGRESIVO":defense>=count*.45?"DEFENSIVO":support>=count*.45?"TÁCTICO":"EQUILIBRADO";
+  byId("deckSummary").textContent=(count===20?"Mazo completo":"Faltan "+(20-count)+" cartas")+" · "+style+" · coste medio "+average.toFixed(1)+" de energía.";
   const grouped=selected.reduce((acc,card)=>{acc[card.id]=(acc[card.id]||0)+1;return acc},{});
   byId("deckList").innerHTML=Object.entries(grouped).map(([id,qty])=>{const card=officialCards.find(item=>item.id===id);return '<div class="deck-entry"><span>'+escapeHtml(card.name)+' <small>×'+qty+'</small></span><button data-deck-remove="'+id+'" aria-label="Quitar '+escapeHtml(card.name)+'">−</button></div>'}).join("")||'<p class="card-empty">Tu mazo está vacío.</p>';
 }
@@ -37,7 +37,7 @@ async function loadOfficialCards(){
   try{
     const response=await fetch("./assets/cards.json",{cache:"no-cache"});if(!response.ok)throw new Error("No se pudo cargar el catálogo.");
     const data=await response.json();if(!Array.isArray(data.cards)||data.cards.length!==90||new Set(data.cards.map(card=>card.id)).size!==90)throw new Error("El catálogo no supera la validación de integridad.");
-    officialCards=data.cards;deckIds=deckIds.filter(id=>officialCards.some(card=>card.id===id));renderCardCatalog();renderDeck();
+    officialCards=data.cards;const normalized=[];for(const id of deckIds){const card=officialCards.find(item=>item.id===id);if(card&&normalized.length<20&&normalized.filter(value=>value===id).length<cardLimit(card))normalized.push(id)}const changed=normalized.length!==deckIds.length;deckIds=normalized;if(changed)localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderCardCatalog();renderDeck();
   }catch(error){byId("cardCatalogStatus").textContent=error.message+" Ejecuta la tienda mediante un servidor web local."}
 }
 function addCardToDeck(id){
