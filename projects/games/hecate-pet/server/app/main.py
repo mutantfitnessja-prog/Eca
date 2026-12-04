@@ -1051,18 +1051,26 @@ def pvp_profile(player_id: Player):
 
 
 @app.get("/v1/pvp/history")
-def pvp_history(player_id: Player, limit: int = 20, offset: int = 0):
+def pvp_history(player_id: Player, limit: int = 20, offset: int = 0, outcome: str = "ALL"):
     if not 1 <= limit <= 50:
         raise HTTPException(422, "limit debe estar entre 1 y 50.")
     if not 0 <= offset <= 100_000:
         raise HTTPException(422, "offset debe estar entre 0 y 100000.")
+    if outcome not in {"ALL", "WIN", "LOSS"}:
+        raise HTTPException(422, "outcome debe ser ALL, WIN o LOSS.")
+    if outcome == "WIN":
+        predicate, params = "s.winner_id=?", (player_id,)
+    elif outcome == "LOSS":
+        predicate, params = "s.loser_id=?", (player_id,)
+    else:
+        predicate, params = "(s.winner_id=? OR s.loser_id=?)", (player_id, player_id)
     with connect() as db:
         rows = db.execute(
             "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
             "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
-            "FROM settlements s WHERE s.winner_id=? OR s.loser_id=? "
-            "ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
-            (player_id, player_id, limit + 1, offset)
+            "FROM settlements s WHERE " + predicate +
+            " ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
+            (*params, limit + 1, offset)
         ).fetchall()
     has_more = len(rows) > limit
     page = rows[:limit]
@@ -1076,6 +1084,7 @@ def pvp_history(player_id: Player, limit: int = 20, offset: int = 0):
         ],
         "limit": limit,
         "offset": offset,
+        "outcome": outcome,
         "hasMore": has_more,
         "nextOffset": offset + len(page) if has_more else None,
     }
