@@ -803,3 +803,45 @@ def test_existing_actions_table_gets_idempotency_payload_migration(tmp_path, mon
     with main.connect() as db:
         columns = {row["name"] for row in db.execute("PRAGMA table_info(actions)")}
     assert "request_json" in columns
+
+
+def test_jwt_rejects_expired_wrong_issuer_and_invalid_signature(client):
+    headers = account(client, "jwt_security_player")
+    valid_token = headers["Authorization"][7:]
+    claims = main.jwt.decode(
+        valid_token, main.JWT_SECRET,
+        algorithms=["HS256"], issuer=main.JWT_ISSUER
+    )
+    player_id = claims["sub"]
+
+    expired = main.jwt.encode(
+        {"sub": player_id, "iss": main.JWT_ISSUER,
+         "iat": int(main.time.time()) - 7200, "exp": int(main.time.time()) - 3600},
+        main.JWT_SECRET, algorithm="HS256",
+    )
+    wrong_issuer = main.jwt.encode(
+        {"sub": player_id, "iss": "another-service",
+         "iat": int(main.time.time()), "exp": int(main.time.time()) + 3600},
+        main.JWT_SECRET, algorithm="HS256",
+    )
+    invalid_signature = main.jwt.encode(
+        {"sub": player_id, "iss": main.JWT_ISSUER,
+         "iat": int(main.time.time()), "exp": int(main.time.time()) + 3600},
+        "a-different-secret-that-is-also-long-enough-for-hs256",
+        algorithm="HS256",
+    )
+
+    for token in (expired, wrong_issuer, invalid_signature):
+        response = client.get(
+            "/v1/auth/me", headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 401
+
+
+def test_jwt_rejects_malformed_bearer_header(client):
+    account(client, "jwt_header_player")
+    for value in ("", "Basic abc", "Bearer", "Bearer not-a-jwt"):
+        response = client.get(
+            "/v1/auth/me", headers={"Authorization": value}
+        )
+        assert response.status_code == 401
