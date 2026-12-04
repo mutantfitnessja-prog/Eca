@@ -49,7 +49,7 @@ jobs:
           CheckMarkup().feed(html)
           print("Storefront structure OK")
           PY
-      - name: Configure GitHub Pages
+      - name: Validate playable local arena and payment safety\n        run: python projects/games/hecate-pet/scripts/validate_storefront.py\n      - name: Configure GitHub Pages
         if: vars.HECATE_PAGES_ENABLED == 'true'
         uses: actions/configure-pages@v5
       - name: Upload GitHub Pages artifact
