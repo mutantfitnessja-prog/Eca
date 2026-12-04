@@ -7,6 +7,22 @@ import org.junit.Test
 class PetCareEngineTest {
     private val hour = 60L * 60L * 1000L
 
+    @Test fun rapidCareActionsAreRateLimitedWithoutIncreasingBond() {
+        val state = PetCareState(happiness = 50, bond = 10, lastUpdatedEpochMillis = 10_000L)
+        val first = PetCareEngine.apply(state, PetCareAction.PET, 10_000L)
+        assertEquals(12, first.state.bond)
+        val rapid = PetCareEngine.apply(first.state, PetCareAction.PET, 11_000L)
+        assertEquals(12, rapid.state.bond)
+        assertTrue(rapid.message.contains("unos segundos"))
+        val afterCooldown = PetCareEngine.apply(first.state, PetCareAction.PET, 13_001L)
+        assertEquals(14, afterCooldown.state.bond)
+    }
+
+    @Test fun careActionTimestampIsSanitized() {
+        val result = PetCareEngine.sanitize(PetCareState(lastCareActionEpochMillis = -100L))
+        assertEquals(0L, result.lastCareActionEpochMillis)
+    }
+
     @Test fun offlineDecayUpdatesNeedsAndMood() {
         val start = PetCareState(hunger = 80, cleanliness = 80, rest = 80, energy = 80,
             happiness = 80, bond = 40, lastUpdatedEpochMillis = 10L * hour)
