@@ -80,6 +80,17 @@ class PvpApiClient(context: Context) {
 
     suspend fun identity(): JSONObject = request("GET", "/v1/auth/me")
 
+    /** Clasificación pública paginada; el servidor calcula el puesto y rating oficiales. */
+    suspend fun leaderboard(limit: Int = 10, offset: Int = 0): JSONObject {
+        require(limit in 1..100) { "El tamaño de la clasificación debe estar entre 1 y 100." }
+        require(offset in 0..100_000) { "El desplazamiento de la clasificación no es válido." }
+        return request(
+            "GET",
+            "/v1/pvp/leaderboard?limit=$limit&offset=$offset",
+            authenticated = false
+        )
+    }
+
     /** Catálogo de tienda servido por backend; nunca se toman precios del cliente como autoridad. */
     suspend fun storeCatalog(): JSONObject = request("GET", "/v1/store/catalog", authenticated = false)
 
