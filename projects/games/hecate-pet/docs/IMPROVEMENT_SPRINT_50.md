@@ -35,6 +35,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 29. **Cancelación segura de cola:** prueba que la cuenta autenticada puede retirar su ticket repetidamente sin borrar ni cancelar una partida que ya fue emparejada.
 30. **Bloqueo transaccional del equipo:** serializa cambios de equipo con matchmaking y prueba que no se modifica durante cola ni partida activa.
 31. **Expiración de tickets abandonados:** elimina entradas de cola caducadas al consultar estado o iniciar matchmaking y añade pruebas con reloj controlado.
+32. **Lectura del equipo PvP:** incorpora un endpoint autenticado para recuperar el equipo guardado y distingue cuentas sin equipo configurado; incluye prueba de ida y vuelta.
 
 ## Pendientes de implementación y validación
 
