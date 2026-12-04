@@ -1356,6 +1356,17 @@ private fun CardArtwork(
     }
     val seed = kotlin.math.abs(card.id.hashCode())
     val offset = ((seed % 11) - 5) / 100f
+    val cardMotion = rememberInfiniteTransition(label = "card-artwork")
+    val shimmer by cardMotion.animateFloat(
+        initialValue = -0.35f, targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(tween(if (card.rarity == com.hecate.pet.domain.CardRarity.LEGENDARY) 2200 else 3600, easing = LinearEasing), RepeatMode.Restart),
+        label = "card-shimmer"
+    )
+    val aura by cardMotion.animateFloat(
+        initialValue = .45f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1300), RepeatMode.Reverse),
+        label = "card-aura"
+    )
     Box(modifier.border(1.dp, rarity.copy(alpha = .9f), RoundedCornerShape(13.dp))) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
@@ -1416,8 +1427,25 @@ private fun CardArtwork(
                     drawLine(rarity, Offset(w*.29f,h*.39f), Offset(w*.71f,h*.39f), w*.018f)
                 }
             }
+            // Destellos animados y reflejo móvil de la carta.
+            for (i in 0 until 5) {
+                val sx = w * (((i * 29 + seed % 71) % 87 + 6) / 100f)
+                val sy = h * (((i * 43 + seed % 53) % 70 + 12) / 100f)
+                val radius = w * if (i % 2 == 0) .025f else .015f
+                drawCircle(rarity.copy(alpha = aura * .75f), radius, Offset(sx, sy))
+                drawLine(Color.White.copy(alpha = aura * .35f), Offset(sx-radius*1.7f, sy), Offset(sx+radius*1.7f, sy), w*.009f)
+                drawLine(Color.White.copy(alpha = aura * .35f), Offset(sx, sy-radius*1.7f), Offset(sx, sy+radius*1.7f), w*.009f)
+            }
+            val shineX = w * shimmer
+            drawLine(
+                Color.White.copy(alpha = if (card.rarity == com.hecate.pet.domain.CardRarity.LEGENDARY) .28f else .12f),
+                Offset(shineX - h*.18f, h*.12f),
+                Offset(shineX + h*.18f, h*.88f),
+                w * .075f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
             // Filete ornamental y brillo de rareza
-            drawRoundRect(rarity.copy(alpha=.55f), size=size,
+            drawRoundRect(rarity.copy(alpha=.35f + aura*.35f), size=size,
                 cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.13f),
                 style=androidx.compose.ui.graphics.drawscope.Stroke(w*.012f))
         }
