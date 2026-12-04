@@ -12,6 +12,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -254,9 +255,18 @@ internal fun PvpOnlinePanel(
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("ARENA ONLINE · JUGADORES REALES", color = accentColor, fontSize = 11.sp)
-        Text("Combates 3 contra 3. El servidor decide daño, turnos, resultado, rating y recompensas.", color = mutedColor, fontSize = 10.sp)
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Color(0xFF100B19), RoundedCornerShape(22.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Surface(color = Color(0xFF21162F), shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("ARENA DEL ECLIPSE", color = accentColor, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("COMBATE 3 VS 3", color = textColor, fontSize = 21.sp)
+                Text("JUGADORES REALES · CLASIFICATORIA ONLINE", color = mutedColor, fontSize = 9.sp)
+            }
+        }
+        Text("El servidor valida daño, turnos, resultado, rating y recompensas.", color = mutedColor, fontSize = 10.sp)
         OutlinedTextField(
             value = baseUrl, onValueChange = { baseUrl = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
@@ -356,37 +366,20 @@ internal fun PvpOnlinePanel(
                     letterSpacing = 1.2.sp
                 )
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.weight(1f)
-                        .background(Color(0xFF241B32), RoundedCornerShape(12.dp))
-                        .padding(10.dp)
-                ) {
-                    Text("TU ACTIVO", color = accentColor, fontSize = 8.sp)
-                    Text(activeFighter?.optString("name") ?: "—", color = textColor, fontSize = 11.sp)
-                    Text(
-                        "${activeFighter?.optInt("hp") ?: 0} / ${activeFighter?.optInt("maxHp") ?: 0} HP",
-                        color = mutedColor,
-                        fontSize = 9.sp
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(15.dp), modifier = Modifier.weight(1f)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("TU ACTIVO", color = accentColor, fontSize = 8.sp, letterSpacing = 1.2.sp)
+                        Text(activeFighter?.optString("name") ?: "—", color = textColor, fontSize = 12.sp)
+                        Text("${activeFighter?.optInt("hp") ?: 0} / ${activeFighter?.optInt("maxHp") ?: 0} HP", color = mutedColor, fontSize = 10.sp)
+                    }
                 }
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.weight(1f)
-                        .background(Color(0xFF321D2A), RoundedCornerShape(12.dp))
-                        .padding(10.dp)
-                ) {
-                    Text("RIVAL ACTIVO", color = Color(0xFFFF8296), fontSize = 8.sp)
-                    Text(rivalActiveFighter?.optString("name") ?: "—", color = textColor, fontSize = 11.sp)
-                    Text(
-                        "${rivalActiveFighter?.optInt("hp") ?: 0} / ${rivalActiveFighter?.optInt("maxHp") ?: 0} HP",
-                        color = mutedColor,
-                        fontSize = 9.sp
-                    )
+                Surface(color = Color(0xFF321D2A), shape = RoundedCornerShape(15.dp), modifier = Modifier.weight(1f)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("RIVAL ACTIVO", color = Color(0xFFFF8296), fontSize = 8.sp, letterSpacing = 1.2.sp)
+                        Text(rivalActiveFighter?.optString("name") ?: "—", color = textColor, fontSize = 12.sp)
+                        Text("${rivalActiveFighter?.optInt("hp") ?: 0} / ${rivalActiveFighter?.optInt("maxHp") ?: 0} HP", color = mutedColor, fontSize = 10.sp)
+                    }
                 }
             }
             Text(
