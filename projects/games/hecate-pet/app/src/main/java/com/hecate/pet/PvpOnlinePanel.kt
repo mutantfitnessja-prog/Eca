@@ -169,10 +169,19 @@ internal fun PvpOnlinePanel(
         if (authenticated && matchId.isNotBlank()) {
             var heartbeatCounter = 0
             var retryAttempt = 0
+            var reconnectOnNextSync = true
             while (true) {
                 val startedAtNanos = System.nanoTime()
                 try {
-                    val latest = client.match(matchId)
+                    // A restored match may belong to a process that was closed while
+                    // the player was offline. Re-register presence before normal polling.
+                    val latest = if (reconnectOnNextSync) {
+                        reconnectOnNextSync = false
+                        val resumed = client.reconnect(matchId)
+                        resumed.optJSONObject("match") ?: client.match(matchId)
+                    } else {
+                        client.match(matchId)
+                    }
                     markConnectionSuccess(startedAtNanos)
                     retryAttempt = 0
                     matchSnapshot = latest
