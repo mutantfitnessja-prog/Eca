@@ -48,6 +48,12 @@ class PetCareEngineTest {
         assertEquals(5L * hour, result.lastUpdatedEpochMillis)
     }
 
+    @Test fun careActionDoesNotRewindTimestampAfterClockRollback() {
+        val state = PetCareState(hunger = 40, lastUpdatedEpochMillis = 5L * hour)
+        val result = PetCareEngine.apply(state, PetCareAction.PET, 4L * hour).state
+        assertEquals(5L * hour, result.lastUpdatedEpochMillis)
+    }
+
     @Test fun offlineDecayIsCappedToSeventyTwoHours() {
         val state = PetCareState(hunger = 100, lastUpdatedEpochMillis = hour)
         val result = PetCareEngine.update(state, 200L * hour)
