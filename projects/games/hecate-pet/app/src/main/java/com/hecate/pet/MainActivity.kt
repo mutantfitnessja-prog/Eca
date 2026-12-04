@@ -1030,7 +1030,19 @@ private fun rarityColor(rarity: String): Color = when (rarity) {
 }
 
 @Composable
+@Composable
 private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
+    val sceneMotion = rememberInfiniteTransition(label = "island-artwork-motion")
+    val moonPulse by sceneMotion.animateFloat(
+        initialValue = .72f, targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "island-moon-pulse"
+    )
+    val mistDrift by sceneMotion.animateFloat(
+        initialValue = -8f, targetValue = 8f,
+        animationSpec = infiniteRepeatable(tween(5200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "island-mist-drift"
+    )
     val palette = when (islandId) {
         "ashes" -> Triple(Color(0xFF3B1825), Color(0xFFFF8A45), Color(0xFF170D1A))
         "frost" -> Triple(Color(0xFF16334A), Color(0xFFBDEBFF), Color(0xFF101A2C))
@@ -1048,8 +1060,9 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
             val y = h * ((i * 19 % 63) / 100f)
             drawCircle(Color.White.copy(alpha = .35f + (i % 3) * .12f), radius = (i % 3 + 1).dp.toPx(), center = Offset(x, y))
         }
+        drawCircle(palette.second.copy(alpha = .12f), radius = h * .29f * moonPulse, center = Offset(w * .78f, h * .27f))
         drawCircle(palette.second.copy(alpha = .85f), radius = h * .19f, center = Offset(w * .78f, h * .27f))
-        val distant = Path().apply { moveTo(0f, h * .73f); quadraticTo(w * .23f, h * .48f, w * .46f, h * .70f); quadraticTo(w * .72f, h * .43f, w, h * .68f); lineTo(w, h); lineTo(0f, h); close() }
+        val distant = Path().apply { moveTo(0f, h * .73f + mistDrift); quadraticTo(w * .23f, h * .48f + mistDrift, w * .46f, h * .70f + mistDrift); quadraticTo(w * .72f, h * .43f + mistDrift, w, h * .68f + mistDrift); lineTo(w, h); lineTo(0f, h); close() }
         drawPath(distant, palette.second.copy(alpha = .28f))
         val island = Path().apply { moveTo(w * .08f, h * .82f); quadraticTo(w * .28f, h * .52f, w * .50f, h * .70f); quadraticTo(w * .75f, h * .49f, w * .93f, h * .82f); lineTo(w * .84f, h * .96f); quadraticTo(w * .5f, h * 1.04f, w * .16f, h * .96f); close() }
         drawPath(island, Color(0xFF171522))
