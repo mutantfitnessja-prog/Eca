@@ -611,20 +611,24 @@ def set_player_team(body: TeamRequest, player_id: Player):
     if unknown:
         raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
     with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
         queued = db.execute("SELECT 1 FROM queue WHERE player_id=?", (player_id,)).fetchone()
         if queued:
+            db.rollback()
             raise HTTPException(409, "Cancela la cola antes de cambiar tu equipo.")
         active = db.execute(
             "SELECT state_json FROM matches WHERE (player_a=? OR player_b=?)",
             (player_id, player_id),
         ).fetchall()
         if any(json.loads(row["state_json"])["status"] == "ACTIVE" for row in active):
+            db.rollback()
             raise HTTPException(409, "No puedes cambiar el equipo durante una partida.")
         db.execute(
             "INSERT INTO player_teams(player_id,creature_ids_json,updated_at) VALUES(?,?,?) "
             "ON CONFLICT(player_id) DO UPDATE SET creature_ids_json=excluded.creature_ids_json,updated_at=excluded.updated_at",
             (player_id, json.dumps(body.creatureIds), int(time.time())),
         )
+        db.commit()
     return {"playerId": player_id, "creatureIds": body.creatureIds}
 
 
