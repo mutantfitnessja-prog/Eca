@@ -63,6 +63,7 @@ let teams=initial(),active=[0,0],turn=0,round=1,done=false,logs=[];
 const $=id=>document.getElementById(id);
 function alive(team){return team.filter(c=>c.current>0).length}
 function activeCreature(player=turn){return teams[player][active[player]]}
+function normalizeActive(player){if(teams[player][active[player]]?.current>0)return;const next=teams[player].findIndex(c=>c.current>0);if(next>=0)active[player]=next}
 function addLog(t){logs.unshift(t);$("log").innerHTML=logs.slice(0,12).map(x=>"<p>"+x+"</p>").join("")}
 function render(){
  for(let p=0;p<2;p++){
@@ -74,8 +75,8 @@ function render(){
  $("switch").disabled=!can||alive(teams[turn])<2;
 }
 function finishIfNeeded(){if(alive(teams[1-turn])===0||alive(teams[turn])===0){done=true;const winner=alive(teams[0])?0:1;$("winner").textContent="VICTORIA · JUGADOR "+(winner+1);$("finishText").textContent="El equipo del Jugador "+(winner+1)+" domina la Arena."; $("finished").classList.remove("hidden");return true}return false}
-function endTurn(message){$("message").textContent=message;if(finishIfNeeded())return;turn=1-turn;if(turn===0)round++;render();$("handoffTitle").textContent="Turno del Jugador "+(turn+1);$("handoffText").textContent="Pasa el dispositivo al Jugador "+(turn+1)+" y pulsa cuando esté preparado.";$("handoff").classList.remove("hidden")}
-function damage(target,amount){const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;target.current=Math.max(0,target.current-(amount-absorbed));return amount-absorbed}
+function endTurn(message){$("message").textContent=message;if(finishIfNeeded())return;normalizeActive(0);normalizeActive(1);turn=1-turn;if(turn===0)round++;render();$("handoffTitle").textContent="Turno del Jugador "+(turn+1);$("handoffText").textContent="Pasa el dispositivo al Jugador "+(turn+1)+" y pulsa cuando esté preparado.";$("handoff").classList.remove("hidden")}
+function damage(target,amount){if(!target||target.current<=0)return 0;const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;target.current=Math.max(0,target.current-(amount-absorbed));return amount-absorbed}
 $("attack").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]],dealt=damage(target,a.attack);addLog("Jugador "+(turn+1)+": "+a.name+" ataca a "+target.name+" ("+dealt+" daño).");render();endTurn("Ataque realizado.")}
 $("skill").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]];if(!a.skillReady)return;const dealt=damage(target,a.skill);a.skillReady=false;addLog("Jugador "+(turn+1)+": "+a.name+" desata su habilidad ("+dealt+" daño).");render();endTurn("Habilidad elemental utilizada.")}
 $("guard").onclick=()=>{const a=activeCreature();a.shield=Math.min(60,a.shield+30);addLog("Jugador "+(turn+1)+": "+a.name+" levanta 30 puntos de guardia.");render();endTurn("Tu criatura queda protegida.")}
