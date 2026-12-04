@@ -938,12 +938,45 @@ private fun LiveCombatStage(
                 }
                 drawLine(Color(0xFFD8B66D).copy(alpha = .5f), Offset(w * .5f, h * .56f), Offset(w * .5f, h * .94f), 1.5f)
                 drawCircle(Color(0xFF9B70F5).copy(alpha = .28f * energy), w * .06f, Offset(w * .5f, h * .66f))
+                // Runic arena floor: layered sigils and radial lanes give the duel a
+                // stronger sense of scale without requiring external image assets.
+                val runeStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.35.dp.toPx())
+                drawOval(
+                    Color(0xFFD8B66D).copy(alpha = .20f + .12f * energy),
+                    topLeft = Offset(w * .12f, h * .57f),
+                    size = Size(w * .76f, h * .34f),
+                    style = runeStroke
+                )
+                drawOval(
+                    Color(0xFFB88CFF).copy(alpha = .22f * energy),
+                    topLeft = Offset(w * .23f, h * .62f),
+                    size = Size(w * .54f, h * .23f),
+                    style = runeStroke
+                )
+                for (side in 0..1) {
+                    val x = if (side == 0) w * .25f else w * .75f
+                    val tint = if (side == 0) Color(0xFFBFA6FF) else Color(0xFFFF9BAA)
+                    drawCircle(tint.copy(alpha = .10f + .09f * energy), w * .19f, Offset(x, h * .69f))
+                    drawCircle(tint.copy(alpha = .38f * energy), w * .115f, Offset(x, h * .69f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+                    drawCircle(Color(0xFF080610).copy(alpha = .62f), w * .105f, Offset(x, h * .91f))
+                }
                 for (i in 0..18) {
                     val x = ((i * 67 + 19) % 997) / 997f * w
                     val y = ((i * 41 + 7) % 503) / 503f * h * .55f
                     drawCircle(Color(0xFFE9D9FF).copy(alpha = .25f + .35f * energy), if (i % 4 == 0) 2.2f else 1.1f, Offset(x, y))
                 }
                 if (impact) {
+                    // Directional energy slashes converge on the hit point.
+                    for (i in 0..7) {
+                        val spread = (i - 3.5f) * h * .018f
+                        drawLine(
+                            Color(0xFFFFE7B0).copy(alpha = .65f),
+                            Offset(w * .50f + spread, h * .37f),
+                            Offset(w * .50f - spread * .42f, h * .69f),
+                            (1.1f + (i % 3)) * density
+                        )
+                    }
                     drawCircle(Color(0xFFFFD98A).copy(alpha = .72f), w * .19f, Offset(w * .5f, h * .57f),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
                     drawCircle(Color.White.copy(alpha = .32f), w * .11f, Offset(w * .5f, h * .57f))
