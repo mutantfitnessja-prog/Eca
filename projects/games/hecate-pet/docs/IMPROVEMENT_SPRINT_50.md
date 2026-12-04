@@ -2,7 +2,7 @@
 
 Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin introducir combate PvE/IA para jugadores. El único modo de combate publicable sigue siendo PvP entre personas reales.
 
-## Entregadas en este sprint (17 verificaciones/mejoras)
+## Entregadas en este sprint (33 verificaciones/mejoras documentadas)
 
 1. **Elo con límite inferior coherente:** el cambio de rating del perdedor no puede superar su rating disponible; el cálculo y la liquidación coinciden cuando el rating llega a cero.
 2. **Índices de matchmaking:** índice compuesto para ordenar la cola por entrada y jugador.
