@@ -1,6 +1,6 @@
 # HÉCATE PET — contrato técnico del PvP online
 
-Estado: especificación de implementación; **no significa que el backend exista**.
+Estado: **backend PvP humano MVP implementado en servidor y cubierto por pruebas automatizadas; integración con el cliente Android, despliegue público y validación de producción siguen pendientes.** Esta especificación define los invariantes y los criterios para completar esa integración.
 
 ## Invariantes del producto
 
@@ -11,16 +11,24 @@ Estado: especificación de implementación; **no significa que el backend exista
 - El servidor es la única autoridad para turnos, estadísticas, daño, estados, victoria, rating, puntos PvP, experiencia y recompensas.
 - El cliente propone acciones y representa el estado confirmado; no decide resultados ni concede recursos.
 
+## Estado real de implementación
+
+Ya existe una API FastAPI con persistencia SQLite para registro e inicio de sesión, equipos PvP de tres criaturas, cola humana, creación de partidas, lectura autorizada del estado, acciones validadas por servidor, reconexión/heartbeat, liquidación de resultados, clasificación e historial. También existen endpoints de inventario, compras verificadas, misiones y pase de batalla. El catálogo del servidor contiene 150 criaturas.
+
+La comprobación `GET /health/ready` verifica la conexión a la base de datos y que el secreto JWT tenga al menos 32 caracteres. Las pruebas del servidor comprueban, entre otros casos, emparejamiento entre dos cuentas, rechazo de terceros, control de turnos, idempotencia de acciones, validación de equipos, recompensas y reconexión.
+
+**No equivale a producción:** la API todavía debe integrarse con el cliente Android, desplegarse en infraestructura persistente y segura, configurarse con secretos reales, someterse a pruebas de concurrencia/carga y verificarse desde dos dispositivos conectados. El estado de CI debe comprobarse en el commit de release; una respuesta vacía de checks no se considera aprobación.
+
 ## Flujo de partida
 
-1. **Autenticación:** el cliente obtiene una sesión y un token de acceso. El backend valida firma, emisor, audiencia, caducidad y revocación.
+1. **Autenticación:** el cliente obtiene una sesión y un token de acceso. El backend valida firma, emisor y caducidad.
 2. **Cola:** `POST /v1/pvp/queue`. El servidor crea o devuelve un ticket activo idempotente para ese jugador.
-3. **Emparejamiento:** solo perfiles elegibles, región compatible y rating dentro de la ventana vigente. Un jugador no puede ocupar ambos puestos ni tener dos partidas clasificadas activas.
-4. **Preparación:** el servidor crea el match, fija los dos equipos y los mazos válidos, asigna quién comienza y devuelve un snapshot inicial.
-5. **Acción:** `POST /v1/pvp/matches/{matchId}/actions`. El servidor valida autenticación, pertenencia, turno, revisión, identificador único de acción, coste, cooldown, objetivo y legalidad.
-6. **Resolución:** la regla de combate se ejecuta en servidor con datos oficiales. El estado se persiste en una transacción antes de confirmar la acción.
+3. **Emparejamiento:** solo perfiles elegibles con equipos válidos; el servidor impide que un jugador ocupe ambos puestos o tenga dos partidas clasificadas activas.
+4. **Preparación:** el servidor crea el match, fija los dos equipos y devuelve un snapshot inicial.
+5. **Acción:** `POST /v1/pvp/matches/{matchId}/actions`. El servidor valida autenticación, pertenencia, turno, revisión, identificador único de acción, coste, objetivo y legalidad.
+6. **Resolución:** la regla de combate se ejecuta en servidor con datos oficiales. El estado se persiste antes de confirmar la acción.
 7. **Resultado:** al terminar, el servidor calcula rating y recompensas una sola vez y registra el settlement.
-8. **Reconexión:** `GET /v1/pvp/matches/{matchId}` devuelve el snapshot autorizado más reciente y la revisión actual. No se repite una acción ya confirmada.
+8. **Reconexión:** `GET /v1/pvp/matches/{matchId}` devuelve el snapshot autorizado más reciente y la revisión actual.
 
 ## Contrato de acciones
 
@@ -36,53 +44,59 @@ Ejemplo de solicitud:
 ```
 
 Reglas:
-- `actionId` es obligatorio y único dentro de la partida. Reintentar el mismo ID devuelve el resultado ya confirmado y no vuelve a aplicar daño.
-- `expectedRevision` debe coincidir con la revisión actual; si está obsoleta, el servidor rechaza la acción y devuelve la revisión vigente.
+- `actionId` es obligatorio y único. Reintentar el mismo ID devuelve el resultado ya confirmado y no vuelve a aplicar daño.
+- `expectedRevision` debe coincidir con la revisión actual; si está obsoleta, el servidor rechaza la acción.
 - `type` pertenece a una lista cerrada de acciones admitidas.
-- Los slots se validan contra el equipo y el estado actual. No se aceptan nombres, estadísticas, daño, ganador, rating ni recompensas enviados por el cliente.
+- Los slots se validan contra el equipo y el estado actual. No se aceptan estadísticas, daño, ganador, rating ni recompensas enviados por el cliente.
 - Cada acción aceptada incrementa la revisión exactamente una vez.
-- Las acciones rechazadas no consumen energía, turnos ni cooldowns.
+- Las acciones rechazadas no consumen turnos ni modifican el estado.
 
 ## Reglas de integridad y seguridad
 
-- Equipos y mazos se reconstruyen desde la colección persistida del jugador; el cliente solo envía identificadores.
-- El servidor valida propiedad, evolución desbloqueada, objetos, puntos PvP y límites de composición.
-- Se rechazan IDs repetidos, criaturas no oficiales, estadísticas alteradas, turnos adelantados, objetivos inválidos y acciones fuera de secuencia.
-- Límites de tamaño de petición, rate limit por cuenta/IP, protección anti-replay, logs de auditoría y métricas de abuso.
-- No se confía en relojes, contadores ni timestamps del dispositivo.
-- La escritura del nuevo estado y el evento de acción aceptada deben ser atómicos.
-- El settlement tiene clave única por `matchId`; una repetición no vuelve a conceder monedas, experiencia, puntos PvP ni rating.
-- Un empate, abandono, desconexión o timeout debe tener una regla de resultado explícita y aplicada por servidor. Nunca se decide por el cliente.
+- Equipos se reconstruyen desde la colección persistida del jugador; el cliente solo envía identificadores.
+- El servidor valida propiedad y pertenencia al catálogo oficial.
+- Se rechazan IDs repetidos, criaturas no oficiales, turnos adelantados, objetivos inválidos y acciones fuera de secuencia.
+- El servidor no confía en relojes, contadores ni timestamps del dispositivo.
+- El settlement tiene clave única por `matchId`; una repetición no vuelve a conceder recompensas.
+- Antes de producción aún deben añadirse/validarse rate limits, métricas y auditoría operativa, políticas de backup/restore y pruebas de concurrencia.
 
 ## Desconexión y abandono
 
-Política inicial propuesta para pruebas, pendiente de balance:
+Política inicial implementada para el MVP:
 - Ventana de reconexión: 90 segundos.
-- Durante la ventana, el turno queda sujeto al temporizador de servidor; el jugador puede reanudar desde el snapshot confirmado.
-- Una reconexión no crea otra partida ni duplica el turno.
-- Si expira la ventana, el servidor aplica la regla de abandono configurada y cierra la partida una sola vez.
-- Las sanciones por desconexiones repetidas requieren métricas y revisión antes de activarse.
+- La presencia y el heartbeat se registran en servidor.
+- La reconexión recupera el estado de la partida existente y no crea otra partida.
+- La expiración de la ventana aplica la regla de desconexión del MVP y liquida el resultado una sola vez.
 
-## Persistencia mínima
+## Persistencia mínima actual
 
-- **Player:** cuenta, colección, inventario, progresión, rating y región.
-- **QueueTicket:** jugador, estado, creación, región, rating observado y caducidad.
-- **Match:** dos jugadores, equipos bloqueados, mazos bloqueados, turno, temporizador, revisión, estado y resultado.
-- **MatchAction:** matchId, actionId, jugador autenticado, revisión anterior/nueva, acción normalizada y resultado.
-- **Settlement:** matchId único, resultado, variación de rating y recompensas aplicadas.
-- **AuditEvent:** cambios sensibles, rechazos, anomalías y operaciones administrativas.
+- **Player:** cuenta, rating, estadísticas y puntos PvP.
+- **PlayerTeam:** tres criaturas seleccionadas.
+- **Queue:** jugador y hora de entrada.
+- **Match:** dos jugadores, equipos bloqueados, turno, revisión, estado y presencia.
+- **MatchAction:** acción idempotente y resultado confirmado.
+- **Settlement:** resultado y recompensas con clave única por partida.
+- **Inventory / Entitlements / BattlePass / Missions:** inventario, derechos de compra, progreso y reclamaciones.
 
-## Endpoints mínimos
+## Endpoints principales
 
 | Método | Ruta | Uso |
 |---|---|---|
-| POST | `/v1/pvp/queue` | Entrar en cola |
-| DELETE | `/v1/pvp/queue` | Cancelar ticket propio |
-| GET | `/v1/pvp/queue` | Consultar estado propio |
+| GET | `/health` | Estado básico del servicio |
+| GET | `/health/ready` | Disponibilidad de DB y configuración JWT |
+| POST | `/v1/auth/register` | Crear cuenta |
+| POST | `/v1/auth/login` | Iniciar sesión |
+| GET | `/v1/auth/me` | Identidad autenticada |
+| GET | `/v1/catalog/creatures` | Catálogo oficial |
+| PUT | `/v1/pvp/team` | Guardar equipo de tres criaturas |
+| POST | `/v1/pvp/queue` | Entrar en cola humana |
 | GET | `/v1/pvp/matches/{matchId}` | Snapshot autorizado |
 | POST | `/v1/pvp/matches/{matchId}/actions` | Enviar acción |
+| POST | `/v1/pvp/matches/{matchId}/heartbeat` | Actualizar presencia |
 | POST | `/v1/pvp/matches/{matchId}/reconnect` | Reanudar sesión |
-| GET | `/v1/pvp/leaderboard` | Consultar clasificación pública |
+| GET | `/v1/pvp/profile` | Perfil competitivo |
+| GET | `/v1/pvp/history` | Historial propio |
+| GET | `/v1/pvp/leaderboard` | Clasificación pública |
 
 Todas las rutas privadas exigen autenticación y autorización por pertenencia. No debe existir endpoint público para declarar ganador o aplicar recompensas.
 
@@ -95,8 +109,9 @@ Todas las rutas privadas exigen autenticación y autorización por pertenencia. 
 - Manipular el APK, estadísticas o payloads no altera el cálculo del servidor.
 - La desconexión y reconexión recuperan el estado confirmado sin duplicar acciones.
 - El settlement se aplica una sola vez incluso si el cliente reintenta o pierde la respuesta.
+- La app Android debe completar una partida entre dos dispositivos contra el backend desplegado.
 - Pruebas automatizadas de concurrencia, abuso, carga, recuperación y partidas completas pasan antes de activar clasificatorias.
 
 ## Decisión de arquitectura
 
-El motor Kotlin actual sirve como referencia de reglas y pruebas locales, pero no es un servidor. Antes de usarlo competitivamente hay que portar o compartir las reglas en un backend autoritativo, versionar el catálogo y demostrar paridad mediante vectores de prueba. La elección concreta de proveedor/infraestructura queda abierta hasta definir presupuesto, operación y requisitos de escala.
+El motor Kotlin local sigue siendo la referencia para las reglas y pruebas del cliente; el backend Python es la autoridad para las partidas online. Antes de abrir PvP competitivo hay que integrar ambos mediante contratos versionados y vectores de paridad, desplegar el backend y demostrar partidas reales entre dos dispositivos. El simulador local contra IA solo puede usarse como banco interno de pruebas, nunca como modo de combate para jugadores.
