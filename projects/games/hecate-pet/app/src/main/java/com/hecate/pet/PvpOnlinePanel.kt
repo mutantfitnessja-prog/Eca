@@ -548,7 +548,9 @@ internal fun PvpOnlinePanel(
                 }
             }
         }
-        Text(message, color = mutedColor, fontSize = 10.sp)
+        Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(11.dp), modifier = Modifier.fillMaxWidth()) {
+            Text(message, Modifier.padding(11.dp), color = mutedColor, fontSize = 10.sp)
+        }
         if (!authenticated) Text("Sesión no iniciada", color = mutedColor, fontSize = 9.sp)
         else {
             Text("Sesión autenticada · sincronización automática y heartbeat", color = accentColor, fontSize = 9.sp)
