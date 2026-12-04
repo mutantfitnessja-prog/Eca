@@ -1,0 +1,808 @@
+{
+  "catalogVersion": "1.0.0",
+  "deckId": "gods-diamond",
+  "deckName": "Mazo de los Dioses",
+  "rarity": "mythic-diamond",
+  "acquisition": {
+    "channel": "store-only",
+    "paymentMethods": [
+      "card"
+    ],
+    "freeDrops": false,
+    "gameplayRewards": false,
+    "serverVerifiedEntitlement": true
+  },
+  "rules": {
+    "maxLevel": 100,
+    "evolutionLevels": [
+      30,
+      60,
+      90
+    ],
+    "evolutionsPerGod": 3,
+    "combatMode": "turn-based",
+    "deckExclusive": true
+  },
+  "gods": [
+    {
+      "id": "zeus",
+      "name": "Zeus",
+      "form": "dragon",
+      "element": "storm",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Descarga Celeste",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "zeus-skill-1",
+            "name": "Rayo del Olimpo",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Tormenta Soberana",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "zeus-skill-2",
+            "name": "Tormenta Soberana",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Juicio del Olimpo",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "zeus-skill-3",
+            "name": "Juicio del Olimpo",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "zeus-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-zeus",
+      "entitlement": "owns_zeus_diamond"
+    },
+    {
+      "id": "hera",
+      "name": "Hera",
+      "form": "wolf",
+      "element": "radiance",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Velo Regio",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "hera-skill-1",
+            "name": "Reina del Trono",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Mandato Divino",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "hera-skill-2",
+            "name": "Mandato Divino",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Soberana Inmortal",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "hera-skill-3",
+            "name": "Soberana Inmortal",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "hera-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-hera",
+      "entitlement": "owns_hera_diamond"
+    },
+    {
+      "id": "poseidon",
+      "name": "Poseidón",
+      "form": "dragon",
+      "element": "water",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Marea Colosal",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "poseidon-skill-1",
+            "name": "Abismo Marino",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Tridente del Cataclismo",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "poseidon-skill-2",
+            "name": "Tridente del Cataclismo",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Leviatán Primordial",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "poseidon-skill-3",
+            "name": "Leviatán Primordial",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "poseidon-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-poseidon",
+      "entitlement": "owns_poseidon_diamond"
+    },
+    {
+      "id": "athena",
+      "name": "Atenea",
+      "form": "wolf",
+      "element": "arcane",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Égida Brillante",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "athena-skill-1",
+            "name": "Estratega Áurea",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Contraataque Perfecto",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "athena-skill-2",
+            "name": "Contraataque Perfecto",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Sabiduría de Guerra",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "athena-skill-3",
+            "name": "Sabiduría de Guerra",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "athena-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-athena",
+      "entitlement": "owns_athena_diamond"
+    },
+    {
+      "id": "ares",
+      "name": "Ares",
+      "form": "wolf",
+      "element": "fire",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Sed de Batalla",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "ares-skill-1",
+            "name": "Furia Bélica",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Carnicería Carmesí",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "ares-skill-2",
+            "name": "Carnicería Carmesí",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Dios de la Conquista",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "ares-skill-3",
+            "name": "Dios de la Conquista",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "ares-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-ares",
+      "entitlement": "owns_ares_diamond"
+    },
+    {
+      "id": "artemis",
+      "name": "Artemisa",
+      "form": "wolf",
+      "element": "moon",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Flecha Espectral",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "artemis-skill-1",
+            "name": "Cazadora Lunar",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Lluvia de Plata",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "artemis-skill-2",
+            "name": "Lluvia de Plata",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Señora de la Cacería",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "artemis-skill-3",
+            "name": "Señora de la Cacería",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "artemis-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-artemis",
+      "entitlement": "owns_artemis_diamond"
+    },
+    {
+      "id": "apollo",
+      "name": "Apolo",
+      "form": "dragon",
+      "element": "light",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Oráculo Radiante",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "apollo-skill-1",
+            "name": "Llama Solar",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Fulgor Purificador",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "apollo-skill-2",
+            "name": "Fulgor Purificador",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Dragón del Sol Eterno",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "apollo-skill-3",
+            "name": "Dragón del Sol Eterno",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "apollo-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-apollo",
+      "entitlement": "owns_apollo_diamond"
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "form": "dragon",
+      "element": "shadow",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Cadena Abismal",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "hades-skill-1",
+            "name": "Señor del Inframundo",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Llamada de las Sombras",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "hades-skill-2",
+            "name": "Llamada de las Sombras",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Rey del Tártaro",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "hades-skill-3",
+            "name": "Rey del Tártaro",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "hades-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-hades",
+      "entitlement": "owns_hades_diamond"
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "form": "wolf",
+      "element": "wind",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Paso Relámpago",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "hermes-skill-1",
+            "name": "Veloz Mensajero",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Robo del Destino",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "hermes-skill-2",
+            "name": "Robo del Destino",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Heraldo Celestial",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "hermes-skill-3",
+            "name": "Heraldo Celestial",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "hermes-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-hermes",
+      "entitlement": "owns_hermes_diamond"
+    },
+    {
+      "id": "demeter",
+      "name": "Deméter",
+      "form": "wolf",
+      "element": "nature",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Raíces Voraces",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "demeter-skill-1",
+            "name": "Guardiana Salvaje",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Cosecha Vital",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "demeter-skill-2",
+            "name": "Cosecha Vital",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Madre de la Naturaleza",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "demeter-skill-3",
+            "name": "Madre de la Naturaleza",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "demeter-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-demeter",
+      "entitlement": "owns_demeter_diamond"
+    },
+    {
+      "id": "hephaestus",
+      "name": "Hefesto",
+      "form": "dragon",
+      "element": "metal",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Armadura Ígnea",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "hephaestus-skill-1",
+            "name": "Forja Viviente",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Martillo Titánico",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "hephaestus-skill-2",
+            "name": "Martillo Titánico",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Coloso de la Forja",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "hephaestus-skill-3",
+            "name": "Coloso de la Forja",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "hephaestus-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-hephaestus",
+      "entitlement": "owns_hephaestus_diamond"
+    },
+    {
+      "id": "aphrodite",
+      "name": "Afrodita",
+      "form": "wolf",
+      "element": "charm",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Encanto Dominante",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "aphrodite-skill-1",
+            "name": "Belleza Peligrosa",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Rosa Devastadora",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "aphrodite-skill-2",
+            "name": "Rosa Devastadora",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Diosa del Éxtasis",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "aphrodite-skill-3",
+            "name": "Diosa del Éxtasis",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "aphrodite-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-aphrodite",
+      "entitlement": "owns_aphrodite_diamond"
+    },
+    {
+      "id": "thor",
+      "name": "Thor",
+      "form": "dragon",
+      "element": "storm",
+      "rarity": "mythic-diamond",
+      "levelCap": 100,
+      "evolutions": [
+        {
+          "stage": 1,
+          "requiredLevel": 30,
+          "name": "Mjölnir Ascendente",
+          "visual": "diamond-awakening",
+          "skill": {
+            "id": "thor-skill-1",
+            "name": "Trueno del Norte",
+            "type": "special",
+            "power": 1.35,
+            "cooldown": 3,
+            "effect": "pierce-shield"
+          }
+        },
+        {
+          "stage": 2,
+          "requiredLevel": 60,
+          "name": "Tormenta del Ragnarök",
+          "visual": "diamond-ascension",
+          "skill": {
+            "id": "thor-skill-2",
+            "name": "Tormenta del Ragnarök",
+            "type": "special",
+            "power": 1.7,
+            "cooldown": 3,
+            "effect": "elemental-burst"
+          }
+        },
+        {
+          "stage": 3,
+          "requiredLevel": 90,
+          "name": "Dragón del Trueno Eterno",
+          "visual": "diamond-apotheosis",
+          "skill": {
+            "id": "thor-skill-3",
+            "name": "Dragón del Trueno Eterno",
+            "type": "ultimate",
+            "power": 2.25,
+            "cooldown": 4,
+            "effect": "mythic-overdrive"
+          }
+        }
+      ],
+      "passive": {
+        "id": "thor-passive",
+        "name": "Aura divina",
+        "effect": "mythic-resistance",
+        "value": 0.12
+      },
+      "shopSku": "diamond-god-thor",
+      "entitlement": "owns_thor_diamond"
+    }
+  ]
+}
