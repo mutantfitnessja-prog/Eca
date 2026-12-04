@@ -59,6 +59,41 @@ def test_two_human_players_match_and_take_server_validated_turns(client):
     assert replay.status_code == 200 and replay.json()["replayed"] is True
 
 
+def test_1v1_queue_matches_single_creature_teams_and_records_mode(client):
+    a = account(client, "solo_player_a")
+    b = account(client, "solo_player_b")
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        response = client.put(
+            "/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}
+        )
+        assert response.status_code == 200
+    assert client.post("/v1/pvp/queue?mode=1v1", headers=a).json()["status"] == "QUEUED"
+    matched = client.post("/v1/pvp/queue?mode=1v1", headers=b)
+    assert matched.status_code == 200
+    state = client.get(f"/v1/pvp/matches/{matched.json()['matchId']}", headers=a).json()
+    assert state["mode"] == "1v1"
+    assert all(len(team["fighters"]) == 1 for team in state["teams"])
+
+
+def test_1v1_and_3v3_queues_never_cross_match(client):
+    solo = account(client, "mode_solo_player")
+    trio = account(client, "mode_trio_player")
+    assert client.put(
+        "/v1/pvp/team", headers=solo, json={"creatureIds": ["umbra-wolf"]}
+    ).status_code == 200
+    assert client.post("/v1/pvp/queue?mode=1v1", headers=solo).json()["status"] == "QUEUED"
+    assert client.post("/v1/pvp/queue?mode=3v3", headers=trio).json()["status"] == "QUEUED"
+    with main.connect() as db:
+        modes = {row["mode"] for row in db.execute("SELECT mode FROM queue")}
+    assert modes == {"1v1", "3v3"}
+
+
+def test_queue_rejects_unknown_mode(client):
+    headers = account(client, "mode_invalid_player")
+    response = client.post("/v1/pvp/queue?mode=2v2", headers=headers)
+    assert response.status_code == 422
+
+
 def test_nonparticipant_cannot_read_match(client):
     a = account(client, "player_alpha")
     b = account(client, "player_beta")
