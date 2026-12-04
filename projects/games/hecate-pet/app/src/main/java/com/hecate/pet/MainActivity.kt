@@ -533,6 +533,36 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
             }
             Text("EL ARCHIPIÉLAGO DESPIERTA", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
         }
+        item {
+            PanelCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        color = Color(0xFF24382C),
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, Color(0xFF8FD9A8).copy(alpha = .55f))
+                    ) {
+                        Text(
+                            "BETA JUGABLE · 0.3",
+                            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = Color(0xFF9FE5B5),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text("NIVEL MÁX. 100", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "Explora las islas, reúne criaturas y prepara tu escuadrón.",
+                    color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "La Arena competitiva conecta con personas reales cuando el servidor online está configurado.",
+                    color = Muted, fontSize = 10.sp
+                )
+            }
+        }
         item { LivingIslandScene(openBestiary, onCrystalCollected) }
         item {
             Card(
