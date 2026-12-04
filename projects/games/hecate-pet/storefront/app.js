@@ -60,13 +60,16 @@ function renderRewards(level){
 }
 document.addEventListener("click",event=>{
   const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return}
-  const remove=event.target.closest("[data-remove]");if(remove){cart=cart.filter(x=>x.id!==remove.dataset.remove);saveCart();return}\n  const inc=event.target.closest("[data-inc]");if(inc){const item=cart.find(x=>x.id===inc.dataset.inc);if(item&&item.qty<5){item.qty++;saveCart()}return}\n  const dec=event.target.closest("[data-dec]");if(dec){const item=cart.find(x=>x.id===dec.dataset.dec);if(item){item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.id!==dec.dataset.dec);saveCart()}return}
+  const remove=event.target.closest("[data-remove]");if(remove){cart=cart.filter(x=>x.id!==remove.dataset.remove);saveCart();return}
+  const inc=event.target.closest("[data-inc]");if(inc){const item=cart.find(x=>x.id===inc.dataset.inc);if(item&&item.qty<5){item.qty++;saveCart()}return}
+  const dec=event.target.closest("[data-dec]");if(dec){const item=cart.find(x=>x.id===dec.dataset.dec);if(item){item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.id!==dec.dataset.dec);saveCart()}return}
   const filter=event.target.closest("[data-filter]");if(filter){document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===filter));renderProducts(filter.dataset.filter);return}
   const productLink=event.target.closest("[data-product]");if(productLink){event.preventDefault();addToCart(productLink.dataset.product);setCart(true)}
 });
 byId("cartOpen").addEventListener("click",()=>setCart(true));
 byId("cartClose").addEventListener("click",()=>setCart(false));
-byId("cartBackdrop").addEventListener("click",()=>setCart(false));\ndocument.addEventListener("keydown",event=>{if(event.key==="Escape")setCart(false)});
+byId("cartBackdrop").addEventListener("click",()=>setCart(false));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")setCart(false)});
 byId("checkoutButton").addEventListener("click",()=>{
   if(!cart.length){showToast("Tu cesta está vacía.");return}
   const urls=[...new Set(cart.map(x=>CHECKOUT_URLS[x.id]).filter(Boolean))];
