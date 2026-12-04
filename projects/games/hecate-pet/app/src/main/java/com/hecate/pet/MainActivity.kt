@@ -247,8 +247,8 @@ fun HecatePetApp() {
                     onCareAction = { action ->
                         petCare = PetCareEngine.apply(petCare, action, System.currentTimeMillis()).state
                     },
-                    dailyTrainingClaimed,
-                    dailyMissionClaimed,
+                    dailyTrainingClaimed = dailyTrainingClaimed,
+                    dailyMissionClaimed = dailyMissionClaimed,
                     onCraftLunarAmulet = {
                         val crafted = InventoryRules.craftLunarAmulet(progress)
                         if (crafted != null) progress = crafted
