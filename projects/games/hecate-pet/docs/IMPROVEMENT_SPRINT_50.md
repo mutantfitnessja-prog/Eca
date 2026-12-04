@@ -29,6 +29,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 23. **Saldo inmediato del pase:** el endpoint de reclamación devuelve el identificador de temporada y el nuevo saldo de monedas tras completar la transacción, evitando que el cliente tenga que inferir la recompensa.
 24. **Historial PvP paginado:** añade `limit` y `offset`, orden estable por fecha e identificador, y metadatos `hasMore`/`nextOffset` para recorrer resultados sin cargar todo el historial.
 25. **Clasificación PvP paginada:** permite recorrer el ranking por `limit` y `offset`, conserva posiciones globales entre páginas y desempata de forma estable por rating, fecha de alta e identificador.
+26. **Filtros del historial PvP:** permite consultar todos los combates, solo victorias o solo derrotas; valida el filtro en servidor y conserva la paginación.
 
 ## Pendientes de implementación y validación
 
