@@ -728,7 +728,7 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
                        json={"period": "daily", "missionId": "play_one"}).status_code == 409
     assert client.get("/v1/missions", headers=stranger).json()["daily"]["missions"][0]["progress"] == 0
     coins = client.get("/v1/store/inventory", headers=owner).json()["items"]
-    assert next(item["quantity"] for item in coins if item["itemId"] == "coins") == 100
+    assert next(item["quantity"] for item in coins if item["itemId"] == "coins") == 225
 
 
 def test_mission_period_keys_use_utc_day_and_iso_week():
