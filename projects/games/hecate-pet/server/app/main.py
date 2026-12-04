@@ -1111,9 +1111,13 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                         enemy["activeIndex"] = next_alive
                 state["turnPlayerId"] = enemy["playerId"]
         state["revision"] += 1
+        settlement = settle_match(db, match_id, state)
+        if settlement:
+            # Persist settlement in the authoritative snapshot so reconnecting
+            # clients receive the same result as the final action response.
+            state["settlement"] = settlement
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
                   "state": snapshot(match_id, state), "replayed": False}
-        settlement = settle_match(db, match_id, state)
         if settlement:
             result["settlement"] = settlement
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
