@@ -1166,3 +1166,38 @@ def test_pvp_history_pagination_keeps_result_filter_and_next_offset(client):
     assert response.json()["offset"] == 0
     assert response.json()["hasMore"] is False
     assert response.json()["nextOffset"] is None
+
+
+
+def test_profile_rank_matches_global_leaderboard_order(client):
+    first = account(client, "profile_rank_first")
+    second = account(client, "profile_rank_second")
+    first_id = client.get("/v1/auth/me", headers=first).json()["playerId"]
+    second_id = client.get("/v1/auth/me", headers=second).json()["playerId"]
+    with main.connect() as db:
+        db.execute("UPDATE players SET rating=1500 WHERE id IN (?,?)", (first_id, second_id))
+        db.execute("UPDATE players SET created_at=100 WHERE id=?", (first_id,))
+        db.execute("UPDATE players SET created_at=200 WHERE id=?", (second_id,))
+    first_profile = client.get("/v1/pvp/profile", headers=first).json()
+    second_profile = client.get("/v1/pvp/profile", headers=second).json()
+    leaderboard = client.get("/v1/pvp/leaderboard?limit=100").json()["entries"]
+    first_entry = next(item for item in leaderboard if item["playerId"] == first_id)
+    second_entry = next(item for item in leaderboard if item["playerId"] == second_id)
+    assert first_profile["rank"] == first_entry["rank"]
+    assert second_profile["rank"] == second_entry["rank"]
+    assert first_profile["rank"] < second_profile["rank"]
+
+
+def test_third_account_cannot_read_or_submit_actions_to_match(client):
+    a = account(client, "match_private_a")
+    b = account(client, "match_private_b")
+    stranger = account(client, "match_private_stranger")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    assert client.get(f"/v1/pvp/matches/{match_id}", headers=stranger).status_code == 403
+    response = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=stranger,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert response.status_code == 403
