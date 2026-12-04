@@ -81,18 +81,22 @@ class PvpApiClient(context: Context) {
     suspend fun identity(): JSONObject = request("GET", "/v1/auth/me")
 
     /** Clasificación pública paginada; el servidor calcula el puesto y rating oficiales. */
-    suspend fun leaderboard(limit: Int = 10, offset: Int = 0): JSONObject {
+    suspend fun leaderboard(limit: Int = 10, offset: Int = 0, mode: String = "3v3"): JSONObject {
         require(limit in 1..100) { "El tamaño de la clasificación debe estar entre 1 y 100." }
         require(offset in 0..100_000) { "El desplazamiento de la clasificación no es válido." }
+        require(mode in setOf("1v1", "3v3")) { "Modo de clasificación no válido." }
         return request(
             "GET",
-            "/v1/pvp/leaderboard?limit=$limit&offset=$offset",
+            "/v1/pvp/leaderboard?limit=$limit&offset=$offset&mode=$mode",
             authenticated = false
         )
     }
 
     /** Perfil competitivo autenticado con rating, resultados y puesto global. */
-    suspend fun competitiveProfile(): JSONObject = request("GET", "/v1/pvp/profile")
+    suspend fun competitiveProfile(mode: String = "3v3"): JSONObject {
+        require(mode in setOf("1v1", "3v3")) { "Modo de perfil no válido." }
+        return request("GET", "/v1/pvp/profile?mode=$mode")
+    }
 
     /** Historial oficial de partidas liquidadas, filtrable por resultado. */
     suspend fun matchHistory(limit: Int = 20, offset: Int = 0, outcome: String = "ALL"): JSONObject {
