@@ -525,7 +525,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item { SectionLabel("TU MUNDO", "Explora y fortalece tu vínculo") }
         item { FeatureCard("✧", "Bestiario", "Tus criaturas, rarezas y evoluciones", openBestiary) }
         item { FeatureCard("◈", "Archipiélago", "Seis territorios por descubrir", openIslands) }
-        item { FeatureCard("⚔", "Arena", "Duelo local 3 contra 3 · PvP online en desarrollo", openArena) }
+        item { FeatureCard("⚔", "Arena", "PvP online 3 contra 3 · jugadores reales", openArena) }
         item { FeatureCard("▤", "Archivo de cartas", "40 cartas tácticas · 4 mazos iniciales", openCards) }
         item {
             PanelCard {
@@ -1496,7 +1496,7 @@ private fun ShelterPage(
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
-            Text("PROGRESO DEL GUARDIÁN", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text("PROGRESO DEL VÍNCULO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("Experiencia: " + progress.experience, color = Muted, fontSize = 11.sp)
             Text("Puntos PvP: " + progress.pvpPoints, color = Violet, fontSize = 12.sp)
