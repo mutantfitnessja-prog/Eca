@@ -116,7 +116,8 @@ def init_db() -> None:
           ON mission_claims(player_id,period,period_key);
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
-          joined_at INTEGER NOT NULL
+          joined_at INTEGER NOT NULL,
+          mode TEXT NOT NULL DEFAULT '3v3' CHECK(mode IN ('1v1','3v3'))
         );
         CREATE TABLE IF NOT EXISTS player_teams (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
@@ -148,6 +149,10 @@ def init_db() -> None:
         CREATE INDEX IF NOT EXISTS idx_settlements_winner_time ON settlements(winner_id,settled_at);
         CREATE INDEX IF NOT EXISTS idx_settlements_loser_time ON settlements(loser_id,settled_at);
         """)
+        queue_columns = {row["name"] for row in db.execute("PRAGMA table_info(queue)")}
+        if "mode" not in queue_columns:
+            db.execute("ALTER TABLE queue ADD COLUMN mode TEXT NOT NULL DEFAULT '3v3'")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_queue_mode_joined ON queue(mode,joined_at,player_id)")
         player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
         for column, definition in (
             ("wins", "INTEGER NOT NULL DEFAULT 0"),
@@ -211,7 +216,7 @@ class ActionRequest(BaseModel):
 
 class TeamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    creatureIds: list[str] = Field(min_length=3, max_length=3)
+    creatureIds: list[str] = Field(min_length=1, max_length=3)
 
 class BattlePassClaimRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -679,8 +684,10 @@ def get_player_team(player_id: Player):
 
 @app.put("/v1/pvp/team")
 def set_player_team(body: TeamRequest, player_id: Player):
-    if len(set(body.creatureIds)) != 3:
-        raise HTTPException(422, "El equipo necesita tres criaturas diferentes.")
+    if len(body.creatureIds) not in (1, 3):
+        raise HTTPException(422, "El equipo debe contener una criatura para 1v1 o tres para 3v3.")
+    if len(set(body.creatureIds)) != len(body.creatureIds):
+        raise HTTPException(422, "El equipo no puede repetir criaturas.")
     unknown = [creature_id for creature_id in body.creatureIds if creature_id not in CREATURES]
     if unknown:
         raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
@@ -842,7 +849,10 @@ def snapshot(match_id: str, state: dict) -> dict:
 
 
 @app.post("/v1/pvp/queue")
-def join_queue(player_id: Player):
+def join_queue(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
+    required_size = 1 if mode == "1v1" else 3
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         db.execute(
@@ -859,15 +869,22 @@ def join_queue(player_id: Player):
         own_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (player_id,)).fetchone()
         if not own_team:
             db.rollback()
-            raise HTTPException(409, "Configura primero tu equipo PvP de tres criaturas.")
+            raise HTTPException(409, "Configura primero tu equipo PvP.")
+        if len(json.loads(own_team["creature_ids_json"])) != required_size:
+            db.rollback()
+            label = "una criatura" if required_size == 1 else "tres criaturas"
+            raise HTTPException(409, f"Configura un equipo de {label} para el modo {mode}.")
         existing = db.execute("SELECT player_id FROM queue WHERE player_id=?", (player_id,)).fetchone()
         if existing:
             db.rollback()
             return {"ticketId": player_id, "status": "QUEUED"}
-        opponent = db.execute("SELECT player_id FROM queue WHERE player_id<>? ORDER BY joined_at,player_id LIMIT 1",
-                              (player_id,)).fetchone()
+        opponent = db.execute(
+            "SELECT player_id FROM queue WHERE player_id<>? AND mode=? ORDER BY joined_at,player_id LIMIT 1",
+            (player_id, mode),
+        ).fetchone()
         if not opponent:
-            db.execute("INSERT INTO queue(player_id,joined_at) VALUES(?,?)", (player_id, int(time.time())))
+            db.execute("INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+                       (player_id, int(time.time()), mode))
             db.commit()
             return {"ticketId": player_id, "status": "QUEUED"}
         other = opponent["player_id"]
@@ -890,10 +907,13 @@ def join_queue(player_id: Player):
                 })
             return fighters
 
+        if len(json.loads(opponent_team["creature_ids_json"])) != required_size:
+            db.rollback()
+            raise HTTPException(409, "El rival no tiene un equipo válido para este modo.")
         fighters_a = build_fighters(opponent_team["creature_ids_json"])
         fighters_b = build_fighters(own_team["creature_ids_json"])
         created_at = int(time.time())
-        state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
+        state = {"mode": mode, "revision": 0, "status": "ACTIVE", "turnPlayerId": other,
                  "presence": {other: created_at, player_id: created_at},
                  "disconnectGraceSeconds": DISCONNECT_GRACE_SECONDS,
                  "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False},
