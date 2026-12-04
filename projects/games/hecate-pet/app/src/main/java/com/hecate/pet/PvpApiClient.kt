@@ -91,6 +91,9 @@ class PvpApiClient(context: Context) {
         )
     }
 
+    /** Perfil competitivo autenticado con rating, resultados y puesto global. */
+    suspend fun competitiveProfile(): JSONObject = request("GET", "/v1/pvp/profile")
+
     /** Catálogo de tienda servido por backend; nunca se toman precios del cliente como autoridad. */
     suspend fun storeCatalog(): JSONObject = request("GET", "/v1/store/catalog", authenticated = false)
 
