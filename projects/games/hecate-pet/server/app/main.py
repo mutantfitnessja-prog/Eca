@@ -918,7 +918,7 @@ def update_presence(match_id: str, player_id: str) -> dict:
             state["presence"] = presence
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
         db.commit()
-    return snapshot(match_id, state, player_id)
+    return state
 
 
 @app.post("/v1/pvp/matches/{match_id}/heartbeat")
