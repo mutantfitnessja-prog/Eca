@@ -86,6 +86,24 @@ def test_missing_auth_is_rejected(client):
 
 
 
+def test_readiness_reports_database_and_auth_configuration(client):
+    response = client.get("/health/ready")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "database": "ok",
+        "authentication": "configured",
+    }
+
+
+def test_readiness_fails_when_authentication_secret_is_missing(client, monkeypatch):
+    monkeypatch.setattr(main, "JWT_SECRET", "short-secret")
+    response = client.get("/health/ready")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Autenticación no configurada."
+
+
+
 def test_stale_revision_and_invalid_target_are_rejected(client):
     a = account(client, "player_zeta")
     b = account(client, "player_eta")
