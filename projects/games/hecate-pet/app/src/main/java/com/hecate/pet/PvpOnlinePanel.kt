@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -595,6 +597,16 @@ private fun FighterStatusRow(
             hpDelta = null
         }
     }
+    val hpBarColor by animateColorAsState(
+        targetValue = if (hp <= safeMax / 4) Color(0xFFE05A72) else accentColor,
+        animationSpec = tween(durationMillis = 300),
+        label = "fighter-hp-color"
+    )
+    val deltaScale by animateFloatAsState(
+        targetValue = if (hpDelta == null) .85f else 1.12f,
+        animationSpec = tween(durationMillis = 220),
+        label = "fighter-hp-delta-scale"
+    )
     Column(
         verticalArrangement = Arrangement.spacedBy(5.dp),
         modifier = Modifier.fillMaxWidth()
@@ -608,7 +620,11 @@ private fun FighterStatusRow(
                     Text(
                         if (delta < 0) "−${-delta} HP" else "+$delta HP",
                         color = if (delta < 0) Color(0xFFFF7188) else Color(0xFF8FE0A8),
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = deltaScale
+                            scaleY = deltaScale
+                        }
                     )
                 }
             }
@@ -617,7 +633,7 @@ private fun FighterStatusRow(
         LinearProgressIndicator(
             progress = { animatedRatio },
             modifier = Modifier.fillMaxWidth().height(8.dp),
-            color = if (hp <= safeMax / 4) Color(0xFFE05A72) else accentColor,
+            color = hpBarColor,
             trackColor = Color(0xFF30283A)
         )
         if (detail.isNotBlank()) Text(detail.uppercase(), color = mutedColor, fontSize = 8.sp, letterSpacing = .7.sp)
