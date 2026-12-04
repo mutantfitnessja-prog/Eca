@@ -88,6 +88,8 @@ def test_pvp_card_play_uses_official_catalog_and_keeps_hands_private(client):
     assert private["myHand"] == ["as-001", "gu-001"]
     assert private["myEnergy"] == 3
     assert all("hand" not in team and "drawPile" not in team for team in private["teams"])
+    heartbeat = client.post(f"/v1/pvp/matches/{match}/heartbeat", headers=first).json()
+    assert heartbeat["match"]["myHand"] == ["as-001", "gu-001"]
     before = next(team for team in private["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
     unknown = client.post(
         f"/v1/pvp/matches/{match}/actions", headers=first,
