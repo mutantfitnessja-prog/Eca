@@ -1247,5 +1247,8 @@ def test_team_cannot_change_while_queued_or_in_an_active_match(client):
     active_change = client.put("/v1/pvp/team", headers=a, json=replacement)
     assert active_change.status_code == 409
     snapshot = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
-    own = next(team for team in snapshot["teams"] if team["playerId"] == snapshot["teams"][0]["playerId"])
-    assert len(own["fighters"]) == 3
+    player_id = client.get("/v1/auth/me", headers=a).json()["playerId"]
+    own = next(team for team in snapshot["teams"] if team["playerId"] == player_id)
+    assert [fighter["creatureId"] for fighter in own["fighters"]] == [
+        "umbra-wolf", "moon-raven", "ash-kitten"
+    ]
