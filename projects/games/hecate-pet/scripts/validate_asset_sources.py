@@ -39,4 +39,20 @@ for item in sources:
         assert item.get("upstreamPath"), f"Missing upstream path: {item['id']}"
         assert set(item.get("licenseFiles", [])) >= {"License.txt", "SOURCE.md"}, f"Missing retained license metadata: {item['id']}"
 
+
+code_manifest_path = Path(__file__).resolve().parents[1] / "data" / "third-party-code.json"
+code_data = json.loads(code_manifest_path.read_text(encoding="utf-8"))
+assert code_data.get("schemaVersion") == 1, "Unsupported third-party code manifest schema"
+code_sources = code_data.get("codeSources", [])
+assert code_sources, "Third-party code reuse needs provenance records"
+for item in code_sources:
+    assert re.fullmatch(r"[0-9a-f]{40}", item.get("commit", "")), f"Missing pinned code commit: {item.get('id')}"
+    assert item.get("license") in {"Apache-2.0", "MIT", "BSD-2-Clause"}, f"Review non-permissive code license: {item.get('id')}"
+    for key in ("licenseCopy", "noticeCopy"):
+        relative = item.get(key)
+        assert relative and (manifest_path.parents[1] / relative).is_file(), f"Missing third-party {key}: {item.get('id')}"
+    for relative in item.get("adaptedFiles", []) + item.get("tests", []):
+        assert (manifest_path.parents[1] / relative).is_file(), f"Missing adapted code/test file: {relative}"
+
 print(f"Asset source inventory valid: {len(sources)} source entries")
+print(f"Third-party code provenance valid: {len(code_sources)} code source(s)")
