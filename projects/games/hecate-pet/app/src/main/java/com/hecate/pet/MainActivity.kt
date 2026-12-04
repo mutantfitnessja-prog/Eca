@@ -716,209 +716,173 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
 @Composable
 internal fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) {
     val main = when (creature.element) {
-        com.hecate.pet.domain.Element.SHADOW -> Color(0xFF625078)
-        com.hecate.pet.domain.Element.MOON -> Color(0xFF9B9BCB)
-        com.hecate.pet.domain.Element.FIRE -> Color(0xFFC45D42)
-        com.hecate.pet.domain.Element.FROST -> Color(0xFF70B9D0)
-        com.hecate.pet.domain.Element.NATURE -> Color(0xFF6E9A65)
-        com.hecate.pet.domain.Element.STORM -> Color(0xFF9A83C9)
+        com.hecate.pet.domain.Element.SHADOW -> Color(0xFF78618F)
+        com.hecate.pet.domain.Element.MOON -> Color(0xFFB6B7E8)
+        com.hecate.pet.domain.Element.FIRE -> Color(0xFFE36B45)
+        com.hecate.pet.domain.Element.FROST -> Color(0xFF72CDE0)
+        com.hecate.pet.domain.Element.NATURE -> Color(0xFF75A66D)
+        com.hecate.pet.domain.Element.STORM -> Color(0xFFA18AE8)
     }
-    val glow = when (creature.element) {
-        com.hecate.pet.domain.Element.FIRE -> Color(0xFFFFB45C)
-        com.hecate.pet.domain.Element.FROST -> Color(0xFFC9F4FF)
-        com.hecate.pet.domain.Element.NATURE -> Color(0xFFB9E88B)
-        com.hecate.pet.domain.Element.STORM -> Color(0xFFE7D5FF)
-        else -> Gold
+    val light = when (creature.element) {
+        com.hecate.pet.domain.Element.FIRE -> Color(0xFFFFC078)
+        com.hecate.pet.domain.Element.FROST -> Color(0xFFD8FAFF)
+        com.hecate.pet.domain.Element.NATURE -> Color(0xFFD1F59A)
+        com.hecate.pet.domain.Element.STORM -> Color(0xFFE7DCFF)
+        else -> Color(0xFFFFE6A6)
     }
-    val variant = creature.id.hashCode().let { kotlin.math.abs(it % 8) }
-    val motion = rememberInfiniteTransition(label = "creature-motion")
-    val aura by motion.animateFloat(
-        initialValue = 0.18f, targetValue = 0.42f,
-        animationSpec = infiniteRepeatable(tween(1250, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "creature-aura"
-    )
-    val bob by motion.animateFloat(
-        initialValue = -2.5f,
-        targetValue = 2.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "creature-bob"
-    )
-    val sway by motion.animateFloat(
-        initialValue = -1.8f,
-        targetValue = 1.8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2100, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "creature-sway"
-    )
-    Canvas(modifier = modifier
-        .semantics {
-            contentDescription = "Retrato de ${creature.name}, elemento ${creature.element}, rareza ${creature.rarity}"
-        }
-        .graphicsLayer {
-        translationY = bob.dp.toPx()
-        rotationZ = sway
-    }) {
+    val id = creature.id.lowercase()
+    val flying = listOf("raven", "owl", "hawk", "eagle", "phoenix", "moth", "griffin", "crane", "heron", "butterfly").any(id::contains)
+    val reptile = listOf("dragon", "drake", "serpent", "salamander", "gecko", "leviathan", "wyrm").any(id::contains)
+    val armored = listOf("turtle", "beetle", "scorpion", "crab", "mantis", "colossus", "titan", "boar", "bear").any(id::contains)
+    val aquatic = listOf("koi", "whale", "ray", "jellyfish", "siren", "seal").any(id::contains)
+    val legendary = creature.rarity == "Legendaria"
+    val motion = rememberInfiniteTransition(label = "creature-art-motion")
+    val aura by motion.animateFloat(.28f, .62f, infiniteRepeatable(tween(1450), RepeatMode.Reverse), label = "art-aura")
+    val bob by motion.animateFloat(-2.2f, 2.2f, infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "art-bob")
+    Canvas(
+        modifier.semantics { contentDescription = "Ilustración animada de ${creature.name}, ${creature.element}, rareza ${creature.rarity}" }
+            .graphicsLayer { translationY = bob.dp.toPx() }
+    ) {
         val w = size.width
         val h = size.height
-        drawRoundRect(Color(0xFF21172E), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f))
-        drawCircle(glow.copy(alpha = aura * .34f), radius = w * (.39f + aura * .12f), center = Offset(w * .5f, h * .53f))
-        drawCircle(main.copy(alpha = .18f), radius = w * .43f, center = Offset(w * .5f, h * .53f))
-        // Siluetas distintas por familia: no todas las criaturas comparten el mismo cuerpo.
-        val body = Path().apply {
-            when (variant) {
-                0 -> {
-                    moveTo(w*.20f,h*.69f); quadraticTo(w*.12f,h*.43f,w*.43f,h*.43f)
-                    quadraticTo(w*.82f,h*.32f,w*.84f,h*.67f); quadraticTo(w*.70f,h*.91f,w*.39f,h*.84f); close()
-                }
-                1 -> {
-                    moveTo(w*.28f,h*.78f); quadraticTo(w*.17f,h*.51f,w*.42f,h*.39f)
-                    lineTo(w*.47f,h*.28f); quadraticTo(w*.76f,h*.39f,w*.75f,h*.72f)
-                    quadraticTo(w*.57f,h*.91f,w*.28f,h*.78f); close()
-                }
-                2 -> {
-                    moveTo(w*.14f,h*.69f); quadraticTo(w*.26f,h*.39f,w*.57f,h*.48f)
-                    lineTo(w*.82f,h*.62f); lineTo(w*.77f,h*.82f); lineTo(w*.63f,h*.78f)
-                    lineTo(w*.59f,h*.91f); lineTo(w*.49f,h*.91f); lineTo(w*.46f,h*.76f)
-                    lineTo(w*.27f,h*.84f); close()
-                }
-                3 -> {
-                    moveTo(w*.22f,h*.67f); quadraticTo(w*.22f,h*.40f,w*.48f,h*.40f)
-                    quadraticTo(w*.76f,h*.37f,w*.82f,h*.68f); lineTo(w*.70f,h*.86f)
-                    lineTo(w*.35f,h*.86f); close()
-                }
-                4 -> {
-                    moveTo(w*.18f,h*.70f); quadraticTo(w*.05f,h*.48f,w*.35f,h*.42f)
-                    quadraticTo(w*.46f,h*.23f,w*.62f,h*.42f); quadraticTo(w*.94f,h*.47f,w*.82f,h*.73f)
-                    quadraticTo(w*.66f,h*.92f,w*.34f,h*.86f); close()
-                }
-                5 -> {
-                    moveTo(w*.24f,h*.76f); lineTo(w*.16f,h*.53f); lineTo(w*.34f,h*.46f)
-                    lineTo(w*.39f,h*.28f); quadraticTo(w*.63f,h*.24f,w*.72f,h*.47f)
-                    lineTo(w*.86f,h*.58f); lineTo(w*.72f,h*.83f); lineTo(w*.43f,h*.91f); close()
-                }
-                6 -> {
-                    moveTo(w*.14f,h*.68f); quadraticTo(w*.12f,h*.39f,w*.40f,h*.43f)
-                    lineTo(w*.51f,h*.18f); lineTo(w*.62f,h*.43f)
-                    quadraticTo(w*.91f,h*.39f,w*.84f,h*.70f)
-                    quadraticTo(w*.69f,h*.95f,w*.37f,h*.85f); close()
-                }
-                else -> {
-                    moveTo(w*.20f,h*.64f); quadraticTo(w*.31f,h*.35f,w*.52f,h*.43f)
-                    quadraticTo(w*.72f,h*.32f,w*.82f,h*.59f)
-                    lineTo(w*.74f,h*.80f); quadraticTo(w*.48f,h*.96f,w*.26f,h*.82f); close()
-                }
-            }
+        val c = Offset(w * .5f, h * .52f)
+        drawRoundRect(
+            brush = Brush.linearGradient(listOf(Color(0xFF33234B), Color(0xFF171020), Color(0xFF090711))),
+            size = size,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .19f)
+        )
+        drawCircle(brush = Brush.radialGradient(listOf(main.copy(alpha = .46f), main.copy(alpha = .10f), Color.Transparent), c, w * .57f), w * .57f, c)
+        drawCircle(light.copy(alpha = aura * .20f), w * (.39f + aura * .08f), c)
+        drawCircle(Color(0xFFBCA1F4).copy(alpha = .22f), w * .39f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(w * .008f))
+        drawCircle(light.copy(alpha = .17f), w * .31f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(w * .006f))
+        for (i in 0 until 8) {
+            val a = i * (Math.PI / 4.0)
+            val inner = w * .36f
+            val outer = w * if (i % 2 == 0) .42f else .39f
+            drawLine(light.copy(alpha = .42f), Offset(c.x + kotlin.math.cos(a).toFloat() * inner, c.y + kotlin.math.sin(a).toFloat() * inner), Offset(c.x + kotlin.math.cos(a).toFloat() * outer, c.y + kotlin.math.sin(a).toFloat() * outer), w * .012f)
         }
-        drawPath(body, main)
-        if (variant == 2 || variant == 3 || variant == 5 || variant == 7) {
+        if (flying) {
             val leftWing = Path().apply {
-                moveTo(w*.34f,h*.51f); quadraticTo(w*.02f,h*.25f,w*.10f,h*.65f)
-                quadraticTo(w*.22f,h*.61f,w*.34f,h*.72f); close()
+                moveTo(w*.43f,h*.48f); quadraticTo(w*.08f,h*.12f,w*.08f,h*.48f)
+                quadraticTo(w*.18f,h*.62f,w*.43f,h*.65f); close()
             }
             val rightWing = Path().apply {
-                moveTo(w*.68f,h*.51f); quadraticTo(w*.98f,h*.22f,w*.91f,h*.65f)
-                quadraticTo(w*.79f,h*.61f,w*.68f,h*.72f); close()
+                moveTo(w*.57f,h*.48f); quadraticTo(w*.92f,h*.12f,w*.92f,h*.48f)
+                quadraticTo(w*.82f,h*.62f,w*.57f,h*.65f); close()
             }
-            drawPath(leftWing, main.copy(alpha=.82f))
-            drawPath(rightWing, main.copy(alpha=.82f))
-        }
-        if (variant == 1 || variant == 4) {
+            drawPath(leftWing, main.copy(alpha = .90f))
+            drawPath(rightWing, main.copy(alpha = .90f))
+            for (i in 0..3) {
+                val yy = h * (.34f + i * .065f)
+                drawLine(light.copy(alpha = .32f), Offset(w*.17f, yy), Offset(w*.40f, yy + h*.10f), w*.012f)
+                drawLine(light.copy(alpha = .32f), Offset(w*.83f, yy), Offset(w*.60f, yy + h*.10f), w*.012f)
+            }
+            drawOval(main, Offset(w*.39f,h*.36f), Size(w*.22f,h*.43f))
+            drawCircle(main, w*.145f, Offset(w*.5f,h*.34f))
+            val beak = Path().apply { moveTo(w*.47f,h*.39f); lineTo(w*.53f,h*.39f); lineTo(w*.5f,h*.49f); close() }
+            drawPath(beak, light)
+            for (i in -1..1) drawLine(light, Offset(w*(.46f+i*.04f),h*.70f), Offset(w*(.44f+i*.04f),h*.79f), w*.018f)
+        } else if (reptile || aquatic) {
             val tail = Path().apply {
-                moveTo(w*.25f,h*.68f); quadraticTo(w*.02f,h*.76f,w*.15f,h*.92f)
-                quadraticTo(w*.18f,h*.79f,w*.34f,h*.79f); close()
+                moveTo(w*.40f,h*.63f); quadraticTo(w*.12f,h*.78f,w*.20f,h*.91f)
+                quadraticTo(w*.42f,h*.84f,w*.48f,h*.70f); close()
             }
             drawPath(tail, main)
-        }
-        drawOval(main.copy(alpha=.96f), topLeft=Offset(w*.34f,h*.19f), size=Size(w*.39f,h*.39f))
-        if (variant == 0 || variant == 6 || creature.element == com.hecate.pet.domain.Element.SHADOW) {
-            val horns = Path().apply { moveTo(w*.38f,h*.30f); lineTo(w*.27f,h*.04f); lineTo(w*.48f,h*.22f); close()
-                moveTo(w*.66f,h*.29f); lineTo(w*.79f,h*.04f); lineTo(w*.57f,h*.22f); close() }
-            drawPath(horns, main)
+            drawOval(main.copy(alpha = .95f), Offset(w*.27f,h*.48f), Size(w*.50f,h*.31f))
+            if (reptile) {
+                val wing = Path().apply {
+                    moveTo(w*.43f,h*.55f); lineTo(w*.27f,h*.24f); lineTo(w*.49f,h*.38f)
+                    lineTo(w*.59f,h*.19f); lineTo(w*.64f,h*.53f); close()
+                }
+                drawPath(wing, main.copy(alpha = .82f))
+                for (i in 0..3) drawLine(light.copy(alpha=.5f), Offset(w*(.35f+i*.08f),h*.48f), Offset(w*(.38f+i*.07f),h*.59f), w*.014f)
+            } else {
+                drawOval(light.copy(alpha=.55f), Offset(w*.31f,h*.54f), Size(w*.40f,h*.15f))
+                drawLine(light, Offset(w*.69f,h*.61f), Offset(w*.86f,h*.48f), w*.035f)
+            }
+            drawCircle(main, w*.16f, Offset(w*.65f,h*.43f))
+            val horn = Path().apply { moveTo(w*.59f,h*.32f); lineTo(w*.55f,h*.15f); lineTo(w*.68f,h*.32f); close() }
+            drawPath(horn, light)
         } else {
-            val ears = Path().apply { moveTo(w*.39f,h*.30f); lineTo(w*.28f,h*.08f); lineTo(w*.47f,h*.22f); close()
-                moveTo(w*.66f,h*.30f); lineTo(w*.77f,h*.08f); lineTo(w*.58f,h*.22f); close() }
-            drawPath(ears, main)
-        }
-        if (creature.element == com.hecate.pet.domain.Element.MOON) {
-            drawCircle(glow.copy(alpha=.85f), w*.10f, Offset(w*.77f,h*.25f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.035f))
-        }
-        if (creature.element == com.hecate.pet.domain.Element.FIRE) {
-            val flame = Path().apply { moveTo(w*.19f,h*.62f); quadraticTo(w*.02f,h*.43f,w*.20f,h*.34f); quadraticTo(w*.16f,h*.51f,w*.31f,h*.53f); close() }
-            drawPath(flame, glow)
-        }
-        if (creature.element == com.hecate.pet.domain.Element.FROST) {
-            drawLine(glow,Offset(w*.12f,h*.34f),Offset(w*.27f,h*.51f),w*.045f)
-            drawLine(glow,Offset(w*.12f,h*.34f),Offset(w*.08f,h*.16f),w*.035f)
-        }
-        if (creature.element == com.hecate.pet.domain.Element.NATURE) {
-            drawOval(glow,Offset(w*.08f,h*.55f),Size(w*.20f,h*.09f))
-            drawOval(glow,Offset(w*.74f,h*.57f),Size(w*.18f,h*.09f))
-        }
-        if (creature.element == com.hecate.pet.domain.Element.STORM) {
-            val bolt = Path().apply { moveTo(w*.77f,h*.39f); lineTo(w*.66f,h*.57f); lineTo(w*.78f,h*.55f); lineTo(w*.68f,h*.75f) }
-            drawPath(bolt,glow,style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.055f,cap=androidx.compose.ui.graphics.StrokeCap.Round))
-        }
-        val eyeSize = if (creature.rarity == "Legendaria") w*.048f else w*.035f
-        drawCircle(glow, eyeSize*2.0f, Offset(w*.44f,h*.39f))
-        drawCircle(glow, eyeSize*2.0f, Offset(w*.62f,h*.39f))
-        drawCircle(Color(0xFFFFF3D0), eyeSize, Offset(w*.44f,h*.39f))
-        drawCircle(Color(0xFFFFF3D0), eyeSize, Offset(w*.62f,h*.39f))
-        if (creature.rarity == "Legendaria") {
-            drawCircle(Gold.copy(alpha=.8f), w*.46f, Offset(w*.5f,h*.53f), style=androidx.compose.ui.graphics.drawscope.Stroke(width=w*.018f))
-        }
-        drawLine(Color(0xFF241629),Offset(w*.47f,h*.53f),Offset(w*.58f,h*.53f),w*.025f)
-        drawCircle(Gold,w*.035f,Offset(w*.5f,h*.91f))
-        drawRoundRect(
-            Gold.copy(alpha = if (creature.rarity == "Legendaria") .78f else .24f),
-            size = size,
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (creature.rarity == "Legendaria") w * .018f else w * .008f)
-        )
-        if (creature.rarity == "Legendaria" || creature.rarity == "Épica") {
-            drawCircle(Gold.copy(alpha = aura), w * .035f, Offset(w * .82f, h * .16f))
-        }
-        // Acabado de retrato: volumen, marcas faciales y partículas elementales.
-        drawOval(Color.Black.copy(alpha = .24f), Offset(w * .25f, h * .82f), Size(w * .52f, h * .075f))
-        drawCircle(
-            brush = Brush.radialGradient(listOf(glow.copy(alpha = .30f + aura * .25f), Color.Transparent), center = Offset(w * .5f, h * .55f), radius = w * .48f),
-            radius = w * .48f,
-            center = Offset(w * .5f, h * .55f)
-        )
-        val brow = Color(0xFF211629)
-        drawLine(brow.copy(alpha = .8f), Offset(w * .37f, h * .335f), Offset(w * .47f, h * .32f), w * .018f)
-        drawLine(brow.copy(alpha = .8f), Offset(w * .59f, h * .32f), Offset(w * .69f, h * .335f), w * .018f)
-        drawCircle(Color.White.copy(alpha = .75f), eyeSize * .42f, Offset(w * .425f, h * .375f))
-        drawCircle(Color.White.copy(alpha = .75f), eyeSize * .42f, Offset(w * .605f, h * .375f))
-        // Sello frontal distinto según el elemento.
-        val crest = Path().apply {
-            when (creature.element) {
-                com.hecate.pet.domain.Element.FIRE -> { moveTo(w*.50f,h*.43f); lineTo(w*.46f,h*.49f); lineTo(w*.50f,h*.48f); lineTo(w*.54f,h*.43f) }
-                com.hecate.pet.domain.Element.FROST -> { moveTo(w*.50f,h*.43f); lineTo(w*.50f,h*.51f); moveTo(w*.46f,h*.47f); lineTo(w*.54f,h*.47f); moveTo(w*.47f,h*.44f); lineTo(w*.53f,h*.50f) }
-                com.hecate.pet.domain.Element.NATURE -> { moveTo(w*.50f,h*.43f); quadraticTo(w*.43f,h*.47f,w*.50f,h*.52f); quadraticTo(w*.57f,h*.47f,w*.50f,h*.43f) }
-                com.hecate.pet.domain.Element.STORM -> { moveTo(w*.52f,h*.42f); lineTo(w*.46f,h*.49f); lineTo(w*.51f,h*.48f); lineTo(w*.47f,h*.54f) }
-                else -> { moveTo(w*.50f,h*.42f); quadraticTo(w*.43f,h*.49f,w*.50f,h*.54f); quadraticTo(w*.57f,h*.49f,w*.50f,h*.42f) }
+            val tail = Path().apply {
+                moveTo(w*.31f,h*.62f); quadraticTo(w*.08f,h*.53f,w*.13f,h*.34f)
+                quadraticTo(w*.28f,h*.42f,w*.37f,h*.54f); close()
+            }
+            drawPath(tail, main)
+            drawOval(main.copy(alpha=.96f), Offset(w*.25f,h*.48f), Size(w*.50f,h*.30f))
+            drawLine(main, Offset(w*.37f,h*.68f), Offset(w*.33f,h*.87f), w*.075f)
+            drawLine(main, Offset(w*.61f,h*.68f), Offset(w*.66f,h*.87f), w*.075f)
+            drawLine(main, Offset(w*.45f,h*.68f), Offset(w*.45f,h*.86f), w*.07f)
+            drawLine(main, Offset(w*.70f,h*.66f), Offset(w*.74f,h*.84f), w*.07f)
+            drawCircle(main, w*.18f, Offset(w*.59f,h*.40f))
+            val muzzle = Path().apply {
+                moveTo(w*.66f,h*.40f); quadraticTo(w*.83f,h*.40f,w*.79f,h*.52f)
+                quadraticTo(w*.69f,h*.57f,w*.61f,h*.50f); close()
+            }
+            drawPath(muzzle, main.copy(red = (main.red + .12f).coerceAtMost(1f)))
+            val earLeft = Path().apply { moveTo(w*.48f,h*.32f); lineTo(w*.43f,h*.10f); lineTo(w*.57f,h*.27f); close() }
+            val earRight = Path().apply { moveTo(w*.63f,h*.29f); lineTo(w*.75f,h*.08f); lineTo(w*.72f,h*.36f); close() }
+            drawPath(earLeft, main)
+            drawPath(earRight, main)
+            drawPath(earLeft, light.copy(alpha=.48f))
+            drawPath(earRight, light.copy(alpha=.48f))
+            if (armored) {
+                drawOval(Color(0xFF30283A), Offset(w*.28f,h*.42f), Size(w*.49f,h*.37f), style = androidx.compose.ui.graphics.drawscope.Stroke(w*.035f))
+                for (i in 0..4) drawLine(light.copy(alpha=.58f), Offset(w*(.34f+i*.075f),h*.48f), Offset(w*(.38f+i*.07f),h*.68f), w*.018f)
             }
         }
-        drawPath(crest, glow.copy(alpha = .85f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w*.018f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        for (i in 0 until 7) {
-            val px = w * (((i * 37 + variant * 19) % 89 + 5) / 100f)
-            val py = h * (((i * 23 + variant * 11) % 67 + 12) / 100f)
-            val twinkle = .35f + .65f * (if (i % 2 == 0) aura else 1f - aura)
-            drawCircle(glow.copy(alpha = twinkle), w * if (i % 3 == 0) .014f else .009f, Offset(px, py))
-        }
-        if (creature.rarity == "Legendaria") {
+        if (creature.element == com.hecate.pet.domain.Element.SHADOW || legendary || reptile) {
             val crown = Path().apply {
-                moveTo(w*.37f,h*.25f); lineTo(w*.39f,h*.12f); lineTo(w*.48f,h*.21f)
-                lineTo(w*.52f,h*.10f); lineTo(w*.58f,h*.21f); lineTo(w*.67f,h*.12f)
-                lineTo(w*.65f,h*.27f); close()
+                moveTo(w*.37f,h*.31f); lineTo(w*.31f,h*.10f); lineTo(w*.46f,h*.25f)
+                lineTo(w*.52f,h*.07f); lineTo(w*.58f,h*.25f); lineTo(w*.72f,h*.10f)
+                lineTo(w*.65f,h*.34f); close()
             }
-            drawPath(crown, Gold.copy(alpha = .82f))
-            drawPath(crown, Color(0xFFFFF0C5), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w*.012f))
+            drawPath(crown, if (legendary) Color(0xFFE8C879) else main.copy(alpha=.95f))
+            drawPath(crown, light.copy(alpha=.65f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.012f))
+        }
+        val eyeY = if (flying) h*.37f else h*.405f
+        val eyeR = w * if (legendary) .043f else .035f
+        drawCircle(Color(0xFF160F20), eyeR*2.15f, Offset(w*.445f,eyeY))
+        drawCircle(Color(0xFF160F20), eyeR*2.15f, Offset(w*.565f,eyeY))
+        drawCircle(light, eyeR*1.35f, Offset(w*.445f,eyeY))
+        drawCircle(light, eyeR*1.35f, Offset(w*.565f,eyeY))
+        drawCircle(Color.White, eyeR*.52f, Offset(w*.43f,eyeY-.012f*h))
+        drawCircle(Color.White, eyeR*.52f, Offset(w*.55f,eyeY-.012f*h))
+        drawLine(Color(0xFF24182C), Offset(w*.40f,eyeY-w*.065f), Offset(w*.48f,eyeY-w*.075f), w*.018f)
+        drawLine(Color(0xFF24182C), Offset(w*.53f,eyeY-w*.075f), Offset(w*.61f,eyeY-w*.065f), w*.018f)
+        drawCircle(Color(0xFF24182C), w*.018f, Offset(w*.51f,h*.51f))
+        drawPath(Path().apply { moveTo(w*.47f,h*.55f); quadraticTo(w*.51f,h*.59f,w*.55f,h*.55f) }, Color(0xFF24182C), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.012f))
+        when (creature.element) {
+            com.hecate.pet.domain.Element.FIRE -> {
+                val flame = Path().apply { moveTo(w*.22f,h*.60f); quadraticTo(w*.08f,h*.38f,w*.27f,h*.35f); quadraticTo(w*.23f,h*.49f,w*.35f,h*.52f); close() }
+                drawPath(flame, light)
+            }
+            com.hecate.pet.domain.Element.FROST -> {
+                drawLine(light, Offset(w*.18f,h*.30f), Offset(w*.30f,h*.48f), w*.025f)
+                drawLine(light, Offset(w*.18f,h*.30f), Offset(w*.10f,h*.17f), w*.018f)
+                drawLine(light, Offset(w*.18f,h*.30f), Offset(w*.32f,h*.25f), w*.018f)
+            }
+            com.hecate.pet.domain.Element.NATURE -> {
+                drawOval(light, Offset(w*.12f,h*.55f), Size(w*.18f,h*.075f))
+                drawOval(light, Offset(w*.72f,h*.57f), Size(w*.17f,h*.075f))
+            }
+            com.hecate.pet.domain.Element.STORM -> {
+                val bolt = Path().apply { moveTo(w*.78f,h*.31f); lineTo(w*.66f,h*.51f); lineTo(w*.77f,h*.49f); lineTo(w*.65f,h*.70f) }
+                drawPath(bolt, light, style=androidx.compose.ui.graphics.drawscope.Stroke(w*.035f, cap=androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            else -> drawCircle(light.copy(alpha=.8f), w*.045f, Offset(w*.78f,h*.25f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.018f))
+        }
+        for (i in 0 until 9) {
+            val angle = i * (Math.PI * 2.0 / 9.0) + aura
+            val radius = w * (.35f + (i % 3) * .025f)
+            val p = Offset(c.x + kotlin.math.cos(angle).toFloat()*radius, c.y + kotlin.math.sin(angle).toFloat()*radius)
+            drawCircle(light.copy(alpha=.35f + aura*.55f), w * if (i%3==0) .018f else .010f, p)
+        }
+        if (legendary) {
+            drawRoundRect(Color(0xFFE8C879).copy(alpha=.72f), size=size, cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.19f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.025f))
+            drawCircle(Color(0xFFFFE9AE).copy(alpha=.8f), w*.035f, Offset(w*.5f,h*.14f))
+        } else {
+            drawRoundRect(Color(0xFFBFA6FF).copy(alpha=.34f), size=size, cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.19f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.010f))
         }
     }
 }
