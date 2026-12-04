@@ -119,6 +119,17 @@ def init_db() -> None:
           joined_at INTEGER NOT NULL,
           mode TEXT NOT NULL DEFAULT '3v3' CHECK(mode IN ('1v1','3v3'))
         );
+        CREATE TABLE IF NOT EXISTS player_mode_ratings (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          mode TEXT NOT NULL CHECK(mode IN ('1v1','3v3')),
+          rating INTEGER NOT NULL DEFAULT 1000 CHECK(rating >= 0),
+          wins INTEGER NOT NULL DEFAULT 0,
+          losses INTEGER NOT NULL DEFAULT 0,
+          matches_played INTEGER NOT NULL DEFAULT 0,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,mode)
+        );
+
         CREATE TABLE IF NOT EXISTS player_teams (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           creature_ids_json TEXT NOT NULL,
@@ -153,6 +164,15 @@ def init_db() -> None:
         if "mode" not in queue_columns:
             db.execute("ALTER TABLE queue ADD COLUMN mode TEXT NOT NULL DEFAULT '3v3'")
         db.execute("CREATE INDEX IF NOT EXISTS idx_queue_mode_joined ON queue(mode,joined_at,player_id)")
+        # Backfill legacy competitive ratings into the original 3v3 ladder.
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,wins,losses,matches_played,updated_at) "
+            "SELECT id,'3v3',rating,wins,losses,matches_played,created_at FROM players"
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) "
+            "SELECT id,'1v1',1000,created_at FROM players"
+        )
         player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
         for column, definition in (
             ("wins", "INTEGER NOT NULL DEFAULT 0"),
