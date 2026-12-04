@@ -13,6 +13,7 @@ import math
 import os
 import re
 import secrets
+import random
 import sqlite3
 import time
 import uuid
@@ -190,6 +191,7 @@ class ActionRequest(BaseModel):
     type: str
     targetSlot: int | None = Field(default=None, ge=0, le=2)
     switchTo: int | None = Field(default=None, ge=0, le=2)
+    cardId: str | None = Field(default=None, min_length=1, max_length=32)
 
 
 class TeamRequest(BaseModel):
@@ -746,8 +748,36 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
     }
 
 
-def snapshot(match_id: str, state: dict) -> dict:
-    return {"matchId": match_id, **state}
+def snapshot(match_id: str, state: dict, viewer_id: str | None = None) -> dict:
+    public = json.loads(json.dumps(state))
+    own_hand = []
+    own_energy = 0
+    for team in public.get("teams", []):
+        if viewer_id and team.get("playerId") == viewer_id:
+            own_hand = team.pop("hand", [])
+            own_energy = team.get("energy", 0)
+        else:
+            team.pop("hand", None)
+        team.pop("drawPile", None)
+        team.pop("discardPile", None)
+    if viewer_id:
+        public["myHand"] = own_hand
+        public["myEnergy"] = own_energy
+    return {"matchId": match_id, **public}
+
+
+def draw_cards(team: dict, amount: int) -> int:
+    drawn = 0
+    for _ in range(max(0, min(amount, 5))):
+        if not team.get("drawPile") and team.get("discardPile"):
+            team["drawPile"] = team["discardPile"]
+            team["discardPile"] = []
+            random.shuffle(team["drawPile"])
+        if not team.get("drawPile"):
+            break
+        team.setdefault("hand", []).append(team["drawPile"].pop())
+        drawn += 1
+    return drawn
 
 
 @app.post("/v1/pvp/queue")
@@ -797,12 +827,24 @@ def join_queue(player_id: Player):
 
         fighters_a = build_fighters(opponent_team["creature_ids_json"])
         fighters_b = build_fighters(own_team["creature_ids_json"])
+
+        def build_card_state(account_id: str):
+            saved = db.execute("SELECT card_ids_json FROM player_card_decks WHERE player_id=?", (account_id,)).fetchone()
+            saved_ids = json.loads(saved["card_ids_json"]) if saved else []
+            deck_ids = saved_ids if len(saved_ids) == 20 else list(STARTER_DECK_DATA["decks"]["agresion"])
+            random.shuffle(deck_ids)
+            card_team = {"drawPile": deck_ids, "discardPile": [], "hand": [], "energy": 3, "maxEnergy": 6}
+            draw_cards(card_team, 5)
+            return card_team
+
+        cards_a = build_card_state(other)
+        cards_b = build_card_state(player_id)
         created_at = int(time.time())
         state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
                  "presence": {other: created_at, player_id: created_at},
                  "disconnectGraceSeconds": DISCONNECT_GRACE_SECONDS,
-                 "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False},
-                           {"playerId": player_id, "fighters": fighters_b, "activeIndex": 0, "guard": False}]}
+                 "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False, **cards_a},
+                           {"playerId": player_id, "fighters": fighters_b, "activeIndex": 0, "guard": False, **cards_b}]}
         db.execute("INSERT INTO matches(id,player_a,player_b,state_json,created_at) VALUES(?,?,?,?,?)",
                    (match_id, other, player_id, json.dumps(state), int(time.time())))
         db.commit()
@@ -876,7 +918,7 @@ def update_presence(match_id: str, player_id: str) -> dict:
             state["presence"] = presence
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
         db.commit()
-    return snapshot(match_id, state)
+    return snapshot(match_id, state, player_id)
 
 
 @app.post("/v1/pvp/matches/{match_id}/heartbeat")
@@ -884,20 +926,20 @@ def match_heartbeat(match_id: str, player_id: Player):
     state = update_presence(match_id, player_id)
     return {"status": state["status"], "revision": state["revision"],
             "opponentDisconnected": state.get("finishReason") == "OPPONENT_DISCONNECTED",
-            "match": state}
+            "match": snapshot(match_id, state, player_id)}
 
 
 @app.post("/v1/pvp/matches/{match_id}/reconnect")
 def reconnect_match(match_id: str, player_id: Player):
     state = update_presence(match_id, player_id)
-    return {"reconnected": state["status"] == "ACTIVE", "status": state["status"], "match": state}
+    return {"reconnected": state["status"] == "ACTIVE", "status": state["status"], "match": snapshot(match_id, state, player_id)}
 
 
 @app.get("/v1/pvp/matches/{match_id}")
 def get_match(match_id: str, player_id: Player):
     with connect() as db:
         row = get_authorized_match(db, match_id, player_id)
-        return snapshot(match_id, json.loads(row["state_json"]))
+        return snapshot(match_id, json.loads(row["state_json"]), player_id)
 
 
 @app.post("/v1/pvp/matches/{match_id}/actions")
@@ -906,12 +948,16 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
         uuid.UUID(body.actionId)
     except ValueError:
         raise HTTPException(422, "actionId debe ser UUID.")
-    if body.type not in {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER"}:
+    if body.type not in {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER", "CARD_PLAY"}:
         raise HTTPException(422, "Acción no reconocida.")
     if body.type != "SWITCH" and body.switchTo is not None:
         raise HTTPException(422, "switchTo solo se admite al cambiar de criatura.")
-    if body.type != "BASIC_ATTACK" and body.targetSlot is not None:
-        raise HTTPException(422, "targetSlot solo se admite al atacar.")
+    if body.type not in {"BASIC_ATTACK", "CARD_PLAY"} and body.targetSlot is not None:
+        raise HTTPException(422, "targetSlot solo se admite al atacar o jugar una carta.")
+    if body.type == "CARD_PLAY" and not body.cardId:
+        raise HTTPException(422, "Indica cardId para jugar una carta.")
+    if body.type != "CARD_PLAY" and body.cardId is not None:
+        raise HTTPException(422, "cardId solo se admite al jugar una carta.")
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         previous = db.execute(
@@ -939,7 +985,55 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
             raise HTTPException(409, "Revisión obsoleta.")
         own = next(team for team in state["teams"] if team["playerId"] == player_id)
         enemy = next(team for team in state["teams"] if team["playerId"] != player_id)
-        if body.type in {"BASIC_ATTACK", "ELEMENTAL_SKILL"}:
+        if body.type == "CARD_PLAY":
+            card = TACTICAL_CARDS.get(body.cardId)
+            if card is None:
+                db.rollback()
+                raise HTTPException(422, "Carta no incluida en el catálogo oficial.")
+            if body.cardId not in own.get("hand", []):
+                db.rollback()
+                raise HTTPException(409, "Esa carta no está en tu mano.")
+            if int(card["cost"]) > int(own.get("energy", 0)):
+                db.rollback()
+                raise HTTPException(409, "No tienes energía suficiente.")
+            own_index = own.get("activeIndex", 0)
+            enemy_index = enemy.get("activeIndex", 0)
+            ally, rival = own["fighters"][own_index], enemy["fighters"][enemy_index]
+            if ally["hp"] <= 0 or rival["hp"] <= 0:
+                db.rollback()
+                raise HTTPException(409, "No hay objetivo activo válido.")
+            if card["enemy"] and body.targetSlot is not None and body.targetSlot != enemy_index:
+                db.rollback()
+                raise HTTPException(422, "Solo puedes seleccionar al rival activo.")
+            if not card["enemy"] and body.targetSlot is not None:
+                db.rollback()
+                raise HTTPException(422, "Esta carta no admite objetivo rival.")
+            own["energy"] -= int(card["cost"])
+            own["hand"].remove(body.cardId)
+            own.setdefault("discardPile", []).append(body.cardId)
+            effect, value = card["effect"], int(card["value"])
+            applied = 0
+            if effect == "DAMAGE":
+                applied = max(0, value - int(rival.get("guard", 0)))
+                rival["hp"] = max(0, rival["hp"] - applied)
+                rival["guard"] = max(0, int(rival.get("guard", 0)) - value)
+            elif effect == "SHIELD":
+                applied = value
+                ally["guard"] = int(ally.get("guard", 0)) + value
+            elif effect == "HEAL":
+                applied = min(value, ally["maxHp"] - ally["hp"])
+                ally["hp"] += applied
+            elif effect == "POISON":
+                rival["poison"] = max(int(rival.get("poison", 0)), value)
+                rival["poisonTurns"] = 2
+                applied = value
+            elif effect == "DRAW":
+                applied = draw_cards(own, value)
+            elif effect == "ENERGY":
+                applied = min(value, int(own.get("maxEnergy", 6)) - int(own.get("energy", 0)))
+                own["energy"] += applied
+            state["lastCard"] = {"playerId": player_id, "cardId": body.cardId, "name": card["name"], "effect": effect, "value": applied}
+        elif body.type in {"BASIC_ATTACK", "ELEMENTAL_SKILL"}:
             own_index = own.get("activeIndex", 0)
             enemy_index = enemy.get("activeIndex", 0)
             attacker = own["fighters"][own_index]
@@ -1018,10 +1112,18 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                     next_alive = next((i for i, fighter in enumerate(enemy["fighters"]) if fighter["hp"] > 0), None)
                     if next_alive is not None:
                         enemy["activeIndex"] = next_alive
+                for fighter in own["fighters"]:
+                    if fighter.get("poisonTurns", 0) > 0 and fighter["hp"] > 0:
+                        fighter["hp"] = max(0, fighter["hp"] - int(fighter.get("poison", 0)))
+                        fighter["poisonTurns"] -= 1
+                        if fighter["poisonTurns"] == 0:
+                            fighter["poison"] = 0
                 state["turnPlayerId"] = enemy["playerId"]
+                enemy["energy"] = min(int(enemy.get("maxEnergy", 6)), int(enemy.get("energy", 0)) + 1)
+                draw_cards(enemy, 1)
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
-                  "state": snapshot(match_id, state), "replayed": False}
+                  "state": snapshot(match_id, state, player_id), "replayed": False}
         settlement = settle_match(db, match_id, state)
         if settlement:
             result["settlement"] = settlement
