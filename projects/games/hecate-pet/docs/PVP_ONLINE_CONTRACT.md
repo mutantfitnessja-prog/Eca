@@ -114,4 +114,4 @@ Todas las rutas privadas exigen autenticación y autorización por pertenencia. 
 
 ## Decisión de arquitectura
 
-El motor Kotlin local sigue siendo la referencia para las reglas y pruebas del cliente; el backend Python es la autoridad para las partidas online. Antes de abrir PvP competitivo hay que integrar ambos mediante contratos versionados y vectores de paridad, desplegar el backend y demostrar partidas reales entre dos dispositivos. El simulador local contra IA solo puede usarse como banco interno de pruebas, nunca como modo de combate para jugadores.
+El cliente Android ya incluye una primera capa de transporte HTTPS para registro/login, perfil, equipos, cola y snapshot. La UI todavía no consume ese cliente, y aún faltan acciones de combate, polling, heartbeat y reconexión desde la app. El backend Python es la autoridad para las partidas online. Antes de abrir PvP competitivo hay que completar la integración de UI, desplegar el backend y demostrar partidas reales entre dos dispositivos. El simulador local contra IA solo puede usarse como banco interno de pruebas, nunca como modo de combate para jugadores.
