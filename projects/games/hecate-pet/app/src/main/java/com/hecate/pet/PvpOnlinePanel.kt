@@ -888,6 +888,24 @@ private fun LiveCombatStage(
         ),
         label = "arena-energy"
     )
+    var impact by remember { mutableStateOf(false) }
+    LaunchedEffect(effect) {
+        if (effect.isNotBlank()) {
+            impact = true
+            delay(360)
+            impact = false
+        }
+    }
+    val impactScale by animateFloatAsState(
+        targetValue = if (impact) 1.07f else 1f,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "combat-impact-scale"
+    )
+    val flashAlpha by animateFloatAsState(
+        targetValue = if (impact) .22f else 0f,
+        animationSpec = tween(if (impact) 70 else 260),
+        label = "combat-impact-flash"
+    )
     val ownRatio = (ownHp.toFloat() / ownMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
     val rivalRatio = (rivalHp.toFloat() / rivalMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
     Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
@@ -918,13 +936,34 @@ private fun LiveCombatStage(
                     val y = ((i * 41 + 7) % 503) / 503f * h * .55f
                     drawCircle(Color(0xFFE9D9FF).copy(alpha = .25f + .35f * energy), if (i % 4 == 0) 2.2f else 1.1f, Offset(x, y))
                 }
+                if (impact) {
+                    drawCircle(Color(0xFFFFD98A).copy(alpha = .72f), w * .19f, Offset(w * .5f, h * .57f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
+                    drawCircle(Color.White.copy(alpha = .32f), w * .11f, Offset(w * .5f, h * .57f))
+                }
             }
             if (ownCreature != null) {
-                CreaturePortrait(ownCreature, Modifier.size(150.dp).align(Alignment.BottomStart).padding(start = 9.dp, bottom = 5.dp))
+                CreaturePortrait(
+                    ownCreature,
+                    Modifier.size(150.dp).align(Alignment.BottomStart).padding(start = 9.dp, bottom = 5.dp)
+                        .graphicsLayer {
+                            scaleX = impactScale
+                            scaleY = impactScale
+                            translationX = if (impact) -10f else 0f
+                        }
+                )
             }
             if (rivalCreature != null) {
-                CreaturePortrait(rivalCreature, Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer { scaleX = -1f }.padding(start = 9.dp, bottom = 5.dp))
+                CreaturePortrait(
+                    rivalCreature,
+                    Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer {
+                        scaleX = -impactScale
+                        scaleY = impactScale
+                        translationX = if (impact) 10f else 0f
+                    }.padding(start = 9.dp, bottom = 5.dp)
+                )
             }
+            Box(Modifier.fillMaxSize().background(Color(0xFFFFE6B0).copy(alpha = flashAlpha)))
             Surface(
                 color = Color(0xCC120D1C),
                 shape = RoundedCornerShape(50),
