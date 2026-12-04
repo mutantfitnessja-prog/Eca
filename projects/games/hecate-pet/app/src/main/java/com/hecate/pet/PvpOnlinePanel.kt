@@ -480,15 +480,15 @@ internal fun PvpOnlinePanel(
             }
             if (myTurn && queueState == "ACTIVE" && !busy) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { sendAction("BASIC_ATTACK") }, modifier = Modifier.weight(1f)) {
+                    Button(onClick = { sendAction("BASIC_ATTACK") }, modifier = Modifier.weight(1f).height(48.dp)) {
                         Text("Ataque")
                     }
                     Button(
                         onClick = { sendAction("ELEMENTAL_SKILL") },
                         enabled = activeFighter?.optBoolean("skillUsed", false) != true,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).height(48.dp)
                     ) { Text("Habilidad") }
-                    OutlinedButton(onClick = { sendAction("GUARD") }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { sendAction("GUARD") }, modifier = Modifier.weight(1f).height(48.dp)) {
                         Text("Defender")
                     }
                 }
@@ -498,7 +498,7 @@ internal fun PvpOnlinePanel(
                         if (index != ownActive && fighter.optInt("hp") > 0) {
                             OutlinedButton(
                                 onClick = { sendAction("SWITCH", index) },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().height(46.dp)
                             ) { Text("Cambiar a ${fighter.optString("name")}") }
                         }
                     }
