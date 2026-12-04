@@ -927,9 +927,24 @@ def join_queue(player_id: Player, mode: str = "3v3"):
         if existing:
             db.rollback()
             return {"ticketId": player_id, "status": "QUEUED"}
-        opponent = db.execute(
-            "SELECT player_id FROM queue WHERE player_id<>? AND mode=? ORDER BY joined_at,player_id LIMIT 1",
+        # Match within an expanding Elo window: close skill first, wider search
+        # for players who have waited longer. 1v1 and 3v3 remain isolated.
+        now = int(time.time())
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+            (player_id, mode, now),
+        )
+        own_rating = db.execute(
+            "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
             (player_id, mode),
+        ).fetchone()["rating"]
+        opponent = db.execute(
+            "SELECT q.player_id,ABS(COALESCE(r.rating,1000)-?) AS rating_gap "
+            "FROM queue q LEFT JOIN player_mode_ratings r ON r.player_id=q.player_id AND r.mode=q.mode "
+            "WHERE q.player_id<>? AND q.mode=? "
+            "AND ABS(COALESCE(r.rating,1000)-?) <= MIN(800,200+MAX(0,?-q.joined_at)/15*50) "
+            "ORDER BY rating_gap ASC,q.joined_at ASC,q.player_id ASC LIMIT 1",
+            (own_rating, player_id, mode, own_rating, now),
         ).fetchone()
         if not opponent:
             db.execute("INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
