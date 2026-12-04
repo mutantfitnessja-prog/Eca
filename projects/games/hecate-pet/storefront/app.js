@@ -135,7 +135,8 @@ async function authenticate(mode){
   const username=byId("accountUsername").value.trim(),password=byId("accountPassword").value;
   if(!username||!password){setAccountStatus("Introduce usuario y contraseña.");return}
   try{
-    const result=await apiRequest("/v1/auth/"+mode,{method:"POST",body:JSON.stringify({username,password})});
+    let result=await apiRequest("/v1/auth/"+mode,{method:"POST",body:JSON.stringify({username,password})});
+    if(mode==="register")result=await apiRequest("/v1/auth/login",{method:"POST",body:JSON.stringify({username,password})});
     authToken=result.accessToken;sessionStorage.setItem("hecate-pet-token",authToken);await refreshAccount();
   }catch(error){authToken="";sessionStorage.removeItem("hecate-pet-token");setSessionControls(false);setAccountStatus(error.message+" Comprueba URL y CORS del servidor.")}
 }
