@@ -426,6 +426,14 @@ def mission_progress(db: sqlite3.Connection, player_id: str, metric: str, start:
             "SELECT COUNT(*) AS amount FROM settlements WHERE settled_at>=? AND settled_at<? "
             "AND winner_id=?", (start, end, player_id)
         ).fetchone()
+    elif metric == "card_plays":
+        row = db.execute(
+            "SELECT COUNT(*) AS amount FROM actions "
+            "WHERE player_id=? AND json_extract(result_json,'$.actionType')='CARD_PLAY' "
+            "AND json_extract(result_json,'$.acceptedAt')>=? "
+            "AND json_extract(result_json,'$.acceptedAt')<?",
+            (player_id, start, end),
+        ).fetchone()
     else:
         raise HTTPException(500, "Métrica de misión desconocida.")
     return int(row["amount"])
