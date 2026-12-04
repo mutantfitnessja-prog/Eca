@@ -398,6 +398,44 @@ def test_reconnect_restores_active_match_when_both_players_were_offline(client, 
     assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
 
 
+def test_concurrent_disconnect_heartbeats_settle_match_exactly_once(client, monkeypatch):
+    a = account(client, "disconnect_race_a")
+    b = account(client, "disconnect_race_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    # Keep B online while A exceeds the grace period, then race two B heartbeats.
+    clock[0] += 60
+    assert client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=b).json()["status"] == "ACTIVE"
+    clock[0] += 60
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            pool.submit(client.post, f"/v1/pvp/matches/{match_id}/heartbeat", headers=b)
+            for _ in range(2)
+        ]
+        responses = [future.result() for future in futures]
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert all(response.json()["status"] == "FINISHED" for response in responses)
+    winner_id = client.get("/v1/auth/me", headers=b).json()["playerId"]
+    loser_id = client.get("/v1/auth/me", headers=a).json()["playerId"]
+    with main.connect() as db:
+        settlements = db.execute(
+            "SELECT COUNT(*) AS n FROM settlements WHERE match_id=?", (match_id,)
+        ).fetchone()["n"]
+        winner_stats = db.execute(
+            "SELECT wins,matches_played FROM players WHERE id=?", (winner_id,)
+        ).fetchone()
+        loser_stats = db.execute(
+            "SELECT losses,matches_played FROM players WHERE id=?", (loser_id,)
+        ).fetchone()
+    assert settlements == 1
+    assert tuple(winner_stats) == (1, 1)
+    assert tuple(loser_stats) == (1, 1)
+
+
 def test_first_returning_player_cannot_claim_win_during_mutual_reconnect_grace(client, monkeypatch):
     a = account(client, "mutual_reconnect_a")
     b = account(client, "mutual_reconnect_b")
