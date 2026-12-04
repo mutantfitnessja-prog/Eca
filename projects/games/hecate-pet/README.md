@@ -33,22 +33,30 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - API FastAPI con registro/login, tokens JWT, equipos de tres criaturas, cola entre personas, partidas 3 contra 3, acciones validadas por servidor, heartbeat/reconexión, perfil, historial, clasificación y liquidación idempotente.
 - Persistencia SQLite y catálogo de servidor de 150 criaturas.
 - Inventario, derechos de compra, misiones y pase de batalla con validación en servidor.
-- Endpoint `/health/ready` para comprobar base de datos y configuración mínima de autenticación.
+- Endpoint `/health/ready` para comprobar la conexión a la base de datos y la configuración mínima de autenticación.
 - Pruebas automatizadas del flujo PvP, autorización, acciones, recompensas, reconexión, inventario y pase de batalla.
 
-**Estado:** prototipo en desarrollo activo. El backend PvP humano existe como MVP de servidor, pero todavía no está integrado en el cliente Android ni desplegado/validado para producción. La API y las pruebas del repositorio no demuestran todavía una partida entre dos dispositivos reales. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. El simulador local contra IA es solo una herramienta interna de pruebas, no una modalidad de combate para jugadores. El AAB de release sigue pausado hasta alcanzar el hito 30, validar la experiencia en dispositivos, integrar el PvP online y completar la firma y comprobaciones de Google Play.
+## Cliente Android ↔ PvP
+- Añadido `HecatePvpApi`: transporte HTTPS asíncrono para registro/login, perfil, equipo de tres criaturas, cola, estado de cola y snapshot de partida.
+- URL del backend configurable mediante propiedad Gradle `HECATE_PVP_BASE_URL`; no se guarda una URL ficticia ni secretos en Git.
+- El transporte exige HTTPS y no incluye el secreto JWT del servidor.
+- **Pendiente:** interfaz de acceso, sesión segura, conexión de la Arena, polling/cancelación de cola, acciones y reconexión; después, pruebas en dos dispositivos contra staging.
+
+**Estado:** prototipo en desarrollo activo. El backend PvP humano existe como MVP de servidor y el cliente ya tiene una primera capa de transporte HTTPS, pero la pantalla Arena aún no está conectada y no existe evidencia de una partida entre dos dispositivos reales. El backend tampoco está desplegado/validado para producción. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. El simulador local contra IA es solo una herramienta interna de pruebas, no una modalidad de combate para jugadores. El AAB de release sigue pausado hasta completar la integración PvP, validar la experiencia en dispositivos y completar firma y comprobaciones de Google Play.
 
 ## Estructura
 - `app/`: aplicación Android.
 - `app/src/main/java/com/hecate/pet/domain/`: modelos, catálogo y progresión.
+- `app/src/main/java/com/hecate/pet/network/`: cliente HTTP del backend PvP.
 - `server/`: API PvP y servicios de juego.
 - `docs/GAME_DESIGN.md`: reglas iniciales y sistemas.
-- `docs/PVP_ONLINE_CONTRACT.md`: estado implementado, contrato de API, seguridad, idempotencia, reconexión y criterios de aceptación.
+- `docs/PVP_ONLINE_CONTRACT.md`: contrato de API, seguridad, idempotencia, reconexión y criterios de aceptación.
+- `docs/ANDROID_PVP_INTEGRATION.md`: configuración y estado de la conexión Android.
 - `docs/CONTENT_ROADMAP.md`: contenido y expansión.
 - `docs/PLAY_RELEASE.md`: requisitos de preparación para Google Play.
 
 ## Compilar
-Abrir esta carpeta como proyecto Gradle en Android Studio con Android SDK instalado. Ejecutar la sincronización Gradle y compilar el módulo `:app`.
+Abrir esta carpeta como proyecto Gradle en Android Studio con Android SDK instalado. Para conectar staging, define `HECATE_PVP_BASE_URL` en `~/.gradle/gradle.properties` con una URL HTTPS real. Ejecutar la sincronización Gradle y compilar el módulo `:app`.
 
 ## Seguridad y juego online
-El cliente nunca decide resultados competitivos ni guarda secretos. El backend valida las acciones y calcula resultados/recompensas. Para producción faltan despliegue persistente, secretos de producción, controles operativos, pruebas de carga/concurrencia, integración Android y validación de partidas entre dos dispositivos. No se incluyen claves ni credenciales en el repositorio.
+El cliente nunca decide resultados competitivos ni guarda secretos. El backend valida las acciones y calcula resultados/recompensas. Para producción faltan despliegue persistente, secretos de producción, controles operativos, pruebas de carga/concurrencia, integración completa de la UI Android y validación de partidas entre dos dispositivos. No se incluyen claves ni credenciales en el repositorio.
