@@ -786,3 +786,20 @@ def test_idempotency_key_rejects_replay_with_different_action_payload(client):
         json={"actionId": action_id, "expectedRevision": 0, "type": "SURRENDER"},
     )
     assert altered_replay.status_code == 409
+
+
+def test_existing_actions_table_gets_idempotency_payload_migration(tmp_path, monkeypatch):
+    import sqlite3
+
+    database = tmp_path / "legacy.sqlite3"
+    monkeypatch.setattr(main, "DB_PATH", str(database))
+    with sqlite3.connect(database) as db:
+        db.execute(
+            "CREATE TABLE actions ("
+            "action_id TEXT PRIMARY KEY, match_id TEXT NOT NULL, "
+            "player_id TEXT NOT NULL, result_json TEXT NOT NULL)"
+        )
+    main.init_db()
+    with main.connect() as db:
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(actions)")}
+    assert "request_json" in columns
