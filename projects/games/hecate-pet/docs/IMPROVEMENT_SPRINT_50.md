@@ -34,6 +34,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 28. **Puesto global en perfil PvP:** calcula el rango con los mismos desempates del ranking y añade pruebas de consistencia frente a la clasificación pública y de aislamiento de partidas.
 29. **Cancelación segura de cola:** prueba que la cuenta autenticada puede retirar su ticket repetidamente sin borrar ni cancelar una partida que ya fue emparejada.
 30. **Bloqueo transaccional del equipo:** serializa cambios de equipo con matchmaking y prueba que no se modifica durante cola ni partida activa.
+31. **Expiración de tickets abandonados:** elimina entradas de cola caducadas al consultar estado o iniciar matchmaking y añade pruebas con reloj controlado.
 
 ## Pendientes de implementación y validación
 
