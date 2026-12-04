@@ -15,6 +15,8 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 9. **Migración compatible de SQLite:** las bases de datos existentes reciben la columna de huella de solicitud sin borrar partidas ni acciones previas; los registros antiguos sin huella no se aceptan como reintentos verificables.
 10. **Regresión de JWT:** pruebas para tokens caducados, emisor incorrecto, firma inválida y cabeceras Bearer malformadas.
 11. **Resistencia a reintentos de acceso y cola:** pruebas de unicidad de nombre sin distinguir mayúsculas y de idempotencia del ticket de matchmaking.
+12. **Concurrencia de turnos PvP:** dos acciones simultáneas con la misma revisión solo pueden confirmar una transición; la otra recibe conflicto y no duplica el registro.
+13. **Concurrencia de matchmaking:** dos solicitudes simultáneas de la misma cuenta conservan un único ticket y una sola fila de cola.
 
 ## Pendientes de implementación y validación
 
@@ -27,8 +29,6 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 17. Añadir validación de contraseñas comprometidas mediante proveedor seguro, sin registrar contraseñas.
 
 ### Integridad del PvP
-20. Añadir prueba de concurrencia para dos solicitudes simultáneas del mismo turno.
-21. Añadir prueba de concurrencia para doble emparejamiento de una cuenta.
 22. Añadir prueba de abandono y reconexión en ambos sentidos.
 23. Añadir reconciliación de partidas activas después de reiniciar el servidor.
 24. Añadir límites temporales de turno validados por el servidor.
