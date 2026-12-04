@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "project": "HECATE_PET",
+  "policy": {
+    "preferredLicense": "CC0-1.0",
+    "requireOriginalAuthorSource": true,
+    "requireLicenseFileAndSha256BeforeShipping": true,
+    "runtimeAssetsMustBeLocal": true
+  },
+  "sources": [
+    {
+      "id": "pulsarcp-fantasy-creatures",
+      "url": "https://pulsarcp.itch.io/fantasy-creatures",
+      "creator": "PulsarCP",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "plannedUse": ["bosses", "pets", "evolution-forms", "combat-animation"],
+      "creatures": ["Emberwing Dragon", "Rune Golem", "Nine-Tailed Spirit Fox", "Abyss Jelly"],
+      "variants": ["Ember", "Frost", "Venom", "Void", "Crystal", "Magma", "Spirit", "Shadow", "Gold", "Aether", "Toxic"],
+      "status": "selected-not-downloaded"
+    },
+    {
+      "id": "kenney-ui-pack",
+      "url": "https://kenney.nl/assets/ui-pack",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "plannedUse": ["hud", "buttons", "panels", "sliders", "touch-controls"],
+      "status": "selected-not-downloaded"
+    },
+    {
+      "id": "kenney-roguelike-rpg",
+      "url": "https://kenney.nl/assets/roguelike-rpg",
+      "creator": "Kenney",
+      "declaredLicense": "VERIFY-PER-PACK",
+      "free": true,
+      "commercialUseDeclared": "verify-on-source-page",
+      "plannedUse": ["island-tiles", "props", "interiors"],
+      "status": "candidate-license-check-required"
+    },
+    {
+      "id": "foozle-collection",
+      "url": "https://foozlecc.itch.io/",
+      "creator": "Foozle",
+      "declaredLicense": "PUBLIC-DOMAIN-CLAIM-VERIFY-PER-PACK",
+      "free": true,
+      "commercialUseDeclared": "verify-on-each-pack",
+      "plannedUse": ["environment", "props", "effects"],
+      "status": "candidate-license-check-required"
+    }
+  ]
+}
