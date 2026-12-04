@@ -36,10 +36,18 @@ CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
-    db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    # Create the configured data directory when deploying to a fresh persistent
+    # volume. Keep special SQLite URI/in-memory targets untouched for tests.
+    if DB_PATH != ":memory:" and not DB_PATH.startswith("file:"):
+        Path(DB_PATH).expanduser().parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    db = sqlite3.connect(DB_PATH, timeout=30, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
+    # Explicit durability and a longer lock wait reduce transient write failures
+    # during the single-instance SQLite staging phase. This is not multi-node DB.
+    db.execute("PRAGMA busy_timeout = 30000")
     db.execute("PRAGMA journal_mode = WAL")
+    db.execute("PRAGMA synchronous = FULL")
     return db
 
 
@@ -609,15 +617,29 @@ def health():
 
 @app.get("/health/ready")
 def readiness():
-    """Readiness probe: verifies persistence and mandatory auth configuration."""
+    """Check SQLite connectivity/settings and mandatory auth configuration.
+
+    This cannot prove that the host mounted a persistent volume; that remains
+    an explicit deployment check in the staging runbook.
+    """
     try:
         with connect() as db:
             db.execute("SELECT 1").fetchone()
+            journal_mode = str(db.execute("PRAGMA journal_mode").fetchone()[0]).lower()
+            synchronous = int(db.execute("PRAGMA synchronous").fetchone()[0])
+            if journal_mode != "wal" or synchronous != 2:
+                raise HTTPException(503, "SQLite debe usar WAL y synchronous=FULL.")
     except sqlite3.Error:
         raise HTTPException(503, "Base de datos no disponible.")
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
-    return {"status": "ready", "database": "ok", "authentication": "configured"}
+    return {
+        "status": "ready",
+        "database": "sqlite",
+        "journalMode": journal_mode,
+        "synchronous": "full",
+        "authentication": "configured",
+    }
 
 
 @app.get("/v1/catalog/creatures")

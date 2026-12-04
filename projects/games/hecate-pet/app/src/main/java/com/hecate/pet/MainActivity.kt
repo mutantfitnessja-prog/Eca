@@ -1153,11 +1153,76 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
         }
         drawCircle(palette.second.copy(alpha = .12f), radius = h * .29f * moonPulse, center = Offset(w * .78f, h * .27f))
         drawCircle(palette.second.copy(alpha = .85f), radius = h * .19f, center = Offset(w * .78f, h * .27f))
+        // Atmospheric moon halo and aurora ribbons animate subtly with the island pulse.
+        drawCircle(
+            Color.White.copy(alpha = .22f * moonPulse),
+            radius = h * .225f,
+            center = Offset(w * .78f, h * .27f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+        )
+        drawCircle(
+            palette.second.copy(alpha = .24f),
+            radius = h * .255f,
+            center = Offset(w * .78f, h * .27f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+        )
+        val aurora = Path().apply {
+            moveTo(-w * .05f, h * (.34f + moonPulse * .025f))
+            quadraticTo(w * .28f, h * .12f, w * .56f, h * .34f)
+            quadraticTo(w * .78f, h * .48f, w * 1.05f, h * .20f)
+        }
+        drawPath(
+            aurora,
+            palette.second.copy(alpha = .18f + .08f * moonPulse),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = h * .055f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        )
+        drawPath(
+            aurora,
+            Color.White.copy(alpha = .10f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 1.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        )
         val distant = Path().apply { moveTo(0f, h * .73f + mistDrift); quadraticTo(w * .23f, h * .48f + mistDrift, w * .46f, h * .70f + mistDrift); quadraticTo(w * .72f, h * .43f + mistDrift, w, h * .68f + mistDrift); lineTo(w, h); lineTo(0f, h); close() }
         drawPath(distant, palette.second.copy(alpha = .28f))
         val island = Path().apply { moveTo(w * .08f, h * .82f); quadraticTo(w * .28f, h * .52f, w * .50f, h * .70f); quadraticTo(w * .75f, h * .49f, w * .93f, h * .82f); lineTo(w * .84f, h * .96f); quadraticTo(w * .5f, h * 1.04f, w * .16f, h * .96f); close() }
         drawPath(island, Color(0xFF171522))
         drawPath(island, palette.second.copy(alpha = .36f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+        // Foreground cliffs, glowing waterfalls and tiny canopy silhouettes add
+        // depth to each island card while keeping the six established regions.
+        val cliff = Path().apply {
+            moveTo(w * .16f, h * .83f)
+            quadraticTo(w * .28f, h * .72f, w * .42f, h * .80f)
+            lineTo(w * .38f, h * .96f)
+            lineTo(w * .20f, h * .95f)
+            close()
+        }
+        drawPath(cliff, Color(0xFF090B14).copy(alpha = .78f))
+        val waterfall = Path().apply {
+            moveTo(w * .36f, h * .75f)
+            lineTo(w * .40f, h * .76f)
+            lineTo(w * .37f, h * .96f)
+            lineTo(w * .32f, h * .96f)
+            close()
+        }
+        drawPath(waterfall, palette.second.copy(alpha = .34f + .12f * moonPulse))
+        drawLine(Color.White.copy(alpha = .30f), Offset(w * .375f, h * .78f), Offset(w * .35f, h * .93f), 1.2.dp.toPx())
+        for (tree in 0..4) {
+            val tx = w * (.12f + tree * .17f)
+            val ty = h * (.70f + (tree % 2) * .045f)
+            val canopy = Path().apply {
+                moveTo(tx, ty - h * .16f)
+                lineTo(tx - w * .055f, ty + h * .015f)
+                lineTo(tx + w * .055f, ty + h * .015f)
+                close()
+            }
+            drawPath(canopy, Color(0xFF080B13).copy(alpha = .92f))
+            drawLine(Color(0xFF080B13), Offset(tx, ty), Offset(tx, ty + h * .09f), 2.dp.toPx())
+        }
         drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .43f, h * .48f), size = Size(w * .12f, h * .27f))
         drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .40f, h * .43f), size = Size(w * .18f, h * .07f))
         drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .61f, h * .59f), size = Size(w * .035f, h * .18f))
