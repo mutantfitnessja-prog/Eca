@@ -29,6 +29,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.UUID
+import kotlin.random.Random
+
+private fun pvpRetryDelayMillis(attempt: Int): Long {
+    val exponent = attempt.coerceIn(0, 5)
+    val backoff = (1_000L shl exponent).coerceAtMost(30_000L)
+    return backoff + Random.nextLong(0L, 1_000L)
+}
 
 @Composable
 internal fun PvpOnlinePanel(
@@ -106,16 +113,19 @@ internal fun PvpOnlinePanel(
 
     LaunchedEffect(authenticated, queueState) {
         if (authenticated && queueState == "QUEUED") {
+            var retryAttempt = 0
             while (queueState == "QUEUED") {
                 delay(3_000)
                 try {
                     val status = client.queueStatus()
+                    retryAttempt = 0
                     val newStatus = status.optString("status", "QUEUED")
                     queueState = newStatus
                     status.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
                 } catch (error: Exception) {
+                    retryAttempt++
                     message = error.message ?: "No se pudo actualizar la cola."
-                    delay(5_000)
+                    delay(pvpRetryDelayMillis(retryAttempt))
                 }
             }
         }
@@ -124,9 +134,11 @@ internal fun PvpOnlinePanel(
     LaunchedEffect(authenticated, matchId) {
         if (authenticated && matchId.isNotBlank()) {
             var heartbeatCounter = 0
+            var retryAttempt = 0
             while (true) {
                 try {
                     val latest = client.match(matchId)
+                    retryAttempt = 0
                     matchSnapshot = latest
                     queueState = latest.optString("status", queueState)
                     if (queueState != "ACTIVE") break
@@ -139,8 +151,9 @@ internal fun PvpOnlinePanel(
                     }
                     delay(3_000)
                 } catch (error: Exception) {
+                    retryAttempt++
                     message = error.message ?: "Conexión interrumpida; reintentando sincronización."
-                    delay(5_000)
+                    delay(pvpRetryDelayMillis(retryAttempt))
                 }
             }
         }
