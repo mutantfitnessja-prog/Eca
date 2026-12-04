@@ -1118,9 +1118,14 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                         fighter["poisonTurns"] -= 1
                         if fighter["poisonTurns"] == 0:
                             fighter["poison"] = 0
-                state["turnPlayerId"] = enemy["playerId"]
-                enemy["energy"] = min(int(enemy.get("maxEnergy", 6)), int(enemy.get("energy", 0)) + 1)
-                draw_cards(enemy, 1)
+                if all(f["hp"] == 0 for f in own["fighters"]):
+                    state["status"] = "FINISHED"
+                    state["winnerPlayerId"] = enemy["playerId"]
+                    state["turnPlayerId"] = None
+                else:
+                    state["turnPlayerId"] = enemy["playerId"]
+                    enemy["energy"] = min(int(enemy.get("maxEnergy", 6)), int(enemy.get("energy", 0)) + 1)
+                    draw_cards(enemy, 1)
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
                   "state": snapshot(match_id, state, player_id), "replayed": False}
