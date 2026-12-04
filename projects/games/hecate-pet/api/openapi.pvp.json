@@ -431,6 +431,73 @@
           }
         }
       }
+    },
+    "/v1/cards/catalog": {
+      "get": {
+        "operationId": "getTacticalCardCatalog",
+        "summary": "Consultar las 90 cartas tácticas y cuatro mazos iniciales oficiales",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Catálogo táctico oficial y mazos iniciales"
+          }
+        }
+      }
+    },
+    "/v1/cards/deck": {
+      "get": {
+        "operationId": "getPlayerCardDeck",
+        "summary": "Consultar el mazo guardado de la cuenta",
+        "responses": {
+          "200": {
+            "description": "Mazo privado del jugador"
+          },
+          "401": {
+            "description": "Autenticación requerida"
+          }
+        }
+      },
+      "put": {
+        "operationId": "savePlayerCardDeck",
+        "summary": "Guardar el mazo oficial de 20 cartas",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cardIds"
+                ],
+                "properties": {
+                  "cardIds": {
+                    "type": "array",
+                    "minItems": 0,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mazo validado y guardado"
+          },
+          "401": {
+            "description": "Autenticación requerida"
+          },
+          "422": {
+            "description": "Cartas desconocidas o límites de copias superados"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -496,7 +563,8 @@
               "ELEMENTAL_SKILL",
               "GUARD",
               "SWITCH",
-              "SURRENDER"
+              "SURRENDER",
+              "CARD_PLAY"
             ]
           },
           "targetSlot": {
@@ -507,7 +575,8 @@
           },
           "cardId": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 32
           },
           "switchTo": {
             "type": "integer",
@@ -671,6 +740,19 @@
           "disconnectGraceSeconds": {
             "type": "integer",
             "const": 90
+          },
+          "myHand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Solo cartas de la mano del jugador autenticado."
+          },
+          "myEnergy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Energía privada del jugador autenticado."
           }
         }
       },
