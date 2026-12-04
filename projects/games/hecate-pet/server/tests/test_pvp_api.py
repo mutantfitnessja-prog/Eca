@@ -95,6 +95,49 @@ def test_1v1_match_uses_existing_server_turn_and_settlement_rules(client):
     assert surrendered.json()["settlement"]["winnerPoints"] == 25
 
 
+def test_1v1_and_3v3_keep_independent_elo_and_leaderboards(client):
+    a = account(client, "elo_mode_player_a")
+    b = account(client, "elo_mode_player_b")
+    player_a = client.get("/v1/auth/me", headers=a).json()["playerId"]
+
+    # Finish a 1v1 duel and verify only the 1v1 rating pool changes.
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        assert client.put("/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}).status_code == 200
+    client.post("/v1/pvp/queue?mode=1v1", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == player_a else b
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert result.status_code == 200
+    one_v_one_rating = client.get("/v1/pvp/profile?mode=1v1", headers=a).json()["rating"]
+    three_v_three_rating = client.get("/v1/pvp/profile?mode=3v3", headers=a).json()["rating"]
+    assert one_v_one_rating != 1000
+    assert three_v_three_rating == 1000
+
+    # A separate 3v3 result must not overwrite the 1v1 ladder.
+    for headers in (a, b):
+        assert client.put(
+            "/v1/pvp/team", headers=headers,
+            json={"creatureIds": ["umbra-wolf", "moon-raven", "ash-kitten"]},
+        ).status_code == 200
+    client.post("/v1/pvp/queue?mode=3v3", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=3v3", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == player_a else b
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert result.status_code == 200
+    assert client.get("/v1/pvp/profile?mode=1v1", headers=a).json()["rating"] == one_v_one_rating
+    assert client.get("/v1/pvp/profile?mode=3v3", headers=a).json()["rating"] != 1000
+    assert client.get("/v1/pvp/leaderboard?mode=1v1", headers=a).json()["mode"] == "1v1"
+    assert client.get("/v1/pvp/leaderboard?mode=3v3", headers=a).json()["mode"] == "3v3"
+
+
 def test_1v1_and_3v3_queues_never_cross_match(client):
     solo = account(client, "mode_solo_player")
     trio = account(client, "mode_trio_player")
