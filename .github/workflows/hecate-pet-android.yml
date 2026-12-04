@@ -14,9 +14,10 @@ on:
 permissions:
   contents: read
 
+# Keep one active build and queue the latest; do not cancel a running validation.
 concurrency:
   group: hecate-pet-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   android:
