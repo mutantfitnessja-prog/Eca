@@ -552,8 +552,17 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                         Text("Entrenamiento de vínculo", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("Recompensa · 50 XP", color = Muted, fontSize = 9.sp)
                     }
-                    Text(if (dailyTrainingClaimed) "✓ COMPLETADO" else "PENDIENTE",
-                        color = if (dailyTrainingClaimed) Gold else Violet, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Surface(
+                        color = if (dailyTrainingClaimed) Color(0xFF20352A) else Color(0xFF2A2038),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            if (dailyTrainingClaimed) "✓ COMPLETADO" else "PENDIENTE",
+                            Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            color = if (dailyTrainingClaimed) Color(0xFF9AD9A7) else Violet,
+                            fontSize = 8.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 Divider(color = Edge)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -561,8 +570,17 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                         Text("Rastros del Velo", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         Text("Recompensa · 35 XP + semilla", color = Muted, fontSize = 9.sp)
                     }
-                    Text(if (dailyMissionClaimed) "✓ COMPLETADA" else "PENDIENTE",
-                        color = if (dailyMissionClaimed) Gold else Violet, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Surface(
+                        color = if (dailyMissionClaimed) Color(0xFF20352A) else Color(0xFF2A2038),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            if (dailyMissionClaimed) "✓ COMPLETADA" else "PENDIENTE",
+                            Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            color = if (dailyMissionClaimed) Color(0xFF9AD9A7) else Violet,
+                            fontSize = 8.sp, fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 TextButton(onClick = openShelter) { Text("Abrir refugio y reclamar", color = Gold) }
             }
