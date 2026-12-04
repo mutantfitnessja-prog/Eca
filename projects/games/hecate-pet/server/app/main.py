@@ -831,9 +831,14 @@ def update_presence(match_id: str, player_id: str) -> dict:
             settlement = settle_match(db, match_id, state)
             state["settlement"] = settlement
         else:
-            # Presence refresh is transport metadata, not a game-state mutation.
-            # Keep the combat revision stable so heartbeat cannot invalidate a
-            # player's action while the two clients are polling the same turn.
+            # If both clients were away beyond the grace period, start a fresh
+            # mutual-reconnect window. The first returning player must not win
+            # merely by sending another heartbeat before the rival can reconnect.
+            if (now - own_last_seen > DISCONNECT_GRACE_SECONDS
+                    and now - opponent_last_seen > DISCONNECT_GRACE_SECONDS):
+                presence[opponent_id] = now
+            # Presence is transport metadata: it must not consume a combat turn
+            # or change the revision observed by clients.
             presence[player_id] = now
             state["presence"] = presence
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
