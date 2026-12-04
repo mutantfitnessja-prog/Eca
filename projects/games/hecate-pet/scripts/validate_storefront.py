@@ -32,7 +32,7 @@ def main():
     parser = MarkupCheck()
     parser.feed(html)
     assert "cartDrawer" in parser.ids and "progressDemo" in parser.ids
-    assert "app.js" in parser.scripts and "styles.css" in parser.links
+    assert any(Path(src).name == "app.js" for src in parser.scripts) and any(Path(href).name == "styles.css" for href in parser.links)
 
     js = (STORE / "app.js").read_text(encoding="utf-8")
     assert '"pass-premium": ""' in js, "Premium checkout must remain disabled until a real provider is configured"
