@@ -39,6 +39,19 @@ pkg install git
 
 The importer is intentionally repeatable and uses local Android assets, not a runtime CDN. It does not modify gameplay code or download assets during gameplay.
 
+## Audio sources selected for the next import pass
+
+These original source pages explicitly identify CC0. They are inventoried but are **not downloaded or included by the current importer**:
+
+| Pack | Declared files | Intended use |
+|---|---:|---|
+| [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) | 50 | Footsteps, weapon sounds and interaction Foley |
+| [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) | 130 | Battle impacts, hits and breakables |
+| [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) | 100 | Buttons, menus and notifications |
+| [First Light Particles — Yoiyami](https://opengameart.org/node/182244) | 1 | Calm sanctuary, title screen and story ambience |
+
+Before importing audio, inspect the downloaded archive's included license and formats, normalize loudness, convert long WAV files to efficient OGG where appropriate, and add an in-game volume/mute setting. Do not ship the 25 MB source WAV unchanged without checking Android package size.
+
 ## Runtime integration plan
 
 1. Build a Compose asset catalog that resolves only known local asset paths.
