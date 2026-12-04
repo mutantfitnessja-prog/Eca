@@ -10,7 +10,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Evoluciones mediante objetos y puntos PvP.
 - Diseño adaptable, accesible y optimizado para móvil.
 
-## Estado de desarrollo — beta funcional 0.3.0-beta02
+## Estado de desarrollo — beta funcional 0.3.0-beta03
 - Proyecto Android y pantalla inicial Compose.
 - Catálogo Kotlin local de 150 criaturas originales, con identificadores únicos y parejas evolutivas verificadas, distribuidas en seis afinidades y seis islas.
 - Seed JSON separado de 30 criaturas de muestra: está marcado explícitamente como muestra y no se carga en la app; no debe confundirse con el catálogo Kotlin de 150.
