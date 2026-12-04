@@ -517,7 +517,8 @@ def test_store_catalog_is_server_owned_and_has_no_pay_to_win_items(client):
     payload = response.json()
     assert payload["paymentsEnabled"] is False
     assert {item["id"] for item in payload["products"]} == {
-        "pass-premium", "skin-eclipse", "crystal-pack", "emote-moon"
+        "pass-premium", "skin-eclipse", "crystal-pack", "emote-moon",
+        "banner-lunar-wolf", "frame-obsidian", "trail-moonlight", "emote-guardian"
     }
     assert all(item["priceCents"] > 0 for item in payload["products"])
     assert all(item["competitiveImpact"] == "none" for item in payload["products"])
