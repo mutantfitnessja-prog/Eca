@@ -2,6 +2,7 @@ package com.hecate.pet
 
 import android.os.Bundle
 import org.json.JSONObject
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -1833,6 +1834,7 @@ private fun FeatureCard(symbol: String, title: String, subtitle: String, onClick
 private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth()
+            .animateContentSize(animationSpec = tween(240, easing = FastOutSlowInEasing))
             .background(Brush.verticalGradient(listOf(Color(0xFF292039), Panel)), RoundedCornerShape(18.dp))
             .border(BorderStroke(1.dp, Violet.copy(alpha = .24f)), RoundedCornerShape(18.dp))
             .padding(15.dp),
@@ -1847,7 +1849,11 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
         listOf("pass-premium", "Pase Eclipse Premium", "Acceso al recorrido prémium de la temporada.", "9,99 €"),
         listOf("skin-eclipse", "Aspecto Guardián Umbrío", "Apariencia cosmética; sin ventaja competitiva.", "6,49 €"),
         listOf("crystal-pack", "Saco de cristales lunares", "Paquete de moneda cosmética.", "3,49 €"),
-        listOf("emote-moon", "Emote Danza Lunar", "Animación social para tu perfil.", "2,49 €")
+        listOf("emote-moon", "Emote Danza Lunar", "Animación social para tu perfil.", "2,49 €"),
+        listOf("banner-lunar-wolf", "Estandarte Lobo Lunar", "Insignia cosmética para tu perfil.", "1,99 €"),
+        listOf("frame-obsidian", "Marco Ónice", "Marco oscuro para tu retrato.", "2,99 €"),
+        listOf("trail-moonlight", "Estela Luz de Luna", "Rastro visual para tus entradas.", "2,99 €"),
+        listOf("emote-guardian", "Emote Guardián del Eclipse", "Gesto cosmético de victoria.", "1,99 €")
     )
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
@@ -1893,7 +1899,18 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
                         ).border(1.dp, Gold.copy(alpha = .32f), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(if (product[0] == "pass-premium") "☾" else if (product[0] == "crystal-pack") "✧" else "◇", color = Gold, fontSize = 27.sp)
+                        Text(
+                            when (product[0]) {
+                                "pass-premium" -> "☾"
+                                "crystal-pack" -> "✧"
+                                "banner-lunar-wolf" -> "⚑"
+                                "frame-obsidian" -> "▣"
+                                "trail-moonlight" -> "〰"
+                                "emote-guardian" -> "✦"
+                                else -> "◇"
+                            },
+                            color = Gold, fontSize = 27.sp
+                        )
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
