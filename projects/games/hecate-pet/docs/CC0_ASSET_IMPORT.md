@@ -39,6 +39,19 @@ pkg install git
 
 The importer is intentionally repeatable and uses local Android assets, not a runtime CDN. It does not modify gameplay code or download assets during gameplay.
 
+## Animated character and prop packs selected for manual import
+
+These four SpriteCanvas packs are especially suitable for turning the current vector-only creature portraits into real animated game characters. Their original itch.io pages declare CC0 1.0 and commercial use. They are inventoried but not in the automated GitHub mirror importer because the downloads are hosted behind itch.io's download flow; on import, keep each archive's `LICENSE.txt`, `README` and atlas JSON.
+
+| Pack | Contents | Planned HÉCATE use |
+|---|---|---|
+| [Fantasy Monster Sprites](https://spritecanvas.itch.io/free-cc0-monster-sprites) | 4 monsters; idle, walk, attack, hurt, death | First real pet/boss animation set |
+| [Fantasy Sprite Sheets](https://spritecanvas.itch.io/free-cc0-fantasy-sprite-sheets) | 6 characters + 16 effects | PvP fighters, slash, hit, heal, shield, poison, teleport |
+| [Animated Fantasy Props](https://spritecanvas.itch.io/free-cc0-animated-props) | 8 animated props | Treasure, coins, torch, campfire, potion, crystal, lantern, banner |
+| [2D & Pixel Character Packs](https://spritecanvas.itch.io/free-cc0-2d-and-pixel-character-packs) | 10 character/boss packs with PNG sheets and JSON atlases | Expand the creature and boss roster |
+
+The SpriteCanvas packs disclose AI-assisted production. That does not change the stated CC0 terms, but HÉCATE should keep creator/source metadata and use the exact archive license as the release record.
+
 ## Audio sources selected for the next import pass
 
 These original source pages explicitly identify CC0. They are inventoried but are **not downloaded or included by the current importer**:
