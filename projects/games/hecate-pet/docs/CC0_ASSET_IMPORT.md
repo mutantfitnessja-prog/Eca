@@ -13,12 +13,15 @@ The selected files come from [Tiddybub/2d-assets](https://github.com/Tiddybub/2d
 | Kenney Particle Pack | `effects/particle-pack` | 195 | Magic, impact, fire and energy VFX |
 | Kenney Foliage Sprites | `effects/foliage-sprites` | 105 | Island vegetation and environment props |
 | Kenney Fantasy UI Borders | `ui/fantasy-ui-borders` | 284 | Frames, panels and decorative UI borders |
+| Kenney UI Pack | `ui/ui-pack` | 1,313 | HUD and controls; importer takes Blue/Grey PNG variants only |
+| Kenney Roguelike/RPG Pack | `ui/roguelike-rpg-pack` | 9 | Fantasy props and dungeon spritesheet |
+| Kenney Roguelike Caves & Dungeons | `fantasy/roguelike-caves-dungeons` | 6 | Cave and dungeon spritesheet |
 
 Each selected pack has its own CC0 declaration in the original `License.txt`; the upstream `SOURCE.md` records Kenney as the creator and links to the original asset page. Credit is not mandatory under these pack licenses, but keeping source metadata is useful for project maintenance.
 
 ## Import
 
-The repository includes `scripts/import-cc0-assets.sh`. It performs a shallow fetch of the pinned upstream commit, sparse-checks out only the five selected folders, verifies that each pack has both license/source files, and copies a curated subset into:
+The repository includes `scripts/import-cc0-assets.sh`. It performs a shallow fetch of the pinned upstream commit, sparse-checks out only the eight selected folders, verifies that each pack has both license/source files, and copies a curated subset into:
 
 `app/src/main/assets/third_party/cc0/`
 
