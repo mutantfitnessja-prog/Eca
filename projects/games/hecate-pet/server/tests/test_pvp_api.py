@@ -701,3 +701,34 @@ def test_mission_period_keys_use_utc_day_and_iso_week():
     assert weekly_key == "2026-W50"
     assert weekly_start == timestamp and weekly_end == timestamp + 7 * 86400
 
+
+
+def test_card_catalog_and_account_deck_persistence(client):
+    owner = account(client, "deck_owner")
+    other = account(client, "deck_other")
+
+    catalog = client.get("/v1/cards/catalog")
+    assert catalog.status_code == 200
+    assert catalog.json()["count"] == 90
+    assert len(catalog.json()["starterDecks"]) == 4
+    assert client.get("/v1/cards/deck").status_code == 401
+
+    initial = client.get("/v1/cards/deck", headers=owner)
+    assert initial.status_code == 200
+    assert initial.json()["saved"] is False
+    assert initial.json()["cardIds"] == []
+
+    ids = [card["id"] for card in catalog.json()["cards"][:20]]
+    saved = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ids})
+    assert saved.status_code == 200
+    assert saved.json()["isComplete"] is True
+    assert client.get("/v1/cards/deck", headers=owner).json()["cardIds"] == ids
+    assert client.get("/v1/cards/deck", headers=other).json()["saved"] is False
+
+    legendary = next(card["id"] for card in catalog.json()["cards"] if card["rarity"] == "LEGENDARY")
+    invalid_legendary = client.put("/v1/cards/deck", headers=owner, json={"cardIds": [legendary, legendary]})
+    assert invalid_legendary.status_code == 422
+    invalid_unknown = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ["not-an-official-card"]})
+    assert invalid_unknown.status_code == 422
+    too_many = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ids + [ids[0]]})
+    assert too_many.status_code == 422
