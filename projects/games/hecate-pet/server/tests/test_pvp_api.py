@@ -1233,3 +1233,19 @@ def test_cancelling_queue_does_not_cancel_an_already_matched_game(client):
     match = client.get(f"/v1/pvp/matches/{match_id}", headers=a)
     assert match.status_code == 200
     assert match.json()["status"] == "ACTIVE"
+
+
+
+def test_team_cannot_change_while_queued_or_in_an_active_match(client):
+    a = account(client, "team_lock_player_a")
+    b = account(client, "team_lock_player_b")
+    replacement = {"creatureIds": ["ash-kitten", "moon-raven", "umbra-wolf"]}
+    client.post("/v1/pvp/queue", headers=a)
+    queued_change = client.put("/v1/pvp/team", headers=a, json=replacement)
+    assert queued_change.status_code == 409
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active_change = client.put("/v1/pvp/team", headers=a, json=replacement)
+    assert active_change.status_code == 409
+    snapshot = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    own = next(team for team in snapshot["teams"] if team["playerId"] == snapshot["teams"][0]["playerId"])
+    assert len(own["fighters"]) == 3
