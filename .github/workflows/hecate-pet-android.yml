@@ -38,6 +38,7 @@ jobs:
           python scripts/validate_catalog.py
           python scripts/validate_server_catalog.py
           python scripts/validate_pvp_contract.py
+          python scripts/validate_storefront.py
       - name: Test authenticated PvP backend
         working-directory: projects/games/hecate-pet/server
         run: |
