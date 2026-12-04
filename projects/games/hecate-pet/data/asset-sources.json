@@ -246,6 +246,74 @@
         "License.txt",
         "SOURCE.md"
       ]
+    },
+    {
+      "id": "kenney-rpg-audio",
+      "url": "https://kenney.nl/assets/rpg-audio",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://kenney.nl/assets/rpg-audio",
+      "verifiedFiles": 50,
+      "plannedUse": [
+        "footsteps",
+        "weapon-foley",
+        "world-interaction"
+      ],
+      "status": "selected-not-downloaded",
+      "notes": "License checked on the original asset page; not yet downloaded or integrated."
+    },
+    {
+      "id": "kenney-impact-sounds",
+      "url": "https://kenney.nl/assets/impact-sounds",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://kenney.nl/assets/impact-sounds",
+      "verifiedFiles": 130,
+      "plannedUse": [
+        "battle-impacts",
+        "hit-feedback",
+        "breakables"
+      ],
+      "status": "selected-not-downloaded",
+      "notes": "License checked on the original asset page; not yet downloaded or integrated."
+    },
+    {
+      "id": "kenney-interface-sounds",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://kenney.nl/assets/interface-sounds",
+      "verifiedFiles": 100,
+      "plannedUse": [
+        "menu-clicks",
+        "button-feedback",
+        "notifications"
+      ],
+      "status": "selected-not-downloaded",
+      "notes": "License checked on the original asset page; not yet downloaded or integrated."
+    },
+    {
+      "id": "opengameart-first-light-particles",
+      "url": "https://opengameart.org/node/182244",
+      "creator": "Yoiyami",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://opengameart.org/node/182244",
+      "verifiedFiles": 1,
+      "plannedUse": [
+        "title-screen",
+        "sanctuary-ambient",
+        "story-scenes"
+      ],
+      "status": "selected-not-downloaded",
+      "notes": "License checked on the original asset page; not yet downloaded or integrated."
     }
   ],
   "upstreamCatalogs": [
