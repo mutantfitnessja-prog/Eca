@@ -815,7 +815,7 @@ private fun BestiaryPage(
         }
     }
     LazyColumn(
-        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171020), Void, Color(0xFF08060D)))).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
