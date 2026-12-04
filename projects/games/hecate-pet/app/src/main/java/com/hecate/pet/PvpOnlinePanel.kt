@@ -63,7 +63,16 @@ internal fun PvpOnlinePanel(
                 result.optJSONObject("state")?.let { matchSnapshot = it }
                 result.optJSONObject("match")?.let { matchSnapshot = it }
             } catch (error: Exception) {
-                message = error.message ?: "No se pudo completar la operación."
+                if (error is PvpApiException && error.statusCode == 401) {
+                    client.signOut()
+                    authenticated = false
+                    matchId = ""
+                    matchSnapshot = null
+                    queueState = "SIN CONECTAR"
+                    message = "La sesión ha caducado. Inicia sesión de nuevo."
+                } else {
+                    message = error.message ?: "No se pudo completar la operación."
+                }
             } finally {
                 busy = false
             }
@@ -74,9 +83,21 @@ internal fun PvpOnlinePanel(
         if (authenticated) {
             try {
                 playerId = client.identity().optString("playerId")
-                if (playerId.isNotBlank()) message = "Sesión verificada."
+                if (playerId.isNotBlank()) {
+                    message = "Sesión verificada."
+                    // Restore queue/match state when Android recreates the screen or process.
+                    val queue = client.queueStatus()
+                    queueState = queue.optString("status", "CANCELLED")
+                    queue.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
+                }
             } catch (error: Exception) {
-                message = error.message ?: "No se pudo verificar la sesión."
+                if (error is PvpApiException && error.statusCode == 401) {
+                    client.signOut()
+                    authenticated = false
+                    message = "La sesión ha caducado. Inicia sesión de nuevo."
+                } else {
+                    message = error.message ?: "No se pudo verificar la sesión."
+                }
             }
         } else {
             playerId = ""
@@ -208,7 +229,14 @@ internal fun PvpOnlinePanel(
             OutlinedButton(enabled = !busy && username.isNotBlank() && password.length >= 10, onClick = {
                 runRequest {
                     client.configureBaseUrl(baseUrl)
-                    client.register(username.trim(), password)
+                    val created = client.register(username.trim(), password)
+                    // Registration does not issue a token; authenticate the new account immediately.
+                    val login = client.login(username.trim(), password)
+                    authenticated = client.isAuthenticated()
+                    password = ""
+                    message = "Cuenta creada y sesión iniciada."
+                    login.put("registeredPlayerId", created.optString("playerId"))
+                    login
                 }
             }, modifier = Modifier.weight(1f)) { Text("Crear cuenta") }
         }
