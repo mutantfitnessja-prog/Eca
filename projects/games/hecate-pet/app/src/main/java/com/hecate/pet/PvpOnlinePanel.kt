@@ -315,7 +315,7 @@ internal fun PvpOnlinePanel(
                     password = ""
                     result
                 }
-            }, modifier = Modifier.weight(1f)) { Text("Iniciar sesión") }
+            }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Iniciar sesión") }
             OutlinedButton(enabled = !busy && username.isNotBlank() && password.length >= 10, onClick = {
                 runRequest {
                     client.configureBaseUrl(baseUrl)
@@ -328,17 +328,19 @@ internal fun PvpOnlinePanel(
                     login.put("registeredPlayerId", created.optString("playerId"))
                     login
                 }
-            }, modifier = Modifier.weight(1f)) { Text("Crear cuenta") }
+            }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Crear cuenta") }
         }
         if (authenticated) {
-            Text("Cuenta: ${username.ifBlank { "autenticada" }}", color = accentColor, fontSize = 9.sp)
+            Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("◉  CUENTA · ${username.ifBlank { "AUTENTICADA" }}", Modifier.padding(10.dp), color = accentColor, fontSize = 9.sp, letterSpacing = .8.sp)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !busy && selectedCreatureIds.size == 3, onClick = {
                     runRequest { client.setTeam(selectedCreatureIds) }
-                }, modifier = Modifier.weight(1f)) { Text("Guardar equipo 3v3") }
+                }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Guardar equipo 3v3") }
                 Button(enabled = !busy, onClick = {
                     runRequest { client.joinQueue() }
-                }, modifier = Modifier.weight(1f)) { Text("Buscar rival") }
+                }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Buscar rival") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !busy, onClick = {
