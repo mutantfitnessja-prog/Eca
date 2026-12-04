@@ -3,7 +3,9 @@
 Tienda estática responsive, creada sin frameworks de pago ni dependencias comerciales.
 
 ## Incluye
-- Portada de fantasía oscura con identidad negro, violeta y oro lunar.
+- Portada ilustrada del archipiélago con arte SVG original, luna eclipsada, islas flotantes y cristales; no depende de un dibujo de texto o emoji.
+- Sección visual del quinto mazo DIAMANTE con ilustración propia de los dragones-lobo Zeus y Thor, rareza legendaria y habilidades destacadas.
+- Diseño responsive para escritorio y Android móvil, con recortes y jerarquía visual específicos para pantallas pequeñas.
 - Temporada Eclipse Eterno.
 - Previsualización interactiva de las dos rutas del pase de batalla y sus 100 niveles.
 - Catálogo filtrable de pases, cosméticos y cristales.
@@ -15,6 +17,11 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - GitHub Pages para alojamiento estático gratuito en repositorios públicos (requiere habilitar Pages con origen GitHub Actions en los ajustes del repositorio).
 - HTML, CSS y JavaScript nativos, sin dependencias de pago.
 - Krita, GIMP e Inkscape para arte 2D; Blender para modelos 3D; Godot para el cliente de juego multiplataforma.
+
+## Arte del juego
+- `assets/archipelago-hero.svg`: ilustración vectorial original de portada.
+- `assets/diamond-dragons.svg`: composición de cartas legendarias Zeus y Thor.
+- Los efectos de compra del mazo Diamante permanecen desactivados hasta integrar checkout y validación de propiedad en servidor.
 
 ## Vista previa local
 Abrir `index.html` directamente o ejecutar:
