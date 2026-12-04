@@ -1252,3 +1252,34 @@ def test_team_cannot_change_while_queued_or_in_an_active_match(client):
     assert [fighter["creatureId"] for fighter in own["fighters"]] == [
         "umbra-wolf", "moon-raven", "ash-kitten"
     ]
+
+
+
+def test_abandoned_queue_ticket_expires_and_status_reports_cancelled(client, monkeypatch):
+    player = account(client, "queue_expiry_player")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    queued = client.post("/v1/pvp/queue", headers=player)
+    assert queued.status_code == 200
+    clock[0] += main.QUEUE_TICKET_TTL_SECONDS + 1
+    status = client.get("/v1/pvp/queue/status", headers=player)
+    assert status.status_code == 200
+    assert status.json()["status"] == "CANCELLED"
+    with main.connect() as db:
+        count = db.execute("SELECT COUNT(*) AS n FROM queue").fetchone()["n"]
+    assert count == 0
+
+
+def test_new_matchmaking_join_cleans_expired_opponent_tickets(client, monkeypatch):
+    abandoned = account(client, "queue_expiry_old")
+    newcomer = account(client, "queue_expiry_new")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    assert client.post("/v1/pvp/queue", headers=abandoned).json()["status"] == "QUEUED"
+    clock[0] += main.QUEUE_TICKET_TTL_SECONDS + 1
+    joined = client.post("/v1/pvp/queue", headers=newcomer)
+    assert joined.status_code == 200
+    assert joined.json()["status"] == "QUEUED"
+    with main.connect() as db:
+        queued_ids = [row["player_id"] for row in db.execute("SELECT player_id FROM queue")]
+    assert queued_ids == [client.get("/v1/auth/me", headers=newcomer).json()["playerId"]]
