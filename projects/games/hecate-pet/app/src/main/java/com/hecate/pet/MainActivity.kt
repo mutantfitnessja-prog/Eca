@@ -361,6 +361,53 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                     val radius = if (i % 5 == 0) 2.2f else 1.1f
                     drawCircle(Color(0xFFE9D9FF).copy(alpha = .35f + .45f * pulse), radius, Offset(x, y))
                 }
+                // Horizonte de fantasía: cordillera, niebla y ruinas para dar profundidad al mundo.
+                val farRidge = Path().apply {
+                    moveTo(0f,h*.62f); lineTo(w*.10f,h*.48f); lineTo(w*.18f,h*.55f)
+                    lineTo(w*.31f,h*.39f); lineTo(w*.43f,h*.56f); lineTo(w*.57f,h*.43f)
+                    lineTo(w*.70f,h*.56f); lineTo(w*.84f,h*.42f); lineTo(w,h*.57f)
+                    lineTo(w,h*.72f); lineTo(0f,h*.72f); close()
+                }
+                drawPath(farRidge, Color(0xFF17162F))
+                val nearRidge = Path().apply {
+                    moveTo(0f,h*.65f); lineTo(w*.13f,h*.56f); lineTo(w*.25f,h*.64f)
+                    lineTo(w*.39f,h*.52f); lineTo(w*.52f,h*.66f); lineTo(w*.69f,h*.54f)
+                    lineTo(w*.83f,h*.65f); lineTo(w,h*.57f); lineTo(w,h*.78f); lineTo(0f,h*.78f); close()
+                }
+                drawPath(nearRidge, Color(0xFF211A39))
+                // Niebla en bandas suaves y luces distantes de otras islas.
+                for (i in 0..4) {
+                    val y = h * (.55f + i * .035f)
+                    drawOval(Color(0xFF9D82C7).copy(alpha=.045f + pulse*.025f),
+                        Offset(w * ((i * 17 % 23) / 100f), y), Size(w * .72f, h * .055f))
+                }
+                for (i in 0..5) {
+                    val x = w * (.12f + i * .15f)
+                    val y = h * (.57f + (i % 2) * .045f)
+                    drawCircle(Color(0xFFFFD98A).copy(alpha=.55f), 1.8.dp.toPx(), Offset(x,y))
+                    drawCircle(Color(0xFFBFA6FF).copy(alpha=.20f), 6.dp.toPx(), Offset(x,y))
+                }
+                // Ruinas del antiguo observatorio en el horizonte.
+                val ruin = Color(0xFF100D1C)
+                drawRoundRect(ruin, Offset(w*.22f,h*.43f), Size(w*.11f,h*.20f), cornerRadius=androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+                drawRect(ruin, Offset(w*.245f,h*.35f), Size(w*.018f,h*.12f))
+                drawRect(ruin, Offset(w*.285f,h*.38f), Size(w*.018f,h*.09f))
+                drawPath(Path().apply {
+                    moveTo(w*.205f,h*.44f); lineTo(w*.275f,h*.31f); lineTo(w*.345f,h*.44f); close()
+                }, Color(0xFF181126))
+                drawRoundRect(Color(0xFFFFD58B).copy(alpha=.58f), Offset(w*.255f,h*.49f), Size(w*.018f,h*.045f), cornerRadius=androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                drawRoundRect(Color(0xFFFFD58B).copy(alpha=.42f), Offset(w*.292f,h*.49f), Size(w*.018f,h*.045f), cornerRadius=androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                // Dos islotes lejanos suspendidos en el cielo.
+                for (i in 0..1) {
+                    val ix = w * if (i == 0) .08f else .78f
+                    val iy = h * if (i == 0) .42f else .48f
+                    drawOval(Color(0xFF34254A), Offset(ix,iy), Size(w*.14f,h*.035f))
+                    drawPath(Path().apply {
+                        moveTo(ix+w*.025f,iy+h*.025f); lineTo(ix+w*.055f,iy+h*.11f)
+                        lineTo(ix+w*.09f,iy+h*.025f); close()
+                    }, Color(0xFF21172F))
+                    drawCircle(Color(0xFFBFA6FF).copy(alpha=.7f), 2.dp.toPx(), Offset(ix+w*.07f,iy-h*.015f))
+                }
                 // Islas suspendidas
                 val island = Path().apply {
                     moveTo(w * .08f, h * .72f); lineTo(w * .22f, h * .62f)
