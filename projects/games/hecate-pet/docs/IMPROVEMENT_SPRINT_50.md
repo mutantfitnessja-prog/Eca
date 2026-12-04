@@ -30,6 +30,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 24. **Historial PvP paginado:** añade `limit` y `offset`, orden estable por fecha e identificador, y metadatos `hasMore`/`nextOffset` para recorrer resultados sin cargar todo el historial.
 25. **Clasificación PvP paginada:** permite recorrer el ranking por `limit` y `offset`, conserva posiciones globales entre páginas y desempata de forma estable por rating, fecha de alta e identificador.
 26. **Filtros del historial PvP:** permite consultar todos los combates, solo victorias o solo derrotas; valida el filtro en servidor y conserva la paginación.
+27. **Pruebas de clasificación e historial:** cubre posiciones globales entre páginas, offsets inválidos, filtros WIN/LOSS, aislamiento entre cuentas y metadatos de paginación.
 
 ## Pendientes de implementación y validación
 
