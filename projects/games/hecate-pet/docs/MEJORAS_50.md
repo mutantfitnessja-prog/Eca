@@ -22,9 +22,9 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Combate, cartas y equilibrio
 
-- [ ] 16. Hacer que la Arena competitiva sea exclusivamente jugador contra jugador real.
-- [ ] 17. Retirar los guardianes como encuentros de combate jugables; conservar sus elementos narrativos o de exploración.
-- [ ] 18. Mantener el simulador local fuera del flujo de juego publicado y solo como herramienta de QA.
+- [x] 16. Hacer que la Arena competitiva sea exclusivamente jugador contra jugador real.
+- [x] 17. Retirar los guardianes como encuentros de combate jugables; conservar sus elementos narrativos o de exploración.
+- [x] 18. Mantener el simulador local fuera del flujo de juego publicado y solo como herramienta de QA.
 - [ ] 19. Conectar cartas y mazos al contrato PvP autoritativo antes de presentarlos como competitivos.
 - [ ] 20. Definir coste, velocidad y restricciones de cada acción en el servidor.
 - [ ] 21. Añadir validación de cambio de criatura y objetivos en interfaz según el snapshot.
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Once mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Once mejoras de cliente PvP y de flujo de combate están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
