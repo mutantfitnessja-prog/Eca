@@ -33,13 +33,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate creature and island data
+      - name: Validate game data and asset licenses
         run: |
           python -m pip install --disable-pip-version-check jsonschema==4.23.0
           python scripts/validate_catalog.py
           python scripts/validate_server_catalog.py
           python scripts/validate_pvp_contract.py
           python scripts/validate_storefront.py
+          python scripts/validate_asset_sources.py
+          bash -n scripts/import-cc0-assets.sh
       - name: Test authenticated PvP backend
         working-directory: projects/games/hecate-pet/server
         run: |
@@ -60,12 +62,3 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Assemble installable beta APK
-        run: gradle --no-daemon assembleDebug
-      - name: Upload beta APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: hecate-pet-beta-debug
-          path: projects/games/hecate-pet/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
