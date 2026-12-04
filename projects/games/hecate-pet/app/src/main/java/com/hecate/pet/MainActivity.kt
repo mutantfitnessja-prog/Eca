@@ -1170,7 +1170,7 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     (0 until 3).forEach { slot ->
-                        val fighter = ownedCreatures.firstOrNull { it.id == selectedIds.getOrNull(slot) }
+                        val fighter = ownedCreatures.firstOrNull { it.id == selectedIds.toList().getOrNull(slot) }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             if (fighter != null) {
                                 CreaturePortrait(fighter, Modifier.size(76.dp))
