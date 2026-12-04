@@ -539,9 +539,6 @@ def claim_battle_pass_reward(body: BattlePassClaimRequest, player_id: Player):
         if already:
             db.rollback()
             raise HTTPException(409, "Esta recompensa ya fue reclamada.")
-        player = db.execute(
-            "SELECT pvp_points FROM players WHERE id=?", (player_id,)
-        ).fetchone()
         coins = db.execute(
             "SELECT quantity FROM player_inventory WHERE player_id=? AND item_id='coins'",
             (player_id,),
@@ -574,7 +571,13 @@ def claim_battle_pass_reward(body: BattlePassClaimRequest, player_id: Player):
             (player_id, body.seasonId, reward["id"], int(time.time())),
         )
         db.commit()
-    return {"claimed": True, "reward": reward, "pvpPointsGranted": 0}
+    return {
+        "claimed": True,
+        "seasonId": body.seasonId,
+        "reward": reward,
+        "pvpPointsGranted": 0,
+        "newCoinBalance": next_coins,
+    }
 
 
 @app.get("/health")
