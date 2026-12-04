@@ -21,7 +21,7 @@ Each selected pack has its own CC0 declaration in the original `License.txt`; th
 
 ## Import
 
-The repository includes `scripts/import-cc0-assets.sh`. It performs a shallow fetch of the pinned upstream commit, sparse-checks out only the eight selected folders, verifies that each pack has both license/source files, and copies a curated subset into:
+The repository includes `scripts/import-cc0-assets.sh`. It performs a shallow fetch of the pinned upstream commit, sparse-checks out only the eight selected folders, verifies that each pack has both license/source files, and copies a curated subset into. It also generates a `SHA256SUMS.txt` inventory for every imported file:
 
 `app/src/main/assets/third_party/cc0/`
 
@@ -63,4 +63,4 @@ Before importing audio, inspect the downloaded archive's included license and fo
 
 ## Important status boundary
 
-This commit adds a pinned import script and a verified source inventory. It does **not** mean the binary PNG files have already been imported, wired into Compose, or tested on a device. After running the importer, verify the generated asset directory, image dimensions, APK size, memory use, and visual rendering before marking any pack as integrated.
+This commit adds a pinned import script and a verified source inventory. It does **not** mean the binary PNG files have already been imported, wired into Compose, or tested on a device. After running the importer, verify the generated asset directory, `SHA256SUMS.txt`, image dimensions, APK size, memory use, and visual rendering before marking any pack as integrated.
