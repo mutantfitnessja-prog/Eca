@@ -770,6 +770,15 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
         }
         drawLine(Color(0xFF241629),Offset(w*.47f,h*.53f),Offset(w*.58f,h*.53f),w*.025f)
         drawCircle(Gold,w*.035f,Offset(w*.5f,h*.91f))
+        drawRoundRect(
+            Gold.copy(alpha = if (creature.rarity == "Legendaria") .78f else .24f),
+            size = size,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = if (creature.rarity == "Legendaria") w * .018f else w * .008f)
+        )
+        if (creature.rarity == "Legendaria" || creature.rarity == "Épica") {
+            drawCircle(Gold.copy(alpha = aura), w * .035f, Offset(w * .82f, h * .16f))
+        }
     }
 }
 
