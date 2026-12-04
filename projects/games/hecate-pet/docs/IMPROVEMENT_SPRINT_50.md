@@ -2,7 +2,7 @@
 
 Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin introducir combate PvE/IA para jugadores. El único modo de combate publicable sigue siendo PvP entre personas reales.
 
-## Entregadas en este sprint
+## Entregadas en este sprint (17 verificaciones/mejoras)
 
 1. **Elo con límite inferior coherente:** el cambio de rating del perdedor no puede superar su rating disponible; el cálculo y la liquidación coinciden cuando el rating llega a cero.
 2. **Índices de matchmaking:** índice compuesto para ordenar la cola por entrada y jugador.
@@ -19,6 +19,8 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 13. **Concurrencia de matchmaking:** dos solicitudes simultáneas de la misma cuenta conservan un único ticket y una sola fila de cola.
 14. **Recuperación de partida:** prueba de persistencia del estado activo, revisión y replay idempotente al reabrir la base de datos tras reinicializar la aplicación.
 15. **Recuperación de cola:** prueba de persistencia del ticket de matchmaking al reinicializar la aplicación con la misma base de datos.
+16. **Ventana justa de reconexión mutua:** si ambos jugadores superan el límite de desconexión, el primer regreso abre una nueva ventana para los dos; sus heartbeats no pueden convertir por sí solos ese regreso en una victoria automática.
+17. **Regreso del segundo participante:** prueba que el rival puede reconectar dentro de la ventana renovada y que la partida sigue activa sin liquidar estadísticas.
 
 ## Pendientes de implementación y validación
 
