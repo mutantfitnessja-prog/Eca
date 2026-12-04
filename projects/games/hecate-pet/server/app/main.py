@@ -1008,20 +1008,31 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
 
 
 @app.get("/v1/pvp/leaderboard")
-def leaderboard(limit: int = 50):
+def leaderboard(limit: int = 50, offset: int = 0):
     if not 1 <= limit <= 100:
         raise HTTPException(422, "limit debe estar entre 1 y 100.")
+    if not 0 <= offset <= 100_000:
+        raise HTTPException(422, "offset debe estar entre 0 y 100000.")
     with connect() as db:
         rows = db.execute(
             "SELECT id,username,rating,wins,losses,pvp_points,matches_played FROM players "
-            "ORDER BY rating DESC,created_at ASC LIMIT ?", (limit,)
+            "ORDER BY rating DESC,created_at ASC,id ASC LIMIT ? OFFSET ?",
+            (limit + 1, offset)
         ).fetchall()
-    return {"entries": [
-        {"rank": i + 1, "playerId": row["id"], "username": row["username"],
-         "rating": row["rating"], "wins": row["wins"], "losses": row["losses"],
-         "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"]}
-        for i, row in enumerate(rows)
-    ]}
+    has_more = len(rows) > limit
+    page = rows[:limit]
+    return {
+        "entries": [
+            {"rank": offset + i + 1, "playerId": row["id"], "username": row["username"],
+             "rating": row["rating"], "wins": row["wins"], "losses": row["losses"],
+             "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"]}
+            for i, row in enumerate(page)
+        ],
+        "limit": limit,
+        "offset": offset,
+        "hasMore": has_more,
+        "nextOffset": offset + len(page) if has_more else None,
+    }
 
 
 
