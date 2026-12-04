@@ -1211,7 +1211,12 @@ private fun CardLibraryPage(modifier: Modifier) {
                             selected = selectedDeck == id,
                             onClick = { selectedDeck = id; GameSaveStore.saveSelectedDeck(context, id) },
                             label = { Text(when(id) { "agresion" -> "Asalto"; "control" -> "Control"; "defensa" -> "Defensa"; else -> "Vínculo" }, fontSize = 10.sp) },
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = VioletDeep, selectedLabelColor = Ink)
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = VioletDeep,
+                                selectedLabelColor = Gold,
+                                selectedLeadingIconColor = Gold,
+                                labelColor = Muted
+                            )
                         )
                     }
                 }
