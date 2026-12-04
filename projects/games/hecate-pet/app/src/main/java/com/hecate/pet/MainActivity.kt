@@ -1373,6 +1373,9 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         }
         item {
+            ArenaCombatAura()
+        }
+        item {
             PanelCard {
                 PvpOnlinePanel(
                     client = pvpClient,
