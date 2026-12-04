@@ -17,7 +17,7 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 11. Mostrar latencia de la última respuesta y estado de conexión sin exponer datos internos.
 - [x] 12. Proteger acciones PvP contra doble envío mientras una petición está en curso.
 - [ ] 13. Probar reconexión con cambio de red y reanudación de Android.
-- [ ] 14. Verificar que un jugador no pueda consultar partidas ajenas.
+- [x] 14. Verificar que un jugador no pueda consultar partidas ajenas (403 probado para cuentas no participantes).
 - [ ] 15. Ejecutar partidas completas entre dos dispositivos reales.
 
 ## Combate, cartas y equilibrio
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Quince mejoras están registradas como implementadas en commits recientes. Las restantes siguen pendientes hasta contar con evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Dieciséis mejoras están registradas como implementadas en commits recientes. Las restantes siguen pendientes hasta contar con evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
