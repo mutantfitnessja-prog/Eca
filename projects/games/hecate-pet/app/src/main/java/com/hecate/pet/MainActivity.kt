@@ -1673,10 +1673,20 @@ private fun SectionLabel(title: String, subtitle: String) {
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(14.dp), color = Panel, border = BorderStroke(1.dp, Edge)) {
-        Column(Modifier.padding(vertical = 11.dp, horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(label, color = Gold, fontSize = 8.sp)
+    Surface(
+        modifier,
+        shape = RoundedCornerShape(15.dp),
+        color = Panel,
+        border = BorderStroke(1.dp, Violet.copy(alpha = .30f)),
+        shadowElevation = 5.dp
+    ) {
+        Column(
+            Modifier.background(Brush.verticalGradient(listOf(Color(0xFF2A203B), Panel)))
+                .padding(vertical = 12.dp, horizontal = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(value, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(label, color = Gold, fontSize = 8.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -1687,7 +1697,8 @@ private fun FeatureCard(symbol: String, title: String, subtitle: String, onClick
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Edge),
+        border = BorderStroke(1.dp, Violet.copy(alpha = .28f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(containerColor = Panel)
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1705,8 +1716,9 @@ private fun FeatureCard(symbol: String, title: String, subtitle: String, onClick
 @Composable
 private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(17.dp))
-            .border(BorderStroke(1.dp, Edge), RoundedCornerShape(17.dp))
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0xFF292039), Panel)), RoundedCornerShape(18.dp))
+            .border(BorderStroke(1.dp, Violet.copy(alpha = .24f)), RoundedCornerShape(18.dp))
             .padding(15.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
         content = content
