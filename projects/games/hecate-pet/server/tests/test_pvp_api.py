@@ -1405,3 +1405,40 @@ def test_registration_is_rate_limited_per_client_ip(client):
     ]
     assert [response.status_code for response in responses] == [201, 201, 201, 201, 201, 429]
     assert responses[-1].headers["retry-after"]
+
+def test_mutual_reconnect_grace_expiry_settles_once_for_returned_player(client, monkeypatch):
+    a = account(client, "mutual_expiry_a")
+    b = account(client, "mutual_expiry_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    # Both disappear. A returns first, which grants B a full recovery window.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 30
+    restored = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=a)
+    assert restored.status_code == 200
+    assert restored.json()["status"] == "ACTIVE"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
+
+    # B never returns. A is still online after B's renewed grace period.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 1
+    settled = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert settled.status_code == 200
+    assert settled.json()["status"] == "FINISHED"
+    assert settled.json()["opponentDisconnected"] is True
+    assert settled.json()["match"]["winnerPlayerId"] == client.get(
+        "/v1/auth/me", headers=a
+    ).json()["playerId"]
+
+    # Further heartbeat requests cannot settle the same match twice.
+    again = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert again.status_code == 200
+    assert again.json()["status"] == "FINISHED"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 1
+    assert client.get("/v1/pvp/profile", headers=b).json()["matchesPlayed"] == 1
+    with main.connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) AS n FROM settlements WHERE match_id=?", (match_id,)
+        ).fetchone()["n"]
+    assert count == 1
