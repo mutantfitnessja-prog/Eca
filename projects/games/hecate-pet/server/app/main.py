@@ -36,10 +36,18 @@ CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
-    db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    # Create the configured data directory when deploying to a fresh persistent
+    # volume. Keep special SQLite URI/in-memory targets untouched for tests.
+    if DB_PATH != ":memory:" and not DB_PATH.startswith("file:"):
+        Path(DB_PATH).expanduser().parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    db = sqlite3.connect(DB_PATH, timeout=30, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
+    # Explicit durability and a longer lock wait reduce transient write failures
+    # during the single-instance SQLite staging phase. This is not multi-node DB.
+    db.execute("PRAGMA busy_timeout = 30000")
     db.execute("PRAGMA journal_mode = WAL")
+    db.execute("PRAGMA synchronous = FULL")
     return db
 
 
