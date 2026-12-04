@@ -268,6 +268,13 @@ internal fun PvpOnlinePanel(
             }
         }
         Text("El servidor valida daño, turnos, resultado, rating y recompensas.", color = mutedColor, fontSize = 10.sp)
+        if (busy) {
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().height(4.dp),
+                color = accentColor,
+                trackColor = Color(0xFF30283A)
+            )
+        }
         OutlinedTextField(
             value = baseUrl, onValueChange = { baseUrl = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
