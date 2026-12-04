@@ -4,6 +4,7 @@
 - Paquete Android: `com.hecate.pet`.
 - Versión candidata actual del módulo Android: `0.3.0-beta03` (`versionCode 4`).
 - Android nativo: Kotlin + Jetpack Compose.
+- APK beta debug: `applicationId` efectivo `com.hecate.pet.beta` (sufijo `.beta` aplicado al build debug); puede instalarse en paralelo con el paquete estable `com.hecate.pet`.
 - SDK objetivo configurado: 36; mínimo: 26.
 
 ## Estado funcional del cliente Android
