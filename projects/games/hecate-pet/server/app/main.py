@@ -135,6 +135,15 @@ def init_db() -> None:
           creature_ids_json TEXT NOT NULL,
           updated_at INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS player_mode_teams (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          mode TEXT NOT NULL CHECK(mode IN ('1v1','3v3')),
+          creature_ids_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,mode)
+        );
+        INSERT OR IGNORE INTO player_mode_teams(player_id,mode,creature_ids_json,updated_at)
+          SELECT player_id,'3v3',creature_ids_json,updated_at FROM player_teams;
         CREATE TABLE IF NOT EXISTS matches (
           id TEXT PRIMARY KEY, player_a TEXT NOT NULL REFERENCES players(id),
           player_b TEXT NOT NULL REFERENCES players(id), state_json TEXT NOT NULL,
@@ -687,19 +696,49 @@ def get_evolution_material_catalog():
 
 
 @app.get("/v1/pvp/team")
-def get_player_team(player_id: Player):
+def get_player_team(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
     with connect() as db:
         row = db.execute(
-            "SELECT creature_ids_json,updated_at FROM player_teams WHERE player_id=?",
-            (player_id,),
+            "SELECT creature_ids_json,updated_at FROM player_mode_teams WHERE player_id=? AND mode=?",
+            (player_id, mode),
         ).fetchone()
     if row is None:
-        return {"configured": False, "creatureIds": [], "updatedAt": None}
-    return {
-        "configured": True,
-        "creatureIds": json.loads(row["creature_ids_json"]),
-        "updatedAt": row["updated_at"],
-    }
+        return {"configured": False, "mode": mode, "creatureIds": [], "updatedAt": None}
+    return {"configured": True, "mode": mode, "creatureIds": json.loads(row["creature_ids_json"]), "updatedAt": row["updated_at"]}
+
+
+@app.put("/v1/pvp/team")
+def set_player_team(body: TeamRequest, player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
+    required_size = 1 if mode == "1v1" else 3
+    if len(body.creatureIds) != required_size:
+        label = "una criatura" if required_size == 1 else "tres criaturas"
+        raise HTTPException(422, f"El equipo de {mode} debe contener {label}.")
+    if len(set(body.creatureIds)) != len(body.creatureIds):
+        raise HTTPException(422, "El equipo no puede repetir criaturas.")
+    unknown = [creature_id for creature_id in body.creatureIds if creature_id not in CREATURES]
+    if unknown:
+        raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        queued = db.execute("SELECT 1 FROM queue WHERE player_id=? AND mode=?", (player_id, mode)).fetchone()
+        if queued:
+            db.rollback()
+            raise HTTPException(409, "Cancela la cola de este modo antes de cambiar tu equipo.")
+        active = db.execute("SELECT state_json FROM matches WHERE player_a=? OR player_b=?", (player_id, player_id)).fetchall()
+        if any(json.loads(row["state_json"])["status"] == "ACTIVE" for row in active):
+            db.rollback()
+            raise HTTPException(409, "No puedes cambiar el equipo durante una partida.")
+        db.execute(
+            "INSERT INTO player_mode_teams(player_id,mode,creature_ids_json,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,mode) DO UPDATE SET creature_ids_json=excluded.creature_ids_json,updated_at=excluded.updated_at",
+            (player_id, mode, json.dumps(body.creatureIds), int(time.time())),
+        )
+        db.commit()
+    return {"playerId": player_id, "mode": mode, "creatureIds": body.creatureIds}
 
 
 @app.put("/v1/pvp/team")
@@ -915,7 +954,7 @@ def join_queue(player_id: Player, mode: str = "3v3"):
             if state["status"] == "ACTIVE":
                 db.rollback()
                 raise HTTPException(409, "Ya tienes una partida activa.")
-        own_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (player_id,)).fetchone()
+        own_team = db.execute("SELECT creature_ids_json FROM player_mode_teams WHERE player_id=? AND mode=?", (player_id, mode)).fetchone()
         if not own_team:
             db.rollback()
             raise HTTPException(409, "Configura primero tu equipo PvP.")
@@ -952,7 +991,7 @@ def join_queue(player_id: Player, mode: str = "3v3"):
             db.commit()
             return {"ticketId": player_id, "status": "QUEUED"}
         other = opponent["player_id"]
-        opponent_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (other,)).fetchone()
+        opponent_team = db.execute("SELECT creature_ids_json FROM player_mode_teams WHERE player_id=? AND mode=?", (other, mode)).fetchone()
         if not opponent_team:
             db.rollback()
             raise HTTPException(409, "El rival todavía no tiene un equipo configurado.")
