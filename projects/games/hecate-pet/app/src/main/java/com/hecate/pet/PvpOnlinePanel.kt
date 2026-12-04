@@ -382,15 +382,24 @@ internal fun PvpOnlinePanel(
                     }
                 }
             }
-            Text(
-                when {
-                    queueState == "FINISHED" -> "COMBATE FINALIZADO"
-                    myTurn -> "TU TURNO"
-                    else -> "TURNO DEL RIVAL"
-                },
-                color = if (myTurn) accentColor else textColor,
-                fontSize = 13.sp
-            )
+            Surface(
+                color = if (queueState == "FINISHED") Color(0xFF253326)
+                    else if (myTurn) Color(0xFF3A2A19) else Color(0xFF251E32),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    when {
+                        queueState == "FINISHED" -> "✦  COMBATE FINALIZADO"
+                        myTurn -> "⚔  TU TURNO · ELIGE TU ACCIÓN"
+                        else -> "◷  TURNO DEL RIVAL"
+                    },
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+                    color = if (myTurn) accentColor else textColor,
+                    fontSize = 11.sp,
+                    letterSpacing = 1.sp
+                )
+            }
             Text("TU EQUIPO", color = accentColor, fontSize = 10.sp)
             if (ownFighters != null) {
                 for (index in 0 until ownFighters.length()) {
