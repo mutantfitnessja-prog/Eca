@@ -1,6 +1,10 @@
 package com.hecate.pet
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
@@ -609,6 +613,15 @@ internal fun PvpOnlinePanel(
                     )
                 }
             }
+            LiveCombatStage(
+                ownCreature = StarterCatalog.creatures.firstOrNull { it.name.equals(activeFighter?.optString("name"), ignoreCase = true) },
+                rivalCreature = StarterCatalog.creatures.firstOrNull { it.name.equals(rivalActiveFighter?.optString("name"), ignoreCase = true) },
+                ownHp = activeFighter?.optInt("hp") ?: 0,
+                ownMaxHp = (activeFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1),
+                rivalHp = rivalActiveFighter?.optInt("hp") ?: 0,
+                rivalMaxHp = (rivalActiveFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1),
+                effect = combatEffect
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
                 val ownPortrait = StarterCatalog.creatures.firstOrNull {
                     it.name.equals(activeFighter?.optString("name"), ignoreCase = true)
@@ -846,5 +859,96 @@ private fun FighterStatusRow(
             trackColor = Color(0xFF30283A)
         )
         if (detail.isNotBlank()) Text(detail.uppercase(), color = mutedColor, fontSize = 8.sp, letterSpacing = .7.sp)
+    }
+}
+
+
+@Composable
+private fun LiveCombatStage(
+    ownCreature: com.hecate.pet.domain.Creature?,
+    rivalCreature: com.hecate.pet.domain.Creature?,
+    ownHp: Int,
+    ownMaxHp: Int,
+    rivalHp: Int,
+    rivalMaxHp: Int,
+    effect: String
+) {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "arena-stage")
+    val energy by pulse.animateFloat(
+        initialValue = .35f,
+        targetValue = .9f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = tween(950, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "arena-energy"
+    )
+    val ownRatio = (ownHp.toFloat() / ownMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val rivalRatio = (rivalHp.toFloat() / rivalMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
+    Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+        Box(
+            Modifier.fillMaxWidth().height(238.dp)
+                .background(Color(0xFF100B1C), RoundedCornerShape(20.dp))
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF35204D), Color(0xFF171126), Color(0xFF090812))))
+                drawCircle(Color(0xFFB88CFF).copy(alpha = .09f * energy), w * .34f, Offset(w * .5f, h * .46f))
+                drawCircle(Color(0xFFD8B66D).copy(alpha = .18f), w * .17f, Offset(w * .5f, h * .52f))
+                val horizon = Path().apply {
+                    moveTo(0f, h * .68f)
+                    quadraticTo(w * .5f, h * .53f, w, h * .68f)
+                    lineTo(w, h); lineTo(0f, h); close()
+                }
+                drawPath(horizon, Color(0xFF171326))
+                for (i in 0..10) {
+                    val x = w * (i / 10f)
+                    drawLine(Color(0xFFB68CFF).copy(alpha = .12f), Offset(x, h * .68f), Offset(w * .5f + (x - w * .5f) * .22f, h), 1.2f)
+                }
+                drawLine(Color(0xFFD8B66D).copy(alpha = .5f), Offset(w * .5f, h * .56f), Offset(w * .5f, h * .94f), 1.5f)
+                drawCircle(Color(0xFF9B70F5).copy(alpha = .28f * energy), w * .06f, Offset(w * .5f, h * .66f))
+                for (i in 0..18) {
+                    val x = ((i * 67 + 19) % 997) / 997f * w
+                    val y = ((i * 41 + 7) % 503) / 503f * h * .55f
+                    drawCircle(Color(0xFFE9D9FF).copy(alpha = .25f + .35f * energy), if (i % 4 == 0) 2.2f else 1.1f, Offset(x, y))
+                }
+            }
+            if (ownCreature != null) {
+                CreaturePortrait(ownCreature, Modifier.size(150.dp).align(Alignment.BottomStart).padding(start = 9.dp, bottom = 5.dp))
+            }
+            if (rivalCreature != null) {
+                CreaturePortrait(rivalCreature, Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer { scaleX = -1f }.padding(start = 9.dp, bottom = 5.dp))
+            }
+            Surface(
+                color = Color(0xCC120D1C),
+                shape = RoundedCornerShape(50),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8B66D).copy(alpha = .65f)),
+                modifier = Modifier.align(Alignment.Center)
+            ) {
+                Text("VS", color = Color(0xFFFFD98A), fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Black, modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp))
+            }
+            Text("TU GUARDIÁN", color = Color(0xFFBFA6FF), fontSize = 8.sp, letterSpacing = 1.5.sp, modifier = Modifier.align(Alignment.TopStart).padding(12.dp))
+            Text("RIVAL", color = Color(0xFFFF9BAA), fontSize = 8.sp, letterSpacing = 1.5.sp, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp))
+            if (effect.isNotBlank()) {
+                Surface(
+                    color = Color(0xDD24172F),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 34.dp)
+                ) {
+                    Text(effect, color = Color(0xFFFFD98A), fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+                Text("HP $ownHp / $ownMaxHp", color = Color(0xFF9AD9A7), fontSize = 9.sp)
+                LinearProgressIndicator(progress = { ownRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFF8FD9A8), trackColor = Color(0xFF49313D))
+            }
+            Column(Modifier.weight(1f)) {
+                Text("HP $rivalHp / $rivalMaxHp", color = Color(0xFFFF8296), fontSize = 9.sp)
+                LinearProgressIndicator(progress = { rivalRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF7188), trackColor = Color(0xFF49313D))
+            }
+        }
     }
 }
