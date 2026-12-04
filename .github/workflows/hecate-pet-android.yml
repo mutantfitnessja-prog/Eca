@@ -58,5 +58,12 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      # APK/AAB packaging is intentionally paused until development milestone 30:
-      # a polished, animated and playable 2D/3D prototype has passed device testing.
+      - name: Assemble installable beta APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload beta APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hecate-pet-beta-debug
+          path: projects/games/hecate-pet/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
