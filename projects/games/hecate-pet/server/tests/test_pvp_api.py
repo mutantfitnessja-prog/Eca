@@ -1,4 +1,5 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
@@ -872,6 +873,57 @@ def test_repeated_matchmaking_join_keeps_one_ticket_and_one_queue_entry(client):
     assert first.json()["status"] == "QUEUED"
     assert status.status_code == 200
     assert status.json()["status"] == "QUEUED"
+    with main.connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) AS n FROM queue WHERE player_id=?",
+            (client.get("/v1/auth/me", headers=headers).json()["playerId"],),
+        ).fetchone()["n"]
+    assert count == 1
+
+
+
+def test_concurrent_same_turn_actions_accept_exactly_one_revision(client):
+    a = account(client, "concurrent_turn_a")
+    b = account(client, "concurrent_turn_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active, _, state = _active_player(client, a, b, match_id)
+    assert state["revision"] == 0
+
+    payloads = [
+        {"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "GUARD"},
+        {"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    ]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            pool.submit(client.post, f"/v1/pvp/matches/{match_id}/actions",
+                        headers=active, json=payload)
+            for payload in payloads
+        ]
+        responses = [future.result() for future in futures]
+
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    final_state = client.get(f"/v1/pvp/matches/{match_id}", headers=active).json()
+    assert final_state["revision"] == 1
+    with main.connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) AS n FROM actions WHERE match_id=?", (match_id,)
+        ).fetchone()["n"]
+    assert count == 1
+
+
+def test_concurrent_matchmaking_retries_create_one_queue_ticket(client):
+    headers = account(client, "concurrent_queue_player")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            pool.submit(client.post, "/v1/pvp/queue", headers=headers)
+            for _ in range(2)
+        ]
+        responses = [future.result() for future in futures]
+
+    assert [response.status_code for response in responses] == [200, 200]
+    assert responses[0].json() == responses[1].json()
+    assert responses[0].json()["status"] == "QUEUED"
     with main.connect() as db:
         count = db.execute(
             "SELECT COUNT(*) AS n FROM queue WHERE player_id=?",
