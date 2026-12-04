@@ -663,7 +663,9 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
     if not winner or not loser:
         raise HTTPException(500, "Participante inexistente al liquidar la partida.")
     expected_winner = 1.0 / (1.0 + 10 ** ((loser["rating"] - winner["rating"]) / 400.0))
-    winner_delta = max(1, round(32 * (1.0 - expected_winner)))
+    # Elo must never report a larger loss than the player's available rating.
+    # At zero rating, neither side receives an artificial rating point.
+    winner_delta = min(loser["rating"], max(0, round(32 * (1.0 - expected_winner))))
     loser_delta = -winner_delta
     winner_points, loser_points = 25, 5
     db.execute(
