@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="t d">
+<title id="t">Zeus y Thor, dragones-lobo diamante</title><desc id="d">Dos criaturas legendarias híbridas de lobo y dragón, una dorada de relámpagos y otra azul plateada de trueno, presentadas como cartas coleccionables.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#20142f"/><stop offset="1" stop-color="#090812"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".45" stop-color="#d7a84f"/><stop offset="1" stop-color="#744b24"/></linearGradient>
+ <linearGradient id="ice" x2="1" y2="1"><stop stop-color="#effaff"/><stop offset=".45" stop-color="#8ab9e6"/><stop offset="1" stop-color="#3d4e91"/></linearGradient>
+ <filter id="shine"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1100" height="650" rx="30" fill="url(#bg)"/>
+<circle cx="275" cy="300" r="210" fill="#dca94e" opacity=".12" filter="url(#shine)"/><circle cx="825" cy="300" r="210" fill="#80b8ef" opacity=".14" filter="url(#shine)"/>
+<g transform="translate(65 70)">
+ <path d="M120 340Q70 270 115 190L65 95 170 145Q230 70 320 135L385 70 375 190Q430 250 395 335L450 395 345 380 270 445 180 400 80 425z" fill="url(#gold)" stroke="#fff0bd" stroke-width="7"/>
+ <path d="M135 205L80 95 190 160M335 160L385 70 375 215" fill="#8e5d2a" stroke="#f7d990" stroke-width="7"/>
+ <path d="M180 255Q245 205 335 255L380 325 300 370 210 355 145 315z" fill="#30203c" stroke="#f8d68e" stroke-width="5"/>
+ <path d="M195 280l35 12-34 12zM310 280l-35 12 34 12z" fill="#fff5c2"/>
+ <path d="M240 330l25 18 25-18" fill="none" stroke="#f7d990" stroke-width="7"/>
+ <path d="M145 190L110 135M365 195L410 140" stroke="#fff2b7" stroke-width="11" stroke-linecap="round"/>
+ <path d="M100 35l28 60-34 18 52 12M410 45l-25 65 38 18-60 10" fill="none" stroke="#fff2b7" stroke-width="8"/>
+ <path d="M170 385l-28 100 80-52M335 382l40 100-85-45" fill="#9e6c32" stroke="#f0d18c" stroke-width="6"/>
+ <path d="M245 135l20-55 25 55" fill="#fff0b5" stroke="#b77c36" stroke-width="6"/>
+ <text x="265" y="545" text-anchor="middle" fill="#f4d99a" font-family="Georgia" font-size="38" letter-spacing="8">ZEUS</text>
+ <text x="265" y="580" text-anchor="middle" fill="#b9a6ce" font-family="Arial" font-size="15" letter-spacing="5">JUICIO DEL OLIMPO</text>
+</g>
+<g transform="translate(585 70)">
+ <path d="M120 340Q70 270 115 190L65 95 170 145Q230 70 320 135L385 70 375 190Q430 250 395 335L450 395 345 380 270 445 180 400 80 425z" fill="url(#ice)" stroke="#e4f6ff" stroke-width="7"/>
+ <path d="M135 205L80 95 190 160M335 160L385 70 375 215" fill="#435b9c" stroke="#c8e8ff" stroke-width="7"/>
+ <path d="M180 255Q245 205 335 255L380 325 300 370 210 355 145 315z" fill="#17213e" stroke="#d7f1ff" stroke-width="5"/>
+ <path d="M195 280l35 12-34 12zM310 280l-35 12 34 12z" fill="#dff7ff"/>
+ <path d="M240 330l25 18 25-18" fill="none" stroke="#d7f1ff" stroke-width="7"/>
+ <path d="M145 190L110 135M365 195L410 140" stroke="#effbff" stroke-width="11" stroke-linecap="round"/>
+ <path d="M100 35l28 60-34 18 52 12M410 45l-25 65 38 18-60 10" fill="none" stroke="#d8efff" stroke-width="8"/>
+ <path d="M170 385l-28 100 80-52M335 382l40 100-85-45" fill="#425a99" stroke="#d7f1ff" stroke-width="6"/>
+ <path d="M245 135l20-55 25 55" fill="#effbff" stroke="#688fc1" stroke-width="6"/>
+ <text x="265" y="545" text-anchor="middle" fill="#dff4ff" font-family="Georgia" font-size="38" letter-spacing="8">THOR</text>
+ <text x="265" y="580" text-anchor="middle" fill="#b9a6ce" font-family="Arial" font-size="15" letter-spacing="5">RUGIDO DEL TRUENO</text>
+</g>
+<path d="M550 35v580" stroke="#d8c1f5" stroke-opacity=".25" stroke-width="2"/>
+</svg>
