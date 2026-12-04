@@ -95,7 +95,21 @@ fun HecatePetApp() {
     }
     val owned = StarterCatalog.creatures.filter { it.id in ownedIds }
 
-    MaterialTheme {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Violet,
+            onPrimary = Ink,
+            secondary = Gold,
+            onSecondary = Void,
+            background = Void,
+            onBackground = Ink,
+            surface = Panel,
+            onSurface = Ink,
+            surfaceVariant = Night,
+            onSurfaceVariant = Muted,
+            error = Color(0xFFFF7188)
+        )
+    ) {
         Scaffold(
             containerColor = Void,
             bottomBar = {
