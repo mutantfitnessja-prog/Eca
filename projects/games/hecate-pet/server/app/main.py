@@ -824,15 +824,38 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
     existing = db.execute("SELECT * FROM settlements WHERE match_id=?", (match_id,)).fetchone()
     if existing:
         return dict(existing)
-    winner = db.execute("SELECT rating FROM players WHERE id=?", (winner_id,)).fetchone()
-    loser = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()
+    mode = state.get("mode", "3v3")
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(500, "Modo de clasificación inválido al liquidar.")
+    for participant_id in (winner_id, loser_id):
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+            (participant_id, mode, int(time.time())),
+        )
+    winner = db.execute(
+        "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
+        (winner_id, mode),
+    ).fetchone()
+    loser = db.execute(
+        "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
+        (loser_id, mode),
+    ).fetchone()
     if not winner or not loser:
         raise HTTPException(500, "Participante inexistente al liquidar la partida.")
     expected_winner = 1.0 / (1.0 + 10 ** ((loser["rating"] - winner["rating"]) / 400.0))
-    # Elo must never report a larger loss than the player's available rating.
-    # At zero rating, neither side receives an artificial rating point.
+    # Each format has its own Elo pool; a result never changes the other mode.
     winner_delta = min(loser["rating"], max(0, round(32 * (1.0 - expected_winner))))
     loser_delta = -winner_delta
+    settled_at = int(time.time())
+    db.execute(
+        "UPDATE player_mode_ratings SET rating=rating+?,wins=wins+1,matches_played=matches_played+1,updated_at=? WHERE player_id=? AND mode=?",
+        (winner_delta, settled_at, winner_id, mode),
+    )
+    db.execute(
+        "UPDATE player_mode_ratings SET rating=MAX(0,rating+?),losses=losses+1,matches_played=matches_played+1,updated_at=? WHERE player_id=? AND mode=?",
+        (loser_delta, settled_at, loser_id, mode),
+    )
+    # Keep legacy rating as the 3v3 compatibility field; global counters remain aggregate.
     winner_points, loser_points = 25, 5
     db.execute(
         "UPDATE players SET rating=rating+?,wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
@@ -842,7 +865,6 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
         "UPDATE players SET rating=MAX(0,rating+?),losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
         (loser_delta, loser_points, loser_id),
     )
-    settled_at = int(time.time())
     # Competitive matches are the sole source of season XP; client values are never accepted.
     season_id = os.getenv("HECATE_CURRENT_SEASON", "eclipse-1")
     for participant_id, earned_xp in ((winner_id, 100), (loser_id, 60)):
