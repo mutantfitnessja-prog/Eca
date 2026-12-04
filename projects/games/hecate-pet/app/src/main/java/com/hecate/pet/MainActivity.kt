@@ -1446,7 +1446,7 @@ private fun CardLibraryPage(modifier: Modifier) {
                     onClick = {
                         val units = listOf(com.hecate.pet.domain.CardUnit("pet-ally", "Guardián lunar", 90))
                         val rivals = listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110))
-                        practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(deck, units, rivals)
+                        practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(deck, units, rivals, shuffleSeed = System.nanoTime())
                         practiceMessage = if (practiceState != null) "Duelo de práctica iniciado. Juega tus cartas y administra la energía." else "No se pudo iniciar: revisa que el mazo tenga 20 cartas válidas."
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -1659,7 +1659,8 @@ private fun CardLibraryPage(modifier: Modifier) {
                                 practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(
                                     deck,
                                     listOf(com.hecate.pet.domain.CardUnit("pet-ally", "Guardián lunar", 90)),
-                                    listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110))
+                                    listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110)),
+                                    shuffleSeed = System.nanoTime()
                                 )
                                 practiceMessage = "Nuevo duelo iniciado."
                             },
