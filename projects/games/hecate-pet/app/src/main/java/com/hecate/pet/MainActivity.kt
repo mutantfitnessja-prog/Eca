@@ -38,21 +38,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.hecate.pet.domain.BattleAction
-import com.hecate.pet.domain.BattleEngine
-import com.hecate.pet.domain.BattleSide
-import com.hecate.pet.domain.BattleState
 import com.hecate.pet.domain.Creature
 import com.hecate.pet.domain.CreatureRecruitmentRules
 import com.hecate.pet.domain.EvolutionRules
 import com.hecate.pet.domain.CompetitiveSystems
-import com.hecate.pet.domain.SkillCatalog
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
-import com.hecate.pet.domain.IslandGuardianRules
 import com.hecate.pet.domain.PlayerProgress
 import com.hecate.pet.domain.Progression
-import com.hecate.pet.domain.RivalAi
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TeamSelection
 import kotlinx.coroutines.delay
@@ -95,8 +88,6 @@ fun HecatePetApp() {
     }
     var expeditionMessage by remember { mutableStateOf<String?>(null) }
     var recruitmentMessage by remember { mutableStateOf<String?>(null) }
-    var selectedGuardianId by remember { mutableStateOf<String?>(null) }
-    var defeatedGuardians by remember { mutableStateOf(IslandGuardianRules.guardians.associate { it.id to GameSaveStore.hasDefeatedGuardian(context, it.id) }) }
     LaunchedEffect(progress, ownedIds) {
         GameSaveStore.save(context, progress, ownedIds)
     }
@@ -149,8 +140,7 @@ fun HecatePetApp() {
                     }
                 )
                 "Islas" -> IslandsPage(
-                    Modifier.padding(padding), progress.level, ownedIds.size, expeditionClaimed, expeditionMessage, defeatedGuardians,
-                    onChallengeGuardian = { guardian -> selectedGuardianId = guardian.id; tab = "Guardianes" }
+                    Modifier.padding(padding), progress.level, expeditionClaimed, expeditionMessage
                 ) { island ->
                     val result = IslandExpeditionRules.explore(island, progress.level, progress, ownedIds)
                     if (result == null) {
@@ -167,19 +157,9 @@ fun HecatePetApp() {
                     }
                 }
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
-                "Cartas" -> CardLibraryPage(Modifier.padding(padding)) { tab = "Duelo" }
+                "Cartas" -> CardLibraryPage(Modifier.padding(padding))
                 "Pase" -> BattlePassPage(Modifier.padding(padding))
                 "Misiones" -> MissionsPage(Modifier.padding(padding))
-                "Duelo" -> CardDuelPage(Modifier.padding(padding)) { tab = "Cartas" }
-                "Guardianes" -> {
-                    val guardian = IslandGuardianRules.guardians.firstOrNull { it.id == selectedGuardianId }
-                    if (guardian != null) GuardianBattlePage(
-                        Modifier.padding(padding), guardian, ownedIds, progress,
-                        alreadyDefeated = defeatedGuardians[guardian.id] == true,
-                        onVictory = { updated -> progress = updated; defeatedGuardians = defeatedGuardians + (guardian.id to true) },
-                        onBack = { tab = "Islas" }
-                    ) else tab = "Islas"
-                }
                 else -> ShelterPage(
                     Modifier.padding(padding),
                     progress,
@@ -918,11 +898,8 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
 private fun IslandsPage(
     modifier: Modifier,
     playerLevel: Int,
-    ownedCreatureCount: Int,
     expeditionClaimed: Map<String, Boolean>,
     expeditionMessage: String?,
-    defeatedGuardians: Map<String, Boolean>,
-    onChallengeGuardian: (IslandGuardianRules.Guardian) -> Unit,
     onExpedition: (com.hecate.pet.domain.Island) -> Unit
 ) {
     LazyColumn(
@@ -935,7 +912,6 @@ private fun IslandsPage(
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 StatCard("DESBLOQUEADAS", StarterCatalog.islands.count { playerLevel >= it.unlockLevel }.toString(), Modifier.weight(1f))
                 StatCard("EXPEDICIONES", expeditionClaimed.values.count { it }.toString(), Modifier.weight(1f))
-                StatCard("GUARDIANES", defeatedGuardians.values.count { it }.toString(), Modifier.weight(1f))
             }
             if (expeditionMessage != null) Text(expeditionMessage, color = Gold, fontSize = 11.sp)
         }
@@ -961,16 +937,8 @@ private fun IslandsPage(
                     else "PROGRESO DE DESBLOQUEO · NIVEL $playerLevel / ${island.unlockLevel}",
                     color = Muted, fontSize = 9.sp
                 )
-                val guardian = IslandGuardianRules.guardians.firstOrNull { it.islandId == island.id }
-                if (unlocked && guardian != null) {
-                    Text("GUARDIÁN · " + guardian.name, color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Jefe · Nivel requerido " + guardian.requiredLevel + " · Reliquia única", color = Muted, fontSize = 10.sp)
-                    Button(onClick = { onChallengeGuardian(guardian) },
-                        enabled = playerLevel >= guardian.requiredLevel && ownedCreatureCount >= 3 && defeatedGuardians[guardian.id] != true,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) {
-                        Text(if (defeatedGuardians[guardian.id] == true) "Guardián derrotado" else if (ownedCreatureCount < 3) "Necesitas 3 criaturas vinculadas" else "Desafiar guardián")
-                    }
+                if (unlocked) {
+                    Text("RUTA DE EXPLORACIÓN · SIN COMBATE", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 if (unlocked) {
                     Button(
@@ -988,328 +956,10 @@ private fun IslandsPage(
     }
 }
 
-@Composable
-private fun BattleStage(battle: BattleState) {
-    val pulse = rememberInfiniteTransition(label = "arena-pulse")
-    val glow by pulse.animateFloat(
-        initialValue = 0.18f, targetValue = 0.62f,
-        animationSpec = infiniteRepeatable(tween(850), RepeatMode.Reverse),
-        label = "arena-glow"
-    )
-    val player = battle.challenger.active
-    val rival = battle.rival.active
-    val playerCreature = StarterCatalog.creatures.firstOrNull { it.id == player.creatureId }
-    val rivalCreature = StarterCatalog.creatures.firstOrNull { it.id == rival.creatureId }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, Violet.copy(alpha = .7f)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF100B1C))
-    ) {
-        Column(
-            Modifier.fillMaxWidth().background(
-                Brush.verticalGradient(listOf(Color(0xFF302047), Color(0xFF100B1C)))
-            ).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("TU GUARDIÁN", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                Text("RONDA " + battle.round, color = Muted, fontSize = 9.sp)
-                Text("RIVAL", color = Color(0xFFE69BBA), fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(116.dp).background(Violet.copy(alpha = glow * .24f), CircleShape))
-                    Box(Modifier.size(96.dp).background(Violet.copy(alpha = glow * .12f), CircleShape))
-                    playerCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
-                    if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
-                        Text("✦", Modifier.align(Alignment.TopEnd).padding(end = 12.dp), color = Gold.copy(alpha = glow + .3f), fontSize = 22.sp)
-                    }
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("⚡", color = Gold.copy(alpha = glow + .25f), fontSize = 19.sp)
-                    Text("VS", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Text("✧", color = Violet.copy(alpha = glow + .25f), fontSize = 17.sp)
-                }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(116.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .22f), CircleShape))
-                    Box(Modifier.size(96.dp).background(Color(0xFFE06A9B).copy(alpha = glow * .12f), CircleShape))
-                    rivalCreature?.let { CreaturePortrait(it, Modifier.size(104.dp)) }
-                    if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
-                        Text("✦", Modifier.align(Alignment.TopStart).padding(start = 12.dp), color = Color(0xFFFF9DBB).copy(alpha = glow + .3f), fontSize = 22.sp)
-                    }
-                }
-            }
-            Box(
-                Modifier.fillMaxWidth().height(5.dp)
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Violet.copy(alpha = glow), Gold.copy(alpha = glow), Color.Transparent)), RoundedCornerShape(50))
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(player.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    LinearProgressIndicator(progress = { player.hp.toFloat() / player.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Gold, trackColor = Edge)
-                    Text(player.hp.toString() + "/" + player.maxHp + " HP", color = Muted, fontSize = 9.sp)
-                    if (player.guard > 0 || player.skillUsed) {
-                        Text((if (player.guard > 0) "⬡ GUARDIA " else "") + (if (player.skillUsed) "✧ HABILIDAD USADA" else ""),
-                            color = Gold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(rival.name, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    LinearProgressIndicator(progress = { rival.hp.toFloat() / rival.maxHp.toFloat() }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFE69BBA), trackColor = Edge)
-                    Text(rival.hp.toString() + "/" + rival.maxHp + " HP", color = Muted, fontSize = 9.sp)
-                    if (rival.guard > 0 || rival.skillUsed) {
-                        Text((if (rival.guard > 0) "⬡ GUARDIA " else "") + (if (rival.skillUsed) "✧ HABILIDAD USADA" else ""),
-                            color = Color(0xFFE69BBA), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            Text(
-                if (battle.winner == BattleSide.CHALLENGER) "✦ VICTORIA · TU EQUIPO"
-                else if (battle.winner == BattleSide.RIVAL) "EL RIVAL HA VENCIDO"
-                else if (battle.turn == BattleSide.CHALLENGER) "TU TURNO · ELIGE UNA ACCIÓN"
-                else "TURNO DEL RIVAL · PREPÁRATE",
-                Modifier.fillMaxWidth(), color = Gold, fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-private fun GuardianBattlePage(
-    modifier: Modifier,
-    guardian: IslandGuardianRules.Guardian,
-    ownedIds: Set<String>,
-    progress: PlayerProgress,
-    alreadyDefeated: Boolean,
-    onVictory: (PlayerProgress) -> Unit,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-    val ownedCreatures = StarterCatalog.creatures.filter { it.id in ownedIds }
-    var selectedIds by remember(guardian.id, ownedIds) {
-        mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id }))
-    }
-    val selectedRoster = ownedCreatures.filter { it.id in selectedIds }
-    var battle by remember(guardian.id, selectedIds) {
-        mutableStateOf(BattleEngine.createGuardianMatch(selectedRoster, guardian))
-    }
-    var rewardMessage by remember(guardian.id) { mutableStateOf<String?>(null) }
-    var rewardHandled by remember(guardian.id) { mutableStateOf(alreadyDefeated) }
-    val team = battle.team(battle.turn)
-    val active = team.active
-    val skill = SkillCatalog.byElement.getValue(active.element)
-    val switchOptions = team.fighters.indices.filter { it != team.activeIndex && !team.fighters[it].isKnockedOut }
-
-    LaunchedEffect(battle.turn, battle.round, battle.winner) {
-        if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
-            delay(700)
-            battle = BattleEngine.act(battle, BattleSide.RIVAL, RivalAi.chooseAction(battle.rival))
-        }
-    }
-    LaunchedEffect(battle.winner) {
-        if (battle.winner == BattleSide.CHALLENGER && !rewardHandled) {
-            rewardHandled = true
-            val reward = IslandGuardianRules.rewardForVictory(guardian.id, progress.level, progress, true)
-            if (reward != null && GameSaveStore.claimGuardianVictory(context, guardian.id, reward.progress)) {
-                onVictory(reward.progress)
-                rewardMessage = "Victoria: +" + guardian.rewardExperience + " XP y reliquia " + guardian.rewardItem.replace('-', ' ') + "."
-            } else rewardMessage = "Victoria conseguida, pero la recompensa ya fue reclamada o no está disponible."
-        }
-    }
-    fun perform(action: BattleAction, target: Int? = null) {
-        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
-            battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action, target)
-        }
-    }
-    LazyColumn(modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            SectionLabel("GUARDIÁN DE ISLA", guardian.name)
-            Text("Combate de jefe · Tu equipo 3 contra 1 · Nivel requerido " + guardian.requiredLevel, color = Muted, fontSize = 11.sp)
-            if (alreadyDefeated) Text("Este guardián ya fue derrotado y su reliquia reclamada.", color = Gold, fontSize = 12.sp)
-        }
-        item {
-            PanelCard {
-                Text("TU FORMACIÓN · " + selectedIds.size + "/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("Selecciona las tres criaturas para este guardián. Cambiar la formación reinicia el combate.", color = Muted, fontSize = 10.sp)
-                ownedCreatures.forEach { creature ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = creature.id in selectedIds, onCheckedChange = { checked ->
-                            selectedIds = TeamSelection.update(selectedIds, creature.id, checked, ownedCreatures.map { it.id })
-                        })
-                        Column {
-                            Text(creature.name, color = Ink, fontSize = 12.sp)
-                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
-                        }
-                    }
-                }
-            }
-        }
-        item { BattleStage(battle) }
-        item {
-            PanelCard {
-                Text("ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                if (battle.winner == null && battle.turn == BattleSide.CHALLENGER) {
-                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Ataque básico") }
-                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text(if (active.skillUsed) skill.name + " · USADA" else skill.name) }
-                    Text(skill.description, color = Muted, fontSize = 10.sp)
-                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender", color = Gold) }
-                    if (switchOptions.isNotEmpty()) {
-                        Text("CAMBIAR CRIATURA", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                        switchOptions.forEach { index ->
-                            val fighter = team.fighters[index]
-                            OutlinedButton(
-                                onClick = { perform(BattleAction.SWITCH, index) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text("${fighter.name} · ${fighter.hp}/${fighter.maxHp} HP", color = Gold)
-                            }
-                        }
-                    }
-                }
-                if (rewardMessage != null) Text(rewardMessage!!, color = Gold, fontSize = 11.sp)
-                Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Volver a las islas") }
-            }
-        }
-        item {
-            PanelCard {
-                Text("REGISTRO DEL COMBATE", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
-    val context = LocalContext.current
-    val pvpClient = remember { PvpApiClient(context) }
-    val roster = StarterCatalog.creatures
-    val ownedCreatures = roster.filter { it.id in ownedIds }
-    var selectedIds by remember(ownedIds) { mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id })) }
-    if (ownedCreatures.size < 3) {
-        Page(modifier) {
-            SectionLabel("ARENA", "Prepara tu primera formación")
-            PanelCard {
-                Text("Necesitas vincular al menos 3 criaturas para entrar en combate.", color = Ink, fontSize = 14.sp)
-                Text("Ahora tienes " + ownedCreatures.size + "/3. Explora las islas, reúne fragmentos y recluta nuevas criaturas.", color = Muted, fontSize = 11.sp)
-            }
-        }
-        return
-    }
-    val playerTeam = roster.filter { it.id in selectedIds }
-    val rivalTeam = roster.filter { it.id !in selectedIds }.take(3)
-    var battle by remember(selectedIds) { mutableStateOf(BattleEngine.createMatch(playerTeam, rivalTeam)) }
-    val team = battle.team(battle.turn)
-    val active = team.active
-    val skill = SkillCatalog.byElement.getValue(active.element)
-    val switchOptions = team.fighters.indices.filter { it != team.activeIndex && !team.fighters[it].isKnockedOut }
-
-    LaunchedEffect(battle.turn, battle.round, battle.winner) {
-        if (battle.turn == BattleSide.RIVAL && battle.winner == null) {
-            delay(650)
-            battle = BattleEngine.act(battle, BattleSide.RIVAL, RivalAi.chooseAction(battle.rival))
-        }
-    }
-    fun perform(action: BattleAction, target: Int? = null) {
-        if (battle.turn == BattleSide.CHALLENGER && battle.winner == null) {
-            battle = BattleEngine.act(battle, BattleSide.CHALLENGER, action, target)
-        }
-    }
-    LazyColumn(modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            PanelCard {
-                Text("FORMACIÓN · " + selectedIds.size + "/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("Elige las tres criaturas que llevarás al duelo. Cambiar la formación inicia una nueva partida.", color = Muted, fontSize = 10.sp)
-                ownedCreatures.forEach { creature ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = creature.id in selectedIds, onCheckedChange = { checked ->
-                            selectedIds = TeamSelection.update(selectedIds, creature.id, checked, ownedCreatures.map { it.id })
-                        })
-                        Column {
-                            Text(creature.name, color = Ink, fontSize = 12.sp)
-                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            PanelCard {
-                PvpOnlinePanel(
-                    client = pvpClient,
-                    selectedCreatureIds = selectedIds.toList(),
-                    accentColor = Gold,
-                    textColor = Ink,
-                    mutedColor = Muted
-                )
-            }
-        }
-        item {
-            SectionLabel("ENTRENAMIENTO TÉCNICO", "Combate local de pruebas")
-            Text("Este simulador local solo sirve para comprobar las reglas. El modo competitivo oficial es Arena Online contra otra persona real.", color = Muted, fontSize = 11.sp)
-        }
-        item { BattleStage(battle) }
-        item {
-            PanelCard {
-                Text("TU EQUIPO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                battle.challenger.fighters.forEachIndexed { index, fighter ->
-                    Text((if (battle.challenger.activeIndex == index) "▶ " else "   ") + fighter.name + " · " + fighter.hp + "/" + fighter.maxHp + (if (fighter.isKnockedOut) " · FUERA" else ""), color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
-                }
-                Text("RIVAL LOCAL", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                battle.rival.fighters.forEachIndexed { index, fighter ->
-                    Text((if (battle.rival.activeIndex == index) "▶ " else "   ") + fighter.name + " · " + fighter.hp + "/" + fighter.maxHp + (if (fighter.isKnockedOut) " · FUERA" else ""), color = if (fighter.isKnockedOut) Muted else Ink, fontSize = 11.sp)
-                }
-            }
-        }
-        if (battle.winner == null && battle.turn == BattleSide.CHALLENGER) {
-            item {
-                PanelCard {
-                    Text("TUS ACCIONES", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                    Button(onClick = { perform(BattleAction.BASIC_ATTACK) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Ataque básico") }
-                    Button(onClick = { perform(BattleAction.ELEMENTAL_SKILL) }, enabled = !active.skillUsed, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text(if (active.skillUsed) skill.name + " · USADA" else skill.name) }
-                    Text(skill.description, color = Muted, fontSize = 10.sp)
-                    OutlinedButton(onClick = { perform(BattleAction.GUARD) }, modifier = Modifier.fillMaxWidth()) { Text("Defender · reducir próximo daño", color = Gold) }
-                    if (switchOptions.isNotEmpty()) {
-                        Text("CAMBIAR CRIATURA", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
-                        switchOptions.forEach { index ->
-                            val fighter = team.fighters[index]
-                            OutlinedButton(
-                                onClick = { perform(BattleAction.SWITCH, index) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text("${fighter.name} · ${fighter.hp}/${fighter.maxHp} HP", color = Gold)
-                            }
-                        }
-                    }
-                }
-            }
-        } else if (battle.winner != null) {
-            item {
-                Button(onClick = { battle = BattleEngine.createMatch(playerTeam, rivalTeam) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Nueva partida de prueba") }
-            }
-        }
-        item {
-            PanelCard {
-                Text("REGISTRO DEL DUELO", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                battle.log.asReversed().forEach { Text("· " + it, color = Muted, fontSize = 11.sp) }
-            }
-        }
-        item {
-            Text("La IA rival decide automáticamente entre habilidad elemental, ataque y defensa. Cada criatura conserva su habilidad de un solo uso. El PvP competitivo y sus recompensas requieren servidor.", color = Muted, fontSize = 9.sp)
-        }
-    }
-}
-
-
 private const val CardBattleDeckSize = 20
 
 @Composable
-private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
+private fun CardLibraryPage(modifier: Modifier) {
     val context = LocalContext.current
     val families = listOf(
         "Todas" to null,
@@ -1368,7 +1018,6 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
         item {
             PanelCard {
                 Text("MAZO EN VISTA", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Button(onClick = onStartPractice, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Entrenar con este mazo") }
                 Text(deckNames[selectedDeck] ?: "Mazo inicial", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     StatCard("CARTAS", deck.size.toString(), Modifier.weight(1f))
@@ -1545,192 +1194,6 @@ private fun CardLibraryPage(modifier: Modifier, onStartPractice: () -> Unit) {
                 TextButton(onClick = { previewCard = null }) { Text("Cerrar", color = Gold) }
             }
         )
-    }
-}
-
-@Composable
-private fun CardDuelPage(modifier: Modifier, onBack: () -> Unit) {
-    val context = LocalContext.current
-    var battle by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
-    var message by remember { mutableStateOf("Elige un mazo para comenzar.") }
-    var battleLog by remember { mutableStateOf(listOf<String>()) }
-    var deckId by remember { mutableStateOf(GameSaveStore.loadSelectedDeck(context)) }
-    var selectedEnemyId by remember { mutableStateOf("practice-e1") }
-    var selectedAllyId by remember { mutableStateOf("practice-a1") }
-    val allies = listOf(
-        com.hecate.pet.domain.CardUnit("practice-a1", "Loba lunar", 100),
-        com.hecate.pet.domain.CardUnit("practice-a2", "Cuervo espectral", 90),
-        com.hecate.pet.domain.CardUnit("practice-a3", "Guardián de obsidiana", 120)
-    )
-    val enemies = listOf(
-        com.hecate.pet.domain.CardUnit("practice-e1", "Sombra errante", 100),
-        com.hecate.pet.domain.CardUnit("practice-e2", "Acechador del velo", 90),
-        com.hecate.pet.domain.CardUnit("practice-e3", "Bestia abisal", 120)
-    )
-    val deckDisplayNames = mapOf(
-        "agresion" to "Filo del Eclipse",
-        "control" to "Dominio del Velo",
-        "defensa" to "Bastión Lunar",
-        "sinergia" to "Pacto Ancestral"
-    )
-    val deckDescriptions = mapOf(
-        "agresion" to "Presión ofensiva y daño directo.",
-        "control" to "Veneno, control de ritmo y recursos.",
-        "defensa" to "Escudos y resistencia prolongada.",
-        "sinergia" to "Apoyo, robo y combinaciones."
-    )
-    Page(modifier) {
-        SectionLabel("CAMPO DE PRÁCTICAS", "Duelo de cartas")
-        Text("Entrenamiento local. No concede puntos PvP ni simula partidas online.", color = Muted, fontSize = 10.sp)
-        if (battle == null) {
-            PanelCard {
-                Text("SELECCIONA TU MAZO", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                listOf("agresion", "control", "defensa", "sinergia").forEach { id ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = deckId == id, onClick = { deckId = id; GameSaveStore.saveSelectedDeck(context, id) })
-                        Column(Modifier.weight(1f)) {
-                            Text(deckDisplayNames[id] ?: id.uppercase(), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Text(deckDescriptions[id] ?: "Mazo de inicio.", color = Muted, fontSize = 9.sp)
-                        }
-                        Text("20", color = Gold, fontSize = 10.sp)
-                    }
-                }
-                Button(onClick = {
-                    val selectedDeck = com.hecate.pet.domain.CardCatalog.starterDecks[deckId]
-                    val started = selectedDeck?.let {
-                        com.hecate.pet.domain.CardBattleEngine.startBattle(it, allies, enemies, shuffleSeed = System.nanoTime())
-                    }
-                    if (started == null) {
-                        message = "No se pudo iniciar: revisa el mazo y los equipos."
-                    } else {
-                        battle = started
-                        message = "Práctica iniciada. Tu turno."
-                        battleLog = listOf("Comienza el duelo · mazo ${deckId.uppercase()}.")
-                    }
-                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Comenzar práctica") }
-                if (message.startsWith("No se pudo")) {
-                    Text(message, color = Color(0xFFFF9B9B), fontSize = 10.sp)
-                }
-            }
-        } else {
-            val state = battle!!
-            PanelCard {
-                Text("TURNO " + state.turn + " · ENERGÍA " + state.energy + "/" + state.maxEnergy, color = Gold, fontWeight = FontWeight.Bold)
-                Text("TUS CRIATURAS", color = Gold, fontSize = 9.sp)
-                state.allies.forEach { unit ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(unit.name, color = if (unit.health > 0) Ink else Muted, fontSize = 10.sp)
-                            Text(if (unit.health > 0) "${unit.health}/${unit.maxHealth} PS" else "FUERA DE COMBATE", color = if (unit.health > 0) Gold else Muted, fontSize = 9.sp)
-                        }
-                        LinearProgressIndicator(
-                            progress = { unit.health.coerceIn(0, unit.maxHealth.coerceAtLeast(1)).toFloat() / unit.maxHealth.coerceAtLeast(1).toFloat() },
-                            modifier = Modifier.fillMaxWidth().height(5.dp),
-                            color = Violet,
-                            trackColor = Edge
-                        )
-                        if (unit.shield > 0) Text("Escudo: ${unit.shield}", color = Color(0xFF8FD7FF), fontSize = 9.sp)
-                        if (unit.poison > 0) Text("Veneno: ${unit.poison} · pierde PS al cerrar turno", color = Color(0xFFB88AE8), fontSize = 9.sp)
-                    }
-                }
-                Text("RIVALES", color = Gold, fontSize = 9.sp)
-                state.enemies.forEach { unit ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(unit.name, color = if (unit.health > 0) Ink else Muted, fontSize = 10.sp)
-                            Text(if (unit.health > 0) "${unit.health}/${unit.maxHealth} PS" else "DERROTADO", color = if (unit.health > 0) Gold else Muted, fontSize = 9.sp)
-                        }
-                        LinearProgressIndicator(
-                            progress = { unit.health.coerceIn(0, unit.maxHealth.coerceAtLeast(1)).toFloat() / unit.maxHealth.coerceAtLeast(1).toFloat() },
-                            modifier = Modifier.fillMaxWidth().height(5.dp),
-                            color = Color(0xFFD66C86),
-                            trackColor = Edge
-                        )
-                        if (unit.shield > 0) Text("Escudo: ${unit.shield}", color = Color(0xFF8FD7FF), fontSize = 9.sp)
-                        if (unit.poison > 0) Text("Veneno: ${unit.poison} · pierde PS al cerrar turno", color = Color(0xFFB88AE8), fontSize = 9.sp)
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Mazo: ${state.drawPile.size}", color = Muted, fontSize = 9.sp)
-                    Text("Descarte: ${state.discardPile.size}", color = Muted, fontSize = 9.sp)
-                }
-            }
-            PanelCard {
-                Text("OBJETIVO RIVAL", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                state.enemies.filter { it.health > 0 }.forEach { unit ->
-                    OutlinedButton(
-                        onClick = { selectedEnemyId = unit.id },
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, if (selectedEnemyId == unit.id) Gold else Edge)
-                    ) {
-                        Text(
-                            (if (selectedEnemyId == unit.id) "✓ " else "") + unit.name + " · " + unit.health + " PS",
-                            color = if (selectedEnemyId == unit.id) Gold else Muted
-                        )
-                    }
-                }
-                Text("OBJETIVO ALIADO", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                state.allies.filter { it.health > 0 }.forEach { unit ->
-                    OutlinedButton(
-                        onClick = { selectedAllyId = unit.id },
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, if (selectedAllyId == unit.id) Gold else Edge)
-                    ) {
-                        Text(
-                            (if (selectedAllyId == unit.id) "✓ " else "") + unit.name + " · " + unit.health + " PS",
-                            color = if (selectedAllyId == unit.id) Gold else Muted
-                        )
-                    }
-                }
-                Text("TU MANO · ${state.hand.size}/${state.handLimit}", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                if (state.hand.isEmpty()) Text("No tienes cartas en la mano. Termina el turno para robar.", color = Muted, fontSize = 10.sp)
-                state.hand.forEach { card ->
-                    val target = if (card.requiresEnemyTarget) {
-                        state.enemies.firstOrNull { it.id == selectedEnemyId && it.health > 0 }?.id
-                            ?: state.enemies.firstOrNull { it.health > 0 }?.id
-                    } else if (card.requiresAllyTarget) {
-                        state.allies.firstOrNull { it.id == selectedAllyId && it.health > 0 }?.id
-                            ?: state.allies.firstOrNull { it.health > 0 }?.id
-                    } else null
-                    OutlinedButton(onClick = {
-                        val result = com.hecate.pet.domain.CardBattleEngine.playCard(state, card.id, target)
-                        battle = result.state
-                        message = result.message
-                        if (result.accepted) battleLog = (battleLog + result.message).takeLast(12)
-                    }, enabled = !state.finished && state.energy >= card.energyCost && (!card.requiresEnemyTarget && !card.requiresAllyTarget || target != null), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth()) {
-                            Text(card.name + " · " + card.energyCost + " energía", color = Gold, fontSize = 11.sp)
-                            Text(card.description, color = Muted, fontSize = 9.sp)
-                            Text(when { card.requiresEnemyTarget -> "Objetivo: rival"; card.requiresAllyTarget -> "Objetivo: aliado"; else -> "Sin objetivo" }, color = Violet, fontSize = 8.sp)
-                        }
-                    }
-                }
-                Text(message, color = Ink, fontSize = 10.sp)
-                if (battleLog.isNotEmpty()) {
-                    Divider(color = Edge.copy(alpha = .8f))
-                    Text("REGISTRO DEL DUELO", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    battleLog.asReversed().forEach { entry ->
-                        Text("· $entry", color = Muted, fontSize = 9.sp)
-                    }
-                }
-                if (state.finished) {
-                    Text("FIN DE LA PRÁCTICA", color = Gold, fontWeight = FontWeight.Bold)
-                    Button(onClick = { battle = null }, modifier = Modifier.fillMaxWidth()) { Text("Elegir otro mazo") }
-                } else {
-                    Button(onClick = {
-                        val resolved = com.hecate.pet.domain.CardBattleEngine.endPracticeTurn(state)
-                        val damage = state.allies.sumOf { it.health } - resolved.allies.sumOf { it.health }
-                        battle = resolved
-                        message = if (resolved.finished) "Los rivales han derrotado a tu equipo."
-                            else "Los rivales han actuado. Comienza tu siguiente turno."
-                        val turnSummary = if (damage > 0) "Turno ${state.turn}: los rivales infligen $damage PS."
-                            else "Turno ${state.turn}: los rivales no causan daño."
-                        battleLog = (battleLog + turnSummary + message).takeLast(12)
-                    }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)) { Text("Terminar turno · resolver ataque rival") }
-                }
-            }
-        }
-        TextButton(onClick = onBack) { Text("Volver al Archivo Arcano", color = Gold) }
     }
 }
 
