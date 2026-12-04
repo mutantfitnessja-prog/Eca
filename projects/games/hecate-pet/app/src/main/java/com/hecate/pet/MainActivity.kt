@@ -97,13 +97,46 @@ fun HecatePetApp() {
         Scaffold(
             containerColor = Void,
             bottomBar = {
-                NavigationBar(containerColor = Night) {
+                NavigationBar(
+                    containerColor = Night,
+                    contentColor = Gold,
+                    tonalElevation = 12.dp,
+                    windowInsets = WindowInsets.navigationBars
+                ) {
                     petTabs.forEach { item ->
+                        val selected = tab == item.label
                         NavigationBarItem(
-                            selected = tab == item.label,
+                            selected = selected,
                             onClick = { tab = item.label },
-                            icon = { Text(item.symbol, color = if (tab == item.label) Gold else Muted, fontSize = 21.sp) },
-                            label = { Text(item.label, fontSize = 9.sp, color = if (tab == item.label) Gold else Muted) }
+                            icon = {
+                                Box(
+                                    Modifier
+                                        .background(
+                                            if (selected) VioletDeep.copy(alpha = .42f) else Color.Transparent,
+                                            RoundedCornerShape(13.dp)
+                                        )
+                                        .padding(horizontal = 13.dp, vertical = 4.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(item.symbol, color = if (selected) Gold else Muted, fontSize = 20.sp)
+                                }
+                            },
+                            label = {
+                                Text(
+                                    item.label,
+                                    fontSize = 9.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) Gold else Muted,
+                                    maxLines = 1
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Gold,
+                                selectedTextColor = Gold,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = Muted,
+                                unselectedTextColor = Muted
+                            )
                         )
                     }
                 }
