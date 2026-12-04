@@ -89,6 +89,11 @@ def test_pvp_card_play_uses_official_catalog_and_keeps_hands_private(client):
     assert private["myEnergy"] == 3
     assert all("hand" not in team and "drawPile" not in team for team in private["teams"])
     before = next(team for team in private["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
+    unknown = client.post(
+        f"/v1/pvp/matches/{match}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "CARD_PLAY", "cardId": "not-real"},
+    )
+    assert unknown.status_code == 422
     accepted = client.post(
         f"/v1/pvp/matches/{match}/actions", headers=first,
         json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "CARD_PLAY", "cardId": "as-001"},
@@ -98,11 +103,6 @@ def test_pvp_card_play_uses_official_catalog_and_keeps_hands_private(client):
     assert accepted.json()["state"]["myHand"] == ["gu-001"]
     after = next(team for team in accepted.json()["state"]["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
     assert after == before - 8
-    unknown = client.post(
-        f"/v1/pvp/matches/{match}/actions", headers=first,
-        json={"actionId": str(uuid.uuid4()), "expectedRevision": 1, "type": "CARD_PLAY", "cardId": "not-real"},
-    )
-    assert unknown.status_code == 422
 
 def test_missing_auth_is_rejected(client):
     assert client.post("/v1/pvp/queue").status_code == 401
