@@ -4,6 +4,7 @@ package com.hecate.pet.domain
 object PetCareEngine {
     private const val HOUR_MS = 60L * 60L * 1000L
     private const val MAX_OFFLINE_HOURS = 72L
+    private const val ACTION_COOLDOWN_MS = 3_000L
 
     fun update(state: PetCareState, nowMillis: Long): PetCareState {
         if (state.lastUpdatedEpochMillis <= 0L) {
@@ -35,6 +36,17 @@ object PetCareEngine {
 
     fun apply(state: PetCareState, action: PetCareAction, nowMillis: Long): PetCareResult {
         val current = update(state, nowMillis)
+        if (current.lastCareActionEpochMillis > 0L &&
+            nowMillis >= current.lastCareActionEpochMillis &&
+            nowMillis - current.lastCareActionEpochMillis < ACTION_COOLDOWN_MS
+        ) {
+            return PetCareResult(current, "Tu compañero necesita un momento. Inténtalo de nuevo en unos segundos.")
+        }
+        if (current.lastCareActionEpochMillis > 0L &&
+            nowMillis < current.lastCareActionEpochMillis
+        ) {
+            return PetCareResult(current, "El reloj del dispositivo ha cambiado. La interacción está protegida.")
+        }
         val changed = when (action) {
             PetCareAction.FEED -> current.copy(hunger = (current.hunger + 32).coerceAtMost(100),
                 happiness = (current.happiness + 3).coerceAtMost(100))
@@ -48,7 +60,10 @@ object PetCareEngine {
                 rest = (current.rest - 5).coerceAtLeast(0))
             PetCareAction.PET -> current.copy(happiness = (current.happiness + 8).coerceAtMost(100),
                 bond = (current.bond + 2).coerceAtMost(100))
-        }.copy(lastUpdatedEpochMillis = maxOf(nowMillis, current.lastUpdatedEpochMillis))
+        }.copy(
+            lastUpdatedEpochMillis = maxOf(nowMillis, current.lastUpdatedEpochMillis),
+            lastCareActionEpochMillis = maxOf(nowMillis, current.lastCareActionEpochMillis)
+        )
         val safe = sanitize(changed)
         val message = when (action) {
             PetCareAction.FEED -> "Tu criatura ha comido. El hambre disminuye."
@@ -77,6 +92,7 @@ object PetCareEngine {
         happiness = state.happiness.coerceIn(0, 100),
         energy = state.energy.coerceIn(0, 100),
         bond = state.bond.coerceIn(0, 100),
-        lastUpdatedEpochMillis = state.lastUpdatedEpochMillis.coerceAtLeast(0L)
+        lastUpdatedEpochMillis = state.lastUpdatedEpochMillis.coerceAtLeast(0L),
+        lastCareActionEpochMillis = state.lastCareActionEpochMillis.coerceAtLeast(0L)
     )
 }
