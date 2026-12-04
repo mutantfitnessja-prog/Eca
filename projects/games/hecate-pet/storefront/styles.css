@@ -46,3 +46,19 @@
 .diamond-footnote{max-width:900px;margin:16px auto 0;color:#92869f;font-size:9px;line-height:1.8;text-align:center}
 @media(max-width:900px){.hero-art{width:72%}.diamond-feature{grid-template-columns:1fr}.diamond-feature>img{min-height:280px;max-height:380px}.diamond-copy{padding:28px}}
 @media(max-width:640px){.hero-art{width:115%;height:57%;right:-18%;top:39%;opacity:.85}.hero-art-vignette{background:linear-gradient(90deg,#090711d9,transparent 90%),linear-gradient(0deg,#090711 0%,transparent 55%)}.hero-art-caption{font-size:7px;bottom:18px;right:12%}.diamond-seal{font-size:10px;padding:9px}.diamond-feature>img{min-height:220px}.diamond-copy{padding:22px}.diamond-copy h3{font-size:29px}}
+
+
+/* Diamond pantheon roster */
+.diamond-roster-wrap{margin:26px 0 18px}
+.diamond-roster-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--gold2);font-size:10px;letter-spacing:1.4px}
+.diamond-roster-heading span{color:var(--muted);font-size:8px;letter-spacing:1px}
+.diamond-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.diamond-god{position:relative;overflow:hidden;min-height:126px;padding:14px 12px;border:1px solid #b99ae455;background:radial-gradient(circle at 85% 15%,#a77af82a,transparent 44%),linear-gradient(145deg,#211832,#100d19);border-radius:10px}
+.diamond-god:after{content:"✦";position:absolute;right:10px;top:7px;color:#e8d49d88;font-size:19px;text-shadow:0 0 15px #d9baff}
+.diamond-god strong{display:block;font:600 13px var(--serif);color:var(--gold2);padding-right:20px}
+.diamond-god small{display:block;margin:5px 0 9px;color:#bba9d0;font-size:8px;letter-spacing:1.1px;text-transform:uppercase}
+.diamond-evolutions{display:grid;gap:4px;color:#d8cfe5;font-size:9px;line-height:1.35}
+.diamond-evolutions span{color:#9e8bb6}
+.diamond-loading,.diamond-error{grid-column:1/-1;color:var(--muted);font-size:11px;padding:12px;border:1px dashed #8065aa55;border-radius:8px}
+@media(max-width:700px){.diamond-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.diamond-roster-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:390px){.diamond-roster{grid-template-columns:1fr}}
