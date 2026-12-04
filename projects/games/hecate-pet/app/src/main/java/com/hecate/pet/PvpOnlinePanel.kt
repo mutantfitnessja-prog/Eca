@@ -189,9 +189,39 @@ internal fun PvpOnlinePanel(
                 } catch (error: Exception) {
                     connectionStatus = "RECONECTANDO"
                     connectionLatencyMs = null
+                    if (error is PvpApiException && error.statusCode == 401) {
+                        client.signOut()
+                        authenticated = false
+                        message = "La sesión ha caducado. Inicia sesión de nuevo."
+                        break
+                    }
                     retryAttempt++
-                    message = error.message ?: "Conexión interrumpida; reintentando sincronización."
+                    message = error.message ?: "Conexión interrumpida; intentando recuperar la partida."
                     delay(pvpRetryDelayMillis(retryAttempt))
+                    try {
+                        // Explicitly notify the server when this device returns after a
+                        // transport interruption. The endpoint is idempotent presence
+                        // metadata and returns the authoritative match snapshot.
+                        val resumed = client.reconnect(matchId)
+                        val resumedMatch = resumed.optJSONObject("match")
+                        if (resumedMatch != null) {
+                            matchSnapshot = resumedMatch
+                            queueState = resumed.optString("status", resumedMatch.optString("status", queueState))
+                        }
+                        if (queueState != "ACTIVE") break
+                        connectionStatus = "CONECTADO"
+                        retryAttempt = 0
+                        message = "Partida recuperada. Estado sincronizado con el servidor."
+                    } catch (reconnectError: Exception) {
+                        if (reconnectError is PvpApiException && reconnectError.statusCode == 401) {
+                            client.signOut()
+                            authenticated = false
+                            message = "La sesión ha caducado. Inicia sesión de nuevo."
+                            break
+                        }
+                        retryAttempt++
+                        message = reconnectError.message ?: "No se pudo recuperar todavía; se volverá a intentar."
+                    }
                 }
             }
         }
