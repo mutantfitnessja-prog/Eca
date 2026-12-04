@@ -172,6 +172,11 @@ class PvpApiClient(context: Context) {
             requestMethod = method
             connectTimeout = 8_000
             readTimeout = 12_000
+            // Do not follow redirects with a bearer token: the configured API origin
+            // must answer directly over the validated HTTPS/loopback connection.
+            instanceFollowRedirects = false
+            useCaches = false
+            setRequestProperty("Cache-Control", "no-store")
             setRequestProperty("Accept", "application/json")
             if (authenticated) {
                 val token = preferences.getString("access_token", null)
@@ -188,9 +193,17 @@ class PvpApiClient(context: Context) {
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status == HttpURLConnection.HTTP_UNAUTHORIZED && authenticated) {
+                // Expired/revoked sessions must not remain marked as authenticated.
+                signOut()
+            }
             if (status !in 200..299) {
                 val detail = runCatching { JSONObject(raw).optString("detail") }.getOrDefault("")
-                throw PvpApiException(status, detail.ifBlank { "Error de conexión PvP ($status)." })
+                val safeDetail = detail.take(240)
+                throw PvpApiException(
+                    status,
+                    safeDetail.ifBlank { "Error de conexión PvP ($status)." }
+                )
             }
             if (raw.isBlank()) JSONObject() else JSONObject(raw)
         } finally {
