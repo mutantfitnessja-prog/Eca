@@ -11,6 +11,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 5. **Índices de liquidaciones por ganador/perdedor y fecha:** optimiza el cálculo de misiones diarias/semanales.
 6. **Prueba de regresión Elo:** cubre el caso de rating cero y comprueba el valor persistido.
 7. **Prueba de esquema:** verifica que los índices requeridos se crean al inicializar SQLite.
+8. **Idempotencia vinculada al contenido:** una clave de acción repetida solo devuelve el resultado previo si jugador, partida y payload coinciden exactamente; se rechaza reutilizarla para otra acción.
 
 ## Pendientes de implementación y validación
 
