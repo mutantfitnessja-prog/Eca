@@ -26,7 +26,10 @@ git -C "$TMP_DIR/upstream" sparse-checkout set \
   fantasy/tiny-dungeon \
   effects/particle-pack \
   effects/foliage-sprites \
-  ui/fantasy-ui-borders
+  ui/fantasy-ui-borders \
+  ui/ui-pack \
+  ui/roguelike-rpg-pack \
+  fantasy/roguelike-caves-dungeons
 git -C "$TMP_DIR/upstream" checkout --quiet --detach "$UPSTREAM_COMMIT"
 
 copy_pack() {
@@ -66,11 +69,26 @@ mkdir -p "$APP_ASSETS_DIR/kenney-fantasy-ui-borders/PNG"
 cp -a "$TMP_DIR/upstream/ui/fantasy-ui-borders/PNG/Default" "$APP_ASSETS_DIR/kenney-fantasy-ui-borders/PNG/"
 cp -a "$TMP_DIR/upstream/ui/fantasy-ui-borders/PNG/Double" "$APP_ASSETS_DIR/kenney-fantasy-ui-borders/PNG/"
 
+copy_pack "kenney-ui-pack" "ui/ui-pack"
+mkdir -p "$APP_ASSETS_DIR/kenney-ui-pack/PNG"
+cp -a "$TMP_DIR/upstream/ui/ui-pack/PNG/Blue" "$APP_ASSETS_DIR/kenney-ui-pack/PNG/"
+cp -a "$TMP_DIR/upstream/ui/ui-pack/PNG/Grey" "$APP_ASSETS_DIR/kenney-ui-pack/PNG/"
+
+copy_pack "kenney-roguelike-rpg-pack" "ui/roguelike-rpg-pack"
+mkdir -p "$APP_ASSETS_DIR/kenney-roguelike-rpg-pack/Spritesheet"
+cp -a "$TMP_DIR/upstream/ui/roguelike-rpg-pack/Spritesheet/roguelikeSheet_transparent.png" "$APP_ASSETS_DIR/kenney-roguelike-rpg-pack/Spritesheet/"
+cp -a "$TMP_DIR/upstream/ui/roguelike-rpg-pack/Spritesheet/spritesheetInfo.txt" "$APP_ASSETS_DIR/kenney-roguelike-rpg-pack/Spritesheet/"
+
+copy_pack "kenney-roguelike-caves-dungeons" "fantasy/roguelike-caves-dungeons"
+mkdir -p "$APP_ASSETS_DIR/kenney-roguelike-caves-dungeons/Spritesheet"
+cp -a "$TMP_DIR/upstream/fantasy/roguelike-caves-dungeons/Spritesheet/roguelikeDungeon_transparent.png" "$APP_ASSETS_DIR/kenney-roguelike-caves-dungeons/Spritesheet/"
+cp -a "$TMP_DIR/upstream/fantasy/roguelike-caves-dungeons/Spritesheet/spritesheetInfo.txt" "$APP_ASSETS_DIR/kenney-roguelike-caves-dungeons/Spritesheet/"
+
 cat > "$APP_ASSETS_DIR/IMPORT-METADATA.txt" <<META
 HÉCATE PET - third-party CC0 asset import
 Repository: https://github.com/Tiddybub/2d-assets
 Pinned commit: $UPSTREAM_COMMIT
-Imported packs: Kenney Monster Builder, Tiny Dungeon, Particle Pack, Foliage Sprites, Fantasy UI Borders
+Imported packs: Kenney Monster Builder, Tiny Dungeon, Particle Pack, Foliage Sprites, Fantasy UI Borders, UI Pack, Roguelike/RPG Pack, Roguelike Caves & Dungeons
 Every imported pack retains its original License.txt and SOURCE.md.
 META
 
