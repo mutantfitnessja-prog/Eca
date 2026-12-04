@@ -23,6 +23,9 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Motor y reglas de cartas disponibles para validación interna; el duelo de cartas no se ofrece como combate jugable hasta su integración PvP en servidor.
 - Biblioteca de cartas Compose con búsqueda, filtros por disciplina/rareza, vista previa y selección de cuatro mazos de inicio.
 - Biblioteca de cartas con búsqueda, filtros y vista previa; no hay campo de prácticas contra rivales locales en el flujo de juego publicado.
+- Pantalla Tienda integrada en navegación Android con catálogo, precios visibles y bloqueo explícito de compra mientras `paymentsEnabled` siga desactivado; no simula cobros.
+- Bestiario con vista previa animada de la forma evolucionada y requisitos de evolución desglosados (nivel, puntos PvP y material) antes de consumir recursos.
+- Retratos de criaturas con aura elemental pulsante, flotación y balanceo sutil en Compose.
 - Seis islas con niveles recomendados y expediciones diarias con recompensas locales.
 - Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
