@@ -1,0 +1,55 @@
+# Integración Android ↔ PvP online
+
+## Cliente HTTP incorporado
+
+El módulo Android contiene `com.hecate.pet.network.HecatePvpApi`, un cliente Kotlin basado en `HttpURLConnection` y corrutinas. Implementa:
+- Registro e inicio de sesión.
+- Consulta del perfil competitivo.
+- Guardado de equipo de tres criaturas distintas.
+- Entrada, consulta y salida de la cola humana.
+- Recuperación del snapshot de una partida.
+
+Las acciones competitivas siguen siendo responsabilidad del servidor. Este cliente no calcula daño, rating, puntos ni recompensas.
+
+## Configuración del endpoint
+
+No se incluye una URL ficticia ni se habilita HTTP sin cifrar. Configura una URL HTTPS real del backend mediante una propiedad Gradle local:
+
+```properties
+HECATE_PVP_BASE_URL=https://tu-dominio-real
+```
+
+Guarda esa propiedad en `~/.gradle/gradle.properties` o en un `gradle.properties` local no versionado. No pongas tokens, contraseñas ni secretos JWT en el APK. El secreto JWT pertenece exclusivamente al servidor.
+
+Si la propiedad está vacía, el cliente falla con un mensaje explícito al intentar conectarse; la app no debe fingir que el PvP está conectado.
+
+## Contrato de llamadas
+
+```kotlin
+val api = HecatePvpApi()
+val session = api.login(username, password)
+api.saveTeam(session.accessToken, listOf(creatureA, creatureB, creatureC))
+val queue = api.joinQueue(session.accessToken)
+```
+
+Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. Mantén el token solo en memoria durante esta primera integración. Antes de persistir sesiones, incorporar almacenamiento seguro y ciclo de renovación/expiración.
+
+## Pendiente antes de habilitar Arena
+
+1. Añadir UI de registro/login y estados de carga/error.
+2. Mantener el token de sesión en memoria y cerrar sesión al caducar o recibir 401.
+3. Conectar selección de tres criaturas al endpoint de equipo.
+4. Implementar polling con backoff de `/v1/pvp/queue/status` y cancelación de cola.
+5. Conectar snapshot, acciones, revisión, heartbeat y reconexión.
+6. Crear pruebas de integración con un backend de staging y dos cuentas/dispositivos.
+7. No mostrar la Arena como PvP funcional hasta validar una partida completa entre dos personas.
+
+## Seguridad de red
+
+- Solo HTTPS; no se añade excepción de tráfico cleartext.
+- El cliente no incorpora el secreto de firma JWT.
+- Las credenciales se envían únicamente al endpoint HTTPS configurado.
+- Los errores HTTP se convierten en `ApiException` con código y detalle del servidor.
+- La autorización de cada partida se vuelve a comprobar en el servidor.
+
+Este documento registra la capa de transporte añadida; no afirma que la pantalla Arena esté conectada ni que exista un servidor público desplegado.
