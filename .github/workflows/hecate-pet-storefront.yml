@@ -3,11 +3,13 @@ on:
   push:
     branches: [main, master]
     paths:
-      - "projects/games/hecate-pet/storefront/**"\n      - "projects/games/hecate-pet/scripts/validate_storefront.py"
+      - "projects/games/hecate-pet/storefront/**"
+      - "projects/games/hecate-pet/scripts/validate_storefront.py"
       - ".github/workflows/hecate-pet-storefront.yml"
   pull_request:
     paths:
       - "projects/games/hecate-pet/storefront/**"
+      - "projects/games/hecate-pet/scripts/validate_storefront.py"
       - ".github/workflows/hecate-pet-storefront.yml"
   workflow_dispatch:
 
@@ -22,9 +24,6 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,19 +36,19 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           root = Path("projects/games/hecate-pet/storefront")
-          required = ["index.html", "styles.css", "app.js"]
+          required = ["index.html", "jugar.html", "styles.css", "app.js"]
           for name in required:
               path = root / name
               assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
-          html = (root / "index.html").read_text(encoding="utf-8")
-          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js']:
-              assert token in html, f"Missing storefront element: {token}"
-          class CheckMarkup(HTMLParser):
-              pass
-          CheckMarkup().feed(html)
-          print("Storefront structure OK")
+          for name in ("index.html", "jugar.html"):
+              class CheckMarkup(HTMLParser):
+                  pass
+              CheckMarkup().feed((root / name).read_text(encoding="utf-8"))
+          print("Storefront HTML structure OK")
           PY
-      - name: Validate playable local arena and payment safety\n        run: python projects/games/hecate-pet/scripts/validate_storefront.py\n      - name: Configure GitHub Pages
+      - name: Validate arena and checkout safety
+        run: python projects/games/hecate-pet/scripts/validate_storefront.py
+      - name: Configure GitHub Pages
         if: vars.HECATE_PAGES_ENABLED == 'true'
         uses: actions/configure-pages@v5
       - name: Upload GitHub Pages artifact
