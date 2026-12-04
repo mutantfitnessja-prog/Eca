@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b19">
+<title>HÉCATE PET · Arena</title>
+<style>
+:root{color-scheme:dark;--bg:#100b19;--panel:#1b1427;--line:#49345e;--violet:#a879e8;--gold:#e4c47a;--muted:#b7a9c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302044,var(--bg) 62%);color:#f7f0ff;font:15px system-ui,sans-serif;min-height:100vh}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;letter-spacing:3px;margin:0;color:var(--gold)}.sub{color:var(--muted);font-size:12px}
+main{max-width:1000px;margin:auto;padding:18px;display:grid;gap:14px}
+.panel{background:#1b1427eF;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 12px 30px #0005}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.hp{height:9px;background:#392a48;border-radius:20px;overflow:hidden;margin-top:8px}.hp i{display:block;height:100%;background:linear-gradient(90deg,#9e5be0,#e1b5ff);width:100%;transition:width .25s}
+.gold{color:var(--gold)}.arena{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}.versus{color:var(--gold);font-weight:900;font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.card{min-height:150px;border:1px solid #73548d;border-radius:12px;padding:10px;background:linear-gradient(155deg,#39264e,#20182c);display:flex;flex-direction:column;gap:7px;cursor:pointer;text-align:left;color:#fff}
+.card:disabled{opacity:.42;cursor:not-allowed}.card.selected{outline:2px solid var(--gold);transform:translateY(-3px)}
+.card b{color:var(--gold);font-size:13px}.card small{color:#d1c2df;line-height:1.35}.cost{font-size:12px;color:#d9b8ff}
+button{border:1px solid #8e6ab2;border-radius:10px;background:#4b2d68;color:white;padding:11px 15px;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(110deg,#7044a0,#4a2d68);border-color:var(--gold)}button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#log{height:112px;overflow:auto;color:#d4c7df;font-size:13px;line-height:1.6}#status{color:var(--gold);font-weight:700;min-height:22px}
+@media(max-width:650px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:130px}.stats{grid-template-columns:1fr}.arena{grid-template-columns:1fr auto 1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<header><div><h1>HÉCATE PET</h1><div class="sub">ARENA · PROTOTIPO JUGABLE LOCAL</div></div><div class="sub">Combate de cartas · 1 contra 1</div></header>
+<main>
+<section class="panel stats">
+ <div><div class="stat"><strong>Tu guardián</strong><strong id="playerHp" class="gold">30 / 30 PV</strong></div><div class="hp"><i id="playerBar"></i></div><div class="sub">Energía: <b id="energy" class="gold">3 / 3</b></div></div>
+ <div><div class="stat"><strong>Rival IA</strong><strong id="enemyHp" class="gold">30 / 30 PV</strong></div><div class="hp"><i id="enemyBar"></i></div><div class="sub">Turno <b id="turn" class="gold">1</b> · <span id="enemyState">Preparado</span></div></div>
+</section>
+<section class="panel arena"><div><div class="sub">JUGADOR</div><strong>✦ HÉCATE ✦</strong></div><div class="versus">VS</div><div><div class="sub">OPONENTE</div><strong>⚔ RIVAL ⚔</strong></div></section>
+<section class="panel"><div class="actions"><strong class="gold">Tu mano</strong><span class="sub" id="deckCount">Mazo: 15 cartas</span></div><div id="hand" class="cards" style="margin-top:12px"></div><div class="actions" style="margin-top:14px"><span id="status">Elige una carta para jugar.</span><button id="endTurn" class="primary">Terminar turno</button></div></section>
+<section class="panel"><div class="actions"><strong class="gold">Registro de combate</strong><button id="restart">Reiniciar partida</button></div><div id="log" aria-live="polite"></div></section>
+</main>
+<script>
+(()=>{
+const deckBase=[
+ ['Golpe lunar','attack',2,5,'Inflige 5 de daño.'],['Corte umbrío','attack',1,3,'Inflige 3 de daño.'],['Impacto astral','attack',3,8,'Inflige 8 de daño.'],['Lanza de plata','attack',2,6,'Inflige 6 de daño.'],['Ruptura arcana','attack',4,10,'Inflige 10 de daño.'],
+ ['Guardia nocturna','defense',1,5,'Bloquea 5 de daño este turno.'],['Manto de luna','defense',2,8,'Bloquea 8 de daño este turno.'],['Barrera rúnica','defense',3,12,'Bloquea 12 de daño este turno.'],['Paso espectral','defense',1,4,'Bloquea 4 de daño este turno.'],['Escudo del eclipse','defense',4,15,'Bloquea 15 de daño este turno.'],
+ ['Concentración','skill',1,0,'Recupera 2 de energía.'],['Drenaje vital','skill',2,0,'Roba 3 PV al rival y te cura 3.'],['Pulso arcano','skill',2,0,'Roba una carta.'],['Ritual de sangre','skill',3,0,'Inflige 4 y recupera 4 PV.'],['Claridad','skill',1,0,'Recupera 3 PV.'],
+ ['Filo lunar','attack',2,5,'Inflige 5 de daño.'],['Lluvia de sombras','attack',3,7,'Inflige 7 de daño.'],['Égida dorada','defense',2,7,'Bloquea 7 de daño este turno.'],['Velo protector','defense',1,3,'Bloquea 3 de daño este turno.'],['Juicio final','attack',5,13,'Inflige 13 de daño.']
+];
+let player,enemy,energy,maxEnergy,turn,deck,hand,block,ended,selected;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function log(s){$('log').innerHTML='<div>› '+s+'</div>'+$('log').innerHTML}
+function draw(n=1){while(n--&&deck.length&&hand.length<7)hand.push(deck.pop())}
+function start(){player=30;enemy=30;energy=3;maxEnergy=3;turn=1;deck=shuffle(deckBase);hand=[];block=0;ended=false;selected=-1;draw(5);$('log').innerHTML='';log('La Arena se abre. Comienza el duelo.');render()}
+function finish(){if(player<=0||enemy<=0){ended=true;$('status').textContent=enemy<=0?'¡Victoria! Has ganado el duelo.':'Derrota. La Arena espera tu revancha.';log(enemy<=0?'Victoria del jugador.':'El rival gana el combate.');}}
+function play(i){if(ended)return;const c=hand[i];if(!c||c[2]>energy)return;energy-=c[2];let msg='';
+if(c[1]==='attack'){enemy=Math.max(0,enemy-c[3]);msg=c[0]+': '+c[3]+' de daño.'}
+if(c[1]==='defense'){block+=c[3];msg=c[0]+': '+c[3]+' de escudo.'}
+if(c[1]==='skill'){
+ if(c[0]==='Concentración')energy=Math.min(maxEnergy,energy+2);
+ if(c[0]==='Drenaje vital'){enemy=Math.max(0,enemy-3);player=Math.min(30,player+3)}
+ if(c[0]==='Pulso arcano')draw(1);
+ if(c[0]==='Ritual de sangre'){enemy=Math.max(0,enemy-4);player=Math.min(30,player+4)}
+ if(c[0]==='Claridad')player=Math.min(30,player+3);
+ msg=c[4];
+}
+hand.splice(i,1);log(msg);finish();render()}
+function enemyTurn(){if(ended)return;let e=shuffle([{kind:'attack',v:5},{kind:'attack',v:4},{kind:'defense',v:4},{kind:'attack',v:7}]);let action=e[0];if(enemy<12&&Math.random()<.35){player=Math.max(0,player-Math.max(0,action.v-block));log('El rival ataca. Daño recibido: '+Math.max(0,action.v-block)+'.')}
+else if(action.kind==='defense'){log('El rival prepara una defensa.')}
+else{let d=Math.max(0,action.v-block);player=Math.max(0,player-d);log('El rival ataca: recibes '+d+' de daño.')}
+block=0;finish();if(ended){render();return}turn++;maxEnergy=Math.min(10,maxEnergy+1);energy=maxEnergy;draw(1);$('status').textContent='Tu turno. Elige una carta.';render()}
+function render(){
+ $('playerHp').textContent=player+' / 30 PV';$('enemyHp').textContent=enemy+' / 30 PV';
+ $('playerBar').style.width=(player/30*100)+'%';$('enemyBar').style.width=(enemy/30*100)+'%';
+ $('energy').textContent=energy+' / '+maxEnergy;$('turn').textContent=turn;$('enemyState').textContent=ended?'Combate finalizado':'En combate';
+ $('deckCount').textContent='Mazo: '+deck.length+' · Escudo: '+block;
+ $('hand').innerHTML='';hand.forEach((c,i)=>{let b=document.createElement('button');b.className='card'+(selected===i?' selected':'');b.disabled=ended||c[2]>energy;b.innerHTML='<span class="cost">✧ '+c[2]+' energía</span><b>'+c[0]+'</b><small>'+c[4]+'</small><small>'+({attack:'ATAQUE',defense:'DEFENSA',skill:'HABILIDAD'}[c[1]])+'</small>';b.onclick=()=>play(i);$('hand').appendChild(b)});
+ $('endTurn').disabled=ended;$('restart').disabled=false;
+}
+$('endTurn').onclick=enemyTurn;$('restart').onclick=start;start();
+})();
+</script>
+</body></html>
