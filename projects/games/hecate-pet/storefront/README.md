@@ -10,7 +10,8 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - Constructor local de mazos de 20 cartas con límites de copias y rareza, cuatro mazos iniciales oficiales y exportación JSON.
 - Catálogo filtrable de pases, cosméticos y cristales.
 - Cesta de demostración persistente en el navegador; no procesa pagos.
-- Panel de cuenta: registro, inicio/cierre de sesión, inventario, perfil PvP, historial, clasificación, misiones y reclamación de recompensas.\n- Sincronización de mazos con el backend autenticado.
+- Panel de cuenta: registro, inicio/cierre de sesión, inventario, perfil PvP, historial, clasificación, misiones y reclamación de recompensas.
+- Sincronización de mazos con el backend autenticado.
 - Diseño adaptable a móvil y escritorio y soporte de movimiento reducido.
 
 ## Herramientas gratuitas
