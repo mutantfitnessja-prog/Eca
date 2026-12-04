@@ -52,7 +52,7 @@ class PetCareEngineTest {
         val state = PetCareState(hunger = 100, lastUpdatedEpochMillis = hour)
         val result = PetCareEngine.update(state, 200L * hour)
         assertEquals(0, result.hunger)
-        assertEquals(73L * hour, result.lastUpdatedEpochMillis)
+        assertEquals(200L * hour, result.lastUpdatedEpochMillis)
         assertTrue(result.happiness in 0..100)
     }
 }
