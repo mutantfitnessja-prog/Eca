@@ -56,7 +56,19 @@
         "sliders",
         "touch-controls"
       ],
-      "status": "selected-not-downloaded"
+      "status": "import-script-added-not-executed",
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "ui/ui-pack",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 1313,
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ],
+      "importedSubset": [
+        "PNG/Blue",
+        "PNG/Grey"
+      ]
     },
     {
       "id": "kenney-roguelike-rpg",
@@ -185,6 +197,49 @@
         "panels",
         "buttons",
         "rarity-frames"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-roguelike-rpg-pack",
+      "url": "https://kenney.nl/assets/roguelike-rpg-pack",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "ui/roguelike-rpg-pack",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 9,
+      "plannedUse": [
+        "fantasy-panels",
+        "town-props",
+        "dungeon-tiles"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-roguelike-caves-dungeons",
+      "url": "https://kenney.nl/assets/roguelike-caves-dungeons",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "fantasy/roguelike-caves-dungeons",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 6,
+      "plannedUse": [
+        "cave-tiles",
+        "dungeon-scenes"
       ],
       "status": "import-script-added-not-executed",
       "licenseFiles": [
