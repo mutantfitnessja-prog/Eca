@@ -136,14 +136,17 @@ class PvpApiClient(context: Context) {
     }
 
     suspend fun setTeam(creatureIds: List<String>): JSONObject {
-        require(creatureIds.size == 3 && creatureIds.distinct().size == 3) {
-            "El equipo PvP debe contener tres criaturas diferentes."
+        require(creatureIds.size in setOf(1, 3) && creatureIds.distinct().size == creatureIds.size) {
+            "El equipo PvP debe contener una o tres criaturas diferentes."
         }
         val ids = JSONArray().apply { creatureIds.forEach { put(it) } }
         return request("PUT", "/v1/pvp/team", JSONObject().put("creatureIds", ids))
     }
 
-    suspend fun joinQueue(): JSONObject = request("POST", "/v1/pvp/queue", JSONObject())
+    suspend fun joinQueue(mode: String): JSONObject {
+        require(mode in setOf("1v1", "3v3")) { "Modo PvP no válido." }
+        return request("POST", "/v1/pvp/queue?mode=$mode", JSONObject())
+    }
 
     suspend fun queueStatus(): JSONObject = request("GET", "/v1/pvp/queue/status")
 
