@@ -620,6 +620,31 @@ def get_creature_catalog():
     return {"source": CATALOG_DATA["source"], "count": len(CREATURES), "creatures": CATALOG_DATA["creatures"]}
 
 
+@app.get("/v1/catalog/evolution-materials")
+def get_evolution_material_catalog():
+    """Expose every material and its authoritative evolution requirement."""
+    materials = []
+    for creature in CATALOG_DATA["creatures"]:
+        target_id = creature.get("evolutionId")
+        item_id = creature.get("evolutionItem")
+        if not target_id or not item_id:
+            continue
+        target = CREATURES.get(target_id)
+        if target is None:
+            continue
+        materials.append({
+            "itemId": item_id,
+            "sourceCreatureId": creature["id"],
+            "sourceCreatureName": creature["name"],
+            "evolvedCreatureId": target_id,
+            "evolvedCreatureName": target["name"],
+            "element": creature["element"],
+            "requiredLevel": creature["evolutionLevel"],
+            "requiredPvpPoints": creature["evolutionPvpPoints"],
+        })
+    return {"count": len(materials), "materials": materials}
+
+
 @app.get("/v1/pvp/team")
 def get_player_team(player_id: Player):
     with connect() as db:
