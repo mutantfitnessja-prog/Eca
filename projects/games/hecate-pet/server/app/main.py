@@ -395,10 +395,12 @@ MISSION_DEFINITIONS = {
     "daily": [
         {"id": "play_one", "title": "Primer duelo", "target": 1, "metric": "matches", "coins": 100},
         {"id": "win_one", "title": "Victoria diaria", "target": 1, "metric": "wins", "coins": 150},
+        {"id": "tactical_three", "title": "Maestro del grimorio", "target": 3, "metric": "card_plays", "coins": 125},
     ],
     "weekly": [
         {"id": "play_five", "title": "Combatiente semanal", "target": 5, "metric": "matches", "coins": 500},
         {"id": "win_three", "title": "Tres victorias", "target": 3, "metric": "wins", "coins": 600},
+        {"id": "tactical_fifteen", "title": "Estratega de cartas", "target": 15, "metric": "card_plays", "coins": 450},
     ],
 }
 
@@ -1136,6 +1138,7 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
                     draw_cards(enemy, 1)
         state["revision"] += 1
         result = {"actionId": body.actionId, "accepted": True, "revision": state["revision"],
+                  "actionType": body.type, "cardId": body.cardId, "acceptedAt": int(time.time()),
                   "state": snapshot(match_id, state, player_id), "replayed": False}
         settlement = settle_match(db, match_id, state)
         if settlement:
