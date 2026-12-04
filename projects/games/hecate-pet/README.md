@@ -37,12 +37,13 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Pruebas automatizadas del flujo PvP, autorización, acciones, recompensas, reconexión, inventario y pase de batalla.
 
 ## Cliente Android ↔ PvP
-- Añadido `HecatePvpApi`: transporte HTTPS asíncrono para registro/login, perfil, equipo de tres criaturas, cola, estado de cola y snapshot de partida.
-- URL del backend configurable mediante propiedad Gradle `HECATE_PVP_BASE_URL`; no se guarda una URL ficticia ni secretos en Git.
-- El transporte exige HTTPS y no incluye el secreto JWT del servidor.
-- **Pendiente:** interfaz de acceso, sesión segura, conexión de la Arena, polling/cancelación de cola, acciones y reconexión; después, pruebas en dos dispositivos contra staging.
+- La pantalla activa `PvpOnlinePanel` utiliza `PvpApiClient` para registro/login, identidad, equipo, cola humana, estado de partida, acciones, heartbeat y reconexión.
+- Sesión y URL se guardan mediante preferencias cifradas con Android Keystore; la app limpia la sesión al recibir HTTP 401.
+- La Arena restaura el estado de cola al volver a abrirse, permite cancelar la búsqueda y cerrar sesión, y reutiliza el UUID de una acción si el resultado de red es incierto.
+- La URL del backend se configura en la app; el servidor remoto exige HTTPS. No se incluyen secretos JWT en el APK.
+- `HecatePvpApi` es un transporte adicional; la pantalla de Arena usa `PvpApiClient`.
 
-**Estado:** prototipo en desarrollo activo. El backend PvP humano existe como MVP de servidor y el cliente ya tiene una primera capa de transporte HTTPS, pero la pantalla Arena aún no está conectada y no existe evidencia de una partida entre dos dispositivos reales. El backend tampoco está desplegado/validado para producción. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. El simulador local contra IA es solo una herramienta interna de pruebas, no una modalidad de combate para jugadores. El AAB de release sigue pausado hasta completar la integración PvP, validar la experiencia en dispositivos y completar firma y comprobaciones de Google Play.
+**Estado:** el cliente Android ya incluye la integración funcional de la Arena online en código, pero no hay evidencia todavía de partidas completas entre dos dispositivos reales ni de despliegue de staging/producción. La ejecución de GitHub Actions del último commit está pendiente de finalizar las pruebas Android. El backend PvP sigue siendo un MVP y necesita despliegue persistente, secretos de producción, pruebas de carga/concurrencia y validación operativa. La tienda expone catálogo, inventario e historial, pero `paymentsEnabled` permanece en `false`: falta integrar un proveedor, verificar sus webhooks y configurar credenciales de producción. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. El simulador local contra IA es solo una herramienta interna de pruebas, no una modalidad de combate para jugadores. El AAB de release sigue pausado hasta completar pruebas reales, tienda y pagos seguros, firma y comprobaciones de Google Play.
 
 ## Estructura
 - `app/`: aplicación Android.
