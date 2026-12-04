@@ -1643,6 +1643,10 @@ private fun ShelterPage(
     var serverInventory by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
     var serverInventoryMessage by remember { mutableStateOf("Inicia sesión y configura el servidor para sincronizar.") }
     var craftingMessage by remember { mutableStateOf<String?>(null) }
+    var showEvolutionCatalog by remember { mutableStateOf(false) }
+    val evolutionMaterials = remember {
+        StarterCatalog.creatures.filter { it.evolutionItem != null }
+    }
     LaunchedEffect(pvpApi) {
         if (pvpApi.isAuthenticated() && pvpApi.configuredBaseUrl().isNotBlank()) {
             try {
@@ -1766,6 +1770,37 @@ private fun ShelterPage(
                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
             ) { Text("Fabricar amuleto") }
             craftingMessage?.let { Text(it, color = Gold, fontSize = 10.sp) }
+        }
+        PanelCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("ARCHIVO DE MATERIALES", color = Gold, fontSize = 11.sp, letterSpacing = 1.5.sp)
+                    Text("${evolutionMaterials.size} materiales · ${evolutionMaterials.size} rutas de evolución", color = Muted, fontSize = 10.sp)
+                }
+                Text("✧", color = Gold, fontSize = 23.sp)
+            }
+            Text("Consulta el objeto requerido, la forma final, el nivel y los puntos PvP de cada evolución.", color = Muted, fontSize = 10.sp)
+            OutlinedButton(
+                onClick = { showEvolutionCatalog = !showEvolutionCatalog },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (showEvolutionCatalog) "Ocultar materiales" else "Ver los 75 materiales")
+            }
+            if (showEvolutionCatalog) {
+                evolutionMaterials.forEach { base ->
+                    val evolved = StarterCatalog.creatures.firstOrNull { it.id == base.evolutionId }
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(Color(0xFF171020), RoundedCornerShape(11.dp))
+                            .padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(base.name + "  →  " + (evolved?.name ?: "Forma no disponible"), color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text("Objeto: " + (base.evolutionItem ?: "—").replace('-', ' '), color = Gold, fontSize = 9.sp)
+                        Text("Nivel " + (base.evolutionLevel ?: 1) + " · " + base.evolutionPvpPoints + " puntos PvP", color = Muted, fontSize = 9.sp)
+                    }
+                }
+            }
         }
         FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
         FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
