@@ -161,6 +161,7 @@ fun HecatePetApp() {
                     }
                 }
             }
+            }
         ) { padding ->
             when (tab) {
                 "Inicio" -> HomePage(Modifier.padding(padding), progress, owned.size,
