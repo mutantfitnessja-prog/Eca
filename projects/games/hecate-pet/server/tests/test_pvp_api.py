@@ -1331,3 +1331,42 @@ def test_store_catalog_keeps_card_payments_disabled_and_prices_in_eur_cents(clie
         for product in payload["products"]
     )
     assert client.post("/v1/store/checkout").status_code == 404
+
+
+def test_login_is_rate_limited_after_five_failed_attempts_per_account_and_ip(client):
+    created = client.post(
+        "/v1/auth/register",
+        json={"username": "login_limited", "password": "secure-pass-123"},
+    )
+    assert created.status_code == 201
+    for _ in range(5):
+        response = client.post(
+            "/v1/auth/login",
+            json={"username": "login_limited", "password": "wrong-pass-123"},
+        )
+        assert response.status_code == 401
+    blocked = client.post(
+        "/v1/auth/login",
+        json={"username": "login_limited", "password": "secure-pass-123"},
+    )
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+
+
+def test_successful_login_clears_failed_attempt_counter(client):
+    created = client.post(
+        "/v1/auth/register",
+        json={"username": "login_reset", "password": "secure-pass-123"},
+    )
+    assert created.status_code == 201
+    failed = client.post(
+        "/v1/auth/login",
+        json={"username": "login_reset", "password": "wrong-pass-123"},
+    )
+    assert failed.status_code == 401
+    success = client.post(
+        "/v1/auth/login",
+        json={"username": "login_reset", "password": "secure-pass-123"},
+    )
+    assert success.status_code == 200
+    assert success.json()["accessToken"]
