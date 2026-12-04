@@ -92,7 +92,9 @@ def test_readiness_reports_database_and_auth_configuration(client):
     assert response.status_code == 200
     assert response.json() == {
         "status": "ready",
-        "database": "ok",
+        "database": "sqlite",
+        "journalMode": "wal",
+        "synchronous": "full",
         "authentication": "configured",
     }
 
