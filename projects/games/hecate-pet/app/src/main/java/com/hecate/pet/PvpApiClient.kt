@@ -1,6 +1,8 @@
 package com.hecate.pet
 
 import android.content.Context
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -14,7 +16,15 @@ import kotlinx.coroutines.withContext
  * Configure an HTTPS URL for remote servers; loopback HTTP is allowed for local Termux testing.
  */
 class PvpApiClient(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences("hecate_pvp_connection", Context.MODE_PRIVATE)
+    private val preferences = EncryptedSharedPreferences.create(
+        context.applicationContext,
+        "hecate_pvp_connection_secure",
+        MasterKey.Builder(context.applicationContext)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build(),
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
 
     fun configureBaseUrl(value: String) {
         val normalized = value.trim().trimEnd('/')
