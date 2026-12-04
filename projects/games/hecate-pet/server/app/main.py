@@ -707,9 +707,13 @@ def set_player_team(body: TeamRequest, player_id: Player):
 
 
 @app.post("/v1/auth/register", status_code=201)
-def register(body: Credentials):
+def register(body: Credentials, request: Request):
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
+    # A separate IP bucket limits mass account creation even when an attacker
+    # rotates usernames. Only a one-way hash of the key is stored.
+    client_host = request.client.host if request.client else "unknown"
+    _consume_login_attempt("__registration_ip__", client_host, int(time.time()))
     salt = secrets.token_bytes(16)
     player_id = str(uuid.uuid4())
     try:
