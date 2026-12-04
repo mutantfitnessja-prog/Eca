@@ -858,12 +858,14 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
     # Keep legacy rating as the 3v3 compatibility field; global counters remain aggregate.
     winner_points, loser_points = 25, 5
     db.execute(
-        "UPDATE players SET rating=rating+?,wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
-        (winner_delta, winner_points, winner_id),
+        "UPDATE players SET rating=CASE WHEN ?='3v3' THEN rating+? ELSE rating END,"
+        "wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (mode, winner_delta, winner_points, winner_id),
     )
     db.execute(
-        "UPDATE players SET rating=MAX(0,rating+?),losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
-        (loser_delta, loser_points, loser_id),
+        "UPDATE players SET rating=CASE WHEN ?='3v3' THEN MAX(0,rating+?) ELSE rating END,"
+        "losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (mode, loser_delta, loser_points, loser_id),
     )
     # Competitive matches are the sole source of season XP; client values are never accepted.
     season_id = os.getenv("HECATE_CURRENT_SEASON", "eclipse-1")
