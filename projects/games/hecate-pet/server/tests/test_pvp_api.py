@@ -910,7 +910,10 @@ def test_elo_settlement_never_reports_rating_loss_below_zero(client):
     active_headers = a if active_id == state["teams"][0]["playerId"] else b
     loser_id = active_id
     with main.connect() as db:
-        db.execute("UPDATE players SET rating=0 WHERE id=?", (loser_id,))
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=0 WHERE player_id=? AND mode='3v3'",
+            (loser_id,),
+        )
     result = client.post(
         f"/v1/pvp/matches/{match_id}/actions",
         headers=active_headers,
@@ -1274,7 +1277,10 @@ def test_profile_rank_matches_global_leaderboard_order(client):
     first_id = client.get("/v1/auth/me", headers=first).json()["playerId"]
     second_id = client.get("/v1/auth/me", headers=second).json()["playerId"]
     with main.connect() as db:
-        db.execute("UPDATE players SET rating=1500 WHERE id IN (?,?)", (first_id, second_id))
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1500 WHERE player_id IN (?,?) AND mode='3v3'",
+            (first_id, second_id),
+        )
         db.execute("UPDATE players SET created_at=100 WHERE id=?", (first_id,))
         db.execute("UPDATE players SET created_at=200 WHERE id=?", (second_id,))
     first_profile = client.get("/v1/pvp/profile", headers=first).json()
