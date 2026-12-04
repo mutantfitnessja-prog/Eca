@@ -22,10 +22,32 @@
 - **Pendiente:** desplegar el backend con persistencia y secretos de staging, configurar su URL HTTPS y probar partidas completas entre dos dispositivos reales.
 - El MVP de servidor no equivale a un servicio público disponible ni demuestra preparación para producción.
 
+## Auditoría de tienda — 4 de diciembre de 2026
+Esta sección refleja el código inspeccionado en la rama `release/hecate-pet-play-store`; no describe funcionalidades futuras como si ya existieran.
+
+- El endpoint `GET /v1/store/catalog` devuelve `paymentsEnabled: false`. La tienda está en modo catálogo y no procesa cobros.
+- El cliente Android no declara Google Play Billing en sus dependencias y `PvpApiClient` no contiene un flujo de compra ni verificación de recibos.
+- El servidor tiene tablas de derechos de compra e inventario y una función interna de entrega idempotente, pero la propia implementación exige que un proveedor valide antes el pago. No existe aún el verificador de Google Play ni un endpoint de confirmación de compra.
+- Los artículos actuales del catálogo son cosméticos y cristales de demostración. El pase prémium permanece bloqueado.
+- No se ha implementado propiedad de cartas, apertura de sobres ni entrega de criaturas exclusivas compradas. Por tanto, no se deben ofrecer sobres ni criaturas de pago hasta implementar y probar esos sistemas.
+- No se han definido probabilidades de sobres. Si se incorporan sobres aleatorios de pago, deberán publicarse las probabilidades de obtención antes de la compra y validarse en el servidor.
+- Los precios del catálogo son valores de demostración en EUR; deben alinearse con los productos y precios configurados en Play Console antes de activar pagos.
+
+### Orden seguro para habilitar ventas
+1. Definir IDs de producto permanentes en Play Console y vincular cada ID a un producto del catálogo del servidor.
+2. Integrar Google Play Billing en Android con el flujo de compra, manejo de cancelaciones, compras pendientes y restauración.
+3. Verificar el token de compra en el servidor usando la Google Play Developer API y credenciales de servicio guardadas solo como secretos del entorno.
+4. Comprobar paquete, producto, estado, consumo/acknowledgement y titular de la compra; rechazar tokens inválidos, repetidos o revocados.
+5. Conceder el contenido de forma transaccional e idempotente en el servidor y sincronizar el inventario con el cliente.
+6. Implementar propiedad de criaturas y cartas; para sobres, publicar probabilidades y ejecutar la selección aleatoria en el servidor.
+7. Probar compras de extremo a extremo con usuarios/licencias de prueba y validar reembolsos, revocaciones, reinstalación y cambio de dispositivo.
+8. Activar ventas únicamente después de superar las pruebas y revisar las reglas vigentes de Google Play.
+
 ## Límites que deben quedar claros en la beta
 - La experiencia local permite colección, expediciones y progresión; Arena requiere un backend PvP accesible por HTTPS y dos personas conectadas.
 - No hay modo de combate contra IA para jugadores; Arena es exclusivamente PvP entre personas reales.
 - Los retratos actuales son arte de prototipo, no ilustraciones finales.
+- La tienda no procesa pagos; no hay sobres ni criaturas exclusivas de pago funcionales.
 - No hay una versión firmada ni publicada en Google Play.
 
 ## Compilación candidata
@@ -37,11 +59,12 @@ Cuando se habilite el empaquetado, el AAB de release deberá firmarse con una cl
 1. Completar la integración Android con el backend desplegado y configurar HTTPS, secretos y persistencia remota.
 2. Probar partidas completas entre dos dispositivos, incluyendo reconexión, abandono, errores de red y recuperación.
 3. Ejecutar pruebas de concurrencia, carga, abuso y recuperación de base de datos.
-4. Configurar y custodiar la clave de subida; firmar el AAB de release.
-5. Instalar y probar en dispositivos reales; revisar bloqueos, consumo, accesibilidad y guardado.
-6. Preparar icono definitivo, capturas, descripción, ficha y clasificación de contenido.
-7. Publicar una política de privacidad accesible y completar Seguridad de datos según el comportamiento real de la app.
-8. Revisar requisitos de cuenta de desarrollador, verificación y testing que muestre Play Console.
-9. Subir el AAB firmado a una pista de pruebas y completar los pasos que exija Play Console.
+4. Completar y probar la integración de Google Play Billing y la verificación de compras en servidor antes de activar la tienda.
+5. Configurar y custodiar la clave de subida; firmar el AAB de release.
+6. Instalar y probar en dispositivos reales; revisar bloqueos, consumo, accesibilidad y guardado.
+7. Preparar icono definitivo, capturas, descripción, ficha y clasificación de contenido.
+8. Publicar una política de privacidad accesible y completar Seguridad de datos según el comportamiento real de la app.
+9. Revisar requisitos de cuenta de desarrollador, verificación y testing que muestre Play Console.
+10. Subir el AAB firmado a una pista de pruebas y completar los pasos que exija Play Console.
 
 La publicación y la creación de la pista de pruebas requieren acceso autorizado a la cuenta Play Console del titular. El repositorio no contiene credenciales de Play Console ni una clave de subida.
