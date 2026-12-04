@@ -491,8 +491,8 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("HÉCATE", color = Gold, fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Bold)
-                    Text("PET", color = Ink, fontSize = 31.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Black)
+                    Text("HÉCATE", color = Gold, fontSize = 12.sp, letterSpacing = 4.5.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("PET", color = Ink, fontSize = 34.sp, letterSpacing = 3.5.sp, fontWeight = FontWeight.Black)
                 }
                 Surface(shape = CircleShape, color = Panel, border = BorderStroke(1.dp, Gold.copy(alpha = .6f))) {
                     Text("☾", color = Gold, fontSize = 26.sp, modifier = Modifier.padding(12.dp))
@@ -503,20 +503,25 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
         item { LivingIslandScene(openBestiary, onCrystalCollected) }
         item {
             Card(
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
+                shape = RoundedCornerShape(26.dp),
+                border = BorderStroke(1.dp, Gold.copy(alpha = .72f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
                 colors = CardDefaults.cardColors(containerColor = Panel)
             ) {
-                Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF422657), Color(0xFF171020)))).padding(20.dp)) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color(0xFF56316E), Color(0xFF251832), Color(0xFF100B19))))
+                        .padding(21.dp)
+                ) {
                     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text("VÍNCULO LUNAR", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                        Text("Elige tu destino.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text("Elige tu destino.", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.5).sp)
                         Text("Las criaturas antiguas aguardan tu llamada.", color = Muted, fontSize = 12.sp)
                         Spacer(Modifier.height(4.dp))
                         Text("NIVEL " + progress.level + " / 100     ✦     " + count + " CRIATURAS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(
                             progress = { xpFraction },
-                            modifier = Modifier.fillMaxWidth().height(7.dp),
+                            modifier = Modifier.fillMaxWidth().height(9.dp),
                             color = Gold, trackColor = Color(0xFF49375F)
                         )
                         Text(
