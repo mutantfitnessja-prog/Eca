@@ -1312,3 +1312,21 @@ def test_authenticated_team_read_returns_saved_team_and_unconfigured_state(clien
     assert saved.status_code == 200
     assert saved.json()["configured"] is True
     assert saved.json()["creatureIds"] == ["umbra-wolf", "moon-raven", "ash-kitten"]
+
+
+
+def test_store_catalog_keeps_card_payments_disabled_and_prices_in_eur_cents(client):
+    catalog = client.get("/v1/store/catalog")
+    assert catalog.status_code == 200
+    payload = catalog.json()
+    assert payload["currency"] == "EUR"
+    assert payload["paymentsEnabled"] is False
+    assert payload["products"]
+    assert all(
+        isinstance(product["priceCents"], int)
+        and product["priceCents"] > 0
+        and product["currency"] == "EUR"
+        and product["competitiveImpact"] == "none"
+        for product in payload["products"]
+    )
+    assert client.post("/v1/store/checkout").status_code == 404
