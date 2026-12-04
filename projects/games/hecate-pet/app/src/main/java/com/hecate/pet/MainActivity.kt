@@ -782,7 +782,7 @@ private fun BestiaryPage(
             Text("${ownedIds.size} / ${creatures.size} criaturas vinculadas", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             LinearProgressIndicator(
                 progress = { ownedIds.size.toFloat() / creatures.size.coerceAtLeast(1).toFloat() },
-                modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+                modifier = Modifier.fillMaxWidth().height(8.dp), color = Gold, trackColor = Edge
             )
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 StatCard("VINCULADAS", ownedIds.size.toString(), Modifier.weight(1f))
@@ -897,7 +897,7 @@ private fun BestiaryPage(
                     Text("FRAGMENTOS · ${fragments}/${cost}", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
                     LinearProgressIndicator(
                         progress = { (fragments.toFloat() / cost.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(7.dp),
                         color = rarityColor(creature.rarity),
                         trackColor = Edge
                     )
@@ -986,7 +986,7 @@ private fun IslandsPage(
         items(StarterCatalog.islands, key = { it.id }) { island ->
             val unlocked = playerLevel >= island.unlockLevel
             PanelCard {
-                IslandArtwork(island.id, Modifier.fillMaxWidth().height(116.dp))
+                IslandArtwork(island.id, Modifier.fillMaxWidth().height(142.dp))
                 Text((if (unlocked) "◈  " else "🔒  ") + island.name.uppercase(),
                     color = if (unlocked) Gold else Muted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(if (unlocked) "DESBLOQUEADA · NIVEL RECOMENDADO " + island.recommendedLevel
@@ -997,7 +997,7 @@ private fun IslandsPage(
                     (playerLevel.toFloat() / island.unlockLevel.toFloat()).coerceIn(0f, 1f)
                 LinearProgressIndicator(
                     progress = { unlockProgress },
-                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    modifier = Modifier.fillMaxWidth().height(7.dp),
                     color = if (unlocked) Gold else Violet, trackColor = Edge
                 )
                 Text(
@@ -1268,13 +1268,14 @@ private fun CardLibraryPage(modifier: Modifier) {
             Card(
                 onClick = { previewCard = card },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(17.dp),
-                border = BorderStroke(1.dp, accent.copy(alpha = .65f)),
+                shape = RoundedCornerShape(19.dp),
+                border = BorderStroke(1.dp, accent.copy(alpha = .72f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF171221))
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(66.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = .42f), Color(0xFF100B1C))), RoundedCornerShape(12.dp)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(12.dp)),
+                        Modifier.size(70.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = .58f), Color(0xFF100B1C))), RoundedCornerShape(14.dp)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
