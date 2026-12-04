@@ -48,7 +48,7 @@ object PetCareEngine {
                 rest = (current.rest - 5).coerceAtLeast(0))
             PetCareAction.PET -> current.copy(happiness = (current.happiness + 8).coerceAtMost(100),
                 bond = (current.bond + 2).coerceAtMost(100))
-        }.copy(lastUpdatedEpochMillis = nowMillis)
+        }.copy(lastUpdatedEpochMillis = maxOf(nowMillis, current.lastUpdatedEpochMillis))
         val safe = sanitize(changed)
         val message = when (action) {
             PetCareAction.FEED -> "Tu criatura ha comido. El hambre disminuye."
