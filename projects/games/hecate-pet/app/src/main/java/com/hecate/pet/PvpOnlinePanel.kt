@@ -76,6 +76,7 @@ internal fun PvpOnlinePanel(
     var busy by remember { mutableStateOf(false) }
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
     var queueState by remember { mutableStateOf("SIN CONECTAR") }
+    var selectedMode by remember { mutableStateOf("3v3") }
     var connectionLatencyMs by remember { mutableStateOf<Long?>(null) }
     var connectionStatus by remember { mutableStateOf("SIN MEDIR") }
     var playerId by remember { mutableStateOf("") }
@@ -324,7 +325,7 @@ internal fun PvpOnlinePanel(
         Surface(color = Color(0xFF21162F), shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("ARENA DEL ECLIPSE", color = accentColor, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("COMBATE 3 VS 3", color = textColor, fontSize = 21.sp)
+                Text(if (selectedMode == "1v1") "DUELO 1 VS 1" else "COMBATE 3 VS 3", color = textColor, fontSize = 21.sp)
                 Text("JUGADORES REALES · CLASIFICATORIA ONLINE", color = mutedColor, fontSize = 9.sp)
             }
         }
@@ -444,13 +445,50 @@ internal fun PvpOnlinePanel(
                     }
                 ) { Text(if (queueState == "ACTIVE") "Partida activa" else "Cerrar sesión") }
             }
+            Text("ELIGE EL FORMATO PvP", color = accentColor, fontSize = 10.sp, letterSpacing = 1.2.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    enabled = !busy && queueState != "QUEUED" && queueState != "ACTIVE",
+                    onClick = { selectedMode = "1v1" },
+                    modifier = Modifier.weight(1f),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = if (selectedMode == "1v1") Color(0xFF68449A) else Color(0xFF30283A)
+                    )
+                ) { Text("1 VS 1") }
+                Button(
+                    enabled = !busy && queueState != "QUEUED" && queueState != "ACTIVE",
+                    onClick = { selectedMode = "3v3" },
+                    modifier = Modifier.weight(1f),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = if (selectedMode == "3v3") Color(0xFF68449A) else Color(0xFF30283A)
+                    )
+                ) { Text("3 VS 3") }
+            }
+            Text(
+                if (selectedMode == "1v1") "Selecciona una criatura para tu duelo." else "Selecciona tres criaturas para tu escuadrón.",
+                color = mutedColor, fontSize = 10.sp
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !busy && selectedCreatureIds.size == 3, onClick = {
-                    runRequest { client.setTeam(selectedCreatureIds) }
-                }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Guardar equipo 3v3") }
-                Button(enabled = !busy, onClick = {
-                    runRequest { client.joinQueue() }
-                }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Buscar rival") }
+                Button(
+                    enabled = !busy && selectedCreatureIds.size >= if (selectedMode == "1v1") 1 else 3,
+                    onClick = {
+                        val teamSize = if (selectedMode == "1v1") 1 else 3
+                        runRequest { client.setTeam(selectedCreatureIds.take(teamSize)) }
+                    },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                ) { Text(if (selectedMode == "1v1") "Guardar criatura" else "Guardar equipo 3v3") }
+                Button(
+                    enabled = !busy && queueState != "QUEUED" && queueState != "ACTIVE" &&
+                        selectedCreatureIds.size >= if (selectedMode == "1v1") 1 else 3,
+                    onClick = {
+                        val teamSize = if (selectedMode == "1v1") 1 else 3
+                        runRequest {
+                            client.setTeam(selectedCreatureIds.take(teamSize))
+                            client.joinQueue(selectedMode)
+                        }
+                    },
+                    modifier = Modifier.weight(1f).height(48.dp)
+                ) { Text("Buscar rival") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(enabled = !busy, onClick = {
