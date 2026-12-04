@@ -572,6 +572,19 @@ def health():
     return {"status": "ok", "service": "hecate-pet-pvp", "mode": "early-mvp"}
 
 
+@app.get("/health/ready")
+def readiness():
+    """Readiness probe: verifies persistence and mandatory auth configuration."""
+    try:
+        with connect() as db:
+            db.execute("SELECT 1").fetchone()
+    except sqlite3.Error:
+        raise HTTPException(503, "Base de datos no disponible.")
+    if len(JWT_SECRET) < 32:
+        raise HTTPException(503, "Autenticación no configurada.")
+    return {"status": "ready", "database": "ok", "authentication": "configured"}
+
+
 @app.get("/v1/catalog/creatures")
 def get_creature_catalog():
     return {"source": CATALOG_DATA["source"], "count": len(CREATURES), "creatures": CATALOG_DATA["creatures"]}
