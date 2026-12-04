@@ -1,11 +1,11 @@
-# HÉCATE PET — lista de pruebas de beta 0.3.0-beta02
+# HÉCATE PET — lista de pruebas de beta 0.3.0-beta03
 
 ## Artefacto generado
-- Workflow: [Android beta build](https://github.com/mutantfitnessja-prog/Eca/actions/runs/47320328718)
+- Workflow: [Android beta build](https://github.com/mutantfitnessja-prog/Eca/actions/runs/47322427672)
 - Resultado CI: **success**.
 - Artefacto: `hecate-pet-beta-debug` (ZIP con APK debug).
-- Tamaño del artefacto: 12,049,942 bytes.
-- SHA-256 del ZIP publicado por GitHub: `df40704d9e3858710a52e46dd9d24e25677fa2df5e170a5617667b5169ae6cef`.
+- Tamaño del artefacto: 12,057,709 bytes.
+- SHA-256 del ZIP publicado por GitHub: `f0b90e38191267f4a2cf5711466b79bdedf38381e993a0e69abbaf31cb7a0a48`.
 - Retención del artefacto: hasta 14 días desde la compilación.
 
 ## Qué ha superado la compilación
@@ -33,6 +33,13 @@
 - [ ] Tienda: consultar los ocho cosméticos; comprobar que no se ofrecen cobros reales.
 - [ ] Pase y misiones: verificar que indican claramente cuándo necesitan cuenta y servidor.
 - [ ] Cerrar y volver a abrir la app: confirmar persistencia local.
+- [ ] Arena: consultar perfil competitivo y comprobar ELO, victorias, derrotas y puesto.
+- [ ] Clasificación: avanzar y retroceder páginas; comprobar que el jugador propio queda resaltado.
+
+## Pruebas de seguridad de cuenta
+- [ ] Introducir una contraseña incorrecta cinco veces y confirmar el bloqueo temporal del siguiente intento.
+- [ ] Iniciar sesión correctamente y confirmar que se restablece el contador de fallos.
+- [ ] Confirmar que una sesión caducada solicita autenticación de nuevo.
 
 ## Pruebas PvP online entre dos personas
 Requieren URL HTTPS de staging, dos cuentas distintas y dos dispositivos:
