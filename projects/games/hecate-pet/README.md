@@ -10,11 +10,11 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Evoluciones mediante objetos y puntos PvP.
 - Diseño adaptable, accesible y optimizado para móvil.
 
-## Estado de desarrollo — prototipo visual y jugable (objetivo: nivel 30)
+## Estado de desarrollo — beta funcional 0.3.0-beta02
 - Proyecto Android y pantalla inicial Compose.
 - Catálogo Kotlin local de 150 criaturas originales, con identificadores únicos y parejas evolutivas verificadas, distribuidas en seis afinidades y seis islas.
 - Seed JSON separado de 30 criaturas de muestra: está marcado explícitamente como muestra y no se carga en la app; no debe confundirse con el catálogo Kotlin de 150.
-- Retratos 2D dibujados en tiempo real con siluetas, rasgos y paletas elementales para el bestiario.
+- Retratos vectoriales 2D dibujados en tiempo real con siluetas por familia, rasgos y paletas elementales para el bestiario.
 - Animación idle de las criaturas con flotación y balanceo sutil.
 - Guardado automático local de nivel, experiencia, puntos PvP, inventario y criaturas vinculadas.
 - El motor de combate local se conserva únicamente para pruebas internas automatizadas; no existe un modo de combate contra IA disponible para jugadores.
@@ -25,7 +25,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Biblioteca de cartas con búsqueda, filtros y vista previa; no hay campo de prácticas contra rivales locales en el flujo de juego publicado.
 - Pantalla Tienda integrada en navegación Android con catálogo, precios visibles y bloqueo explícito de compra mientras `paymentsEnabled` siga desactivado; no simula cobros.
 - Bestiario con vista previa animada de la forma evolucionada y requisitos de evolución desglosados (nivel, puntos PvP y material) antes de consumir recursos.
-- Retratos de criaturas con aura elemental pulsante, flotación y balanceo sutil en Compose.
+- Retratos de criaturas con aura elemental pulsante, flotación y balanceo sutil en Compose; HUD con barras de vida animadas, feedback de daño/curación y cambios de estado.
 - Seis islas con niveles recomendados y expediciones diarias con recompensas locales.
 - Reclutamiento con coste de fragmentos escalado por rareza: 3 comunes, 5 raras, 8 épicas y 12 legendarias.
 - Modelo de progreso y curva de experiencia hasta nivel 100.
@@ -44,6 +44,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Sesión y URL se guardan mediante preferencias cifradas con Android Keystore; la app limpia la sesión al recibir HTTP 401.
 - La Arena restaura el estado de cola al volver a abrirse, permite cancelar la búsqueda y cerrar sesión, y reutiliza el UUID de una acción si el resultado de red es incierto.
 - La URL del backend se configura en la app; el servidor remoto exige HTTPS. No se incluyen secretos JWT en el APK.
+- Inicio muestra estado beta y explica qué partes funcionan localmente y qué requiere servidor.
 - `HecatePvpApi` es un transporte adicional; la pantalla de Arena usa `PvpApiClient`.
 
 **Estado:** el cliente Android ya incluye la integración funcional de la Arena online en código, pero no hay evidencia todavía de partidas completas entre dos dispositivos reales ni de despliegue de staging/producción. La ejecución de GitHub Actions del último commit está pendiente de finalizar las pruebas Android. El backend PvP sigue siendo un MVP y necesita despliegue persistente, secretos de producción, pruebas de carga/concurrencia y validación operativa. La tienda expone catálogo, inventario e historial, pero `paymentsEnabled` permanece en `false`: falta integrar un proveedor, verificar sus webhooks y configurar credenciales de producción. La ilustración 2D actual es arte vectorial de prototipo, no ilustración final. Los motores locales de criaturas y cartas quedan fuera del flujo de juego publicado; el único combate disponible en la interfaz es Arena Online contra otra persona real. El AAB de release sigue pausado hasta completar pruebas reales, tienda y pagos seguros, firma y comprobaciones de Google Play.
@@ -60,8 +61,8 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - `docs/PLAY_RELEASE.md`: requisitos de preparación para Google Play.
 - `docs/IMPROVEMENT_SPRINT_50.md`: seguimiento de 50 mejoras de calidad, seguridad, PvP y publicación.
 
-## Compilar
-Abrir esta carpeta como proyecto Gradle en Android Studio con Android SDK instalado. Para conectar staging, define `HECATE_PVP_BASE_URL` en `~/.gradle/gradle.properties` con una URL HTTPS real. Ejecutar la sincronización Gradle y compilar el módulo `:app`.
+## Compilar y probar la beta
+Abrir esta carpeta como proyecto Gradle en Android Studio con Android SDK instalado. Para habilitar Arena, define `HECATE_PVP_BASE_URL` en `~/.gradle/gradle.properties` con la URL HTTPS de un backend desplegado. Ejecutar `gradle testDebugUnitTest assembleDebug` desde esta carpeta. GitHub Actions también publica un artefacto temporal `hecate-pet-beta-debug` cuando todas las pruebas pasan. Instalar el APK debug en un dispositivo Android para comprobar colección y progresión local; para Arena hacen falta dos cuentas y dos dispositivos conectados al mismo backend.
 
 ## Seguridad y juego online
 El cliente nunca decide resultados competitivos ni guarda secretos. El backend valida las acciones y calcula resultados/recompensas. Para producción faltan despliegue persistente, secretos de producción, controles operativos, pruebas de carga/concurrencia y validación de partidas entre dos dispositivos. No se incluyen claves ni credenciales en el repositorio.
