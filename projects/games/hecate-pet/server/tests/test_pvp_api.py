@@ -459,8 +459,8 @@ def test_first_returning_player_cannot_claim_win_during_mutual_reconnect_grace(c
 
 
 def test_second_player_can_reconnect_inside_mutual_reconnect_grace(client, monkeypatch):
-    a = account(client, "mutual_reconnect_second_a")
-    b = account(client, "mutual_reconnect_second_b")
+    a = account(client, "reconn_second_a")
+    b = account(client, "reconn_second_b")
     clock = [int(main.time.time())]
     monkeypatch.setattr(main.time, "time", lambda: clock[0])
     client.post("/v1/pvp/queue", headers=a)
