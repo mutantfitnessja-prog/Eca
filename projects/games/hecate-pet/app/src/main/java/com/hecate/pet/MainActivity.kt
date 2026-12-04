@@ -2328,12 +2328,78 @@ private fun CompetitiveProfilePage(modifier: Modifier = Modifier) {
                             Text("RATING", color = Muted, fontSize = 9.sp)
                         }
                     }
+                    val rating = p.optInt("rating", 0).coerceIn(0, 10000)
+                    val wins = p.optInt("wins", 0).coerceAtLeast(0)
+                    val matches = p.optInt("matchesPlayed", 0).coerceAtLeast(0)
+                    val tier = when (rating) {
+                        in 0..1199 -> "BRONCE"
+                        in 1200..1499 -> "PLATA"
+                        in 1500..1799 -> "ORO"
+                        in 1800..2099 -> "PLATINO"
+                        in 2100..2399 -> "DIAMANTE"
+                        else -> "MÍTICO"
+                    }
+                    val tierFloor = when (rating) {
+                        in 0..1199 -> 0
+                        in 1200..1499 -> 1200
+                        in 1500..1799 -> 1500
+                        in 1800..2099 -> 1800
+                        in 2100..2399 -> 2100
+                        else -> 2400
+                    }
+                    val tierCeiling = when (rating) {
+                        in 0..1199 -> 1200
+                        in 1200..1499 -> 1500
+                        in 1500..1799 -> 1800
+                        in 1800..2099 -> 2100
+                        in 2100..2399 -> 2400
+                        else -> 3000
+                    }
+                    val tierProgress = ((rating - tierFloor).toFloat() / (tierCeiling - tierFloor).toFloat()).coerceIn(0f, 1f)
+                    val animatedProgress by animateFloatAsState(tierProgress, animationSpec = tween(650), label = "rank-progress")
+                    HorizontalDivider(color = Edge)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("RANGO DE TEMPORADA", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text(tier, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                            Text(if (tier == "MÍTICO") "Has alcanzado la cima de la Arena" else "${tierCeiling - rating} puntos para el siguiente rango", color = Muted, fontSize = 10.sp)
+                        }
+                        Box(Modifier.size(62.dp).background(Brush.radialGradient(listOf(Gold.copy(alpha = .30f), VioletDeep, Panel)), CircleShape).border(1.dp, Gold.copy(alpha = .65f), CircleShape), contentAlignment = Alignment.Center) {
+                            Text(when (tier) { "BRONCE" -> "♜"; "PLATA" -> "✧"; "ORO" -> "★"; "PLATINO" -> "♢"; "DIAMANTE" -> "◆"; else -> "☾" }, color = Gold, fontSize = 28.sp)
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = { animatedProgress },
+                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                        color = Gold,
+                        trackColor = Edge,
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
                     HorizontalDivider(color = Edge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ProfileMetric("VICTORIAS", p.optInt("wins", 0).toString())
+                        ProfileMetric("VICTORIAS", wins.toString())
                         ProfileMetric("DERROTAS", p.optInt("losses", 0).toString())
-                        ProfileMetric("PARTIDAS", p.optInt("matchesPlayed", 0).toString())
+                        ProfileMetric("PARTIDAS", matches.toString())
                         ProfileMetric("PUNTOS PvP", p.optInt("pvpPoints", 0).toString())
+                    }
+                    Text("INSIGNIAS DESBLOQUEADAS", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val badges = listOf(
+                            Triple("Primera sangre", "⚔", wins >= 1),
+                            Triple("Veterano", "🛡", matches >= 25),
+                            Triple("Leyenda", "♛", wins >= 100),
+                            Triple("Diamante", "◆", rating >= 2100),
+                            Triple("Mítico", "☾", rating >= 2400)
+                        )
+                        badges.filter { it.third }.forEach { badge ->
+                            Surface(color = VioletDeep.copy(alpha = .30f), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .35f))) {
+                                Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(badge.second, color = Gold, fontSize = 18.sp)
+                                    Text(badge.first, color = Ink, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
+                        if (wins == 0 && matches < 25 && rating < 2100) Text("Gana combates para conseguir tus primeras insignias.", color = Muted, fontSize = 10.sp)
                     }
                 }
             }
