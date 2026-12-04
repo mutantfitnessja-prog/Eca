@@ -23,7 +23,8 @@ import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
+DATA_HOME = Path(os.getenv("XDG_DATA_HOME", str(Path.home() / ".local" / "share")))
+DB_PATH = os.getenv("HECATE_PVP_DB", str(DATA_HOME / "hecate-pet" / "hecate-pvp.sqlite3"))
 JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
@@ -36,7 +37,17 @@ CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
-    db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    # Keep local development data across restarts; /tmp is intentionally not used
+    # as the implicit default because Android/container restarts may clear it.
+    db_path = Path(DB_PATH).expanduser()
+    db_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    db = sqlite3.connect(str(db_path), timeout=10, isolation_level=None)
+    try:
+        os.chmod(db_path, 0o600)
+    except OSError:
+        # Some filesystems do not expose POSIX permissions; production must use
+        # managed PostgreSQL and platform-level secret/storage controls.
+        pass
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     db.execute("PRAGMA journal_mode = WAL")
