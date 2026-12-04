@@ -28,7 +28,7 @@ object PetCareEngine {
                 rest = rest,
                 energy = energy,
                 happiness = (state.happiness - happinessLoss).coerceAtLeast(0),
-                lastUpdatedEpochMillis = state.lastUpdatedEpochMillis + elapsedHours * HOUR_MS
+                lastUpdatedEpochMillis = nowMillis
             )
         )
     }
