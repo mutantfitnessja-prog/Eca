@@ -25,6 +25,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 19. **Victoria por eliminación completa:** se añade una prueba de integración que juega turnos PvP hasta derrotar a las tres criaturas rivales y verifica fin de partida, ganador y estadísticas liquidadas.
 20. **Feedback animado de combate:** la interfaz Android anima la transición de HP y muestra durante un instante el daño recibido o la curación, diferenciados por color; los valores siguen procediendo del snapshot confirmado por el servidor.
 21. **Feedback de acciones PvP:** ataque, habilidad elemental, defensa, cambio y rendición muestran señales breves con colores diferenciados solo después de recibir confirmación del servidor.
+22. **Marcador de Arena:** la pantalla de combate destaca en dos paneles al luchador activo propio y al rival, con nombre y HP sincronizados con el snapshot del servidor.
 
 ## Pendientes de implementación y validación
 
