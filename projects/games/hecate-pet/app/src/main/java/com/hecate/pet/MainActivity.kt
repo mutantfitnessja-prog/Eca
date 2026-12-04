@@ -956,6 +956,76 @@ private fun IslandsPage(
     }
 }
 
+@Composable
+private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
+    val context = LocalContext.current
+    val pvpClient = remember(context) { PvpApiClient(context) }
+    val roster = StarterCatalog.creatures
+    val ownedCreatures = roster.filter { it.id in ownedIds }
+    var selectedIds by remember(ownedIds) {
+        mutableStateOf(TeamSelection.initial(ownedCreatures.map { it.id }))
+    }
+
+    if (ownedCreatures.size < 3) {
+        Page(modifier) {
+            SectionLabel("ARENA ONLINE", "Prepara tu formación")
+            PanelCard {
+                Text("Necesitas vincular tres criaturas para entrar en la Arena PvP.", color = Ink, fontSize = 14.sp)
+                Text("Ahora tienes ${ownedCreatures.size}/3. Explora las islas y reúne fragmentos para completar tu equipo.", color = Muted, fontSize = 11.sp)
+            }
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            SectionLabel("ARENA", "Duelo exclusivo entre jugadores reales")
+            Text(
+                "No hay rivales controlados por IA ni combates PvE. Las acciones, turnos y recompensas competitivas se validan en el servidor.",
+                color = Muted,
+                fontSize = 11.sp
+            )
+        }
+        item {
+            PanelCard {
+                Text("TU FORMACIÓN · ${selectedIds.size}/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
+                Text("Selecciona tres criaturas diferentes para buscar un rival humano.", color = Muted, fontSize = 10.sp)
+                ownedCreatures.forEach { creature ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = creature.id in selectedIds,
+                            onCheckedChange = { checked ->
+                                selectedIds = TeamSelection.update(
+                                    selectedIds, creature.id, checked, ownedCreatures.map { it.id }
+                                )
+                            }
+                        )
+                        Column {
+                            Text(creature.name, color = Ink, fontSize = 12.sp)
+                            Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            PanelCard {
+                PvpOnlinePanel(
+                    client = pvpClient,
+                    selectedCreatureIds = selectedIds.toList(),
+                    accentColor = Gold,
+                    textColor = Ink,
+                    mutedColor = Muted
+                )
+            }
+        }
+    }
+}
+
 private const val CardBattleDeckSize = 20
 
 @Composable
