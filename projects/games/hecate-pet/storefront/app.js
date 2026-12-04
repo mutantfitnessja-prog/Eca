@@ -11,7 +11,7 @@ const CARD_EFFECT_LABELS={DAMAGE:"Daño",SHIELD:"Escudo",HEAL:"Curación",POISON
 const CARD_GLYPHS={ASSAULT:"⚔",GUARD:"⬡",BOND:"♡",RITUAL:"☾",RELIC:"✧"};
 let officialCards=[],starterDecks={},deckIds=loadDeck(),cardFamily="ALL";
 function loadDeck(){try{const saved=JSON.parse(localStorage.getItem("hecate-card-deck")||"[]");return Array.isArray(saved)?saved.filter(x=>typeof x==="string").slice(0,20):[]}catch{return[]}}
-function saveDeck(){localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderDeck();renderCardCatalog()}
+function saveDeck(){localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderDeck();renderCardCatalog();if(authToken&&apiBase)syncDeckToServer()}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
 function cardLimit(card){return card.rarity==="LEGENDARY"?1:2}
 function deckCount(id){return deckIds.filter(x=>x===id).length}
@@ -85,7 +85,7 @@ function renderCart(){
 function setCart(open){byId("cartDrawer").classList.toggle("open",open);byId("cartBackdrop").classList.toggle("open",open);byId("cartDrawer").setAttribute("aria-hidden",String(!open));document.body.style.overflow=open?"hidden":""}
 function addToCart(id){const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5){showToast("Máximo de cinco unidades por producto.");return}item.qty++}else cart.push({id,qty:1});saveCart();showToast("Añadido a tu cesta lunar.");}
 const API_SEASON = "eclipse-1";
-let apiBase = localStorage.getItem("hecate-api-base") || "";
+let apiBase = localStorage.getItem("hecate-api-base") || "";\nlet deckSyncQueue=Promise.resolve();
 let authToken = sessionStorage.getItem("hecate-pet-token") || "";
 function apiUrl(path){return apiBase.replace(/\/$/,"")+path}
 async function apiRequest(path,options={}){
@@ -98,6 +98,7 @@ async function apiRequest(path,options={}){
   return body;
 }
 function setAccountStatus(message){byId("accountStatus").textContent=message}
+function syncDeckToServer(){const snapshot=deckIds.slice();deckSyncQueue=deckSyncQueue.catch(()=>{}).then(()=>apiRequest("/v1/cards/deck",{method:"PUT",body:JSON.stringify({cardIds:snapshot})}));deckSyncQueue.then(()=>{byId("deckSyncStatus").textContent="Mazo sincronizado con tu cuenta."}).catch(error=>{byId("deckSyncStatus").textContent="Guardado local; error al sincronizar: "+error.message})}
 function setSessionControls(active){byId("accountLogin").disabled=active;byId("accountRegister").disabled=active;byId("accountLogout").disabled=!active}
 function renderInventory(items){
   if(!items.length){byId("accountInventory").textContent="Inventario vacío. Las recompensas se mostrarán aquí.";return}
@@ -120,6 +121,10 @@ function renderRewards(snapshot){
 }
 async function refreshAccount(){
   const identity=await apiRequest("/v1/auth/me");
+  const remoteDeck=await apiRequest("/v1/cards/deck");
+  if(remoteDeck.saved){deckIds=remoteDeck.cardIds;localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));byId("deckSyncStatus").textContent="Mazo recuperado de tu cuenta."}
+  else if(deckIds.length){await apiRequest("/v1/cards/deck",{method:"PUT",body:JSON.stringify({cardIds:deckIds})});byId("deckSyncStatus").textContent="Mazo local subido a tu cuenta."}
+  renderDeck();renderCardCatalog();
   const pass=await apiRequest("/v1/battle-pass/"+API_SEASON);renderRewards(pass);
   const inventory=await apiRequest("/v1/store/inventory");renderInventory(inventory.items||[]);
   setAccountStatus("Sesión activa: "+identity.username+" · progreso sincronizado.");setSessionControls(true);
