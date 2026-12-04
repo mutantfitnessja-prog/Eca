@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Once mejoras de cliente PvP y de flujo de combate están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Catorce mejoras están registradas como implementadas en commits recientes. Las restantes siguen pendientes hasta contar con evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
