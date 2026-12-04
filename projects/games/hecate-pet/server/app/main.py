@@ -745,8 +745,13 @@ def register(body: Credentials, request: Request):
     player_id = str(uuid.uuid4())
     try:
         with connect() as db:
+            created_at = int(time.time())
             db.execute("INSERT INTO players(id,username,password_salt,password_hash,created_at) VALUES(?,?,?,?,?)",
-                       (player_id, body.username, salt, password_digest(body.password, salt), int(time.time())))
+                       (player_id, body.username, salt, password_digest(body.password, salt), created_at))
+            db.executemany(
+                "INSERT INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+                ((player_id, "1v1", created_at), (player_id, "3v3", created_at)),
+            )
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Nombre de jugador no disponible.")
     return {"playerId": player_id, "username": body.username}
