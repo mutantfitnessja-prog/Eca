@@ -70,7 +70,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"), PetTab("Tienda", "◇"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘"), PetTab("Perfil", "♙")
 )
 
 class MainActivity : ComponentActivity() {
@@ -224,6 +224,7 @@ fun HecatePetApp() {
                 "Tienda" -> StorePage(Modifier.padding(padding), progress)
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> CardLibraryPage(Modifier.padding(padding))
+                "Perfil" -> CompetitiveProfilePage(Modifier.padding(padding))
                 "Pase" -> BattlePassPage(Modifier.padding(padding))
                 "Misiones" -> MissionsPage(Modifier.padding(padding))
                 else -> ShelterPage(
@@ -2261,3 +2262,128 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
     }
 }
 
+
+
+@Composable
+private fun CompetitiveProfilePage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val client = remember(context) { PvpApiClient(context) }
+    var profile by remember { mutableStateOf<JSONObject?>(null) }
+    var leaderboard by remember { mutableStateOf<JSONObject?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(client) {
+        loading = true
+        message = null
+        if (client.configuredBaseUrl().isBlank()) {
+            message = "Configura el servidor HTTPS desde Arena para consultar tu clasificación."
+            loading = false
+        } else {
+            runCatching { client.leaderboard(10) }
+                .onSuccess { leaderboard = it }
+                .onFailure { message = it.message ?: "No se pudo cargar la clasificación." }
+            if (client.isAuthenticated()) {
+                runCatching { client.competitiveProfile() }
+                    .onSuccess { profile = it }
+                    .onFailure { message = it.message ?: "No se pudo cargar tu perfil." }
+            }
+            loading = false
+        }
+    }
+
+    Column(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("SALÓN DE LOS CAMPEONES", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("Perfil competitivo", color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Black)
+            Text("Tu progreso oficial en la Arena PvP.", color = Muted, fontSize = 13.sp)
+        }
+
+        if (loading) {
+            PanelCard { Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(color = Violet)
+                Spacer(Modifier.width(12.dp))
+                Text("Sincronizando datos de la Arena…", color = Muted)
+            } }
+        }
+
+        profile?.let { p ->
+            PanelCard {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(58.dp).background(Brush.linearGradient(listOf(VioletDeep, Gold)), CircleShape), contentAlignment = Alignment.Center) {
+                            Text("♙", color = Ink, fontSize = 28.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(p.optString("username", "Guardián"), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            Text("RANGO GLOBAL  #${p.optInt("rank", 0)}", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(p.optInt("rating", 0).toString(), color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                            Text("RATING", color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                    HorizontalDivider(color = Edge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        ProfileMetric("VICTORIAS", p.optInt("wins", 0).toString())
+                        ProfileMetric("DERROTAS", p.optInt("losses", 0).toString())
+                        ProfileMetric("PARTIDAS", p.optInt("matchesPlayed", 0).toString())
+                        ProfileMetric("PUNTOS PvP", p.optInt("pvpPoints", 0).toString())
+                    }
+                }
+            }
+        } ?: run {
+            PanelCard {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("Inicia sesión en Arena", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("Tu perfil, rating y estadísticas aparecerán aquí cuando conectes tu cuenta PvP.", color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("CLASIFICACIÓN GLOBAL", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Spacer(Modifier.weight(1f))
+            Text("TOP 10", color = Muted, fontSize = 10.sp)
+        }
+        val entries = leaderboard?.optJSONArray("entries")
+        if (entries == null || entries.length() == 0) {
+            PanelCard { Text("Todavía no hay jugadores clasificados en el servidor.", color = Muted, modifier = Modifier.padding(16.dp), fontSize = 12.sp) }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(7.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                items(entries.length()) { index ->
+                    val entry = entries.optJSONObject(index) ?: JSONObject()
+                    val rank = entry.optInt("rank", index + 1)
+                    PanelCard {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("#$rank", color = if (rank <= 3) Gold else Muted, fontSize = 16.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(42.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.optString("username", "Jugador"), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("${entry.optInt("wins", 0)} victorias · ${entry.optInt("matchesPlayed", 0)} partidas", color = Muted, fontSize = 10.sp)
+                            }
+                            Text(entry.optInt("rating", 0).toString(), color = Gold, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                    }
+                }
+            }
+        }
+        message?.let { Text(it, color = Color(0xFFFFC078), fontSize = 11.sp) }
+        Text("Los puestos y el rating proceden del servidor; la app no modifica resultados competitivos.", color = Muted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+private fun ProfileMetric(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Medium)
+    }
+}
