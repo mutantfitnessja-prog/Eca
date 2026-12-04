@@ -15,6 +15,10 @@ if ! command -v git >/dev/null 2>&1; then
   echo "ERROR: Git is required. Install it first (Termux: pkg install git)." >&2
   exit 1
 fi
+if ! command -v sha256sum >/dev/null 2>&1; then
+  echo "ERROR: sha256sum is required. Install it first (Termux: pkg install coreutils)." >&2
+  exit 1
+fi
 
 mkdir -p "$APP_ASSETS_DIR"
 git -C "$TMP_DIR" init -q upstream
@@ -92,5 +96,10 @@ Imported packs: Kenney Monster Builder, Tiny Dungeon, Particle Pack, Foliage Spr
 Every imported pack retains its original License.txt and SOURCE.md.
 META
 
+(
+  cd "$APP_ASSETS_DIR"
+  find . -type f ! -name "SHA256SUMS.txt" -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+)
+
 echo "CC0 assets imported to: $APP_ASSETS_DIR"
-echo "Review the retained License.txt and SOURCE.md files before release."
+echo "SHA256SUMS.txt generated. Review retained License.txt and SOURCE.md files before release."
