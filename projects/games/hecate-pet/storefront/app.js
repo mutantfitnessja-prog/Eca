@@ -108,7 +108,7 @@ function renderInventory(items){
 function renderRewards(snapshot){
   const xp=Math.max(0,Number(snapshot?.seasonXp)||0),level=Math.max(0,Math.min(100,Number(snapshot?.tier)||0));
   byId("levelValue").textContent=level;byId("xpValue").textContent=new Intl.NumberFormat("es-ES").format(xp);
-  byId("progressBar").style.width=level+"%";byId("progressMarker").style.left=level+"%";
+  const required=tier=>1000*tier+25*(tier-1)*tier,previous=level>0?required(level):0,next=level<100?required(level+1):previous,within=level>=100?100:Math.max(0,Math.min(100,(xp-previous)/Math.max(1,next-previous)*100));byId("progressBar").style.width=within+"%";byId("progressMarker").style.left=within+"%";
   const claimed=new Set(snapshot?.claimedRewardIds||[]),start=Math.min(Math.floor(Math.max(0,level-1)/10)*10+1,91),end=Math.min(start+9,100),rows=[];
   for(let tier=start;tier<=end;tier++){
     const required=1000*tier+25*(tier-1)*tier,rewardId="season_free_tier_"+tier,coins=35+tier*2,milestone=tier%10===0,unlocked=xp>=required,wasClaimed=claimed.has(rewardId);
@@ -118,7 +118,7 @@ function renderRewards(snapshot){
   }
   for(let tier=start;tier<=end;tier++)rows.push('<article class="reward-card premium locked"><span class="tier">NIV. '+tier+' · PREMIUM</span><div class="reward-art">♛</div><div class="reward-copy"><b>Ruta cerrada</b><small>No disponible</small></div></article>');
   byId("rewardGrid").innerHTML=rows.join("");byId("rewardRange").textContent="NIVELES "+start+"–"+end+" DE 100 · DATOS DEL SERVIDOR";
-  byId("passStatus").textContent="Cuenta conectada · ruta gratuita activa · premium deshabilitada";
+  byId("passStatus").textContent=level>=100?"Nivel máximo alcanzado · ruta premium deshabilitada":"Cuenta conectada · "+Math.max(0,next-xp)+" XP para el siguiente nivel · ruta premium deshabilitada";
 }
 function renderPvpStats(profile,history){
   const values=[["ELO",profile.rating],["VICTORIAS",profile.wins],["DERROTAS",profile.losses],["PUNTOS PvP",profile.pvpPoints],["PARTIDAS",profile.matchesPlayed]];
