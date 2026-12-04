@@ -359,12 +359,19 @@ internal fun PvpOnlinePanel(
                 label = "combat-effect-alpha"
             )
             if (combatEffect.isNotBlank()) {
-                Text(
-                    combatEffect,
-                    color = combatEffectColor.copy(alpha = effectAlpha),
-                    fontSize = 12.sp,
-                    letterSpacing = 1.2.sp
-                )
+                Surface(
+                    color = combatEffectColor.copy(alpha = .13f * effectAlpha),
+                    shape = RoundedCornerShape(11.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        combatEffect,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        color = combatEffectColor.copy(alpha = effectAlpha),
+                        fontSize = 11.sp,
+                        letterSpacing = 1.2.sp
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
                 Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(15.dp), modifier = Modifier.weight(1f)) {
