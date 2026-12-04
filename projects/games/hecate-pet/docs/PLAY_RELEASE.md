@@ -68,3 +68,17 @@ Cuando se habilite el empaquetado, el AAB de release deberá firmarse con una cl
 10. Subir el AAB firmado a una pista de pruebas y completar los pasos que exija Play Console.
 
 La publicación y la creación de la pista de pruebas requieren acceso autorizado a la cuenta Play Console del titular. El repositorio no contiene credenciales de Play Console ni una clave de subida.
+
+
+## Resultado verificado de CI — 4 de diciembre de 2026
+- Ejecución GitHub Actions: [run 47441089787](https://github.com/mutantfitnessja-prog/Eca/actions/runs/47441089787), commit `d3819d575cc612a74739405c285a9a44d6c5ff72`.
+- Resultado del job Android: `success`; validación de datos, pruebas del backend autenticado, pruebas unitarias Android, ensamblado `assembleDebug` y subida del artefacto finalizaron correctamente.
+- Artefacto generado: `hecate-pet-beta-debug`, 12.187.817 bytes; SHA-256 `6aa89766aa22572063ddb1878670ebd5f363949a7ee5254be481c3231cfbf7b7`; caducidad indicada por GitHub: 18 de diciembre de 2026.
+- Es un APK debug de beta con sufijo de paquete `.beta`; no es AAB de release, no está firmado para distribución y no se entrega como versión final.
+- Este resultado confirma compilabilidad y pruebas automatizadas del código de esa revisión. No demuestra despliegue público, PvP real entre dispositivos, pagos activos ni aprobación de Google Play.
+
+## Auditoría adicional del escaparate web
+- El workflow `.github/workflows/hecate-pet-storefront.yml` valida el HTML, JavaScript, catálogo Diamond Gods y seguridad del checkout.
+- La publicación en GitHub Pages está desactivada salvo que el propietario habilite Pages y defina la variable `HECATE_PAGES_ENABLED=true`; no se ha desplegado públicamente desde esta rama.
+- La arena web validada es una demostración local para dos personas compartiendo dispositivo y declara expresamente que no es PvP online. No debe anunciarse como multijugador remoto.
+- La validación exige que el checkout siga desactivado hasta configurar un proveedor real; la lista de 13 criaturas Diamond Gods está marcada como exclusiva de tienda y sin drops gratuitos, pero eso no implica que exista todavía un sistema de compra y concesión en servidor.
