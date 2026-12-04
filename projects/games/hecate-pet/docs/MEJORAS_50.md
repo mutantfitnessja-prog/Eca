@@ -11,7 +11,7 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 05. Añadir cancelación visible de la búsqueda de rival y cierre de sesión desde Arena.
 - [x] 06. Sustituir almacenamiento de token en preferencias ordinarias por almacenamiento cifrado con Android Keystore.
 - [x] 07. Restaurar el estado de cola/partida al reabrir la pantalla con sesión persistida.
-- [ ] 08. Añadir backoff exponencial con jitter para fallos de red.
+- [x] 08. Añadir backoff exponencial con jitter para fallos de red.
 - [x] 09. Tratar HTTP 401 como sesión caducada, limpiar credenciales y solicitar nuevo acceso; conservar otros errores para reintento.
 - [ ] 10. Añadir pantalla de resultado con rating, puntos y recompensas devueltas por el servidor.
 - [ ] 11. Mostrar latencia y estado de conexión sin exponer datos internos.
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Nueve mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Diez mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
