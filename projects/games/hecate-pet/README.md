@@ -22,7 +22,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Cuatro mazos de inicio legales de 20 cartas (agresión, control, defensa y sinergia), con pruebas unitarias de integridad y composición.
 - Motor y reglas de cartas disponibles para validación interna; el duelo de cartas no se ofrece como combate jugable hasta su integración PvP en servidor.
 - Biblioteca de cartas Compose con búsqueda, filtros por disciplina/rareza, vista previa y selección de cuatro mazos de inicio.
-- Biblioteca de cartas con búsqueda, filtros y vista previa; no hay campo de prácticas contra rivales locales en el flujo de juego publicado.
+- Biblioteca de cartas con búsqueda, filtros y vista previa, más un duelo de práctica local jugable contra un guardián fijo; es una simulación individual, no PvP online ni concede recompensas competitivas. La Arena de criaturas sigue siendo exclusivamente PvP entre personas reales.
 - Pantalla Tienda integrada en navegación Android con catálogo, precios visibles y bloqueo explícito de compra mientras `paymentsEnabled` siga desactivado; no simula cobros.
 - Bestiario con vista previa animada de la forma evolucionada y requisitos de evolución desglosados (nivel, puntos PvP y material) antes de consumir recursos.
 - Retratos de criaturas con aura elemental pulsante, flotación y balanceo sutil en Compose; HUD con barras de vida animadas, feedback de daño/curación y cambios de estado.
