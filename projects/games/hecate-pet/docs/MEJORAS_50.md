@@ -9,7 +9,7 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 03. Validar UUID y revisión antes de enviar una acción competitiva.
 - [x] 04. Reutilizar el identificador de acción si falla el transporte y el resultado es incierto.
 - [x] 05. Añadir cancelación visible de la búsqueda de rival y cierre de sesión desde Arena.
-- [ ] 06. Sustituir almacenamiento de token en preferencias ordinarias por almacenamiento cifrado con Android Keystore.
+- [x] 06. Sustituir almacenamiento de token en preferencias ordinarias por almacenamiento cifrado con Android Keystore.
 - [ ] 07. Restaurar el estado de cola tras cerrar y volver a abrir la app.
 - [ ] 08. Añadir backoff exponencial con jitter para fallos de red.
 - [ ] 09. Separar errores recuperables, sesión caducada y errores definitivos del servidor.
