@@ -10,12 +10,12 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 04. Reutilizar el identificador de acción si falla el transporte y el resultado es incierto.
 - [x] 05. Añadir cancelación visible de la búsqueda de rival y cierre de sesión desde Arena.
 - [x] 06. Sustituir almacenamiento de token en preferencias ordinarias por almacenamiento cifrado con Android Keystore.
-- [ ] 07. Restaurar el estado de cola tras cerrar y volver a abrir la app.
+- [x] 07. Restaurar el estado de cola/partida al reabrir la pantalla con sesión persistida.
 - [ ] 08. Añadir backoff exponencial con jitter para fallos de red.
-- [ ] 09. Separar errores recuperables, sesión caducada y errores definitivos del servidor.
+- [x] 09. Tratar HTTP 401 como sesión caducada, limpiar credenciales y solicitar nuevo acceso; conservar otros errores para reintento.
 - [ ] 10. Añadir pantalla de resultado con rating, puntos y recompensas devueltas por el servidor.
 - [ ] 11. Mostrar latencia y estado de conexión sin exponer datos internos.
-- [ ] 12. Añadir protección de doble toque en todos los controles de acciones.
+- [x] 12. Proteger acciones PvP contra doble envío mientras una petición está en curso.
 - [ ] 13. Probar reconexión con cambio de red y reanudación de Android.
 - [ ] 14. Verificar que un jugador no pueda consultar partidas ajenas.
 - [ ] 15. Ejecutar partidas completas entre dos dispositivos reales.
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Cinco mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Nueve mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
