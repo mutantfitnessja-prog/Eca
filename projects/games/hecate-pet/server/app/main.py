@@ -1210,20 +1210,24 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
 
 
 @app.get("/v1/pvp/leaderboard")
-def leaderboard(limit: int = 50, offset: int = 0):
+def leaderboard(limit: int = 50, offset: int = 0, mode: str = "3v3"):
     if not 1 <= limit <= 100:
         raise HTTPException(422, "limit debe estar entre 1 y 100.")
     if not 0 <= offset <= 100_000:
         raise HTTPException(422, "offset debe estar entre 0 y 100000.")
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo de clasificación no válido.")
     with connect() as db:
         rows = db.execute(
-            "SELECT id,username,rating,wins,losses,pvp_points,matches_played FROM players "
-            "ORDER BY rating DESC,created_at ASC,id ASC LIMIT ? OFFSET ?",
-            (limit + 1, offset)
+            "SELECT p.id,p.username,r.rating,r.wins,r.losses,r.matches_played,p.pvp_points "
+            "FROM players p JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "ORDER BY r.rating DESC,p.created_at ASC,p.id ASC LIMIT ? OFFSET ?",
+            (mode, limit + 1, offset)
         ).fetchall()
     has_more = len(rows) > limit
     page = rows[:limit]
     return {
+        "mode": mode,
         "entries": [
             {"rank": offset + i + 1, "playerId": row["id"], "username": row["username"],
              "rating": row["rating"], "wins": row["wins"], "losses": row["losses"],
@@ -1239,24 +1243,31 @@ def leaderboard(limit: int = 50, offset: int = 0):
 
 
 @app.get("/v1/pvp/profile")
-def pvp_profile(player_id: Player):
+def pvp_profile(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo de perfil no válido.")
     with connect() as db:
         row = db.execute(
-            "SELECT id,username,rating,wins,losses,pvp_points,matches_played,created_at "
-            "FROM players WHERE id=?",
-            (player_id,),
+            "SELECT p.id,p.username,p.pvp_points,p.created_at,"
+            "COALESCE(r.rating,1000) AS rating,COALESCE(r.wins,0) AS wins,"
+            "COALESCE(r.losses,0) AS losses,COALESCE(r.matches_played,0) AS matches_played "
+            "FROM players p LEFT JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "WHERE p.id=?",
+            (mode, player_id),
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Jugador no encontrado.")
         rank = db.execute(
-            "SELECT COUNT(*) + 1 AS rank FROM players WHERE "
-            "rating>? OR (rating=? AND created_at<?) OR "
-            "(rating=? AND created_at=? AND id<?)",
-            (row["rating"], row["rating"], row["created_at"],
+            "SELECT COUNT(*) + 1 AS rank FROM players p "
+            "LEFT JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "WHERE COALESCE(r.rating,1000)>? OR "
+            "(COALESCE(r.rating,1000)=? AND p.created_at<?) OR "
+            "(COALESCE(r.rating,1000)=? AND p.created_at=? AND p.id<?)",
+            (mode, row["rating"], row["rating"], row["created_at"],
              row["rating"], row["created_at"], row["id"]),
         ).fetchone()["rank"]
     return {
-        "username": row["username"], "rating": row["rating"],
+        "mode": mode, "username": row["username"], "rating": row["rating"],
         "wins": row["wins"], "losses": row["losses"],
         "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"],
         "rank": rank,
