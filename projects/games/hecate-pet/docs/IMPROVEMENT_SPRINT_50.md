@@ -17,6 +17,8 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 11. **Resistencia a reintentos de acceso y cola:** pruebas de unicidad de nombre sin distinguir mayúsculas y de idempotencia del ticket de matchmaking.
 12. **Concurrencia de turnos PvP:** dos acciones simultáneas con la misma revisión solo pueden confirmar una transición; la otra recibe conflicto y no duplica el registro.
 13. **Concurrencia de matchmaking:** dos solicitudes simultáneas de la misma cuenta conservan un único ticket y una sola fila de cola.
+14. **Recuperación de partida:** prueba de persistencia del estado activo, revisión y replay idempotente al reabrir la base de datos tras reinicializar la aplicación.
+15. **Recuperación de cola:** prueba de persistencia del ticket de matchmaking al reinicializar la aplicación con la misma base de datos.
 
 ## Pendientes de implementación y validación
 
