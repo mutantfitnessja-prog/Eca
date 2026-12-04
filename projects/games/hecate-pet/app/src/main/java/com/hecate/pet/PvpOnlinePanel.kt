@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -270,16 +271,38 @@ internal fun PvpOnlinePanel(
         OutlinedTextField(
             value = baseUrl, onValueChange = { baseUrl = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = RoundedCornerShape(13.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = textColor, unfocusedTextColor = textColor,
+                focusedBorderColor = accentColor, unfocusedBorderColor = Color(0xFF49375F),
+                focusedLabelColor = accentColor, unfocusedLabelColor = mutedColor,
+                cursorColor = accentColor
+            ),
             label = { Text("URL del servidor PvP") },
             placeholder = { Text("https://tu-servidor") }
         )
         OutlinedTextField(
             value = username, onValueChange = { username = it },
-            modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Usuario") }
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = RoundedCornerShape(13.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = textColor, unfocusedTextColor = textColor,
+                focusedBorderColor = accentColor, unfocusedBorderColor = Color(0xFF49375F),
+                focusedLabelColor = accentColor, unfocusedLabelColor = mutedColor,
+                cursorColor = accentColor
+            ),
+            label = { Text("Usuario") }
         )
         OutlinedTextField(
             value = password, onValueChange = { password = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
+            shape = RoundedCornerShape(13.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = textColor, unfocusedTextColor = textColor,
+                focusedBorderColor = accentColor, unfocusedBorderColor = Color(0xFF49375F),
+                focusedLabelColor = accentColor, unfocusedLabelColor = mutedColor,
+                cursorColor = accentColor
+            ),
             visualTransformation = PasswordVisualTransformation(),
             label = { Text("Contraseña") }
         )
