@@ -58,6 +58,7 @@ internal fun PvpOnlinePanel(
     var password by remember { mutableStateOf("") }
     var matchId by remember { mutableStateOf("") }
     var matchSnapshot by remember { mutableStateOf<JSONObject?>(null) }
+    var leaderboardSnapshot by remember { mutableStateOf<JSONObject?>(null) }
     var message by remember { mutableStateOf("Configura el servidor y accede con tu cuenta.") }
     var busy by remember { mutableStateOf(false) }
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
@@ -87,6 +88,7 @@ internal fun PvpOnlinePanel(
                 result.optString("status").takeIf { it.isNotBlank() }?.let { queueState = it }
                 result.optJSONObject("state")?.let { matchSnapshot = it }
                 result.optJSONObject("match")?.let { matchSnapshot = it }
+                if (result.has("entries")) leaderboardSnapshot = result
             } catch (error: Exception) {
                 connectionStatus = "SIN CONEXIÓN"
                 connectionLatencyMs = null
@@ -435,6 +437,48 @@ internal fun PvpOnlinePanel(
                     color = if (connectionStatus == "CONECTADO") Color(0xFF9AD9A7) else mutedColor,
                     fontSize = 9.sp
                 )
+            }
+        }
+        OutlinedButton(
+            enabled = !busy,
+            onClick = { runRequest { client.leaderboard(limit = 10) } },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Ver clasificación PvP") }
+        leaderboardSnapshot?.let { board ->
+            val entries = board.optJSONArray("entries")
+            Surface(
+                color = Color(0xFF21162F),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("CLASIFICACIÓN DEL ARCHIPIÉLAGO", color = accentColor, fontSize = 10.sp)
+                    if (entries == null || entries.length() == 0) {
+                        Text("Todavía no hay jugadores clasificados.", color = mutedColor, fontSize = 10.sp)
+                    } else {
+                        for (index in 0 until minOf(entries.length(), 10)) {
+                            val entry = entries.optJSONObject(index) ?: continue
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "#${entry.optInt("rank")}  ${entry.optString("username")}",
+                                    color = textColor,
+                                    fontSize = 11.sp
+                                )
+                                Text(
+                                    "${entry.optInt("rating")} ELO",
+                                    color = accentColor,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
         if (queueState == "QUEUED") Text("Buscando otra persona conectada…", color = mutedColor, fontSize = 10.sp)
