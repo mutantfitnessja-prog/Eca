@@ -1098,3 +1098,69 @@ def test_defeating_all_three_enemy_fighters_finishes_and_settles_match(client):
     assert state["turnPlayerId"] is None
     assert client.get("/v1/pvp/profile", headers=attacker_headers).json()["wins"] == 1
     assert client.get("/v1/pvp/profile", headers=defender_headers).json()["losses"] == 1
+
+
+
+def test_leaderboard_pagination_preserves_global_ranks_and_metadata(client):
+    players = [account(client, f"rank_page_{index}") for index in range(3)]
+    first = client.get("/v1/pvp/leaderboard?limit=2&offset=0")
+    second = client.get("/v1/pvp/leaderboard?limit=2&offset=2")
+    assert first.status_code == second.status_code == 200
+    assert [entry["rank"] for entry in first.json()["entries"]] == [1, 2]
+    assert [entry["rank"] for entry in second.json()["entries"]] == [3]
+    assert first.json()["hasMore"] is True
+    assert first.json()["nextOffset"] == 2
+    assert second.json()["hasMore"] is False
+    assert second.json()["nextOffset"] is None
+
+
+def test_leaderboard_rejects_out_of_range_offset(client):
+    response = client.get("/v1/pvp/leaderboard?offset=100001")
+    assert response.status_code == 422
+
+
+def test_pvp_history_filters_wins_and_losses_without_leaking_other_players(client):
+    winner = account(client, "history_filter_winner")
+    loser = account(client, "history_filter_loser")
+    stranger = account(client, "history_filter_stranger")
+    client.post("/v1/pvp/queue", headers=winner)
+    match_id = client.post("/v1/pvp/queue", headers=loser).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=winner).json()
+    active_id = state["turnPlayerId"]
+    active_headers = winner if active_id == state["teams"][0]["playerId"] else loser
+    surrender = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active_headers,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert surrender.status_code == 200
+
+    winner_id = client.get("/v1/auth/me", headers=winner).json()["playerId"]
+    loser_id = client.get("/v1/auth/me", headers=loser).json()["playerId"]
+    winner_result = client.get("/v1/pvp/history?outcome=WIN", headers=winner)
+    loser_result = client.get("/v1/pvp/history?outcome=LOSS", headers=loser)
+    stranger_result = client.get("/v1/pvp/history", headers=stranger)
+    assert winner_result.status_code == loser_result.status_code == 200
+    assert winner_result.json()["matches"][0]["result"] == "WIN"
+    assert loser_result.json()["matches"][0]["result"] == "LOSS"
+    assert stranger_result.json()["matches"] == []
+    assert winner_result.json()["outcome"] == "WIN"
+    assert loser_result.json()["outcome"] == "LOSS"
+    assert winner_id != loser_id
+
+
+def test_pvp_history_rejects_unknown_outcome_filter(client):
+    player = account(client, "history_invalid_filter")
+    response = client.get("/v1/pvp/history?outcome=DRAW", headers=player)
+    assert response.status_code == 422
+
+
+def test_pvp_history_pagination_keeps_result_filter_and_next_offset(client):
+    player = account(client, "history_paging_player")
+    response = client.get("/v1/pvp/history?limit=1&offset=0&outcome=WIN", headers=player)
+    assert response.status_code == 200
+    assert response.json()["outcome"] == "WIN"
+    assert response.json()["limit"] == 1
+    assert response.json()["offset"] == 0
+    assert response.json()["hasMore"] is False
+    assert response.json()["nextOffset"] is None
