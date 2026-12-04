@@ -1153,6 +1153,40 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
         }
         drawCircle(palette.second.copy(alpha = .12f), radius = h * .29f * moonPulse, center = Offset(w * .78f, h * .27f))
         drawCircle(palette.second.copy(alpha = .85f), radius = h * .19f, center = Offset(w * .78f, h * .27f))
+        // Atmospheric moon halo and aurora ribbons animate subtly with the island pulse.
+        drawCircle(
+            Color.White.copy(alpha = .22f * moonPulse),
+            radius = h * .225f,
+            center = Offset(w * .78f, h * .27f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+        )
+        drawCircle(
+            palette.second.copy(alpha = .24f),
+            radius = h * .255f,
+            center = Offset(w * .78f, h * .27f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+        )
+        val aurora = Path().apply {
+            moveTo(-w * .05f, h * (.34f + moonPulse * .025f))
+            quadraticTo(w * .28f, h * .12f, w * .56f, h * .34f)
+            quadraticTo(w * .78f, h * .48f, w * 1.05f, h * .20f)
+        }
+        drawPath(
+            aurora,
+            palette.second.copy(alpha = .18f + .08f * moonPulse),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = h * .055f,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        )
+        drawPath(
+            aurora,
+            Color.White.copy(alpha = .10f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 1.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
+        )
         val distant = Path().apply { moveTo(0f, h * .73f + mistDrift); quadraticTo(w * .23f, h * .48f + mistDrift, w * .46f, h * .70f + mistDrift); quadraticTo(w * .72f, h * .43f + mistDrift, w, h * .68f + mistDrift); lineTo(w, h); lineTo(0f, h); close() }
         drawPath(distant, palette.second.copy(alpha = .28f))
         val island = Path().apply { moveTo(w * .08f, h * .82f); quadraticTo(w * .28f, h * .52f, w * .50f, h * .70f); quadraticTo(w * .75f, h * .49f, w * .93f, h * .82f); lineTo(w * .84f, h * .96f); quadraticTo(w * .5f, h * 1.04f, w * .16f, h * .96f); close() }
