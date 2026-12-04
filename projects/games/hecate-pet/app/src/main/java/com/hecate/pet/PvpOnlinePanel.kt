@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.height
+import com.hecate.pet.domain.StarterCatalog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -609,18 +610,40 @@ internal fun PvpOnlinePanel(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                val ownPortrait = StarterCatalog.creatures.firstOrNull {
+                    it.name.equals(activeFighter?.optString("name"), ignoreCase = true)
+                }
+                val rivalPortrait = StarterCatalog.creatures.firstOrNull {
+                    it.name.equals(rivalActiveFighter?.optString("name"), ignoreCase = true)
+                }
                 Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(15.dp), modifier = Modifier.weight(1f)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("TU ACTIVO", color = accentColor, fontSize = 8.sp, letterSpacing = 1.2.sp)
+                    Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("TU COMBATIENTE", color = accentColor, fontSize = 8.sp, letterSpacing = 1.1.sp)
+                        if (ownPortrait != null) CreaturePortrait(ownPortrait, Modifier.fillMaxWidth().height(116.dp))
                         Text(activeFighter?.optString("name") ?: "—", color = textColor, fontSize = 12.sp)
-                        Text("${activeFighter?.optInt("hp") ?: 0} / ${activeFighter?.optInt("maxHp") ?: 0} HP", color = mutedColor, fontSize = 10.sp)
+                        val hp = activeFighter?.optInt("hp") ?: 0
+                        val maxHp = (activeFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1)
+                        LinearProgressIndicator(
+                            progress = { (hp.toFloat() / maxHp).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(7.dp),
+                            color = Color(0xFF8FD9A8), trackColor = Color(0xFF49313D)
+                        )
+                        Text("$hp / $maxHp HP", color = mutedColor, fontSize = 9.sp)
                     }
                 }
                 Surface(color = Color(0xFF321D2A), shape = RoundedCornerShape(15.dp), modifier = Modifier.weight(1f)) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("RIVAL ACTIVO", color = Color(0xFFFF8296), fontSize = 8.sp, letterSpacing = 1.2.sp)
+                    Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("RIVAL ACTIVO", color = Color(0xFFFF8296), fontSize = 8.sp, letterSpacing = 1.1.sp)
+                        if (rivalPortrait != null) CreaturePortrait(rivalPortrait, Modifier.fillMaxWidth().height(116.dp))
                         Text(rivalActiveFighter?.optString("name") ?: "—", color = textColor, fontSize = 12.sp)
-                        Text("${rivalActiveFighter?.optInt("hp") ?: 0} / ${rivalActiveFighter?.optInt("maxHp") ?: 0} HP", color = mutedColor, fontSize = 10.sp)
+                        val hp = rivalActiveFighter?.optInt("hp") ?: 0
+                        val maxHp = (rivalActiveFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1)
+                        LinearProgressIndicator(
+                            progress = { (hp.toFloat() / maxHp).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(7.dp),
+                            color = Color(0xFFFF7188), trackColor = Color(0xFF49313D)
+                        )
+                        Text("$hp / $maxHp HP", color = mutedColor, fontSize = 9.sp)
                     }
                 }
             }
