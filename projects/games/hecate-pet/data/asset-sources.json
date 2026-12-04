@@ -314,6 +314,112 @@
       ],
       "status": "selected-not-downloaded",
       "notes": "License checked on the original asset page; not yet downloaded or integrated."
+    },
+    {
+      "id": "spritecanvas-cc0-monsters",
+      "url": "https://spritecanvas.itch.io/free-cc0-monster-sprites",
+      "creator": "SpriteCanvas",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://spritecanvas.itch.io/free-cc0-monster-sprites",
+      "verifiedFiles": 4,
+      "plannedUse": [
+        "pet-creatures",
+        "idle-walk-attack-hurt-death-animations"
+      ],
+      "contents": [
+        "Slime",
+        "Mushroom",
+        "Goblin",
+        "Golem"
+      ],
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "hurt",
+        "death"
+      ],
+      "aiAssisted": true,
+      "status": "selected-not-downloaded",
+      "notes": "The original itch.io page declares CC0 1.0 and commercial use. Download is not automated; re-check the included LICENSE.txt and README on import."
+    },
+    {
+      "id": "spritecanvas-cc0-fantasy-sheets",
+      "url": "https://spritecanvas.itch.io/free-cc0-fantasy-sprite-sheets",
+      "creator": "SpriteCanvas",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://spritecanvas.itch.io/free-cc0-fantasy-sprite-sheets",
+      "verifiedFiles": 22,
+      "plannedUse": [
+        "battle-characters",
+        "combat-vfx",
+        "heal-shield-poison-teleport-effects"
+      ],
+      "contents": [
+        "6 animated fantasy characters",
+        "16 visual effects"
+      ],
+      "animations": [],
+      "aiAssisted": true,
+      "status": "selected-not-downloaded",
+      "notes": "The original itch.io page declares CC0 1.0 and commercial use. Download is not automated; re-check the included LICENSE.txt and README on import."
+    },
+    {
+      "id": "spritecanvas-cc0-animated-props",
+      "url": "https://spritecanvas.itch.io/free-cc0-animated-props",
+      "creator": "SpriteCanvas",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://spritecanvas.itch.io/free-cc0-animated-props",
+      "verifiedFiles": 8,
+      "plannedUse": [
+        "island-interactables",
+        "treasure-chests",
+        "coins",
+        "torches",
+        "campfires",
+        "potions",
+        "crystals",
+        "lanterns",
+        "banners"
+      ],
+      "contents": [],
+      "animations": [],
+      "aiAssisted": true,
+      "status": "selected-not-downloaded",
+      "notes": "The original itch.io page declares CC0 1.0 and commercial use. Download is not automated; re-check the included LICENSE.txt and README on import."
+    },
+    {
+      "id": "spritecanvas-cc0-character-packs",
+      "url": "https://spritecanvas.itch.io/free-cc0-2d-and-pixel-character-packs",
+      "creator": "SpriteCanvas",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "licenseEvidenceUrl": "https://spritecanvas.itch.io/free-cc0-2d-and-pixel-character-packs",
+      "verifiedFiles": 10,
+      "plannedUse": [
+        "pet-and-boss-roster",
+        "character-animations"
+      ],
+      "contents": [
+        "Crown Slime Boss",
+        "Cozy Apothecary Witch",
+        "Sylvan Ranger",
+        "Pixel Crystal Slime",
+        "Pixel Bone Mage",
+        "Pixel Iron Knight",
+        "Pixel Shadow Rogue"
+      ],
+      "animations": [],
+      "aiAssisted": true,
+      "status": "selected-not-downloaded",
+      "notes": "The original itch.io page declares CC0 1.0 and commercial use. Download is not automated; re-check the included LICENSE.txt and README on import."
     }
   ],
   "upstreamCatalogs": [
