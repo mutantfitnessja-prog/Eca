@@ -77,6 +77,7 @@ internal fun PvpOnlinePanel(
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
     var queueState by remember { mutableStateOf("SIN CONECTAR") }
     var selectedMode by remember { mutableStateOf("3v3") }
+    var savedTeamLabel by remember { mutableStateOf("Equipo guardado: aún no consultado") }
     var connectionLatencyMs by remember { mutableStateOf<Long?>(null) }
     var connectionStatus by remember { mutableStateOf("SIN MEDIR") }
     var playerId by remember { mutableStateOf("") }
@@ -108,6 +109,11 @@ internal fun PvpOnlinePanel(
                     leaderboardHasMore = result.optBoolean("hasMore", false)
                 }
                 if (result.has("rating") && result.has("rank")) profileSnapshot = result
+                if (result.has("creatureIds")) {
+                    val ids = result.optJSONArray("creatureIds")
+                    savedTeamLabel = if (ids == null || ids.length() == 0) "Sin equipo guardado para ${result.optString("mode", selectedMode)}" else
+                        "Equipo ${result.optString("mode", selectedMode)} guardado: " + (0 until ids.length()).joinToString(", ") { ids.optString(it) }
+                }
             } catch (error: Exception) {
                 connectionStatus = "SIN CONEXIÓN"
                 connectionLatencyMs = null
@@ -449,7 +455,7 @@ internal fun PvpOnlinePanel(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     enabled = !busy && queueState != "QUEUED" && queueState != "ACTIVE",
-                    onClick = { selectedMode = "1v1" },
+                    onClick = { selectedMode = "1v1"; runRequest { client.getTeam("1v1") } },
                     modifier = Modifier.weight(1f),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = if (selectedMode == "1v1") Color(0xFF68449A) else Color(0xFF30283A)
@@ -457,13 +463,14 @@ internal fun PvpOnlinePanel(
                 ) { Text("1 VS 1") }
                 Button(
                     enabled = !busy && queueState != "QUEUED" && queueState != "ACTIVE",
-                    onClick = { selectedMode = "3v3" },
+                    onClick = { selectedMode = "3v3"; runRequest { client.getTeam("3v3") } },
                     modifier = Modifier.weight(1f),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = if (selectedMode == "3v3") Color(0xFF68449A) else Color(0xFF30283A)
                     )
                 ) { Text("3 VS 3") }
             }
+            Text(savedTeamLabel, color = accentColor, fontSize = 10.sp)
             Text(
                 if (selectedMode == "1v1") "Selecciona una criatura para tu duelo." else "Selecciona tres criaturas para tu escuadrón.",
                 color = mutedColor, fontSize = 10.sp
@@ -473,7 +480,7 @@ internal fun PvpOnlinePanel(
                     enabled = !busy && selectedCreatureIds.size >= if (selectedMode == "1v1") 1 else 3,
                     onClick = {
                         val teamSize = if (selectedMode == "1v1") 1 else 3
-                        runRequest { client.setTeam(selectedCreatureIds.take(teamSize)) }
+                        runRequest { client.setTeam(selectedCreatureIds.take(teamSize), selectedMode) }
                     },
                     modifier = Modifier.weight(1f).height(48.dp)
                 ) { Text(if (selectedMode == "1v1") "Guardar criatura" else "Guardar equipo 3v3") }
