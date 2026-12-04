@@ -930,3 +930,53 @@ def test_concurrent_matchmaking_retries_create_one_queue_ticket(client):
             (client.get("/v1/auth/me", headers=headers).json()["playerId"],),
         ).fetchone()["n"]
     assert count == 1
+
+
+
+def test_active_match_and_action_recover_after_database_reinitialization(client):
+    a = account(client, "restart_recovery_a")
+    b = account(client, "restart_recovery_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active, _, state = _active_player(client, a, b, match_id)
+    action = {
+        "actionId": str(uuid.uuid4()),
+        "expectedRevision": state["revision"],
+        "type": "GUARD",
+    }
+    accepted = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=active, json=action
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["revision"] == 1
+
+    # Reopening the same persistent database models a backend process restart.
+    main.init_db()
+
+    restored = client.post(
+        f"/v1/pvp/matches/{match_id}/reconnect", headers=active
+    )
+    assert restored.status_code == 200
+    assert restored.json()["status"] == "ACTIVE"
+    assert restored.json()["match"]["revision"] == 1
+
+    replay = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=active, json=action
+    )
+    assert replay.status_code == 200
+    assert replay.json()["replayed"] is True
+    assert replay.json()["revision"] == 1
+
+
+def test_queued_ticket_survives_database_reinitialization(client):
+    player = account(client, "restart_queue_player")
+    queued = client.post("/v1/pvp/queue", headers=player)
+    assert queued.status_code == 200
+    assert queued.json()["status"] == "QUEUED"
+
+    main.init_db()
+
+    status = client.get("/v1/pvp/queue/status", headers=player)
+    assert status.status_code == 200
+    assert status.json()["status"] == "QUEUED"
+    assert status.json()["ticketId"] == queued.json()["ticketId"]
