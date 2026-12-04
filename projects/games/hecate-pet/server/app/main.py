@@ -222,6 +222,18 @@ STORE_PRODUCTS = [
     {"id": "emote-moon", "name": "Emote Danza Lunar", "category": "cosmetic",
      "priceCents": 249, "currency": "EUR", "delivery": "cosmetic",
      "competitiveImpact": "none"},
+    {"id": "banner-lunar-wolf", "name": "Estandarte Lobo Lunar", "category": "cosmetic",
+     "priceCents": 199, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
+    {"id": "frame-obsidian", "name": "Marco Ónice", "category": "cosmetic",
+     "priceCents": 299, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
+    {"id": "trail-moonlight", "name": "Estela Luz de Luna", "category": "cosmetic",
+     "priceCents": 299, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
+    {"id": "emote-guardian", "name": "Emote Guardián del Eclipse", "category": "cosmetic",
+     "priceCents": 199, "currency": "EUR", "delivery": "cosmetic",
+     "competitiveImpact": "none"},
 ]
 STORE_PRODUCT_IDS = {item["id"] for item in STORE_PRODUCTS}
 
@@ -232,6 +244,10 @@ STORE_DELIVERIES = {
     "skin-eclipse": ("skin-eclipse", 1),
     "crystal-pack": ("crystal-lunar", 100),
     "emote-moon": ("emote-moon", 1),
+    "banner-lunar-wolf": ("banner-lunar-wolf", 1),
+    "frame-obsidian": ("frame-obsidian", 1),
+    "trail-moonlight": ("trail-moonlight", 1),
+    "emote-guardian": ("emote-guardian", 1),
 }
 
 
