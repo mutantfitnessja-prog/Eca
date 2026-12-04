@@ -26,6 +26,14 @@ class PvpApiClient(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
+    init {
+        // A staging URL supplied by the build is used only when the player has not
+        // already saved a server address on this device.
+        if (configuredBaseUrl().isBlank() && BuildConfig.HECATE_PVP_BASE_URL.isNotBlank()) {
+            runCatching { configureBaseUrl(BuildConfig.HECATE_PVP_BASE_URL) }
+        }
+    }
+
     fun configureBaseUrl(value: String) {
         val normalized = value.trim().trimEnd('/')
         val uri = runCatching { URI(normalized) }.getOrNull()
