@@ -627,6 +627,13 @@ internal fun PvpOnlinePanel(
                 rivalMaxHp = (rivalActiveFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1),
                 effect = combatEffect
             )
+            if (queueState == "FINISHED") {
+                val won = snapshot?.optString("winnerPlayerId") == playerId
+                val settlement = snapshot?.optJSONObject("settlement")
+                val ratingDelta = settlement?.optInt(if (won) "winnerRatingDelta" else "loserRatingDelta") ?: 0
+                val points = settlement?.optInt(if (won) "winnerPoints" else "loserPoints") ?: 0
+                MatchResultBanner(isVictory = won, ratingDelta = ratingDelta, points = points)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
                 val ownPortrait = StarterCatalog.creatures.firstOrNull {
                     it.name.equals(activeFighter?.optString("name"), ignoreCase = true)
@@ -993,6 +1000,67 @@ private fun LiveCombatStage(
                 Text("HP $rivalHp / $rivalMaxHp", color = Color(0xFFFF8296), fontSize = 9.sp)
                 LinearProgressIndicator(progress = { rivalRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF7188), trackColor = Color(0xFF49313D))
             }
+        }
+    }
+}
+
+@Composable
+private fun MatchResultBanner(isVictory: Boolean, ratingDelta: Int, points: Int) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "match-result")
+    val glow by transition.animateFloat(
+        initialValue = .22f,
+        targetValue = .62f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = tween(1100, easing = FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "result-glow"
+    )
+    val gold = Color(0xFFFFD98A)
+    val title = if (isVictory) "VICTORIA" else "DERROTA"
+    val subtitle = if (isVictory) "La arena reconoce tu fuerza" else "La próxima batalla decidirá tu leyenda"
+    Box(
+        modifier = Modifier.fillMaxWidth().height(104.dp)
+            .background(
+                Brush.verticalGradient(
+                    if (isVictory) listOf(Color(0xFF382A20), Color(0xFF191326))
+                    else listOf(Color(0xFF351D2A), Color(0xFF191326))
+                ),
+                RoundedCornerShape(18.dp)
+            )
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(gold.copy(alpha = glow * .22f), size.minDimension * .43f, center)
+            for (i in 0..15) {
+                val angle = (i / 16f) * (2f * Math.PI.toFloat())
+                val radius = size.minDimension * if (i % 2 == 0) .38f else .31f
+                val point = Offset(
+                    center.x + kotlin.math.cos(angle) * radius,
+                    center.y + kotlin.math.sin(angle) * radius
+                )
+                drawCircle(gold.copy(alpha = glow), if (i % 3 == 0) 2.2f else 1.2f, point)
+            }
+        }
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                if (isVictory) "✦  $title  ✦" else "☾  $title  ☾",
+                color = if (isVictory) gold else Color(0xFFFF9BAA),
+                fontSize = 20.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                letterSpacing = 2.sp
+            )
+            Text(subtitle, color = Color(0xFFE7DDF2), fontSize = 9.sp)
+            Text(
+                "RATING ${(if (ratingDelta >= 0) "+" else "") + ratingDelta}  ·  +$points PUNTOS PvP",
+                color = Color(0xFFBFA6FF),
+                fontSize = 9.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
         }
     }
 }
