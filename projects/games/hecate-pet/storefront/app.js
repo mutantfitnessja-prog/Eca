@@ -85,4 +85,35 @@ byId("progressDemo").addEventListener("input",event=>{
 });
 byId("menuToggle").addEventListener("click",()=>{const nav=byId("mainNav");const open=nav.classList.toggle("open");byId("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{byId("mainNav").classList.remove("open");byId("menuToggle").setAttribute("aria-expanded","false")}));
-renderProducts();renderCart();renderRewards(12);
+
+async function renderDiamondRoster(){
+  const root=byId("diamondRoster");
+  if(!root)return;
+  try{
+    const response=await fetch("../data/diamond-gods-deck.json",{cache:"no-store"});
+    if(!response.ok)throw new Error("No se pudo cargar el catálogo");
+    const catalog=await response.json();
+    if(!Array.isArray(catalog.gods)||catalog.gods.length!==13)throw new Error("Catálogo incompleto");
+    root.replaceChildren();
+    for(const god of catalog.gods){
+      const card=document.createElement("article");card.className="diamond-god";
+      const name=document.createElement("strong");name.textContent=god.name;
+      const form=document.createElement("small");form.textContent=(god.form==="dragon"?"Dragón":"Lobo")+" · "+god.element+" · "+god.rarity;
+      const evolutions=document.createElement("div");evolutions.className="diamond-evolutions";
+      for(const evolution of god.evolutions){
+        const line=document.createElement("div");
+        const level=document.createElement("span");level.textContent="NIV. "+evolution.requiredLevel+" · ";
+        line.append(level,document.createTextNode(evolution.name));
+        evolutions.append(line);
+      }
+      card.append(name,form,evolutions);root.append(card);
+    }
+  }catch(error){
+    root.replaceChildren();
+    const message=document.createElement("p");message.className="diamond-error";
+    message.textContent="El catálogo de dioses no está disponible en esta vista. Abre la tienda mediante un servidor web para cargar los datos.";
+    root.append(message);
+  }
+}
+
+renderProducts();renderCart();renderRewards(12);renderDiamondRoster();
