@@ -1597,7 +1597,7 @@ def test_mutual_reconnect_grace_expiry_settles_once_for_returned_player(client, 
 def test_1v1_and_3v3_teams_are_saved_independently(client):
     headers = account(client, "mode_independent_team")
     solo = ["umbra-wolf"]
-    trio = ["moon-raven", "ash-kitten", "frost-stag"]
+    trio = ["moon-raven", "ash-kitten", "thorn-stag"]
 
     assert client.put(
         "/v1/pvp/team?mode=1v1", headers=headers,
