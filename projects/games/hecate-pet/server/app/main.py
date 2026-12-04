@@ -1040,20 +1040,31 @@ def pvp_profile(player_id: Player):
 
 
 @app.get("/v1/pvp/history")
-def pvp_history(player_id: Player, limit: int = 20):
+def pvp_history(player_id: Player, limit: int = 20, offset: int = 0):
     if not 1 <= limit <= 50:
         raise HTTPException(422, "limit debe estar entre 1 y 50.")
+    if not 0 <= offset <= 100_000:
+        raise HTTPException(422, "offset debe estar entre 0 y 100000.")
     with connect() as db:
         rows = db.execute(
             "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
             "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
             "FROM settlements s WHERE s.winner_id=? OR s.loser_id=? "
-            "ORDER BY s.settled_at DESC LIMIT ?", (player_id, player_id, limit)
+            "ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
+            (player_id, player_id, limit + 1, offset)
         ).fetchall()
-    return {"matches": [
-        {"matchId": row["match_id"], "result": "WIN" if row["winner_id"] == player_id else "LOSS",
-         "ratingDelta": row["winner_rating_delta"] if row["winner_id"] == player_id else row["loser_rating_delta"],
-         "pvpPoints": row["winner_points"] if row["winner_id"] == player_id else row["loser_points"],
-         "settledAt": row["settled_at"]}
-        for row in rows
-    ]}
+    has_more = len(rows) > limit
+    page = rows[:limit]
+    return {
+        "matches": [
+            {"matchId": row["match_id"], "result": "WIN" if row["winner_id"] == player_id else "LOSS",
+             "ratingDelta": row["winner_rating_delta"] if row["winner_id"] == player_id else row["loser_rating_delta"],
+             "pvpPoints": row["winner_points"] if row["winner_id"] == player_id else row["loser_points"],
+             "settledAt": row["settled_at"]}
+            for row in page
+        ],
+        "limit": limit,
+        "offset": offset,
+        "hasMore": has_more,
+        "nextOffset": offset + len(page) if has_more else None,
+    }
