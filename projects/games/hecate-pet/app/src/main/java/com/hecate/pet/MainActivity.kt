@@ -1345,12 +1345,16 @@ private fun CardLibraryPage(modifier: Modifier) {
         AlertDialog(
             onDismissRequest = { previewCard = null },
             containerColor = Night,
+            shape = RoundedCornerShape(24.dp),
+            tonalElevation = 12.dp,
             titleContentColor = Gold,
             textContentColor = Ink,
             title = { Text(card.name, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(card.family.name + " · " + card.rarity.name, color = Violet, fontSize = 10.sp)
+                    Surface(color = Color(0xFF2A2038), shape = RoundedCornerShape(8.dp)) {
+                        Text(card.family.name + " · " + card.rarity.name, Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = Violet, fontSize = 10.sp)
+                    }
                     Text(card.description, color = Ink, fontSize = 13.sp)
                     Text("Coste: ${card.energyCost} de energía", color = Gold, fontSize = 11.sp)
                     Text("Efecto: ${card.effect.name} · Valor: ${card.value}", color = Muted, fontSize = 10.sp)
