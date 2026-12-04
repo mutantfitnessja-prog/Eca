@@ -55,21 +55,32 @@ internal fun PvpOnlinePanel(
     var busy by remember { mutableStateOf(false) }
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
     var queueState by remember { mutableStateOf("SIN CONECTAR") }
+    var connectionLatencyMs by remember { mutableStateOf<Long?>(null) }
+    var connectionStatus by remember { mutableStateOf("SIN MEDIR") }
     var playerId by remember { mutableStateOf("") }
     var pendingActionId by remember { mutableStateOf<String?>(null) }
+
+    fun markConnectionSuccess(startedAtNanos: Long) {
+        connectionLatencyMs = ((System.nanoTime() - startedAtNanos) / 1_000_000L).coerceAtLeast(0L)
+        connectionStatus = "CONECTADO"
+    }
 
     fun runRequest(block: suspend () -> JSONObject) {
         if (busy) return
         scope.launch {
             busy = true
+            val startedAtNanos = System.nanoTime()
             try {
                 val result = block()
+                markConnectionSuccess(startedAtNanos)
                 message = "Operación completada."
                 result.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
                 result.optString("status").takeIf { it.isNotBlank() }?.let { queueState = it }
                 result.optJSONObject("state")?.let { matchSnapshot = it }
                 result.optJSONObject("match")?.let { matchSnapshot = it }
             } catch (error: Exception) {
+                connectionStatus = "SIN CONEXIÓN"
+                connectionLatencyMs = null
                 if (error is PvpApiException && error.statusCode == 401) {
                     client.signOut()
                     authenticated = false
@@ -116,13 +127,17 @@ internal fun PvpOnlinePanel(
             var retryAttempt = 0
             while (queueState == "QUEUED") {
                 delay(3_000)
+                val startedAtNanos = System.nanoTime()
                 try {
                     val status = client.queueStatus()
+                    markConnectionSuccess(startedAtNanos)
                     retryAttempt = 0
                     val newStatus = status.optString("status", "QUEUED")
                     queueState = newStatus
                     status.optString("matchId").takeIf { it.isNotBlank() }?.let { matchId = it }
                 } catch (error: Exception) {
+                    connectionStatus = "RECONECTANDO"
+                    connectionLatencyMs = null
                     retryAttempt++
                     message = error.message ?: "No se pudo actualizar la cola."
                     delay(pvpRetryDelayMillis(retryAttempt))
@@ -136,8 +151,10 @@ internal fun PvpOnlinePanel(
             var heartbeatCounter = 0
             var retryAttempt = 0
             while (true) {
+                val startedAtNanos = System.nanoTime()
                 try {
                     val latest = client.match(matchId)
+                    markConnectionSuccess(startedAtNanos)
                     retryAttempt = 0
                     matchSnapshot = latest
                     queueState = latest.optString("status", queueState)
@@ -151,6 +168,8 @@ internal fun PvpOnlinePanel(
                     }
                     delay(3_000)
                 } catch (error: Exception) {
+                    connectionStatus = "RECONECTANDO"
+                    connectionLatencyMs = null
                     retryAttempt++
                     message = error.message ?: "Conexión interrumpida; reintentando sincronización."
                     delay(pvpRetryDelayMillis(retryAttempt))
@@ -287,6 +306,11 @@ internal fun PvpOnlinePanel(
             }
         }
         Text("Estado: $queueState", color = textColor, fontSize = 12.sp)
+        Text(
+            "Conexión: $connectionStatus" + (connectionLatencyMs?.let { " · ${it} ms" } ?: ""),
+            color = if (connectionStatus == "CONECTADO") accentColor else mutedColor,
+            fontSize = 9.sp
+        )
         if (queueState == "QUEUED") Text("Buscando otra persona conectada…", color = mutedColor, fontSize = 10.sp)
 
         if (matchId.isNotBlank()) {
