@@ -15,6 +15,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -103,9 +105,11 @@ fun HecatePetApp() {
                     tonalElevation = 12.dp,
                     windowInsets = WindowInsets.navigationBars
                 ) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     petTabs.forEach { item ->
                         val selected = tab == item.label
                         NavigationBarItem(
+                            modifier = Modifier.width(78.dp),
                             selected = selected,
                             onClick = { tab = item.label },
                             icon = {
@@ -484,7 +488,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
     val xpFraction = if (xpRequired == null) 1f else
         (progress.experience.toFloat() / xpRequired.coerceAtLeast(1)).coerceIn(0f, 1f)
     LazyColumn(
-        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171020), Void, Color(0xFF08060D)))).padding(horizontal = 18.dp),
         contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -1129,7 +1133,7 @@ private fun CardLibraryPage(modifier: Modifier) {
         }
     }
     LazyColumn(
-        modifier.fillMaxSize().background(Void).padding(horizontal = 16.dp),
+        modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171020), Void, Color(0xFF08060D)))).padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 20.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
