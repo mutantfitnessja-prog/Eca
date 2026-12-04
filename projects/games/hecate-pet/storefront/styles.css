@@ -18,3 +18,31 @@
 
 /* Accessible quantity controls in the basket. */
 .cart-quantity{display:flex;align-items:center;gap:9px;margin-top:8px;color:var(--muted);font-size:12px}.cart-quantity button{min-width:28px;min-height:28px;border:1px solid var(--line);border-radius:5px;background:#171221;color:var(--gold);cursor:pointer}.cart-quantity button:disabled{opacity:.35;cursor:not-allowed}.cart-quantity span{min-width:14px;text-align:center}
+
+
+/* Illustrated responsive art direction and Diamond-exclusive deck showcase. */
+.hero-art{right:0;width:62%;height:100%;overflow:hidden;display:block}
+.hero-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 54%;opacity:.96;filter:saturate(.9) contrast(1.06)}
+.hero-art-vignette{position:absolute;inset:0;background:linear-gradient(90deg,#090711 0%,#090711a8 22%,transparent 67%),linear-gradient(0deg,#090711 0%,transparent 28%);pointer-events:none}
+.hero-art-caption{position:absolute;right:7%;bottom:35px;color:#e5cfaa;font:9px var(--serif);letter-spacing:3px;text-shadow:0 2px 12px #000}
+.diamond-section{background:radial-gradient(ellipse at 76% 45%,#302047 0,#100c19 62%);border-top:1px solid #d7b77835;border-bottom:1px solid #d7b77835}
+.diamond-seal{border:1px solid #c9a66b;padding:12px 16px;color:#f1d69e;font:13px var(--serif);letter-spacing:2px;text-align:center;box-shadow:0 0 24px #d7b7781a}
+.diamond-seal small{display:block;margin-top:5px;color:#b6a6c7;font:7px var(--sans);letter-spacing:1.7px}
+.diamond-feature{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:0;overflow:hidden;background:linear-gradient(125deg,#1b1427,#100d19);border:1px solid #b9935b66;box-shadow:0 24px 70px #0005}
+.diamond-feature>img{display:block;width:100%;height:100%;min-height:350px;object-fit:cover;background:#100c19}
+.diamond-copy{padding:34px 36px}
+.diamond-rarity{font-size:8px;letter-spacing:2px;color:#f0d79e}
+.diamond-copy h3{font:500 clamp(27px,3vw,38px)/1.2 var(--serif);margin:15px 0}
+.diamond-copy h3 em{font-style:normal;color:#d6b8ff}
+.diamond-copy>p{color:var(--muted);font-size:11px;line-height:1.8}
+.diamond-skills{display:grid;gap:8px;margin:20px 0}
+.diamond-skills>div{padding:12px 14px;background:#21182e;border:1px solid #6d547d}
+.diamond-skills b{display:block;color:#f0d69c;font:13px var(--serif);letter-spacing:2px}
+.diamond-skills span{display:block;color:#c4b7d3;font-size:9px;margin-top:5px}
+.diamond-availability{display:flex;flex-direction:column;gap:6px;padding:13px 0;margin:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.diamond-availability span{font-size:8px;color:#e6c987;letter-spacing:1.5px}
+.diamond-availability b{font-size:11px;color:#f3effa}
+.diamond-copy button:disabled{opacity:.65;cursor:not-allowed;border-color:#75647d;color:#b8adbf}
+.diamond-footnote{max-width:900px;margin:16px auto 0;color:#92869f;font-size:9px;line-height:1.8;text-align:center}
+@media(max-width:900px){.hero-art{width:72%}.diamond-feature{grid-template-columns:1fr}.diamond-feature>img{min-height:280px;max-height:380px}.diamond-copy{padding:28px}}
+@media(max-width:640px){.hero-art{width:115%;height:57%;right:-18%;top:39%;opacity:.85}.hero-art-vignette{background:linear-gradient(90deg,#090711d9,transparent 90%),linear-gradient(0deg,#090711 0%,transparent 55%)}.hero-art-caption{font-size:7px;bottom:18px;right:12%}.diamond-seal{font-size:10px;padding:9px}.diamond-feature>img{min-height:220px}.diamond-copy{padding:22px}.diamond-copy h3{font-size:29px}}
