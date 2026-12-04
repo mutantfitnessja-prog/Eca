@@ -526,7 +526,12 @@ private fun FighterStatusRow(
             hpDelta = null
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+        modifier = Modifier.fillMaxWidth()
+            .background(Color(0xFF1A1424), RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(name, color = if (hp <= 0) mutedColor else textColor, fontSize = 10.sp)
@@ -542,10 +547,10 @@ private fun FighterStatusRow(
         }
         LinearProgressIndicator(
             progress = { animatedRatio },
-            modifier = Modifier.fillMaxWidth().height(6.dp),
+            modifier = Modifier.fillMaxWidth().height(8.dp),
             color = if (hp <= safeMax / 4) Color(0xFFE05A72) else accentColor,
             trackColor = Color(0xFF30283A)
         )
-        if (detail.isNotBlank()) Text(detail, color = mutedColor, fontSize = 8.sp)
+        if (detail.isNotBlank()) Text(detail.uppercase(), color = mutedColor, fontSize = 8.sp, letterSpacing = .7.sp)
     }
 }
