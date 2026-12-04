@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, master]
     paths:
-      - "projects/games/hecate-pet/storefront/**"
+      - "projects/games/hecate-pet/storefront/**"\n      - "projects/games/hecate-pet/scripts/validate_storefront.py"
       - ".github/workflows/hecate-pet-storefront.yml"
   pull_request:
     paths:
