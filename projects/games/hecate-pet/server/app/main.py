@@ -113,7 +113,8 @@ def init_db() -> None:
         );
         CREATE TABLE IF NOT EXISTS actions (
           action_id TEXT PRIMARY KEY, match_id TEXT NOT NULL REFERENCES matches(id),
-          player_id TEXT NOT NULL REFERENCES players(id), result_json TEXT NOT NULL
+          player_id TEXT NOT NULL REFERENCES players(id), result_json TEXT NOT NULL,
+          request_json TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS settlements (
           match_id TEXT PRIMARY KEY REFERENCES matches(id),
@@ -139,6 +140,9 @@ def init_db() -> None:
         ):
             if column not in player_columns:
                 db.execute(f"ALTER TABLE players ADD COLUMN {column} {definition}")
+        action_columns = {row["name"] for row in db.execute("PRAGMA table_info(actions)")}
+        if "request_json" not in action_columns:
+            db.execute("ALTER TABLE actions ADD COLUMN request_json TEXT NOT NULL DEFAULT ''")
 
 
 def password_digest(password: str, salt: bytes) -> bytes:
@@ -873,13 +877,15 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         previous = db.execute(
-            "SELECT result_json,player_id,match_id FROM actions WHERE action_id=?",
+            "SELECT result_json,request_json,player_id,match_id FROM actions WHERE action_id=?",
             (body.actionId,),
         ).fetchone()
         if previous:
-            if previous["player_id"] != player_id or previous["match_id"] != match_id:
+            request_json = json.dumps(body.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+            if (previous["player_id"] != player_id or previous["match_id"] != match_id
+                    or not previous["request_json"] or previous["request_json"] != request_json):
                 db.rollback()
-                raise HTTPException(409, "actionId ya utilizado.")
+                raise HTTPException(409, "actionId ya utilizado con una solicitud diferente.")
             result = json.loads(previous["result_json"])
             db.rollback()
             result["replayed"] = True
@@ -984,8 +990,11 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
         if settlement:
             result["settlement"] = settlement
         db.execute("UPDATE matches SET state_json=? WHERE id=?", (json.dumps(state), match_id))
-        db.execute("INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
-                   (body.actionId, match_id, player_id, json.dumps(result)))
+        request_json = json.dumps(body.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        db.execute(
+            "INSERT INTO actions(action_id,match_id,player_id,result_json,request_json) VALUES(?,?,?,?,?)",
+            (body.actionId, match_id, player_id, json.dumps(result), request_json),
+        )
         db.commit()
     return result
 
