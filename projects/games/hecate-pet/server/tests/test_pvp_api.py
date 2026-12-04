@@ -845,3 +845,36 @@ def test_jwt_rejects_malformed_bearer_header(client):
             "/v1/auth/me", headers={"Authorization": value}
         )
         assert response.status_code == 401
+
+
+def test_registration_rejects_case_insensitive_duplicate_username(client):
+    first = client.post(
+        "/v1/auth/register",
+        json={"username": "HecateRider", "password": "secure-pass-123"},
+    )
+    duplicate = client.post(
+        "/v1/auth/register",
+        json={"username": "hecaterider", "password": "another-pass-456"},
+    )
+    assert first.status_code == 201
+    assert duplicate.status_code == 409
+
+
+def test_repeated_matchmaking_join_keeps_one_ticket_and_one_queue_entry(client):
+    headers = account(client, "queue_repeat_player")
+    first = client.post("/v1/pvp/queue", headers=headers)
+    second = client.post("/v1/pvp/queue", headers=headers)
+    status = client.get("/v1/pvp/queue/status", headers=headers)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json() == second.json()
+    assert first.json()["status"] == "QUEUED"
+    assert status.status_code == 200
+    assert status.json()["status"] == "QUEUED"
+    with main.connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) AS n FROM queue WHERE player_id=?",
+            (client.get("/v1/auth/me", headers=headers).json()["playerId"],),
+        ).fetchone()["n"]
+    assert count == 1
