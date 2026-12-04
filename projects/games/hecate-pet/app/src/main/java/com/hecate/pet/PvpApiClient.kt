@@ -22,7 +22,14 @@ class PvpApiClient(context: Context) {
         val secureRemote = uri?.scheme.equals("https", ignoreCase = true)
         val localLoopback = uri?.scheme.equals("http", ignoreCase = true) &&
             (uri?.host?.lowercase()?.let { it == "127.0.0.1" || it == "localhost" } == true)
-        require(uri != null && uri.userInfo == null && (secureRemote || localLoopback)) {
+        require(
+            uri != null &&
+                uri.userInfo == null &&
+                uri.query == null &&
+                uri.fragment == null &&
+                (uri.path.isNullOrBlank() || uri.path == "/") &&
+                (secureRemote || localLoopback)
+        ) {
             "El servidor remoto debe usar HTTPS. HTTP solo se permite en localhost."
         }
         preferences.edit().putString("base_url", normalized).apply()
@@ -40,6 +47,8 @@ class PvpApiClient(context: Context) {
         request("POST", "/v1/auth/register", JSONObject().put("username", username).put("password", password), authenticated = false)
 
     suspend fun login(username: String, password: String): JSONObject {
+        // Never leave a previous account token active if the next login fails.
+        signOut()
         val response = request(
             "POST", "/v1/auth/login",
             JSONObject().put("username", username).put("password", password),
@@ -119,6 +128,8 @@ class PvpApiClient(context: Context) {
         targetSlot: Int? = null,
         switchTo: Int? = null
     ): JSONObject {
+        require(actionId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "actionId debe ser UUID." }
+        require(expectedRevision >= 0) { "La revisión de partida no es válida." }
         require(type in setOf("BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER")) {
             "Tipo de acción PvP no admitido."
         }
