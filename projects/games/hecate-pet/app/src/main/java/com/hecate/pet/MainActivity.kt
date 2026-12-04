@@ -227,7 +227,9 @@ fun HecatePetApp() {
 @Composable
 private fun Page(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp, vertical = 20.dp)
+        modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFF171020), Void, Color(0xFF08060D))))
+            .padding(horizontal = 18.dp, vertical = 20.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(13.dp), content = content)
     }
@@ -1660,9 +1662,12 @@ private fun ShelterPage(
 
 @Composable
 private fun SectionLabel(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Gold, fontSize = 10.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.width(22.dp).height(2.dp).background(Gold, RoundedCornerShape(2.dp)))
+            Text(title, color = Gold, fontSize = 9.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(subtitle, color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.35).sp)
     }
 }
 
