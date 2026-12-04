@@ -20,14 +20,16 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - HTML, CSS y JavaScript nativos, sin dependencias de pago.
 - Krita, GIMP e Inkscape para arte 2D; Blender para modelos 3D; Godot para el cliente de juego multiplataforma.
 
-## Vista previa local
-Abrir `index.html` directamente o ejecutar:
+## Vista previa en Android (Termux)
+Desde la raíz del repositorio, entrar en la carpeta `projects/games/hecate-pet/storefront` y ejecutar:
 
 ```bash
-python -m http.server 8080
+bash preview-termux.sh
 ```
 
-Después visitar `http://localhost:8080` desde el navegador en el dispositivo.
+Abrir `http://127.0.0.1:8081/` en Chrome del mismo teléfono. Para instalar lo necesario en Termux: `pkg install git python -y`. Si todavía no tienes el repositorio, clónalo con `git clone https://github.com/mutantfitnessja-prog/Eca.git` y entra en `Eca/projects/games/hecate-pet/storefront`. Para detener el servidor, pulsa CTRL+C.
+
+También se puede abrir `index.html` directamente, pero el servidor local evita restricciones del navegador sobre archivos y recursos.
 
 ## Conectar la cuenta de juego
 1. Desplegar el backend de `projects/games/hecate-pet/server` con HTTPS y configurar `HECATE_PVP_JWT_SECRET` (mínimo 32 caracteres aleatorios) y una base de datos persistente mediante `HECATE_PVP_DB`.
