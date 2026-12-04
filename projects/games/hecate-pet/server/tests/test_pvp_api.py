@@ -1201,3 +1201,35 @@ def test_third_account_cannot_read_or_submit_actions_to_match(client):
         json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
     )
     assert response.status_code == 403
+
+
+
+def test_queue_cancellation_is_authenticated_and_idempotent(client):
+    player = account(client, "queue_cancel_player")
+    assert client.delete("/v1/pvp/queue").status_code == 401
+    joined = client.post("/v1/pvp/queue", headers=player)
+    assert joined.status_code == 200
+    cancelled = client.delete("/v1/pvp/queue", headers=player)
+    assert cancelled.status_code == 204
+    repeated = client.delete("/v1/pvp/queue", headers=player)
+    assert repeated.status_code == 204
+    status = client.get("/v1/pvp/queue/status", headers=player)
+    assert status.status_code == 200
+    assert status.json()["status"] == "CANCELLED"
+    with main.connect() as db:
+        remaining = db.execute(
+            "SELECT COUNT(*) AS n FROM queue WHERE player_id=?",
+            (client.get("/v1/auth/me", headers=player).json()["playerId"],),
+        ).fetchone()["n"]
+    assert remaining == 0
+
+
+def test_cancelling_queue_does_not_cancel_an_already_matched_game(client):
+    a = account(client, "queue_cancel_match_a")
+    b = account(client, "queue_cancel_match_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    assert client.delete("/v1/pvp/queue", headers=a).status_code == 204
+    match = client.get(f"/v1/pvp/matches/{match_id}", headers=a)
+    assert match.status_code == 200
+    assert match.json()["status"] == "ACTIVE"
