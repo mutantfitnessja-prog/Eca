@@ -7,7 +7,7 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - Temporada Eclipse Eterno.
 - Pase de batalla conectado al XP y recompensas gratuitas del servidor (requiere iniciar sesión); ruta premium bloqueada mientras no exista pago verificado.
 - Grimorio web con las 90 cartas tácticas oficiales, búsqueda y filtros por familia.
-- Constructor local de mazos de 20 cartas con límites de copias y rareza.
+- Constructor local de mazos de 20 cartas con límites de copias y rareza, cuatro mazos iniciales oficiales y exportación JSON.
 - Catálogo filtrable de pases, cosméticos y cristales.
 - Cesta de demostración persistente en el navegador; no procesa pagos.
 - Acceso de cuenta desde el panel «Cuenta del jugador»: registro, inicio/cierre de sesión, inventario y reclamación de recompensas gratuitas.
