@@ -65,7 +65,16 @@ La inspiración en Axie se limita al bucle de colección, propiedad dentro del j
 6. Implementar compras verificadas y, mucho después, evaluar el mercado jugador a jugador.
 7. Validar en dos o más dispositivos Android reales y en staging HTTPS antes de anunciar PvP online disponible.
 
-## 5. Restricciones de entrega
+## 5. Estado técnico verificado en la rama
+
+- Backend: colas separadas por modo, validación de equipos 1/3 y modo registrado en cada partida.
+- Android: selector 1v1/3v3, guardado del tamaño de equipo correspondiente y petición de cola con el modo elegido.
+- Clasificación: tabla persistente de rating, victorias y derrotas independiente por modo; perfil y leaderboard aceptan `mode=1v1` o `mode=3v3`. Los contadores generales de cuenta y puntos PvP siguen siendo agregados.
+- Android: perfil y clasificación solicitan el modo seleccionado. La pantalla de combate incorpora paneles de cartas de ambos equipos y vida por criatura.
+- Pendiente de validar: CI de los últimos cambios, pruebas de regresión, emparejamiento por proximidad de rating, equipos guardados por separado para cada modo, arte ilustrado final y prueba online con dos dispositivos reales.
+- Importante: rating separado no significa todavía emparejamiento inteligente por MMR; la cola solo aísla los formatos y selecciona un rival disponible del mismo modo.
+
+## 6. Restricciones de entrega
 
 - Esta especificación no implica que 1v1, mercado, compras ni arte final ya estén implementados.
 - No activar cobros, publicar productos, desplegar servicios públicos ni fusionar la rama de trabajo sin autorización explícita.
