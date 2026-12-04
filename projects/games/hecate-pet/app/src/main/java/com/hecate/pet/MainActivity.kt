@@ -6,6 +6,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -124,6 +125,11 @@ fun HecatePetApp() {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
                     petTabs.forEach { item ->
                         val selected = tab == item.label
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected) 1.12f else 1f,
+                            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                            label = "navigation-icon-scale"
+                        )
                         NavigationBarItem(
                             modifier = Modifier.width(78.dp),
                             selected = selected,
@@ -131,6 +137,10 @@ fun HecatePetApp() {
                             icon = {
                                 Box(
                                     Modifier
+                                        .graphicsLayer {
+                                            scaleX = iconScale
+                                            scaleY = iconScale
+                                        }
                                         .background(
                                             if (selected) VioletDeep.copy(alpha = .42f) else Color.Transparent,
                                             RoundedCornerShape(13.dp)
