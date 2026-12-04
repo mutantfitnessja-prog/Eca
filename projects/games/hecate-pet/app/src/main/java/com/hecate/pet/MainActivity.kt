@@ -431,6 +431,32 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 val cx = w * .49f + wander.dp.toPx() + manualOffset
                 val cy = h * .54f + drift.dp.toPx() + manualOffsetY
                 val stride = kotlin.math.sin(step).toFloat() * 4.dp.toPx()
+                // Cola lunar articulada: balanceo continuo detrás del cuerpo.
+                val tailSwing = kotlin.math.sin(step * .72f).toFloat() * 10.dp.toPx()
+                val tail = Path().apply {
+                    moveTo(cx + 25.dp.toPx(), cy + 14.dp.toPx())
+                    cubicTo(
+                        cx + 48.dp.toPx(), cy + 22.dp.toPx() + tailSwing,
+                        cx + 61.dp.toPx(), cy - 9.dp.toPx() + tailSwing,
+                        cx + 49.dp.toPx(), cy - 25.dp.toPx() + tailSwing
+                    )
+                }
+                drawPath(
+                    tail,
+                    Color(0xFF21172E),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 13.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
+                drawPath(
+                    tail,
+                    Color(0xFF9B70F5).copy(alpha = .8f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 3.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
                 // Sombra que acompaña el paseo y pequeñas huellas animadas.
                 drawOval(Color(0xFF080610).copy(alpha = .42f), topLeft = Offset(cx - 29.dp.toPx(), cy + 34.dp.toPx()), size = androidx.compose.ui.geometry.Size(58.dp.toPx(), 9.dp.toPx()))
                 drawOval(Color(0xFFBFA6FF).copy(alpha = .48f * pulse), topLeft = Offset(cx - 17.dp.toPx(), cy + 37.dp.toPx() + stride), size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 3.dp.toPx()))
@@ -452,6 +478,14 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 drawCircle(Color(0xFFD8B66D), 4.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx - 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
+                // Reflejo vivo en los ojos y pequeño hocico con sombra.
+                drawCircle(Color.White.copy(alpha = .72f), 1.2.dp.toPx(), Offset(cx - 14.dp.toPx(), cy - 3.5.dp.toPx()))
+                drawCircle(Color.White.copy(alpha = .72f), 1.2.dp.toPx(), Offset(cx + 12.dp.toPx(), cy - 3.5.dp.toPx()))
+                drawOval(
+                    Color(0xFF080610),
+                    topLeft = Offset(cx - 4.dp.toPx(), cy + 9.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 5.dp.toPx())
+                )
                 drawCircle(Color(0xFFBFA6FF), 3.dp.toPx(), Offset(cx, cy + 13.dp.toPx()))
                 // Motas de energía que orbitan suavemente alrededor de la criatura.
                 for (i in 0 until 5) {
