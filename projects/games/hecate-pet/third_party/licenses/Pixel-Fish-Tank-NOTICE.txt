@@ -1,0 +1,17 @@
+Pixel-Fish-Tank
+Copyright (c) 2024 Charles
+
+Upstream repository: https://github.com/chartmann1590/Pixel-Fish-Tank
+Pinned upstream commit: cfd1be39799b55da500731cd020a27ad274709f7
+License: MIT. Full license text is retained in Pixel-Fish-Tank-MIT.txt.
+
+HÉCATE PET's PetCareEngine is an adaptation of the general virtual-pet care loop
+and needs-decay/mood-calculation approach found in the upstream project's
+StatDecayCalculator.kt and MoodCalculator.kt. The HÉCATE implementation has
+different state fields, tuning, actions, persistence and UI, and does not copy
+the upstream fish artwork, app UI, Firebase, ads, analytics or third-party
+services.
+
+Adapted HÉCATE files:
+- app/src/main/java/com/hecate/pet/domain/PetCare.kt
+- app/src/main/java/com/hecate/pet/domain/PetCareEngine.kt

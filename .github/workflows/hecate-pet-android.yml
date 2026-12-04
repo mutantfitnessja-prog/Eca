@@ -10,6 +10,12 @@ on:
       - "projects/games/hecate-pet/**"
       - ".github/workflows/hecate-pet-android.yml"
   workflow_dispatch:
+    inputs:
+      build_beta:
+        description: "Build a beta APK manually (leave disabled during normal validation)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,6 +46,7 @@ jobs:
           python scripts/validate_server_catalog.py
           python scripts/validate_pvp_contract.py
           python scripts/validate_storefront.py
+          python scripts/validate_third_party_code.py
       - name: Test authenticated PvP backend
         working-directory: projects/games/hecate-pet/server
         run: |
@@ -61,8 +68,10 @@ jobs:
       - name: Run unit tests
         run: gradle testDebugUnitTest
       - name: Assemble installable beta APK
+        if: github.event_name == 'workflow_dispatch' && inputs.build_beta == true
         run: gradle --no-daemon assembleDebug
       - name: Upload beta APK
+        if: github.event_name == 'workflow_dispatch' && inputs.build_beta == true
         uses: actions/upload-artifact@v4
         with:
           name: hecate-pet-beta-debug
