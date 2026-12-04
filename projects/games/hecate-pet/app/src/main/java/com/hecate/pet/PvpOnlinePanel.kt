@@ -59,6 +59,8 @@ internal fun PvpOnlinePanel(
     var connectionStatus by remember { mutableStateOf("SIN MEDIR") }
     var playerId by remember { mutableStateOf("") }
     var pendingActionId by remember { mutableStateOf<String?>(null) }
+    var combatEffect by remember { mutableStateOf("") }
+    var combatEffectColor by remember { mutableStateOf(Color(0xFFFFC56B)) }
 
     fun markConnectionSuccess(startedAtNanos: Long) {
         connectionLatencyMs = ((System.nanoTime() - startedAtNanos) / 1_000_000L).coerceAtLeast(0L)
@@ -216,7 +218,26 @@ internal fun PvpOnlinePanel(
                 result.optJSONObject("state")?.let { matchSnapshot = it }
                 result.optJSONObject("match")?.let { matchSnapshot = it }
                 pendingActionId = null
+                combatEffect = when (type) {
+                    "BASIC_ATTACK" -> "⚔ IMPACTO CONFIRMADO"
+                    "ELEMENTAL_SKILL" -> "✦ HABILIDAD ELEMENTAL"
+                    "GUARD" -> "⬡ DEFENSA ACTIVADA"
+                    "SWITCH" -> "↗ CAMBIO DE CRIATURA"
+                    "SURRENDER" -> "RENDICIÓN CONFIRMADA"
+                    else -> "ACCIÓN CONFIRMADA"
+                }
+                combatEffectColor = when (type) {
+                    "BASIC_ATTACK" -> Color(0xFFFF7188)
+                    "ELEMENTAL_SKILL" -> Color(0xFFC6A0FF)
+                    "GUARD" -> Color(0xFF8FD9F4)
+                    "SWITCH" -> Color(0xFF9AD9A7)
+                    else -> accentColor
+                }
                 message = "Acción confirmada por el servidor."
+                launch {
+                    delay(1_250)
+                    combatEffect = ""
+                }
             } catch (error: Exception) {
                 // Keep actionId for uncertain transport failures; discard it for definitive API rejection.
                 if (error is PvpApiException && error.statusCode in 400..499) {
@@ -318,6 +339,19 @@ internal fun PvpOnlinePanel(
         }
         if (snapshot != null && teams != null && teams.length() == 2) {
             Text("RONDA ONLINE · revisión $revision", color = accentColor, fontSize = 10.sp)
+            val effectAlpha by animateFloatAsState(
+                targetValue = if (combatEffect.isBlank()) 0f else 1f,
+                animationSpec = tween(durationMillis = 180),
+                label = "combat-effect-alpha"
+            )
+            if (combatEffect.isNotBlank()) {
+                Text(
+                    combatEffect,
+                    color = combatEffectColor.copy(alpha = effectAlpha),
+                    fontSize = 12.sp,
+                    letterSpacing = 1.2.sp
+                )
+            }
             Text(
                 when {
                     queueState == "FINISHED" -> "COMBATE FINALIZADO"
