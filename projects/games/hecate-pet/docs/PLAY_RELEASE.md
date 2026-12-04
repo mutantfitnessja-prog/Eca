@@ -2,7 +2,7 @@
 
 ## Identidad de compilación
 - Paquete Android: `com.hecate.pet`.
-- Versión candidata actual del módulo Android: `0.3.0-beta02` (`versionCode 3`).
+- Versión candidata actual del módulo Android: `0.3.0-beta03` (`versionCode 4`).
 - Android nativo: Kotlin + Jetpack Compose.
 - SDK objetivo configurado: 36; mínimo: 26.
 
