@@ -27,6 +27,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 21. **Feedback de acciones PvP:** ataque, habilidad elemental, defensa, cambio y rendición muestran señales breves con colores diferenciados solo después de recibir confirmación del servidor.
 22. **Marcador de Arena:** la pantalla de combate destaca en dos paneles al luchador activo propio y al rival, con nombre y HP sincronizados con el snapshot del servidor.
 23. **Saldo inmediato del pase:** el endpoint de reclamación devuelve el identificador de temporada y el nuevo saldo de monedas tras completar la transacción, evitando que el cliente tenga que inferir la recompensa.
+24. **Historial PvP paginado:** añade `limit` y `offset`, orden estable por fecha e identificador, y metadatos `hasMore`/`nextOffset` para recorrer resultados sin cargar todo el historial.
 
 ## Pendientes de implementación y validación
 
