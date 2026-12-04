@@ -447,7 +447,9 @@ internal fun PvpOnlinePanel(
                     letterSpacing = 1.sp
                 )
             }
-            Text("TU EQUIPO", color = accentColor, fontSize = 10.sp)
+            Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("TU ESCUADRÓN · 3 COMBATIENTES", Modifier.padding(9.dp), color = accentColor, fontSize = 9.sp, letterSpacing = 1.1.sp)
+            }
             if (ownFighters != null) {
                 for (index in 0 until ownFighters.length()) {
                     val fighter = ownFighters.optJSONObject(index) ?: continue
@@ -464,7 +466,9 @@ internal fun PvpOnlinePanel(
                     )
                 }
             }
-            Text("EQUIPO RIVAL", color = accentColor, fontSize = 10.sp)
+            Surface(color = Color(0xFF321D2A), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
+                Text("ESCUADRÓN RIVAL · 3 COMBATIENTES", Modifier.padding(9.dp), color = Color(0xFFFF8296), fontSize = 9.sp, letterSpacing = 1.1.sp)
+            }
             if (rivalFighters != null) {
                 for (index in 0 until rivalFighters.length()) {
                     val fighter = rivalFighters.optJSONObject(index) ?: continue
