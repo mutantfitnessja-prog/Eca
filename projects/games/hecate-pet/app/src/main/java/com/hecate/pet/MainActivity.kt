@@ -512,6 +512,54 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
 }
 
 @Composable
+private fun LunarSigil(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "lunar-sigil")
+    val rotation by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(24000, easing = LinearEasing), RepeatMode.Restart),
+        label = "sigil-rotation"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = .45f, targetValue = .9f,
+        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
+        label = "sigil-pulse"
+    )
+    Box(modifier.background(Color(0xFF171020), CircleShape).border(1.dp, Gold.copy(alpha = .6f), CircleShape), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize().padding(5.dp).graphicsLayer { rotationZ = rotation }) {
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension * .43f
+            drawCircle(Gold.copy(alpha = .20f + pulse * .18f), radius, c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
+            drawCircle(Violet.copy(alpha = .55f), radius * .78f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(.8.dp.toPx()))
+            for (i in 0 until 12) {
+                val angle = i * (Math.PI / 6.0)
+                val inner = radius * if (i % 3 == 0) .72f else .84f
+                val outer = radius * .98f
+                val start = Offset(c.x + kotlin.math.cos(angle).toFloat() * inner, c.y + kotlin.math.sin(angle).toFloat() * inner)
+                val end = Offset(c.x + kotlin.math.cos(angle).toFloat() * outer, c.y + kotlin.math.sin(angle).toFloat() * outer)
+                drawLine(Gold.copy(alpha = if (i % 3 == 0) .9f else .42f), start, end, if (i % 3 == 0) 1.8.dp.toPx() else 1.dp.toPx())
+            }
+            drawCircle(Color(0xFFFFE7AD), radius * .34f, c)
+            drawCircle(Color(0xFF171020), radius * .32f, Offset(c.x + radius * .15f, c.y - radius * .12f))
+            drawCircle(Gold.copy(alpha = pulse), 2.dp.toPx(), Offset(c.x - radius * .62f, c.y - radius * .35f))
+            drawCircle(Color(0xFFE7D8FF).copy(alpha = pulse), 1.5.dp.toPx(), Offset(c.x + radius * .63f, c.y + radius * .38f))
+        }
+    }
+}
+
+@Composable
+private fun HomeResourceChip(symbol: String, value: String, label: String, modifier: Modifier = Modifier) {
+    Surface(modifier, color = Panel, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Violet.copy(alpha = .30f))) {
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(symbol, color = Gold, fontSize = 16.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(value, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(label, color = Muted, fontSize = 7.sp, letterSpacing = .4.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
 private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                      openBestiary: () -> Unit, openArena: () -> Unit, openIslands: () -> Unit, openCards: () -> Unit,
                      dailyTrainingClaimed: Boolean, dailyMissionClaimed: Boolean,
@@ -530,11 +578,14 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
                     Text("HÉCATE", color = Gold, fontSize = 12.sp, letterSpacing = 4.5.sp, fontWeight = FontWeight.ExtraBold)
                     Text("PET", color = Ink, fontSize = 34.sp, letterSpacing = 3.5.sp, fontWeight = FontWeight.Black)
                 }
-                Surface(shape = CircleShape, color = Panel, border = BorderStroke(1.dp, Gold.copy(alpha = .6f))) {
-                    Text("☾", color = Gold, fontSize = 26.sp, modifier = Modifier.padding(12.dp))
-                }
+                LunarSigil(Modifier.size(66.dp))
             }
             Text("EL ARCHIPIÉLAGO DESPIERTA", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                HomeResourceChip("✧", (progress.inventory["lunar-crystal"] ?: 0).toString(), "CRISTALES", Modifier.weight(1f))
+                HomeResourceChip("◇", (progress.inventory["coins"] ?: 0).toString(), "MONEDAS", Modifier.weight(1f))
+                HomeResourceChip("⚔", progress.pvpPoints.toString(), "PUNTOS PvP", Modifier.weight(1f))
+            }
         }
         item {
             PanelCard {
