@@ -23,6 +23,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 17. **Regreso del segundo participante:** prueba que el rival puede reconectar dentro de la ventana renovada y que la partida sigue activa sin liquidar estadísticas.
 18. **Liquidación concurrente por desconexión:** dos heartbeats simultáneos al vencer el plazo solo generan una fila de resultado y aplican una vez las estadísticas de ambos jugadores.
 19. **Victoria por eliminación completa:** se añade una prueba de integración que juega turnos PvP hasta derrotar a las tres criaturas rivales y verifica fin de partida, ganador y estadísticas liquidadas.
+20. **Feedback animado de combate:** la interfaz Android anima la transición de HP y muestra durante un instante el daño recibido o la curación, diferenciados por color; los valores siguen procediendo del snapshot confirmado por el servidor.
 
 ## Pendientes de implementación y validación
 
