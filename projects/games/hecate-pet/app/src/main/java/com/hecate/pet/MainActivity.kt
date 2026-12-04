@@ -1802,7 +1802,12 @@ private fun FeatureCard(symbol: String, title: String, subtitle: String, onClick
         colors = CardDefaults.cardColors(containerColor = Panel)
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(symbol, color = Gold, fontSize = 24.sp)
+            Box(
+                Modifier.size(46.dp)
+                    .background(Brush.radialGradient(listOf(VioletDeep.copy(alpha = .8f), Color(0xFF171020))), RoundedCornerShape(14.dp))
+                    .border(1.dp, Gold.copy(alpha = .3f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) { Text(symbol, color = Gold, fontSize = 23.sp) }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
