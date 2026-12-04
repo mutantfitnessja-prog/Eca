@@ -3,6 +3,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 import re
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "storefront"
@@ -38,6 +39,16 @@ def main():
     assert '"pass-premium": ""' in js, "Premium checkout must remain disabled until a real provider is configured"
     assert "Pago desactivado" in js, "Unconfigured checkout must show a safe message"
     assert "setCart" in js and "renderCart" in js and "renderRewards" in js
+    assert "renderDiamondRoster" in js and "../data/diamond-gods-deck.json" in js
+    assert "textContent=god.name" in js, "God names must be inserted as text, not executable HTML"
+    assert "diamondRoster" in parser.ids, "Missing Diamond Gods roster mount point"
+    catalog_path = ROOT / "data" / "diamond-gods-deck.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    assert catalog["deckId"] == "gods-diamond"
+    assert catalog["acquisition"]["channel"] == "store-only"
+    assert catalog["acquisition"]["freeDrops"] is False
+    assert len(catalog["gods"]) == 13
+    assert all(g["form"] in ("dragon", "wolf") and [e["requiredLevel"] for e in g["evolutions"]] == [30, 60, 90] for g in catalog["gods"])
     assert "pvp=0" in js, "Store rewards must not grant competitive PvP points"
 
     arena = (STORE / "jugar.html").read_text(encoding="utf-8")
@@ -51,7 +62,7 @@ def main():
     assert "function normalizeActive(player)" in arena
     assert "normalizeActive(0);normalizeActive(1)" in arena
     assert "if(!target||target.current<=0)return 0" in arena
-    print("OK: storefront, battle pass preview, local 3v3 arena and payment safety verified.")
+    print("OK: storefront, 13-god Diamond catalog, three evolutions each, local 3v3 arena and payment safety verified.")
 
 if __name__ == "__main__":
     main()
