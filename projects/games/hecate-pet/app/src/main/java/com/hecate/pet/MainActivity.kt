@@ -52,6 +52,9 @@ import com.hecate.pet.domain.CompetitiveSystems
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
 import com.hecate.pet.domain.PlayerProgress
+import com.hecate.pet.domain.PetCareAction
+import com.hecate.pet.domain.PetCareEngine
+import com.hecate.pet.domain.PetCareState
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TeamSelection
@@ -88,6 +91,14 @@ fun HecatePetApp() {
     val loadedSave = remember { GameSaveStore.load(context) }
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
+    var petCare by remember { mutableStateOf(PetCareStore.load(context)) }
+    LaunchedEffect(petCare) { PetCareStore.save(context, petCare) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            petCare = PetCareEngine.update(petCare, System.currentTimeMillis())
+        }
+    }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
     var expeditionClaimed by remember {
@@ -232,6 +243,10 @@ fun HecatePetApp() {
                 else -> ShelterPage(
                     Modifier.padding(padding),
                     progress,
+                    petCare,
+                    onCareAction = { action ->
+                        petCare = PetCareEngine.apply(petCare, action, System.currentTimeMillis()).state
+                    },
                     dailyTrainingClaimed,
                     dailyMissionClaimed,
                     onCraftLunarAmulet = {
@@ -2043,6 +2058,8 @@ private fun BattlePassPage(modifier: Modifier) {
 private fun ShelterPage(
     modifier: Modifier,
     progress: PlayerProgress,
+    careState: PetCareState,
+    onCareAction: (PetCareAction) -> Unit,
     dailyTrainingClaimed: Boolean,
     dailyMissionClaimed: Boolean,
     onCraftLunarAmulet: () -> Boolean,
@@ -2081,6 +2098,35 @@ private fun ShelterPage(
     }
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
+        PanelCard {
+            val bondedCreatureName = StarterCatalog.creatures.firstOrNull { it.id == careState.creatureId }?.name ?: "Compañero lunar"
+            val moodLabel = when (PetCareEngine.mood(careState)) {
+                com.hecate.pet.domain.PetMood.JOYFUL -> "RADiante".uppercase()
+                com.hecate.pet.domain.PetMood.CONTENT -> "TRANQUILO"
+                com.hecate.pet.domain.PetMood.HUNGRY -> "HAMBRIENTO"
+                com.hecate.pet.domain.PetMood.DIRTY -> "NECESITA CUIDADOS"
+                com.hecate.pet.domain.PetMood.EXHAUSTED -> "CANSADO"
+                com.hecate.pet.domain.PetMood.LONELY -> "NECESITA CARIÑO"
+            }
+            Text("CUIDADOS DEL COMPAÑERO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Text(bondedCreatureName, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text("Estado: $moodLabel · Vínculo ${careState.bond}/100", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            CareNeedBar("Hambre", careState.hunger, Gold)
+            CareNeedBar("Higiene", careState.cleanliness, Color(0xFF8FD9C4))
+            CareNeedBar("Descanso", careState.rest, Color(0xFF9B9BEA))
+            CareNeedBar("Felicidad", careState.happiness, Color(0xFFE59ACB))
+            CareNeedBar("Energía", careState.energy, Color(0xFF8FC6F2))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                CareActionButton("Alimentar", Modifier.weight(1f)) { onCareAction(PetCareAction.FEED) }
+                CareActionButton("Limpiar", Modifier.weight(1f)) { onCareAction(PetCareAction.CLEAN) }
+                CareActionButton("Descansar", Modifier.weight(1f)) { onCareAction(PetCareAction.REST) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                CareActionButton("Jugar", Modifier.weight(1f)) { onCareAction(PetCareAction.PLAY) }
+                CareActionButton("Acariciar", Modifier.weight(1f)) { onCareAction(PetCareAction.PET) }
+            }
+            Text("Las necesidades bajan con el tiempo, incluso cuando no estás conectado.", color = Muted, fontSize = 9.sp)
+        }
         PanelCard {
             Text("PROGRESO DEL VÍNCULO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -2215,6 +2261,34 @@ private fun ShelterPage(
         }
         FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
         FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
+    }
+}
+
+
+@Composable
+private fun CareNeedBar(label: String, value: Int, tint: Color) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(label, color = Muted, fontSize = 10.sp, modifier = Modifier.width(72.dp))
+        LinearProgressIndicator(
+            progress = { value / 100f },
+            modifier = Modifier.weight(1f).height(7.dp),
+            color = tint,
+            trackColor = Edge
+        )
+        Text("$value%", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
+    }
+}
+
+@Composable
+private fun CareActionButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 40.dp),
+        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 7.dp),
+        border = BorderStroke(1.dp, Violet.copy(alpha = .55f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)
+    ) {
+        Text(label, fontSize = 9.sp, maxLines = 1)
     }
 }
 
