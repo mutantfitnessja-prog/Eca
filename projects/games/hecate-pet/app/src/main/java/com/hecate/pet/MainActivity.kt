@@ -288,9 +288,10 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
     )
     Card(
         onClick = onTap,
-        modifier = Modifier.fillMaxWidth().height(278.dp),
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Gold.copy(alpha = .7f)),
+        modifier = Modifier.fillMaxWidth().height(300.dp),
+        shape = RoundedCornerShape(26.dp),
+        border = BorderStroke(1.dp, Gold.copy(alpha = .78f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF100B1C))
     ) {
         Box(Modifier.fillMaxSize()) {
