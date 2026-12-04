@@ -12,8 +12,8 @@ android {
         applicationId = "com.hecate.pet"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0-beta02"
+        versionCode = 4
+        versionName = "0.3.0-beta03"
         val pvpBaseUrl = providers.gradleProperty("HECATE_PVP_BASE_URL").orElse("").get()
         buildConfigField("String", "HECATE_PVP_BASE_URL", "\"$pvpBaseUrl\"")
     }
