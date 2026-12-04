@@ -92,6 +92,7 @@ fun HecatePetApp() {
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
     var petCare by remember { mutableStateOf(PetCareStore.load(context)) }
+    var petCareMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(petCare) { PetCareStore.save(context, petCare) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -244,8 +245,11 @@ fun HecatePetApp() {
                     Modifier.padding(padding),
                     progress,
                     petCare,
+                    careMessage = petCareMessage,
                     onCareAction = { action ->
-                        petCare = PetCareEngine.apply(petCare, action, System.currentTimeMillis()).state
+                        val result = PetCareEngine.apply(petCare, action, System.currentTimeMillis())
+                        petCare = result.state
+                        petCareMessage = result.message
                     },
                     dailyTrainingClaimed = dailyTrainingClaimed,
                     dailyMissionClaimed = dailyMissionClaimed,
@@ -2059,6 +2063,7 @@ private fun ShelterPage(
     modifier: Modifier,
     progress: PlayerProgress,
     careState: PetCareState,
+    careMessage: String?,
     onCareAction: (PetCareAction) -> Unit,
     dailyTrainingClaimed: Boolean,
     dailyMissionClaimed: Boolean,
@@ -2120,9 +2125,19 @@ private fun ShelterPage(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(bondedCreatureName, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Text("${bondedCreature.element} · ${bondedCreature.rarity}", color = rarityColor(bondedCreature.rarity), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Estado: $moodLabel", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("Estado: $moodLabel", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("Vínculo ${careState.bond}/100", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 }
+            }
+            if (careMessage != null) {
+                Text(
+                    careMessage,
+                    color = Color(0xFFB9E6C1),
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth()
+                        .background(Color(0xFF20352A), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 9.dp)
+                )
             }
             CareNeedBar("Hambre", careState.hunger, Gold)
             CareNeedBar("Higiene", careState.cleanliness, Color(0xFF8FD9C4))
