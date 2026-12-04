@@ -928,7 +928,7 @@ def test_elo_settlement_never_reports_rating_loss_below_zero(client):
     assert settlement["loserRatingDelta"] == 0
     assert settlement["winnerRatingDelta"] == 0
     with main.connect() as db:
-        rating = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()["rating"]
+        rating = db.execute("SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode='3v3'", (loser_id,)).fetchone()["rating"]
     assert rating == 0
 
 
