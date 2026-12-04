@@ -1421,8 +1421,13 @@ def test_mutual_reconnect_grace_expiry_settles_once_for_returned_player(client, 
     assert restored.json()["status"] == "ACTIVE"
     assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
 
-    # B never returns. A is still online after B's renewed grace period.
-    clock[0] += main.DISCONNECT_GRACE_SECONDS + 1
+    # A keeps sending heartbeats while B remains absent. Once B's renewed
+    # grace period expires, A is still recent enough to claim the disconnect win.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS - 30
+    keepalive = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert keepalive.status_code == 200
+    assert keepalive.json()["status"] == "ACTIVE"
+    clock[0] += 31
     settled = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
     assert settled.status_code == 200
     assert settled.json()["status"] == "FINISHED"
