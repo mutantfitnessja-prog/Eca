@@ -1382,7 +1382,7 @@ def test_database_parent_is_created_and_file_survives_reconnect(tmp_path, monkey
         db.execute(
             "INSERT INTO players (id, username, password_salt, password_hash, created_at) "
             "VALUES (?, ?, ?, ?, ?)",
-            ("persistent-player", "persistent_user", b"salt", b"hash", int(time.time())),
+            ("persistent-player", "persistent_user", b"salt", b"hash", int(main.time.time())),
         )
 
     # A fresh connection must see the same saved player, not a transient DB.
