@@ -19,14 +19,12 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 ## Pendientes de implementación y validación
 
 ### Seguridad y cuentas
-12. Añadir limitación de intentos de inicio de sesión por cuenta e IP en infraestructura de producción.
+12. Añadir limitación de intentos de inicio de sesión y registro por cuenta e IP en infraestructura de producción.
 13. Añadir flujo seguro de recuperación de contraseña.
 14. Añadir revocación de sesiones y rotación de tokens.
 15. Añadir registro de sesiones activas y cierre remoto.
 16. Añadir política de nombres reservados y moderación de nombres.
 17. Añadir validación de contraseñas comprometidas mediante proveedor seguro, sin registrar contraseñas.
-18. Añadir pruebas de expiración, firma incorrecta y emisor incorrecto de JWT.
-19. Añadir protección antiabuso para registro automatizado.
 
 ### Integridad del PvP
 20. Añadir prueba de concurrencia para dos solicitudes simultáneas del mismo turno.
@@ -36,7 +34,6 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 24. Añadir límites temporales de turno validados por el servidor.
 25. Añadir validación exhaustiva de transiciones de estado de partida.
 26. Añadir auditoría inmutable de acciones y liquidaciones.
-27. Añadir protección de idempotencia ante reutilización de UUID con payload diferente.
 28. Añadir pruebas de que una tercera cuenta no puede leer ni alterar una partida.
 29. Añadir pruebas de liquidación exactamente una vez ante reintentos y fallos.
 
