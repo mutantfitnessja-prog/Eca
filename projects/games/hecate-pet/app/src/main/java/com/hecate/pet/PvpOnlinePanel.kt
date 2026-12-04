@@ -665,6 +665,20 @@ internal fun PvpOnlinePanel(
                 rivalMaxHp = (rivalActiveFighter?.optInt("maxHp") ?: 1).coerceAtLeast(1),
                 effect = combatEffect
             )
+            CombatCardRow(
+                title = "TU EQUIPO",
+                fighters = ownFighters,
+                activeIndex = ownActive,
+                accent = Color(0xFFC6A0FF),
+                textColor = textColor
+            )
+            CombatCardRow(
+                title = "EQUIPO RIVAL",
+                fighters = rivalFighters,
+                activeIndex = rivalActive,
+                accent = Color(0xFFFF9BAA),
+                textColor = textColor
+            )
             if (queueState == "FINISHED") {
                 val won = snapshot?.optString("winnerPlayerId") == playerId
                 val settlement = snapshot?.optJSONObject("settlement")
@@ -1099,6 +1113,71 @@ private fun MatchResultBanner(isVictory: Boolean, ratingDelta: Int, points: Int)
                 fontSize = 9.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
+        }
+    }
+}
+
+
+@Composable
+private fun CombatCardRow(
+    title: String,
+    fighters: org.json.JSONArray?,
+    activeIndex: Int,
+    accent: Color,
+    textColor: Color
+) {
+    if (fighters == null || fighters.length() == 0) return
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(title, color = accent, fontSize = 9.sp, letterSpacing = 1.4.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+            for (index in 0 until fighters.length()) {
+                val fighter = fighters.optJSONObject(index) ?: continue
+                val hp = fighter.optInt("hp")
+                val maxHp = fighter.optInt("maxHp", 1).coerceAtLeast(1)
+                val ratio = (hp.toFloat() / maxHp).coerceIn(0f, 1f)
+                val active = index == activeIndex
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    color = if (active) Color(0xFF302044) else Color(0xFF191421),
+                    shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        if (active) 1.5.dp else 1.dp,
+                        if (active) accent else Color(0xFF493A59)
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            if (active) "✦ ACTIVA" else "CARTA #INDEX#",
+                            color = accent,
+                            fontSize = 7.sp,
+                            letterSpacing = .7.sp
+                        )
+                        Text(
+                            fighter.optString("name", "Criatura"),
+                            color = textColor,
+                            fontSize = 10.sp,
+                            maxLines = 1
+                        )
+                        LinearProgressIndicator(
+                            progress = { ratio },
+                            modifier = Modifier.fillMaxWidth().height(5.dp),
+                            color = if (hp > 0) accent else Color(0xFF6D5360),
+                            trackColor = Color(0xFF443342)
+                        )
+                        Text(
+                            "$hp / $maxHp HP",
+                            color = if (hp > 0) Color(0xFFD8C9E8) else Color(0xFFFF8296),
+                            fontSize = 8.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }
