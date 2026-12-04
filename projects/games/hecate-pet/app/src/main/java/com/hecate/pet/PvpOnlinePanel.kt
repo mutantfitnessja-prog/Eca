@@ -340,8 +340,40 @@ internal fun PvpOnlinePanel(
             }, modifier = Modifier.weight(1f).height(48.dp)) { Text("Crear cuenta") }
         }
         if (authenticated) {
-            Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("◉  CUENTA · ${username.ifBlank { "AUTENTICADA" }}", Modifier.padding(10.dp), color = accentColor, fontSize = 9.sp, letterSpacing = .8.sp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Surface(
+                    color = Color(0xFF211B35),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        "◉  CUENTA · ${username.ifBlank { "AUTENTICADA" }}",
+                        Modifier.padding(10.dp),
+                        color = accentColor,
+                        fontSize = 9.sp,
+                        letterSpacing = .8.sp
+                    )
+                }
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        client.signOut()
+                        authenticated = false
+                        matchId = ""
+                        matchSnapshot = null
+                        queueState = "SIN CONECTAR"
+                        connectionStatus = "SIN MEDIR"
+                        connectionLatencyMs = null
+                        playerId = ""
+                        pendingActionId = null
+                        combatEffect = ""
+                        message = "Sesión cerrada de forma segura."
+                    }
+                ) { Text("Cerrar sesión") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !busy && selectedCreatureIds.size == 3, onClick = {
