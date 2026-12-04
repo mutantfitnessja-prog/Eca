@@ -165,7 +165,10 @@ internal fun PvpOnlinePanel(
                 pendingActionId = null
                 message = "Acción confirmada por el servidor."
             } catch (error: Exception) {
-                // Keep actionId so a retry cannot execute a second action.
+                // Keep actionId for uncertain transport failures; discard it for definitive API rejection.
+                if (error is PvpApiException && error.statusCode in 400..499) {
+                    pendingActionId = null
+                }
                 message = error.message ?: "No se pudo confirmar la acción; puedes reintentar."
             } finally {
                 busy = false
