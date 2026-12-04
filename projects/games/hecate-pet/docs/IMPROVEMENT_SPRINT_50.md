@@ -21,6 +21,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 15. **Recuperación de cola:** prueba de persistencia del ticket de matchmaking al reinicializar la aplicación con la misma base de datos.
 16. **Ventana justa de reconexión mutua:** si ambos jugadores superan el límite de desconexión, el primer regreso abre una nueva ventana para los dos; sus heartbeats no pueden convertir por sí solos ese regreso en una victoria automática.
 17. **Regreso del segundo participante:** prueba que el rival puede reconectar dentro de la ventana renovada y que la partida sigue activa sin liquidar estadísticas.
+18. **Liquidación concurrente por desconexión:** dos heartbeats simultáneos al vencer el plazo solo generan una fila de resultado y aplican una vez las estadísticas de ambos jugadores.
 
 ## Pendientes de implementación y validación
 
