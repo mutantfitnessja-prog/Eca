@@ -9,7 +9,7 @@ const CARD_FAMILY_LABELS={ASSAULT:"Asalto",GUARD:"Guardia",BOND:"Vínculo",RITUA
 const CARD_RARITY_LABELS={COMMON:"Común",RARE:"Rara",EPIC:"Épica",LEGENDARY:"Legendaria"};
 const CARD_EFFECT_LABELS={DAMAGE:"Daño",SHIELD:"Escudo",HEAL:"Curación",POISON:"Veneno",DRAW:"Robo",ENERGY:"Energía"};
 const CARD_GLYPHS={ASSAULT:"⚔",GUARD:"⬡",BOND:"♡",RITUAL:"☾",RELIC:"✧"};
-let officialCards=[],deckIds=loadDeck(),cardFamily="ALL";
+let officialCards=[],starterDecks={},deckIds=loadDeck(),cardFamily="ALL";
 function loadDeck(){try{const saved=JSON.parse(localStorage.getItem("hecate-card-deck")||"[]");return Array.isArray(saved)?saved.filter(x=>typeof x==="string").slice(0,20):[]}catch{return[]}}
 function saveDeck(){localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderDeck();renderCardCatalog()}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
@@ -35,11 +35,13 @@ function renderDeck(){
 }
 async function loadOfficialCards(){
   try{
-    const response=await fetch("./assets/cards.json",{cache:"no-cache"});if(!response.ok)throw new Error("No se pudo cargar el catálogo.");
-    const data=await response.json();if(!Array.isArray(data.cards)||data.cards.length!==90||new Set(data.cards.map(card=>card.id)).size!==90)throw new Error("El catálogo no supera la validación de integridad.");
-    officialCards=data.cards;const normalized=[];for(const id of deckIds){const card=officialCards.find(item=>item.id===id);if(card&&normalized.length<20&&normalized.filter(value=>value===id).length<cardLimit(card))normalized.push(id)}const changed=normalized.length!==deckIds.length;deckIds=normalized;if(changed)localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderCardCatalog();renderDeck();
+    const [response,starterResponse]=await Promise.all([fetch("./assets/cards.json",{cache:"no-cache"}),fetch("./assets/starter-decks.json",{cache:"no-cache"})]);if(!response.ok||!starterResponse.ok)throw new Error("No se pudo cargar el catálogo o los mazos iniciales.");
+    const [data,starterData]=await Promise.all([response.json(),starterResponse.json()]);if(!Array.isArray(data.cards)||data.cards.length!==90||new Set(data.cards.map(card=>card.id)).size!==90)throw new Error("El catálogo no supera la validación de integridad.");
+    const validIds=new Set(data.cards.map(card=>card.id));if(!starterData.decks||Object.keys(starterData.decks).length!==4||Object.values(starterData.decks).some(deck=>deck.length!==20||deck.some(id=>!validIds.has(id))))throw new Error("Los mazos iniciales no superan la validación.");
+    officialCards=data.cards;starterDecks=starterData.decks;const normalized=[];for(const id of deckIds){const card=officialCards.find(item=>item.id===id);if(card&&normalized.length<20&&normalized.filter(value=>value===id).length<cardLimit(card))normalized.push(id)}const changed=normalized.length!==deckIds.length;deckIds=normalized;if(changed)localStorage.setItem("hecate-card-deck",JSON.stringify(deckIds));renderCardCatalog();renderDeck();
   }catch(error){byId("cardCatalogStatus").textContent=error.message+" Ejecuta la tienda mediante un servidor web local."}
 }
+function loadStarterDeck(id){const preset=starterDecks[id];if(!preset)return;deckIds=preset.slice();saveDeck();showToast("Mazo "+id+" cargado.");}
 function addCardToDeck(id){
   const card=officialCards.find(item=>item.id===id);if(!card)return;
   if(deckIds.length>=20){showToast("El mazo ya tiene 20 cartas.");return}
@@ -54,7 +56,7 @@ byId("exportDeck").addEventListener("click",async()=>{if(deckIds.length!==20){sh
 document.addEventListener("click",event=>{
   const family=event.target.closest("[data-card-family]");if(family){cardFamily=family.dataset.cardFamily;document.querySelectorAll(".card-filter").forEach(button=>button.classList.toggle("active",button===family));renderCardCatalog();return}
   const add=event.target.closest("[data-card-add]");if(add){addCardToDeck(add.dataset.cardAdd);return}
-  const remove=event.target.closest("[data-deck-remove]");if(remove)removeCardFromDeck(remove.dataset.deckRemove);
+  const remove=event.target.closest("[data-deck-remove]");if(remove){removeCardFromDeck(remove.dataset.deckRemove);return}const starter=event.target.closest("[data-starter-deck]");if(starter)loadStarterDeck(starter.dataset.starterDeck);
 });
 loadOfficialCards();
 const products = [
