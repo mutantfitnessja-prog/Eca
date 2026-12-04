@@ -30,7 +30,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate JavaScript
-        run: node --check projects/games/hecate-pet/storefront/app.js
+        run: |
+          node --check projects/games/hecate-pet/storefront/app.js
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          root = Path("projects/games/hecate-pet/storefront")
+          for name in ("online.html", "jugar.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.S | re.I)
+              assert scripts, f"No inline JavaScript found in {name}"
+              Path(f"/tmp/{name}.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/online.html.js
+          node --check /tmp/jugar.html.js
       - name: Validate storefront structure
         run: |
           python - <<'PY'
@@ -42,12 +55,28 @@ jobs:
               path = root / name
               assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
           html = (root / "index.html").read_text(encoding="utf-8")
-          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="progressDemo"', 'styles.css', 'app.js']:
+          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="accountLogin"', 'id="passStatus"', 'id="accountPvpStats"', 'id="missionBoard"', 'id="leaderboardPanel"', 'styles.css', 'app.js']:
               assert token in html, f"Missing storefront element: {token}"
           class CheckMarkup(HTMLParser):
               pass
           CheckMarkup().feed(html)
-          print("Storefront structure OK")
+          online = (root / "online.html").read_text(encoding="utf-8")
+          assert 'id="cardHand"' in online and 'id="energy"' in online, "PvP card hand UI missing"
+          app_js = (root / "app.js").read_text(encoding="utf-8")
+          for token in ['id="grimorio"', 'id="cardCatalogGrid"', 'id="deckList"', 'id="accountLogin"', 'id="passStatus"']:
+              assert token in html, f"Missing game feature: {token}"
+          assert "progressDemo" not in html and "progressDemo" not in app_js, "Demo pass slider must not return"
+          for endpoint in ["/v1/cards/deck", "/v1/battle-pass/claim", "/v1/missions/claim", "/v1/pvp/leaderboard?limit=5"]:
+              assert endpoint in app_js, f"Missing connected game endpoint: {endpoint}"
+          cards = __import__("json").loads((root / "assets" / "cards.json").read_text(encoding="utf-8"))
+          assert cards.get("total") == 90 and len(cards.get("cards", [])) == 90, "Expected 90 official cards"
+          ids = [card["id"] for card in cards["cards"]]
+          assert len(set(ids)) == 90, "Card IDs must be unique"
+          assert all(card.get("name") and card.get("description") and card.get("family") and card.get("rarity") for card in cards["cards"]), "Card data incomplete"
+          starter = __import__("json").loads((root / "assets" / "starter-decks.json").read_text(encoding="utf-8"))
+          assert set(starter.get("decks", {})) == {"agresion", "control", "defensa", "sinergia"}, "Starter deck presets missing"
+          assert all(len(deck) == 20 and len(set(deck)) == 20 and set(deck) <= set(ids) for deck in starter["decks"].values()), "Starter deck invalid"
+          print("Storefront, account, pass and 90-card catalog OK")
           PY
       - name: Configure GitHub Pages
         if: vars.HECATE_PAGES_ENABLED == 'true'

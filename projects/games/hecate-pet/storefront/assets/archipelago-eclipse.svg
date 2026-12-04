@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+<title id="title">El Archipiélago del Eclipse</title><desc id="desc">Islas flotantes bajo un eclipse lunar, con ruinas antiguas, cascadas luminosas y cristales violetas.</desc>
+<defs>
+ <radialGradient id="sky"><stop stop-color="#694a91"/><stop offset=".42" stop-color="#2a1c43"/><stop offset="1" stop-color="#090711"/></radialGradient>
+ <radialGradient id="moon"><stop stop-color="#fff0c8"/><stop offset=".55" stop-color="#d8b7ef"/><stop offset="1" stop-color="#79529d"/></radialGradient>
+ <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#9a7ba9"/><stop offset=".38" stop-color="#453254"/><stop offset="1" stop-color="#100c1b"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#c5a5ff" stop-opacity=".85"/><stop offset="1" stop-color="#8b63d8" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gold" x2="1"><stop stop-color="#9a7444"/><stop offset=".5" stop-color="#f2d89a"/><stop offset="1" stop-color="#9a7444"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+ <pattern id="stars" width="130" height="120" patternUnits="userSpaceOnUse"><circle cx="18" cy="21" r="1.7" fill="#f3dba7"/><circle cx="85" cy="66" r="1" fill="#d7c1ff"/><path d="M111 12v8m-4-4h8" stroke="#d7c1ff" stroke-width="1"/></pattern>
+</defs>
+<rect width="1200" height="820" fill="url(#sky)"/><rect width="1200" height="820" fill="url(#stars)" opacity=".8"/>
+<circle cx="830" cy="240" r="205" fill="#c6a0f4" opacity=".18" filter="url(#glow)"/><circle cx="830" cy="240" r="148" fill="url(#moon)"/><circle cx="884" cy="195" r="145" fill="#21152f"/><path d="M760 100a148 148 0 0 1 210 198" fill="none" stroke="#f1d9a1" stroke-width="3" opacity=".7"/>
+<ellipse cx="820" cy="420" rx="310" ry="48" fill="#c29cff" opacity=".1" filter="url(#soft)"/>
+<g opacity=".35" fill="#b9a2d4"><path d="M80 450l110-90 80 38 60-58 100 80-90 22-80-18-80 30z"/><path d="M930 450l70-72 45 18 65-48 90 65-60 38-90-12-55 28z"/></g>
+<g transform="translate(0 60)">
+ <path d="M180 445Q280 365 415 382Q520 315 650 365Q795 310 935 385Q1030 370 1110 440L1050 510Q930 555 810 535Q650 595 490 540Q315 560 220 500Z" fill="url(#rock)" stroke="#b79acb" stroke-opacity=".4" stroke-width="3"/>
+ <path d="M220 458Q345 390 445 408Q550 345 665 393Q795 344 920 407Q1005 397 1070 450Q930 480 820 455Q650 510 480 463Q330 492 220 458Z" fill="#382747"/>
+ <path d="M405 480Q430 555 460 665M650 475Q672 580 690 710M865 470Q850 565 815 675" stroke="url(#water)" stroke-width="15" fill="none" opacity=".7" filter="url(#soft)"/>
+ <path d="M405 480Q430 555 460 665M650 475Q672 580 690 710M865 470Q850 565 815 675" stroke="#c6a5ff" stroke-width="3" fill="none" opacity=".8"/>
+ <path d="M470 395V280h36v115m18 0V245h32v150m-104-90h118" stroke="#b99bca" stroke-width="12" fill="none" opacity=".8"/>
+ <path d="M450 278l38-48 38 48m-4-30h42l32 30" fill="none" stroke="url(#gold)" stroke-width="7"/>
+ <path d="M730 390V290h26v100m-46-76h68m-58-30l50-40 50 40" fill="none" stroke="#b89acb" stroke-width="10"/>
+ <path d="M730 286l40-46 40 46" fill="none" stroke="url(#gold)" stroke-width="6"/>
+ <path d="M310 407l30-80 28 80m-12-42h-34M960 414l25-70 30 70m-42-34h32" fill="#8d70a4" stroke="#d8b875" stroke-width="3"/>
+</g>
+<g fill="#b995f1" stroke="#e4d1ff" stroke-width="2">
+ <path d="M250 395l26-88 30 76-20 38z"/><path d="M1020 390l24-72 28 66-22 34z"/><path d="M580 370l19-58 24 56-18 25z"/>
+</g>
+<g fill="#e9c987"><circle cx="305" cy="330" r="5"/><circle cx="1000" cy="340" r="4"/><circle cx="670" cy="300" r="4"/><circle cx="530" cy="190" r="3"/><circle cx="1080" cy="180" r="3"/></g>
+<path d="M0 700Q220 660 410 710T820 700T1200 680V820H0Z" fill="#090711" opacity=".8"/>
+<path d="M0 748Q240 700 460 750T900 735T1200 720" fill="none" stroke="#a985ef" stroke-opacity=".3" stroke-width="2"/>
+</svg>

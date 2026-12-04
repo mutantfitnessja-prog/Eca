@@ -5,9 +5,13 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 ## Incluye
 - Portada de fantasía oscura con identidad negro, violeta y oro lunar.
 - Temporada Eclipse Eterno.
-- Previsualización interactiva de las dos rutas del pase de batalla y sus 100 niveles.
+- Pase de batalla conectado al XP y recompensas gratuitas del servidor (requiere iniciar sesión); ruta premium bloqueada mientras no exista pago verificado.
+- Grimorio web con las 90 cartas tácticas oficiales, búsqueda y filtros por familia.
+- Constructor local de mazos de 20 cartas con límites de copias y rareza, cuatro mazos iniciales oficiales y exportación JSON.
 - Catálogo filtrable de pases, cosméticos y cristales.
-- Cesta persistente en el navegador.
+- Cesta de demostración persistente en el navegador; no procesa pagos.
+- Panel de cuenta: registro, inicio/cierre de sesión, inventario, perfil PvP, historial, clasificación, misiones y reclamación de recompensas.
+- Sincronización de mazos con el backend autenticado.
 - Diseño adaptable a móvil y escritorio y soporte de movimiento reducido.
 
 ## Herramientas gratuitas
@@ -16,14 +20,25 @@ Tienda estática responsive, creada sin frameworks de pago ni dependencias comer
 - HTML, CSS y JavaScript nativos, sin dependencias de pago.
 - Krita, GIMP e Inkscape para arte 2D; Blender para modelos 3D; Godot para el cliente de juego multiplataforma.
 
-## Vista previa local
-Abrir `index.html` directamente o ejecutar:
+## Vista previa en Android (Termux)
+Desde la raíz del repositorio, entrar en la carpeta `projects/games/hecate-pet/storefront` y ejecutar:
 
 ```bash
-python -m http.server 8080
+bash preview-termux.sh
 ```
 
-Después visitar `http://localhost:8080` desde el navegador en el dispositivo.
+Abrir `http://127.0.0.1:8081/` en Chrome del mismo teléfono. Para instalar lo necesario en Termux: `pkg install git python -y`. Si todavía no tienes el repositorio, clónalo con `git clone https://github.com/mutantfitnessja-prog/Eca.git` y entra en `Eca/projects/games/hecate-pet/storefront`. Para detener el servidor, pulsa CTRL+C.
+
+También se puede abrir `index.html` directamente, pero el servidor local evita restricciones del navegador sobre archivos y recursos.
+
+## Conectar la cuenta de juego
+1. Desplegar el backend de `projects/games/hecate-pet/server` con HTTPS y configurar `HECATE_PVP_JWT_SECRET` (mínimo 32 caracteres aleatorios) y una base de datos persistente mediante `HECATE_PVP_DB`.
+2. Configurar `HECATE_CORS_ORIGINS` con el origen exacto del sitio web publicado, por ejemplo `https://<usuario>.github.io`; no usar comodines en producción.
+3. En la web, abrir «Cuenta del jugador», introducir la URL HTTPS del backend y crear cuenta o iniciar sesión.
+4. La web consulta `/v1/auth/me`, `/v1/battle-pass/eclipse-1` y `/v1/store/inventory`. El XP del pase se concede en el servidor al liquidar duelos PvP (100 XP por victoria y 60 por derrota); la web no puede inventar niveles.
+5. Las recompensas gratuitas se reclaman con `POST /v1/battle-pass/claim`; el servidor valida XP, evita duplicados y actualiza inventario. El token solo se mantiene en `sessionStorage` durante la sesión del navegador.
+
+La tienda no puede conectarse a un backend HTTP desde una página HTTPS; usa siempre HTTPS en producción. Si el servidor no está desplegado o CORS no permite el origen del frontend, la cuenta mostrará el error de conexión.
 
 ## Pagos y entrega de recompensas
 **Desactivados en esta versión.** Los importes son ejemplos editables y no se procesa ningún cobro. Antes de vender:

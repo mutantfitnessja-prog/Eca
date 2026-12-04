@@ -67,7 +67,7 @@ def test_nonparticipant_cannot_read_match(client):
     assert client.get(f"/v1/pvp/matches/{match}", headers=stranger).status_code == 403
 
 
-def test_unsupported_card_action_is_rejected_not_simulated(client):
+def test_pvp_card_play_uses_official_catalog_and_keeps_hands_private(client):
     a = account(client, "player_delta")
     b = account(client, "player_epsilon")
     client.post("/v1/pvp/queue", headers=a)
@@ -75,11 +75,36 @@ def test_unsupported_card_action_is_rejected_not_simulated(client):
     state = client.get(f"/v1/pvp/matches/{match}", headers=a).json()
     first_id = state["turnPlayerId"]
     first = a if first_id == state["teams"][0]["playerId"] else b
-    response = client.post(f"/v1/pvp/matches/{match}/actions",
-                           headers=first,
-                           json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "PLAY_CARD"})
-    assert response.status_code == 422
-
+    token = first["Authorization"].split()[1]
+    player_id = main.jwt.decode(token, main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
+    with main.connect() as db:
+        row = db.execute("SELECT state_json FROM matches WHERE id=?", (match,)).fetchone()
+        internal = __import__("json").loads(row["state_json"])
+        own = next(team for team in internal["teams"] if team["playerId"] == player_id)
+        own["hand"] = ["as-001", "gu-001"]
+        own["energy"] = 3
+        db.execute("UPDATE matches SET state_json=? WHERE id=?", (__import__("json").dumps(internal), match))
+    private = client.get(f"/v1/pvp/matches/{match}", headers=first).json()
+    assert private["myHand"] == ["as-001", "gu-001"]
+    assert private["myEnergy"] == 3
+    assert all("hand" not in team and "drawPile" not in team for team in private["teams"])
+    heartbeat = client.post(f"/v1/pvp/matches/{match}/heartbeat", headers=first).json()
+    assert heartbeat["match"]["myHand"] == ["as-001", "gu-001"]
+    before = next(team for team in private["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
+    unknown = client.post(
+        f"/v1/pvp/matches/{match}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "CARD_PLAY", "cardId": "not-real"},
+    )
+    assert unknown.status_code == 422
+    accepted = client.post(
+        f"/v1/pvp/matches/{match}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "CARD_PLAY", "cardId": "as-001"},
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["state"]["revision"] == 1
+    assert accepted.json()["state"]["myHand"] == ["gu-001"]
+    after = next(team for team in accepted.json()["state"]["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
+    assert after == before - 8
 
 def test_missing_auth_is_rejected(client):
     assert client.post("/v1/pvp/queue").status_code == 401
@@ -672,6 +697,13 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
                 "VALUES(?,?,?,?,?,?,?,?)",
                 (match_id, winner_id, loser_id, 10, -10, 25, 5, now),
             )
+        card_match = db.execute("SELECT id FROM matches WHERE player_a=? LIMIT 1", (owner_id,)).fetchone()["id"]
+        for index in range(3):
+            action_result = {"actionType": "CARD_PLAY", "cardId": "as-001", "acceptedAt": now}
+            db.execute(
+                "INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
+                (str(uuid.uuid4()), card_match, owner_id, __import__("json").dumps(action_result)),
+            )
 
     status = client.get("/v1/missions", headers=owner).json()
     daily = {item["id"]: item for item in status["daily"]["missions"]}
@@ -680,6 +712,14 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
     assert daily["win_one"]["completed"] is True
     assert weekly["play_five"]["progress"] == 5
     assert weekly["win_three"]["progress"] == 3
+    assert daily["tactical_three"]["completed"] is True
+    assert weekly["tactical_fifteen"]["progress"] == 3
+
+    tactical_claim = client.post("/v1/missions/claim", headers=owner,
+                                 json={"period": "daily", "missionId": "tactical_three"})
+    assert tactical_claim.status_code == 200 and tactical_claim.json()["coinsGranted"] == 125
+    assert client.post("/v1/missions/claim", headers=owner,
+                       json={"period": "daily", "missionId": "tactical_three"}).status_code == 409
 
     claim = client.post("/v1/missions/claim", headers=owner,
                         json={"period": "daily", "missionId": "play_one"})
@@ -688,7 +728,7 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
                        json={"period": "daily", "missionId": "play_one"}).status_code == 409
     assert client.get("/v1/missions", headers=stranger).json()["daily"]["missions"][0]["progress"] == 0
     coins = client.get("/v1/store/inventory", headers=owner).json()["items"]
-    assert next(item["quantity"] for item in coins if item["itemId"] == "coins") == 100
+    assert next(item["quantity"] for item in coins if item["itemId"] == "coins") == 225
 
 
 def test_mission_period_keys_use_utc_day_and_iso_week():
@@ -701,3 +741,34 @@ def test_mission_period_keys_use_utc_day_and_iso_week():
     assert weekly_key == "2026-W50"
     assert weekly_start == timestamp and weekly_end == timestamp + 7 * 86400
 
+
+
+def test_card_catalog_and_account_deck_persistence(client):
+    owner = account(client, "deck_owner")
+    other = account(client, "deck_other")
+
+    catalog = client.get("/v1/cards/catalog")
+    assert catalog.status_code == 200
+    assert catalog.json()["count"] == 90
+    assert len(catalog.json()["starterDecks"]) == 4
+    assert client.get("/v1/cards/deck").status_code == 401
+
+    initial = client.get("/v1/cards/deck", headers=owner)
+    assert initial.status_code == 200
+    assert initial.json()["saved"] is False
+    assert initial.json()["cardIds"] == []
+
+    ids = [card["id"] for card in catalog.json()["cards"][:20]]
+    saved = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ids})
+    assert saved.status_code == 200
+    assert saved.json()["isComplete"] is True
+    assert client.get("/v1/cards/deck", headers=owner).json()["cardIds"] == ids
+    assert client.get("/v1/cards/deck", headers=other).json()["saved"] is False
+
+    legendary = next(card["id"] for card in catalog.json()["cards"] if card["rarity"] == "LEGENDARY")
+    invalid_legendary = client.put("/v1/cards/deck", headers=owner, json={"cardIds": [legendary, legendary]})
+    assert invalid_legendary.status_code == 422
+    invalid_unknown = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ["not-an-official-card"]})
+    assert invalid_unknown.status_code == 422
+    too_many = client.put("/v1/cards/deck", headers=owner, json={"cardIds": ids + [ids[0]]})
+    assert too_many.status_code == 422

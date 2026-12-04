@@ -18,7 +18,7 @@
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
     <nav id="mainNav" aria-label="Navegación principal">
-      <a href="./jugar.html">Jugar</a><a href="#temporada">Temporada</a><a href="#pase">Pase de batalla</a><a href="#tienda">Tienda</a><a href="#faq">Ayuda</a>
+      <a href="./jugar.html">Jugar</a><a href="#temporada">Temporada</a><a href="#pase">Pase de batalla</a><a href="#grimorio">Cartas</a><a href="#tienda">Tienda</a><a href="#faq">Ayuda</a>
     </nav>
     <div class="header-actions">
       <button class="icon-button" id="cartOpen" aria-label="Abrir cesta">♧ <span class="cart-count" id="cartCount">0</span></button>
@@ -70,14 +70,22 @@
         <div class="pass-badge">S01 <span>✦</span></div>
       </div>
       <div class="pass-panel">
-        <div class="pass-topline"><div><span class="label-muted">TU PROGRESO DE TEMPORADA</span><strong><span id="levelValue">12</span><small> / 100</small></strong></div><div class="xp-copy"><b id="xpValue">15.300</b> XP <small>DE TEMPORADA</small></div></div>
-        <div class="progress-track"><span id="progressBar" style="width:12%"></span><i style="left:12%"></i></div>
-        <div class="pass-controls"><label for="progressDemo">Vista previa de progreso</label><input id="progressDemo" type="range" min="0" max="100" value="12"><span>Arrastra para explorar niveles</span></div>
-        <div class="track-head"><div class="track-title"><span class="track-icon free-icon">✧</span><div><b>RUTA GRATUITA</b><small>Disponible para todos</small></div></div><div class="track-title premium-track"><span class="track-icon">♛</span><div><b>RUTA PREMIUM</b><small>Cosméticos y objetos exclusivos</small></div><span class="premium-tag">PREMIUM</span></div></div>
+        <div class="pass-topline"><div><span class="label-muted">TU PROGRESO REAL DE TEMPORADA</span><strong><span id="levelValue">—</span><small> / 100</small></strong></div><div class="xp-copy"><b id="xpValue">—</b> XP <small>DE TEMPORADA</small></div></div>
+        <div class="progress-track"><span id="progressBar" style="width:0%"></span><i id="progressMarker" style="left:0%"></i></div>
+        <div class="pass-controls" id="passStatus" role="status">Conecta tu cuenta para cargar el progreso oficial del servidor.</div>
+        <div class="track-head"><div class="track-title"><span class="track-icon free-icon">✧</span><div><b>RUTA GRATUITA</b><small>Disponible para todos</small></div></div><div class="track-title premium-track"><span class="track-icon">♛</span><div><b>RUTA PREMIUM</b><small>Desactivada hasta habilitar compra y entrega verificadas</small></div><span class="premium-tag">CERRADA</span></div></div>
         <div class="reward-range" id="rewardRange">MOSTRANDO NIVELES 1–10 DE 100</div>
         <div class="reward-grid" id="rewardGrid" aria-live="polite"></div>
-        <div class="pass-bottom"><p>Las recompensas mostradas son una propuesta de temporada. La conexión con la cuenta y la entrega real de objetos se activarán al integrar el servicio de juego.</p><span class="button button-outline" aria-disabled="true">Ruta premium · pagos desactivados</span></div>
+        <div class="pass-bottom"><p>El XP se concede únicamente al liquidar duelos PvP en el servidor. Las recompensas gratuitas se reclaman en la cuenta; no se aceptan niveles enviados desde el navegador.</p><span class="button button-outline" aria-disabled="true">Ruta premium · desactivada</span></div>
       </div>
+    </section>
+
+<section class="section grimoire-section" id="grimorio">
+      <div class="section-heading"><div><div class="eyebrow">03 / ESTRATEGIA Y COLECCIÓN</div><h2>GRIMORIO <em>TÁCTICO</em></h2><p class="section-lead">Las 90 cartas oficiales del catálogo. Construye un mazo de 20 cartas.</p></div><div class="pass-badge">90 <span>✦</span></div></div>
+      <div class="card-tools"><label class="card-search-label" for="cardSearch">BUSCAR CARTA</label><input id="cardSearch" type="search" placeholder="Nombre, efecto o ID…"><div class="card-extra-filters"><label for="cardRarity">Rareza <select id="cardRarity"><option value="ALL">Todas</option><option value="COMMON">Común</option><option value="RARE">Rara</option><option value="EPIC">Épica</option><option value="LEGENDARY">Legendaria</option></select></label><label for="cardSort">Orden <select id="cardSort"><option value="name">Nombre</option><option value="cost">Coste de energía</option><option value="rarity">Rareza</option></select></label></div><div class="card-filters" role="group" aria-label="Filtrar cartas"><button class="card-filter active" data-card-family="ALL">Todas</button><button class="card-filter" data-card-family="ASSAULT">Asalto</button><button class="card-filter" data-card-family="GUARD">Guardia</button><button class="card-filter" data-card-family="BOND">Vínculo</button><button class="card-filter" data-card-family="RITUAL">Ritual</button><button class="card-filter" data-card-family="RELIC">Reliquia</button></div></div>
+      <p class="card-catalog-status" id="cardCatalogStatus" role="status">Cargando las cartas oficiales…</p>
+      <div class="card-catalog-grid" id="cardCatalogGrid"></div>
+      <div class="deck-builder"><div class="deck-heading"><div><span class="eyebrow">TU ESTRATEGIA</span><h3>CONSTRUCTOR DE <em>MAZOS</em></h3></div><strong><span id="deckCount">0</span> / 20</strong></div><div class="starter-decks"><span>MAZOS INICIALES</span><button data-starter-deck="agresion">Agresión</button><button data-starter-deck="control">Control</button><button data-starter-deck="defensa">Defensa</button><button data-starter-deck="sinergia">Sinergia</button></div><div class="deck-actions"><button id="clearDeck" type="button">Vaciar mazo</button><button id="exportDeck" type="button">Copiar mazo</button></div><div class="deck-meter"><span id="deckMeterFill"></span></div><div class="deck-summary" id="deckSummary">Añade cartas del grimorio. Máximo 2 copias por carta y 1 por legendaria.</div><div class="deck-list" id="deckList"></div><p class="deck-note" id="deckSyncStatus">Mazo guardado en este dispositivo. Inicia sesión para sincronizarlo con tu cuenta.</p></div>
     </section>
 
     <section class="section shop-section" id="tienda">
@@ -108,7 +116,12 @@
     </section>
   </main>
 
-  <footer class="footer" id="cuenta">
+<section class="section account-section" id="cuenta">
+      <div class="section-heading"><div><div class="eyebrow">05 / TU IDENTIDAD</div><h2>CUENTA <em>DEL JUGADOR</em></h2><p class="section-lead">Conecta con el servidor para consultar tu inventario y progreso.</p></div></div>
+      <div class="account-panel"><label for="apiBase">URL del servidor HÉCATE PET</label><input id="apiBase" type="url" inputmode="url" placeholder="https://tu-servidor-hecate.example" autocomplete="url"><form id="accountForm"><label for="accountUsername">Usuario</label><input id="accountUsername" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required autocomplete="username"><label for="accountPassword">Contraseña</label><input id="accountPassword" name="password" type="password" minlength="10" maxlength="128" required autocomplete="current-password"><div class="account-actions"><button class="button button-gold" type="button" id="accountLogin">Entrar</button><button class="button button-outline" type="button" id="accountRegister">Crear cuenta</button><button class="button button-outline" type="button" id="accountLogout" disabled>Salir</button></div></form><p id="accountStatus" role="status" aria-live="polite">Sin sesión iniciada.</p><div class="pvp-stats" id="accountPvpStats">Las estadísticas competitivas aparecerán al conectar tu cuenta.</div><div class="leaderboard-panel" id="leaderboardPanel">La clasificación aparecerá al conectar tu cuenta.</div><div class="mission-board" id="missionBoard">Las misiones diarias y semanales aparecerán aquí.</div><div class="account-inventory" id="accountInventory">El inventario aparecerá al conectar tu cuenta.</div></div>
+    </section>
+
+  <footer class="footer">
     <a class="brand" href="#inicio"><span class="brand-mark">☾</span><span><strong>HÉCATE</strong><small>PET · ARCHIPELAGO</small></span></a>
     <p>EL ARCHIPIÉLAGO RECUERDA TU NOMBRE.</p>
     <div><a href="#faq">Ayuda</a><a href="#tienda">Tienda</a><a href="#pase">Temporada</a></div>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240">
+<defs>
+ <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#d8c6f5"/><stop offset="1" stop-color="#56416f"/></linearGradient>
+ <linearGradient id="moonfur" x2="0" y2="1"><stop stop-color="#f4e3ba"/><stop offset="1" stop-color="#8767b6"/></linearGradient>
+ <linearGradient id="ember" x2="0" y2="1"><stop stop-color="#ffc27e"/><stop offset="1" stop-color="#a44b55"/></linearGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#e0f6ff"/><stop offset="1" stop-color="#6b8ebd"/></linearGradient>
+ <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#d8e6a2"/><stop offset="1" stop-color="#658c70"/></linearGradient>
+ <linearGradient id="storm" x2="0" y2="1"><stop stop-color="#f3d9ff"/><stop offset="1" stop-color="#8061bd"/></linearGradient>
+</defs>
+<symbol id="umbra-wolf" viewBox="0 0 120 120">
+ <path d="M22 51L14 12 43 32Q60 22 78 32L106 10 98 57Q108 78 91 97L60 112 28 96Q10 77 22 51Z" fill="#332541" stroke="#b99be0" stroke-width="3"/>
+ <path d="M22 47L20 21 41 39M98 45L101 20 80 39" fill="url(#fur)" stroke="#b99be0" stroke-width="2"/>
+ <path d="M37 61l16 5-12 5zm46 0-16 5 12 5z" fill="#f3d38e"/><path d="M52 83l8 6 8-6" fill="none" stroke="#d7b6f3" stroke-width="3"/>
+ <path d="M60 14v20m-7-13h14" stroke="#d8b875" stroke-width="2"/>
+</symbol>
+<symbol id="moon-raven" viewBox="0 0 120 120">
+ <path d="M58 25Q30 2 9 22Q27 48 43 54Q8 60 17 95Q37 80 52 75L60 110 68 75Q86 82 104 96Q113 61 78 53Q96 39 111 19Q84 7 62 27Z" fill="#302443" stroke="#c3a9e8" stroke-width="3"/>
+ <path d="M61 33Q82 42 79 66L61 86 43 65Q42 43 61 33Z" fill="url(#moonfur)"/>
+ <circle cx="53" cy="57" r="3" fill="#f6db95"/><circle cx="69" cy="57" r="3" fill="#f6db95"/>
+ <path d="M60 66l-8 9h16z" fill="#d8b875"/><path d="M20 31l22 21M100 30L78 51" stroke="#9e7ad0" stroke-width="3"/>
+</symbol>
+<symbol id="ash-kitten" viewBox="0 0 120 120">
+ <path d="M19 54L18 14 48 35Q62 28 76 35L103 13 101 60Q107 91 61 109Q14 91 19 54Z" fill="#4a2834" stroke="#e5a078" stroke-width="3"/>
+ <path d="M24 49L23 22 45 42M96 48L98 22 78 42" fill="url(#ember)" stroke="#e5a078" stroke-width="2"/>
+ <path d="M38 61l16 4-13 6zm44 0-16 4 13 6z" fill="#ffdb9a"/>
+ <path d="M52 83q8 8 16 0" fill="none" stroke="#f0a27c" stroke-width="3"/>
+ <path d="M61 22q-16-16 0-22 16 11 0 22m-25 73q-15 12 0 18m50-18q15 12 0 18" fill="none" stroke="#f4a36f" stroke-width="4"/>
+</symbol>
+<symbol id="frost-lynx" viewBox="0 0 120 120">
+ <path d="M20 55L15 10 42 34Q60 25 78 34L105 10 100 58Q105 91 61 109Q16 91 20 55Z" fill="#293d56" stroke="#b9e8fa" stroke-width="3"/>
+ <path d="M24 43L20 19 41 40M96 43L100 19 79 40" fill="url(#ice)" stroke="#b9e8fa" stroke-width="2"/>
+ <path d="M37 61l17 4-13 6zm46 0-17 4 13 6z" fill="#d7f4ff"/>
+ <path d="M53 82l8 7 8-7" fill="none" stroke="#a9d8f1" stroke-width="3"/>
+ <path d="M60 20l-7 12 9 8-7 12 12 8" fill="none" stroke="#e7faff" stroke-width="3"/>
+</symbol>
+<symbol id="thorn-fawn" viewBox="0 0 120 120">
+ <path d="M24 55Q13 24 31 16Q44 11 49 38Q60 31 72 38Q77 11 91 16Q108 24 96 55Q105 89 61 108Q17 89 24 55Z" fill="#354a3c" stroke="#c8dda0" stroke-width="3"/>
+ <path d="M31 19Q20 4 13 17M89 19Q100 4 107 17M40 38Q24 29 24 13M80 38Q96 29 96 13" fill="none" stroke="#c8dda0" stroke-width="4" stroke-linecap="round"/>
+ <path d="M40 61l15 4-12 6zm40 0-15 4 12 6z" fill="#f0d99b"/>
+ <path d="M52 82q9 7 18 0" fill="none" stroke="#c8dda0" stroke-width="3"/>
+ <path d="M60 29v15m-7-8h14" stroke="#e2c47c" stroke-width="3"/>
+</symbol>
+<symbol id="storm-fox" viewBox="0 0 120 120">
+ <path d="M18 57L7 9 45 34Q61 26 77 34L113 9 101 59Q106 92 61 109Q14 92 18 57Z" fill="#3c315b" stroke="#d6b7ef" stroke-width="3"/>
+ <path d="M21 45L13 18 44 40M99 45L107 18 78 40" fill="url(#storm)" stroke="#d6b7ef" stroke-width="2"/>
+ <path d="M36 61l18 4-13 6zm48 0-18 4 13 6z" fill="#f6d990"/>
+ <path d="M52 83l9 7 8-7" fill="none" stroke="#d6b7ef" stroke-width="3"/>
+ <path d="M58 13l-9 16 12 8-11 17 16 8" fill="none" stroke="#f1d88e" stroke-width="3"/>
+</symbol>
+</svg>

@@ -34,6 +34,9 @@ def main() -> None:
         ("/v1/pvp/leaderboard", "get"),
         ("/v1/catalog/creatures", "get"),
         ("/v1/pvp/team", "put"),
+        ("/v1/cards/catalog", "get"),
+        ("/v1/cards/deck", "get"),
+        ("/v1/cards/deck", "put"),
     }
     missing = sorted(f"{method.upper()} {path}" for path, method in required if method not in paths.get(path, {}))
     if missing:
@@ -51,8 +54,10 @@ def main() -> None:
         fail("Cada acción necesita actionId UUID para idempotencia.")
     if props.get("expectedRevision", {}).get("minimum") != 0:
         fail("expectedRevision debe ser un contador no negativo.")
-    if set(props.get("type", {}).get("enum", [])) != {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER"}:
-        fail("El contrato debe enumerar solo las cinco acciones implementadas.")
+    if set(props.get("type", {}).get("enum", [])) != {"BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER", "CARD_PLAY"}:
+        fail("El contrato debe enumerar las seis acciones implementadas, incluido CARD_PLAY.")
+    if props.get("cardId", {}).get("minLength") != 1:
+        fail("CARD_PLAY necesita un cardId explícito del catálogo oficial.")
     if props.get("switchTo", {}).get("maximum") != 2:
         fail("SWITCH debe limitar el índice al equipo 3v3.")
     teams = schemas.get("MatchSnapshot", {}).get("properties", {}).get("teams", {})
@@ -69,7 +74,7 @@ def main() -> None:
                 continue  # Public auth endpoints and public leaderboard opt out explicitly.
             if not operation.get("security", spec.get("security")):
                 fail(f"La operación privada {method.upper()} {route} no exige autenticación.")
-    print(f"OK: contrato OpenAPI 3.1.0; {len(required)} operaciones; auth, idempotencia y PvP 3v3 verificados.")
+    print(f"OK: contrato OpenAPI 3.1.0; {len(required)} operaciones; auth, idempotencia, cartas PvP y privacidad 3v3 verificados.")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,33 @@ h1{font:500 clamp(28px,5vw,42px) Georgia,serif;margin:4px 0 8px}h1 em{color:var(
 .overlay{position:fixed;inset:0;background:#05030bdc;display:grid;place-items:center;padding:20px;z-index:5}.modal{width:min(440px,100%);background:#1b1428;border:1px solid #8e72b2;border-radius:18px;padding:24px;text-align:center;box-shadow:0 20px 80px #0009}.modal h2{font:500 27px Georgia,serif;color:var(--gold);margin:0 0 8px}.modal p{color:var(--muted);line-height:1.5}.modal button{margin-top:10px;width:100%}.hidden{display:none!important}
 footer{text-align:center;color:#8f849e;font-size:11px;margin-top:22px}
 @media(max-width:620px){.arena{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.scorebar{align-items:flex-start;flex-direction:column}.team{padding:12px}}
+
+/* VISUAL COMBAT PASS · HÉCATE PET */
+.arena{position:relative;isolation:isolate;padding:12px;border:1px solid #8e6bd04a;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#5a3b7a30,transparent 58%),linear-gradient(145deg,#171225,#0b0912);box-shadow:inset 0 0 70px #8e62dc12,0 18px 55px #0008;overflow:hidden}
+.arena:before{content:"";position:absolute;inset:10% 18%;border:1px solid #d7b97825;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 0 22px #a985ef09,0 0 0 44px #a985ef07;pointer-events:none;z-index:-1}
+.arena:after{content:"☾";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:clamp(90px,18vw,190px) Georgia,serif;color:#d9bd7a0b;text-shadow:0 0 50px #9f78e522;pointer-events:none;z-index:-1}
+.team{background:linear-gradient(145deg,#20172fdd,#100c19ed);backdrop-filter:blur(8px);box-shadow:0 10px 28px #0005}
+.fighter{position:relative;overflow:hidden;background:linear-gradient(110deg,#ffffff0b,#ffffff02);box-shadow:inset 0 1px #ffffff0b}
+.fighter:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#c4a4ff,#d8b875);opacity:0;transition:opacity .25s}
+.fighter.active{border-color:#e4c47e99;box-shadow:0 0 0 1px #e4c47e22,0 0 28px #a985ef18,inset 0 0 28px #a985ef0c;transform:translateY(-1px)}
+.fighter.active:before{opacity:1}
+.fighter-name{font-family:Georgia,serif;letter-spacing:.2px}
+.fighter{display:grid;grid-template-columns:74px minmax(0,1fr);column-gap:12px;align-items:center}.portrait{grid-row:1 / span 3;width:74px;height:74px;border-radius:13px;border:1px solid #b99be055;background:radial-gradient(circle at 50% 36%,#795b9d66,#171020 72%);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 22px #a985ef16}.portrait svg{width:72px;height:72px;filter:drop-shadow(0 5px 8px #0009)}.fighter .fighter-top,.fighter .hp-line,.fighter .hp-text{min-width:0}.fighter.down .portrait{filter:grayscale(1) brightness(.65)}
+@media(max-width:620px){.fighter{grid-template-columns:62px minmax(0,1fr)}.portrait{width:62px;height:62px}.portrait svg{width:62px;height:62px}}
+.hp-line{height:9px;background:#090711;border:1px solid #ffffff12}.hp{background:linear-gradient(90deg,#7954bd,#b28bf1 55%,#e6ce91);box-shadow:0 0 12px #a985ef88}
+.controls{background:linear-gradient(145deg,#1d162b,#100c19);box-shadow:0 16px 40px #0005}
+.actions button{position:relative;overflow:hidden;transition:transform .18s,border-color .2s,box-shadow .2s}.actions button:not(:disabled):hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 7px 22px #a985ef20}.actions button:not(:disabled):active{transform:scale(.96)}
+.combat-number{position:absolute;right:12px;top:8px;z-index:3;font:700 19px Georgia,serif;color:#f4d18c;text-shadow:0 2px 12px #000;pointer-events:none;animation:floatCombat .9s ease-out forwards}.combat-number.guard-number{color:#a8d9ff}.combat-number.heal-number{color:#b8f1c9}@keyframes floatCombat{0%{opacity:0;transform:translateY(12px) scale(.8)}18%{opacity:1;transform:translateY(0) scale(1.12)}100%{opacity:0;transform:translateY(-42px) scale(.95)}}
+.combat-flash{animation:combatFlash .52s ease-out}.combat-skill{animation:skillPulse .72s ease-out}.combat-guard{animation:guardPulse .62s ease-out}.combat-switch{animation:switchPulse .55s ease-out}
+@keyframes combatFlash{0%{box-shadow:inset 0 0 0 0 #e7a0ff00}22%{box-shadow:inset 0 0 80px 8px #dca2ff55}100%{box-shadow:inset 0 0 0 0 #e7a0ff00}}
+@keyframes skillPulse{0%{filter:brightness(1)}25%{filter:brightness(1.7) saturate(1.5)}60%{filter:brightness(1.2)}100%{filter:brightness(1)}}
+@keyframes guardPulse{0%{box-shadow:inset 0 0 0 #8fcfff00}35%{box-shadow:inset 0 0 90px #8fcfff35}100%{box-shadow:inset 0 0 0 #8fcfff00}}
+@keyframes switchPulse{0%{transform:translateX(0)}30%{transform:translateX(5px)}65%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+.message{padding:10px 12px;border:1px solid #a985ef25;border-radius:10px;background:#a985ef09}
+.log p:first-child{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.combat-flash,.combat-skill,.combat-guard,.combat-switch{animation:none!important}.fighter,.actions button{transition:none!important}}
+
+.island-picker{display:grid;grid-template-columns:auto minmax(180px,280px) 1fr;align-items:center;gap:12px;padding:12px 14px;margin:18px 0;border:1px solid #b99be044;border-radius:14px;background:linear-gradient(110deg,#21172fdd,#100c19dd)}.island-picker label{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--gold)}.island-picker select{min-width:0;width:100%;padding:10px 12px;border:1px solid #8e72b2;border-radius:9px;background:#171225;color:#f7f1ff;font:600 13px system-ui}.island-picker span{font-size:12px;color:var(--muted)}body[data-island="veil"]{background:radial-gradient(ellipse at 50% 10%,#34516a 0,transparent 58%),var(--bg)}body[data-island="ashes"]{background:radial-gradient(ellipse at 50% 10%,#713b31 0,transparent 58%),var(--bg)}body[data-island="frost"]{background:radial-gradient(ellipse at 50% 10%,#385b78 0,transparent 58%),var(--bg)}body[data-island="eclipse"]{background:radial-gradient(ellipse at 50% 10%,#49305f 0,transparent 58%),var(--bg)}body[data-island="thunder"]{background:radial-gradient(ellipse at 50% 10%,#66502d 0,transparent 58%),var(--bg)}body[data-island="crown"]{background:radial-gradient(ellipse at 50% 10%,#4b273f 0,transparent 58%),var(--bg)}body[data-island="veil"] .arena{background:radial-gradient(ellipse at 50% 45%,#79c9e333,transparent 58%),linear-gradient(145deg,#132534,#0b1019)}body[data-island="ashes"] .arena{background:radial-gradient(ellipse at 50% 45%,#e66c3833,transparent 58%),linear-gradient(145deg,#321b1c,#100c13)}body[data-island="frost"] .arena{background:radial-gradient(ellipse at 50% 45%,#79c9ff33,transparent 58%),linear-gradient(145deg,#182b3d,#0b1019)}body[data-island="eclipse"] .arena{background:radial-gradient(ellipse at 50% 45%,#5a3b7a30,transparent 58%),linear-gradient(145deg,#171225,#0b0912)}body[data-island="thunder"] .arena{background:radial-gradient(ellipse at 50% 45%,#e5bf5833,transparent 58%),linear-gradient(145deg,#302619,#100d18)}body[data-island="crown"] .arena{background:radial-gradient(ellipse at 50% 45%,#a64e7833,transparent 58%),linear-gradient(145deg,#2c1729,#0d0912)}@media(max-width:620px){.island-picker{grid-template-columns:1fr;gap:7px}.island-picker span{min-height:18px}}
 </style>
 </head>
 <body>
@@ -28,6 +55,7 @@ footer{text-align:center;color:#8f849e;font-size:11px;margin-top:22px}
 <h1>La Arena <em>despierta</em></h1>
 <p class="intro">Duelo táctico 3 contra 3. Elige acciones, protege a tu equipo y derrota a las tres criaturas rivales.</p>
 <div class="notice">PROTOTIPO JUGABLE LOCAL · Dos personas comparten el dispositivo y se turnan. Esta partida no es PvP online, no concede puntos competitivos y no modifica tu cuenta.</div>
+<section class="island-picker" aria-label="Escenario de combate"><label for="islandSelect">ESCENARIO</label><select id="islandSelect"><option value="veil">Isla del Velo · Nivel 1</option><option value="ashes">Isla de las Cenizas · Nivel 15</option><option value="frost">Isla del Invierno Eterno · Nivel 30</option><option value="eclipse" selected>Isla del Eclipse · Nivel 50</option><option value="thunder">Isla del Trueno · Nivel 70</option><option value="crown">Isla de la Corona Negra · Nivel 90</option></select><span id="islandLore">La luna domina las ruinas suspendidas.</span></section>
 <div class="scorebar"><div id="roundLabel">RONDA 1 · TURNO 1</div><div class="turn" id="turnBadge">TURNO: JUGADOR 1</div></div>
 <section class="arena">
 <div class="team"><h2>☾ JUGADOR 1</h2><div id="team0"></div></div>
@@ -61,12 +89,16 @@ roster.slice(3,6).map(c=>({...c,current:c.hp,shield:0,skillReady:true}))
 ];
 let teams=initial(),active=[0,0],turn=0,round=1,done=false,logs=[];
 const $=id=>document.getElementById(id);
+const islandScenes={veil:"Niebla azul y ruinas antiguas envuelven el campo.",ashes:"Brasas y roca volcánica iluminan la arena.",frost:"Ventiscas y hielo eterno cubren el terreno.",eclipse:"La luna domina las ruinas suspendidas.",thunder:"Relámpagos dorados recorren las montañas.",crown:"Sombras carmesí rodean la fortaleza final."};
+function setIslandScene(id){if(!islandScenes[id])return;document.body.dataset.island=id;$("islandLore").textContent=islandScenes[id];$("islandSelect").value=id;}
+$("islandSelect").addEventListener("change",event=>setIslandScene(event.target.value));setIslandScene("eclipse");
+
 function alive(team){return team.filter(c=>c.current>0).length}
 function activeCreature(player=turn){return teams[player][active[player]]}
 function addLog(t){logs.unshift(t);$("log").innerHTML=logs.slice(0,12).map(x=>"<p>"+x+"</p>").join("")}
 function render(){
  for(let p=0;p<2;p++){
-  $("team"+p).innerHTML=teams[p].map((c,i)=>{const pct=Math.max(0,c.current/c.hp*100);return '<article class="fighter '+(i===active[p]&&c.current>0?'active ':'')+(c.current<=0?'down':'')+'"><div class="fighter-top"><span class="fighter-name">'+c.name+'</span><span class="element">'+c.element+'</span></div><div class="hp-line"><div class="hp" style="width:'+pct+'%"></div></div><div class="hp-text"><span>♥ '+Math.max(0,c.current)+' / '+c.hp+' PS</span><span>'+(c.shield?'⬡ Escudo '+c.shield:'')+(c.skillReady?'':' · Habilidad usada')+'</span></div></article>'}).join("");
+  $("team"+p).innerHTML=teams[p].map((c,i)=>{const pct=Math.max(0,c.current/c.hp*100);return '<article class="fighter '+(i===active[p]&&c.current>0?'active ':'')+(c.current<=0?'down':'')+'"><div class="portrait" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="./assets/creature-portraits.svg#'+c.id+'"></use></svg></div><div class="fighter-top"><span class="fighter-name">'+c.name+'</span><span class="element">'+c.element+'</span></div><div class="hp-line"><div class="hp" style="width:'+pct+'%"></div></div><div class="hp-text"><span>♥ '+Math.max(0,c.current)+' / '+c.hp+' PS</span><span>'+(c.shield?'⬡ Escudo '+c.shield:'')+(c.skillReady?'':' · Habilidad usada')+'</span></div></article>'}).join("");
  }
  $("turnBadge").textContent="TURNO: JUGADOR "+(turn+1);$("actionTitle").textContent="Acciones del Jugador "+(turn+1);$("roundLabel").textContent="RONDA "+round+" · TURNO "+(turn+1);
  const can= !done;["attack","skill","guard","switch"].forEach(id=>$(id).disabled=!can);
@@ -75,11 +107,13 @@ function render(){
 }
 function finishIfNeeded(){if(alive(teams[1-turn])===0||alive(teams[turn])===0){done=true;const winner=alive(teams[0])?0:1;$("winner").textContent="VICTORIA · JUGADOR "+(winner+1);$("finishText").textContent="El equipo del Jugador "+(winner+1)+" domina la Arena."; $("finished").classList.remove("hidden");return true}return false}
 function endTurn(message){$("message").textContent=message;if(finishIfNeeded())return;turn=1-turn;if(turn===0)round++;render();$("handoffTitle").textContent="Turno del Jugador "+(turn+1);$("handoffText").textContent="Pasa el dispositivo al Jugador "+(turn+1)+" y pulsa cuando esté preparado.";$("handoff").classList.remove("hidden")}
+function combatFx(kind){const arena=document.querySelector(".arena");arena.classList.remove("combat-flash","combat-skill","combat-guard","combat-switch");void arena.offsetWidth;arena.classList.add(kind);arena.addEventListener("animationend",()=>arena.classList.remove(kind),{once:true})}
+function combatNumber(player,index,label,kind=""){const card=document.querySelectorAll("#team"+player+" .fighter")[index];if(!card)return;const tag=document.createElement("span");tag.className="combat-number "+kind;tag.textContent=label;card.appendChild(tag);tag.addEventListener("animationend",()=>tag.remove(),{once:true})}
 function damage(target,amount){const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;target.current=Math.max(0,target.current-(amount-absorbed));return amount-absorbed}
-$("attack").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]],dealt=damage(target,a.attack);addLog("Jugador "+(turn+1)+": "+a.name+" ataca a "+target.name+" ("+dealt+" daño).");render();endTurn("Ataque realizado.")}
-$("skill").onclick=()=>{const a=activeCreature(),target=teams[1-turn][active[1-turn]];if(!a.skillReady)return;const dealt=damage(target,a.skill);a.skillReady=false;addLog("Jugador "+(turn+1)+": "+a.name+" desata su habilidad ("+dealt+" daño).");render();endTurn("Habilidad elemental utilizada.")}
-$("guard").onclick=()=>{const a=activeCreature();a.shield=Math.min(60,a.shield+30);addLog("Jugador "+(turn+1)+": "+a.name+" levanta 30 puntos de guardia.");render();endTurn("Tu criatura queda protegida.")}
-$("switch").onclick=()=>{const team=teams[turn],available=team.map((c,i)=>c.current>0&&i!==active[turn]?i:-1).filter(i=>i>=0);if(!available.length)return;active[turn]=available[0];addLog("Jugador "+(turn+1)+" cambia a "+team[active[turn]].name+".");render();endTurn("Cambio realizado.")}
+$("attack").onclick=()=>{combatFx("combat-flash");const a=activeCreature(),target=teams[1-turn][active[1-turn]],dealt=damage(target,a.attack);addLog("Jugador "+(turn+1)+": "+a.name+" ataca a "+target.name+" ("+dealt+" daño).");render();combatNumber(1-turn,active[1-turn],"-"+dealt+" PS");endTurn("Ataque realizado.")}
+$("skill").onclick=()=>{combatFx("combat-skill");const a=activeCreature(),target=teams[1-turn][active[1-turn]];if(!a.skillReady)return;const dealt=damage(target,a.skill);a.skillReady=false;addLog("Jugador "+(turn+1)+": "+a.name+" desata su habilidad ("+dealt+" daño).");render();combatNumber(1-turn,active[1-turn],"-"+dealt+" PS");endTurn("Habilidad elemental utilizada.")}
+$("guard").onclick=()=>{combatFx("combat-guard");const a=activeCreature();a.shield=Math.min(60,a.shield+30);addLog("Jugador "+(turn+1)+": "+a.name+" levanta 30 puntos de guardia.");render();combatNumber(turn,active[turn],"+30 ESCUDO","guard-number");endTurn("Tu criatura queda protegida.")}
+$("switch").onclick=()=>{combatFx("combat-switch");const team=teams[turn],available=team.map((c,i)=>c.current>0&&i!==active[turn]?i:-1).filter(i=>i>=0);if(!available.length)return;active[turn]=available[0];addLog("Jugador "+(turn+1)+" cambia a "+team[active[turn]].name+".");render();endTurn("Cambio realizado.")}
 $("continue").onclick=()=>$("handoff").classList.add("hidden");
 function reset(){teams=initial();active=[0,0];turn=0;round=1;done=false;logs=[];$("handoff").classList.add("hidden");$("finished").classList.add("hidden");$("message").textContent="Elige una acción para comenzar el duelo.";addLog("La niebla cubre la Arena. Dos equipos se preparan.");render()}
 $("reset").onclick=reset;$("playAgain").onclick=reset;render();
