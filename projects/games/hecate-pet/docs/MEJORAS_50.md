@@ -13,7 +13,7 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 07. Restaurar el estado de cola/partida al reabrir la pantalla con sesión persistida.
 - [x] 08. Añadir backoff exponencial con jitter para fallos de red.
 - [x] 09. Tratar HTTP 401 como sesión caducada, limpiar credenciales y solicitar nuevo acceso; conservar otros errores para reintento.
-- [ ] 10. Añadir pantalla de resultado con rating, puntos y recompensas devueltas por el servidor.
+- [x] 10. Añadir pantalla de resultado con rating, puntos y recompensas devueltas por el servidor.
 - [ ] 11. Mostrar latencia y estado de conexión sin exponer datos internos.
 - [x] 12. Proteger acciones PvP contra doble envío mientras una petición está en curso.
 - [ ] 13. Probar reconexión con cambio de red y reanudación de Android.
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Diez mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Once mejoras de cliente PvP están registradas como implementadas en commits recientes. Las casillas restantes siguen pendientes hasta que exista evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
