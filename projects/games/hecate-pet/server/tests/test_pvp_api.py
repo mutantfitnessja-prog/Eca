@@ -398,6 +398,47 @@ def test_reconnect_restores_active_match_when_both_players_were_offline(client, 
     assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
 
 
+def test_first_returning_player_cannot_claim_win_during_mutual_reconnect_grace(client, monkeypatch):
+    a = account(client, "mutual_reconnect_a")
+    b = account(client, "mutual_reconnect_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 30
+    first_return = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=a)
+    assert first_return.status_code == 200
+    assert first_return.json()["status"] == "ACTIVE"
+
+    # Repeated heartbeats from the first returner cannot shorten the rival's
+    # newly granted recovery window.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS - 1
+    repeated = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert repeated.status_code == 200
+    assert repeated.json()["status"] == "ACTIVE"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
+
+
+def test_second_player_can_reconnect_inside_mutual_reconnect_grace(client, monkeypatch):
+    a = account(client, "mutual_reconnect_second_a")
+    b = account(client, "mutual_reconnect_second_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 30
+    assert client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=a).json()["status"] == "ACTIVE"
+    clock[0] += 20
+    second_return = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=b)
+    assert second_return.status_code == 200
+    assert second_return.json()["status"] == "ACTIVE"
+    assert client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()["status"] == "ACTIVE"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
+    assert client.get("/v1/pvp/profile", headers=b).json()["matchesPlayed"] == 0
+
+
 def test_nonparticipant_cannot_heartbeat_or_reconnect(client):
     a = account(client, "player_ping_a")
     b = account(client, "player_ping_b")
