@@ -1040,13 +1040,24 @@ def leaderboard(limit: int = 50, offset: int = 0):
 def pvp_profile(player_id: Player):
     with connect() as db:
         row = db.execute(
-            "SELECT username,rating,wins,losses,pvp_points,matches_played FROM players WHERE id=?",
+            "SELECT id,username,rating,wins,losses,pvp_points,matches_played,created_at "
+            "FROM players WHERE id=?",
             (player_id,),
         ).fetchone()
+        if row is None:
+            raise HTTPException(404, "Jugador no encontrado.")
+        rank = db.execute(
+            "SELECT COUNT(*) + 1 AS rank FROM players WHERE "
+            "rating>? OR (rating=? AND created_at<?) OR "
+            "(rating=? AND created_at=? AND id<?)",
+            (row["rating"], row["rating"], row["created_at"],
+             row["rating"], row["created_at"], row["id"]),
+        ).fetchone()["rank"]
     return {
         "username": row["username"], "rating": row["rating"],
         "wins": row["wins"], "losses": row["losses"],
         "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"],
+        "rank": rank,
     }
 
 
