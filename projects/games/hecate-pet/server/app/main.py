@@ -28,6 +28,7 @@ JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
 DISCONNECT_GRACE_SECONDS = 90
+QUEUE_TICKET_TTL_SECONDS = 600
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
 CATALOG_DATA = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -723,6 +724,10 @@ def snapshot(match_id: str, state: dict) -> dict:
 def join_queue(player_id: Player):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
+        db.execute(
+            "DELETE FROM queue WHERE joined_at < ?",
+            (int(time.time()) - QUEUE_TICKET_TTL_SECONDS,),
+        )
         active = db.execute("SELECT id FROM matches WHERE (player_a=? OR player_b=?)",
                             (player_id, player_id)).fetchall()
         for row in active:
@@ -788,6 +793,10 @@ def leave_queue(player_id: Player):
 @app.get("/v1/pvp/queue/status")
 def queue_status(player_id: Player):
     with connect() as db:
+        db.execute(
+            "DELETE FROM queue WHERE player_id=? AND joined_at < ?",
+            (player_id, int(time.time()) - QUEUE_TICKET_TTL_SECONDS),
+        )
         queued = db.execute("SELECT 1 FROM queue WHERE player_id=?", (player_id,)).fetchone()
         match = db.execute("SELECT id FROM matches WHERE player_a=? OR player_b=? ORDER BY created_at DESC LIMIT 1",
                            (player_id, player_id)).fetchone()
