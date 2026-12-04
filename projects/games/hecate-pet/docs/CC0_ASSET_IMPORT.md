@@ -1,0 +1,50 @@
+# HÉCATE PET — CC0 asset import and use
+
+## Verified upstream source
+
+The selected files come from [Tiddybub/2d-assets](https://github.com/Tiddybub/2d-assets), pinned to commit `e0cbe0d995554a490d4c182fe9beb8769ffbb606`. Its catalog states that the collection is CC0. Before selecting a pack, this project also checked that pack's own `License.txt` and `SOURCE.md`; those original files are retained beside imported files.
+
+## Selected packs
+
+| Pack | Upstream folder | Files listed by source | Planned HÉCATE use |
+|---|---|---:|---|
+| Kenney Monster Builder | `characters/monster-builder-pack` | 365 | Creature part library and sprite atlas |
+| Kenney Tiny Dungeon | `fantasy/tiny-dungeon` | 140 | Ruins, caves, dungeon tilemaps |
+| Kenney Particle Pack | `effects/particle-pack` | 195 | Magic, impact, fire and energy VFX |
+| Kenney Foliage Sprites | `effects/foliage-sprites` | 105 | Island vegetation and environment props |
+| Kenney Fantasy UI Borders | `ui/fantasy-ui-borders` | 284 | Frames, panels and decorative UI borders |
+
+Each selected pack has its own CC0 declaration in the original `License.txt`; the upstream `SOURCE.md` records Kenney as the creator and links to the original asset page. Credit is not mandatory under these pack licenses, but keeping source metadata is useful for project maintenance.
+
+## Import
+
+The repository includes `scripts/import-cc0-assets.sh`. It performs a shallow fetch of the pinned upstream commit, sparse-checks out only the five selected folders, verifies that each pack has both license/source files, and copies a curated subset into:
+
+`app/src/main/assets/third_party/cc0/`
+
+Run from the HÉCATE PET repository root:
+
+```bash
+bash projects/games/hecate-pet/scripts/import-cc0-assets.sh
+```
+
+On Termux, install Git first if necessary:
+
+```bash
+pkg install git
+```
+
+The importer is intentionally repeatable and uses local Android assets, not a runtime CDN. It does not modify gameplay code or download assets during gameplay.
+
+## Runtime integration plan
+
+1. Build a Compose asset catalog that resolves only known local asset paths.
+2. Use the monster-builder atlas/parts as a new creature-art layer, preserving current vector portraits as a fallback until the assembled portraits are visually checked.
+3. Use transparent particle images for battle hit, heal, shield, summon and evolution effects; cap particle count and animation frame work for Android performance.
+4. Use the foliage and dungeon tiles as island/ruin scene props. Keep each island palette in HÉCATE's black, violet and antique-gold art direction.
+5. Apply fantasy borders selectively to rarity frames, panels and major buttons; do not make every screen ornate or reduce text contrast.
+6. Keep all original license and source files in the packaged project. Do not strip creator/license metadata.
+
+## Important status boundary
+
+This commit adds a pinned import script and a verified source inventory. It does **not** mean the binary PNG files have already been imported, wired into Compose, or tested on a device. After running the importer, verify the generated asset directory, image dimensions, APK size, memory use, and visual rendering before marking any pack as integrated.
