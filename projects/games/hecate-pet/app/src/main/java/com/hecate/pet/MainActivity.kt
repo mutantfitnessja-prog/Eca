@@ -2099,7 +2099,9 @@ private fun ShelterPage(
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
         PanelCard {
-            val bondedCreatureName = StarterCatalog.creatures.firstOrNull { it.id == careState.creatureId }?.name ?: "Compañero lunar"
+            val bondedCreature = StarterCatalog.creatures.firstOrNull { it.id == careState.creatureId }
+                ?: StarterCatalog.creatures.first()
+            val bondedCreatureName = bondedCreature.name
             val moodLabel = when (PetCareEngine.mood(careState)) {
                 com.hecate.pet.domain.PetMood.JOYFUL -> "RADiante".uppercase()
                 com.hecate.pet.domain.PetMood.CONTENT -> "TRANQUILO"
@@ -2109,8 +2111,19 @@ private fun ShelterPage(
                 com.hecate.pet.domain.PetMood.LONELY -> "NECESITA CARIÑO"
             }
             Text("CUIDADOS DEL COMPAÑERO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
-            Text(bondedCreatureName, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text("Estado: $moodLabel · Vínculo ${careState.bond}/100", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                CreaturePortrait(bondedCreature, Modifier.size(116.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(bondedCreatureName, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("${bondedCreature.element} · ${bondedCreature.rarity}", color = rarityColor(bondedCreature.rarity), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Estado: $moodLabel", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Vínculo ${careState.bond}/100", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
             CareNeedBar("Hambre", careState.hunger, Gold)
             CareNeedBar("Higiene", careState.cleanliness, Color(0xFF8FD9C4))
             CareNeedBar("Descanso", careState.rest, Color(0xFF9B9BEA))
