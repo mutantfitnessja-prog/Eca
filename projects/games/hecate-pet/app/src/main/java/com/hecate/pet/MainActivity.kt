@@ -660,7 +660,7 @@ private fun HomePage(modifier: Modifier, progress: PlayerProgress, count: Int,
 }
 
 @Composable
-private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) {
+internal fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) {
     val main = when (creature.element) {
         com.hecate.pet.domain.Element.SHADOW -> Color(0xFF625078)
         com.hecate.pet.domain.Element.MOON -> Color(0xFF9B9BCB)
