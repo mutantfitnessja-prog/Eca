@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, FastAPI, Header, HTTPException, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
