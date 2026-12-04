@@ -32,6 +32,11 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,24}$")
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
 CATALOG_DATA = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
 CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
+CARD_CATALOG_PATH = Path(__file__).with_name("card_catalog.json")
+CARD_CATALOG_DATA = json.loads(CARD_CATALOG_PATH.read_text(encoding="utf-8"))
+TACTICAL_CARDS = {item["id"]: item for item in CARD_CATALOG_DATA["cards"]}
+STARTER_DECKS_PATH = Path(__file__).with_name("starter_decks.json")
+STARTER_DECK_DATA = json.loads(STARTER_DECKS_PATH.read_text(encoding="utf-8"))
 
 
 def connect() -> sqlite3.Connection:
@@ -104,6 +109,11 @@ def init_db() -> None:
         CREATE TABLE IF NOT EXISTS player_teams (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           creature_ids_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS player_card_decks (
+          player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
+          card_ids_json TEXT NOT NULL,
           updated_at INTEGER NOT NULL
         );
         CREATE TABLE IF NOT EXISTS matches (
@@ -185,6 +195,11 @@ class ActionRequest(BaseModel):
 class TeamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     creatureIds: list[str] = Field(min_length=3, max_length=3)
+
+
+class CardDeckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cardIds: list[str] = Field(min_length=0, max_length=20)
 
 class BattlePassClaimRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -575,6 +590,54 @@ def health():
 @app.get("/v1/catalog/creatures")
 def get_creature_catalog():
     return {"source": CATALOG_DATA["source"], "count": len(CREATURES), "creatures": CATALOG_DATA["creatures"]}
+
+
+@app.get("/v1/cards/catalog")
+def get_tactical_card_catalog():
+    return {
+        "source": CARD_CATALOG_DATA["source"],
+        "count": len(TACTICAL_CARDS),
+        "cards": CARD_CATALOG_DATA["cards"],
+        "starterDecks": STARTER_DECK_DATA["decks"],
+    }
+
+
+@app.get("/v1/cards/deck")
+def get_player_card_deck(player_id: Player):
+    with connect() as db:
+        row = db.execute(
+            "SELECT card_ids_json,updated_at FROM player_card_decks WHERE player_id=?",
+            (player_id,),
+        ).fetchone()
+    if not row:
+        return {"cardIds": [], "updatedAt": None, "saved": False, "isComplete": False}
+    card_ids = json.loads(row["card_ids_json"])
+    return {
+        "cardIds": card_ids, "updatedAt": row["updated_at"], "saved": True,
+        "isComplete": len(card_ids) == 20,
+    }
+
+
+@app.put("/v1/cards/deck")
+def save_player_card_deck(body: CardDeckRequest, player_id: Player):
+    unknown = [card_id for card_id in body.cardIds if card_id not in TACTICAL_CARDS]
+    if unknown:
+        raise HTTPException(422, "El mazo contiene cartas que no pertenecen al catálogo oficial.")
+    counts: dict[str, int] = {}
+    for card_id in body.cardIds:
+        counts[card_id] = counts.get(card_id, 0) + 1
+        card = TACTICAL_CARDS[card_id]
+        limit = 1 if card["rarity"] == "LEGENDARY" else 2
+        if counts[card_id] > limit:
+            raise HTTPException(422, f"La carta {card_id} supera el límite de {limit} copia(s).")
+    now = int(time.time())
+    with connect() as db:
+        db.execute(
+            "INSERT INTO player_card_decks(player_id,card_ids_json,updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(player_id) DO UPDATE SET card_ids_json=excluded.card_ids_json,updated_at=excluded.updated_at",
+            (player_id, json.dumps(body.cardIds), now),
+        )
+    return {"cardIds": body.cardIds, "updatedAt": now, "saved": True, "isComplete": len(body.cardIds) == 20}
 
 
 @app.put("/v1/pvp/team")
