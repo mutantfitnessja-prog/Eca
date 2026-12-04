@@ -36,7 +36,7 @@ api.saveTeam(session.accessToken, listOf(creatureA, creatureB, creatureC))
 val queue = api.joinQueue(session.accessToken)
 ```
 
-Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. Mantén el token solo en memoria durante esta primera integración. Antes de persistir sesiones, incorporar almacenamiento seguro y ciclo de renovación/expiración.
+Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. El cliente guarda el token y la URL mediante EncryptedSharedPreferences, cifradas con una clave Android Keystore. El archivo seguro usa un nombre distinto al almacenamiento anterior sin cifrar; las sesiones antiguas no se migran. La expiración del JWT sigue dependiendo del servidor: ante un 401, la interfaz debe cerrar sesión y pedir autenticación de nuevo.
 
 ## Pendiente antes de habilitar Arena
 
@@ -53,6 +53,7 @@ Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. Mant
 
 - Solo HTTPS; no se añade excepción de tráfico cleartext.
 - El cliente no incorpora el secreto de firma JWT.
+- Token y URL se guardan en preferencias cifradas con Android Keystore; no se importan tokens de la antigua preferencia sin cifrar.
 - Las credenciales se envían únicamente al endpoint HTTPS configurado.
 - Los errores HTTP se convierten en `ApiException` con código y detalle del servidor.
 - La autorización de cada partida se vuelve a comprobar en el servidor.
