@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">Archipiélago de Hécate</title><desc id="d">Islas suspendidas, luna eclipsada, ruinas y cristales violetas bajo un cielo nocturno.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100b20"/><stop offset=".58" stop-color="#392354"/><stop offset="1" stop-color="#0a0813"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff1cf"/><stop offset=".55" stop-color="#c9a9ee"/><stop offset="1" stop-color="#7951a6"/></radialGradient>
+ <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#88709e"/><stop offset=".4" stop-color="#44314f"/><stop offset="1" stop-color="#15101f"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#8262ad"/><stop offset="1" stop-color="#151020"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1200" height="760" fill="url(#sky)"/>
+<circle cx="790" cy="225" r="170" fill="#b98af3" opacity=".18" filter="url(#glow)"/>
+<circle cx="790" cy="225" r="118" fill="url(#moon)"/>
+<circle cx="845" cy="190" r="118" fill="#21152f"/>
+<g fill="#f3dcff" opacity=".8"><circle cx="180" cy="120" r="2"/><circle cx="330" cy="215" r="2"/><circle cx="1020" cy="120" r="2"/><circle cx="1080" cy="310" r="2"/><circle cx="610" cy="80" r="2"/><circle cx="470" cy="150" r="1.5"/></g>
+<path d="M0 510 Q180 430 350 500 T700 480 T1200 460 V760 H0Z" fill="#1a1229"/>
+<path d="M0 570 Q190 505 380 560 T780 535 T1200 520 V760 H0Z" fill="#2b1d3d" opacity=".9"/>
+<g opacity=".7" fill="#b28be2"><path d="M170 490l20-80 20 80z"/><path d="M225 505l12-53 13 53z"/><path d="M1010 460l18-72 20 72z"/></g>
+<path d="M110 510l150-110 120 22 110-58 120 42 100-65 120 42 110-25 140 85 70 67-80 90-110 28-130-18-150 35-130-16-140 35-130-28-130 10z" fill="url(#rock)" stroke="#bda0d7" stroke-opacity=".28" stroke-width="3"/>
+<path d="M185 506l105-78 92 17 108-51 97 34 91-56 101 37 96-20 116 67-75 40-115-10-117 35-124-15-116 30-126-24z" fill="#483457"/>
+<path d="M500 485l30-112 28 112zM640 475l45-160 43 160zM880 475l27-105 28 105z" fill="#c49bf2" opacity=".8"/>
+<g fill="none" stroke="#e2c8ff" stroke-width="3" opacity=".7"><path d="M515 485l15-60 14 60M663 475l22-105 20 105M894 475l13-63 14 63"/></g>
+<path d="M0 655Q250 600 450 652t390-8 360 0v116H0z" fill="url(#water)" opacity=".8"/>
+<g fill="#f0d59d"><circle cx="260" cy="465" r="5"/><circle cx="730" cy="430" r="5"/><circle cx="960" cy="490" r="4"/></g>
+<g stroke="#d5b4ff" stroke-opacity=".3" fill="none"><ellipse cx="760" cy="440" rx="360" ry="100" transform="rotate(-9 760 440)"/><ellipse cx="760" cy="440" rx="420" ry="145" transform="rotate(14 760 440)"/></g>
+</svg>
