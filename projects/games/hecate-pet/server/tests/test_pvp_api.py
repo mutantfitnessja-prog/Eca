@@ -765,3 +765,24 @@ def test_database_initializes_indexes_for_matchmaking_and_history(client):
         "idx_settlements_winner_time",
         "idx_settlements_loser_time",
     }.issubset(indexes)
+
+
+def test_idempotency_key_rejects_replay_with_different_action_payload(client):
+    a = account(client, "player_idempotency_a")
+    b = account(client, "player_idempotency_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    active, _, _ = _active_player(client, a, b, match_id)
+    action_id = str(uuid.uuid4())
+    first = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active,
+        json={"actionId": action_id, "expectedRevision": 0, "type": "GUARD"},
+    )
+    assert first.status_code == 200
+    altered_replay = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active,
+        json={"actionId": action_id, "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert altered_replay.status_code == 409
