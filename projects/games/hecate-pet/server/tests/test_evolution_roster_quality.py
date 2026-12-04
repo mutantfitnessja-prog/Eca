@@ -96,3 +96,38 @@ def test_store_catalog_has_no_pay_to_win_products():
 def test_store_delivery_map_only_references_declared_products():
     assert set(main.STORE_DELIVERIES) <= main.STORE_PRODUCT_IDS
     assert all(amount > 0 for _, amount in main.STORE_DELIVERIES.values())
+
+
+def test_evolution_material_endpoint_exposes_all_seventy_five_paths(client):
+    response = client.get("/v1/catalog/evolution-materials")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 75
+    assert len(payload["materials"]) == 75
+    assert all(
+        item["itemId"]
+        and item["sourceCreatureId"]
+        and item["evolvedCreatureId"]
+        and 1 <= item["requiredLevel"] <= 100
+        and item["requiredPvpPoints"] >= 0
+        for item in payload["materials"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("product_id", "expected_price"),
+    [
+        ("banner-lunar-wolf", 199),
+        ("frame-obsidian", 299),
+        ("trail-moonlight", 299),
+        ("emote-guardian", 199),
+    ],
+)
+def test_new_cosmetic_store_products_are_deliverable_and_non_competitive(client, product_id, expected_price):
+    response = client.get("/v1/store/catalog")
+    assert response.status_code == 200
+    product = next(item for item in response.json()["products"] if item["id"] == product_id)
+    assert product["priceCents"] == expected_price
+    assert product["category"] == "cosmetic"
+    assert product["competitiveImpact"] == "none"
+    assert product_id in main.STORE_DELIVERIES
