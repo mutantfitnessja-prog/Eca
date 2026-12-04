@@ -15,9 +15,31 @@
       "declaredLicense": "CC0-1.0",
       "free": true,
       "commercialUseDeclared": true,
-      "plannedUse": ["bosses", "pets", "evolution-forms", "combat-animation"],
-      "creatures": ["Emberwing Dragon", "Rune Golem", "Nine-Tailed Spirit Fox", "Abyss Jelly"],
-      "variants": ["Ember", "Frost", "Venom", "Void", "Crystal", "Magma", "Spirit", "Shadow", "Gold", "Aether", "Toxic"],
+      "plannedUse": [
+        "bosses",
+        "pets",
+        "evolution-forms",
+        "combat-animation"
+      ],
+      "creatures": [
+        "Emberwing Dragon",
+        "Rune Golem",
+        "Nine-Tailed Spirit Fox",
+        "Abyss Jelly"
+      ],
+      "variants": [
+        "Ember",
+        "Frost",
+        "Venom",
+        "Void",
+        "Crystal",
+        "Magma",
+        "Spirit",
+        "Shadow",
+        "Gold",
+        "Aether",
+        "Toxic"
+      ],
       "status": "selected-not-downloaded"
     },
     {
@@ -27,7 +49,13 @@
       "declaredLicense": "CC0-1.0",
       "free": true,
       "commercialUseDeclared": true,
-      "plannedUse": ["hud", "buttons", "panels", "sliders", "touch-controls"],
+      "plannedUse": [
+        "hud",
+        "buttons",
+        "panels",
+        "sliders",
+        "touch-controls"
+      ],
       "status": "selected-not-downloaded"
     },
     {
@@ -37,7 +65,11 @@
       "declaredLicense": "VERIFY-PER-PACK",
       "free": true,
       "commercialUseDeclared": "verify-on-source-page",
-      "plannedUse": ["island-tiles", "props", "interiors"],
+      "plannedUse": [
+        "island-tiles",
+        "props",
+        "interiors"
+      ],
       "status": "candidate-license-check-required"
     },
     {
@@ -47,8 +79,129 @@
       "declaredLicense": "PUBLIC-DOMAIN-CLAIM-VERIFY-PER-PACK",
       "free": true,
       "commercialUseDeclared": "verify-on-each-pack",
-      "plannedUse": ["environment", "props", "effects"],
+      "plannedUse": [
+        "environment",
+        "props",
+        "effects"
+      ],
       "status": "candidate-license-check-required"
+    },
+    {
+      "id": "kenney-monster-builder",
+      "url": "https://kenney.nl/assets/monster-builder-pack",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "characters/monster-builder-pack",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 365,
+      "plannedUse": [
+        "creature-parts",
+        "sprite-atlas"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-tiny-dungeon",
+      "url": "https://kenney.nl/assets/tiny-dungeon",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "fantasy/tiny-dungeon",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 140,
+      "plannedUse": [
+        "dungeon-tiles",
+        "tilemap"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-particle-pack",
+      "url": "https://kenney.nl/assets/particle-pack",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "effects/particle-pack",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 195,
+      "plannedUse": [
+        "combat-vfx",
+        "magic-particles"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-foliage-sprites",
+      "url": "https://kenney.nl/assets/foliage-sprites",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "effects/foliage-sprites",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 105,
+      "plannedUse": [
+        "island-vegetation",
+        "environment"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    },
+    {
+      "id": "kenney-fantasy-ui-borders",
+      "url": "https://kenney.nl/assets/fantasy-ui-borders",
+      "creator": "Kenney",
+      "declaredLicense": "CC0-1.0",
+      "free": true,
+      "commercialUseDeclared": true,
+      "upstreamRepository": "https://github.com/Tiddybub/2d-assets",
+      "upstreamPath": "ui/fantasy-ui-borders",
+      "upstreamCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "verifiedFiles": 284,
+      "plannedUse": [
+        "panels",
+        "buttons",
+        "rarity-frames"
+      ],
+      "status": "import-script-added-not-executed",
+      "licenseFiles": [
+        "License.txt",
+        "SOURCE.md"
+      ]
+    }
+  ],
+  "upstreamCatalogs": [
+    {
+      "id": "tiddybub-2d-assets",
+      "url": "https://github.com/Tiddybub/2d-assets",
+      "pinnedCommit": "e0cbe0d995554a490d4c182fe9beb8769ffbb606",
+      "declaredCatalogLicense": "CC0-1.0",
+      "verification": "catalog README and individual pack License.txt + SOURCE.md inspected",
+      "importedBy": "scripts/import-cc0-assets.sh",
+      "status": "import-script-added-not-executed"
     }
   ]
 }
