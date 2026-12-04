@@ -14,6 +14,8 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "0.2.0-beta01"
+        val pvpBaseUrl = providers.gradleProperty("HECATE_PVP_BASE_URL").orElse("").get()
+        buildConfigField("String", "HECATE_PVP_BASE_URL", "\"$pvpBaseUrl\"")
     }
 
     compileOptions {
@@ -32,7 +34,10 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 dependencies {
