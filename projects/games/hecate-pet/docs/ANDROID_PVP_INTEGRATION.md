@@ -8,6 +8,10 @@ El módulo Android contiene `com.hecate.pet.network.HecatePvpApi`, un cliente Ko
 - Guardado de equipo de tres criaturas distintas.
 - Entrada, consulta y salida de la cola humana.
 - Recuperación del snapshot de una partida.
+- Envío de acciones `BASIC_ATTACK`, `ELEMENTAL_SKILL`, `GUARD`, `SWITCH` y `SURRENDER`, con `actionId` UUID y `expectedRevision`.
+- Heartbeat y reconexión de partidas mediante los endpoints del servidor.
+
+Los reintentos de una acción deben reutilizar exactamente el mismo `actionId`; generar uno nuevo tras un timeout podría convertir un reintento en una acción distinta.
 
 Las acciones competitivas siguen siendo responsabilidad del servidor. Este cliente no calcula daño, rating, puntos ni recompensas.
 
@@ -40,9 +44,10 @@ Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. Mant
 2. Mantener el token de sesión en memoria y cerrar sesión al caducar o recibir 401.
 3. Conectar selección de tres criaturas al endpoint de equipo.
 4. Implementar polling con backoff de `/v1/pvp/queue/status` y cancelación de cola.
-5. Conectar snapshot, acciones, revisión, heartbeat y reconexión.
-6. Crear pruebas de integración con un backend de staging y dos cuentas/dispositivos.
-7. No mostrar la Arena como PvP funcional hasta validar una partida completa entre dos personas.
+5. Conectar la pantalla Arena a snapshot, acciones, revisión, heartbeat y reconexión (el transporte ya está disponible).
+6. Implementar polling con cancelación y backoff para el estado de la partida.
+7. Crear pruebas de integración con un backend de staging y dos cuentas/dispositivos.
+8. No mostrar la Arena como PvP funcional hasta validar una partida completa entre dos personas.
 
 ## Seguridad de red
 
