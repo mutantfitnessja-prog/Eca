@@ -828,6 +828,7 @@ private fun BestiaryPage(
             OutlinedTextField(
                 value = searchText, onValueChange = { searchText = it },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(14.dp),
                 label = { Text("Buscar criatura, elemento o rareza") },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Ink, unfocusedTextColor = Ink,
@@ -1227,6 +1228,7 @@ private fun CardLibraryPage(modifier: Modifier) {
             OutlinedTextField(
                 value = cardSearch, onValueChange = { cardSearch = it },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
+                shape = RoundedCornerShape(14.dp),
                 label = { Text("Buscar carta o efecto") },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Ink, unfocusedTextColor = Ink,
