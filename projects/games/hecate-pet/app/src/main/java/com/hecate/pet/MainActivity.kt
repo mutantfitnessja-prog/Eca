@@ -924,7 +924,7 @@ private fun BestiaryPage(
                             Button(
                                 onClick = { onEvolve(creature, target) },
                                 enabled = progress.canEvolve(creature, target),
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
                             ) { Text("✦ Despertar ${target.name}") }
                         }
@@ -1555,7 +1555,7 @@ private fun BattlePassPage(modifier: Modifier) {
                     }
                 },
                 enabled = !busy && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
             ) { Text("Actualizar progreso") }
         }
@@ -1580,7 +1580,7 @@ private fun BattlePassPage(modifier: Modifier) {
                         }
                     },
                     enabled = !busy && api.isAuthenticated() && api.configuredBaseUrl().isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
                 ) { Text("Reclamar nivel $nextTier") }
             }
