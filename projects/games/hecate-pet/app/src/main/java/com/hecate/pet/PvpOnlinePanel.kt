@@ -49,6 +49,7 @@ internal fun PvpOnlinePanel(
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
     var queueState by remember { mutableStateOf("SIN CONECTAR") }
     var playerId by remember { mutableStateOf("") }
+    var pendingActionId by remember { mutableStateOf<String?>(null) }
 
     fun runRequest(block: suspend () -> JSONObject) {
         if (busy) return
@@ -146,17 +147,29 @@ internal fun PvpOnlinePanel(
 
     fun sendAction(type: String, switchTo: Int? = null) {
         val id = matchId
-        if (id.isBlank() || !myTurn) return
-        runRequest {
-            val result = client.submitAction(
-                matchId = id,
-                actionId = UUID.randomUUID().toString(),
-                expectedRevision = revision,
-                type = type,
-                switchTo = switchTo
-            )
-            result.optJSONObject("state")?.let { matchSnapshot = it }
-            result
+        if (id.isBlank() || !myTurn || busy) return
+        // Reuse the same UUID after a timeout so the server can deduplicate retries.
+        val actionId = pendingActionId ?: UUID.randomUUID().toString().also { pendingActionId = it }
+        scope.launch {
+            busy = true
+            try {
+                val result = client.submitAction(
+                    matchId = id,
+                    actionId = actionId,
+                    expectedRevision = revision,
+                    type = type,
+                    switchTo = switchTo
+                )
+                result.optJSONObject("state")?.let { matchSnapshot = it }
+                result.optJSONObject("match")?.let { matchSnapshot = it }
+                pendingActionId = null
+                message = "Acción confirmada por el servidor."
+            } catch (error: Exception) {
+                // Keep actionId so a retry cannot execute a second action.
+                message = error.message ?: "No se pudo confirmar la acción; puedes reintentar."
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -185,6 +198,7 @@ internal fun PvpOnlinePanel(
                     client.configureBaseUrl(baseUrl)
                     val result = client.login(username.trim(), password)
                     authenticated = client.isAuthenticated()
+                    password = ""
                     result
                 }
             }, modifier = Modifier.weight(1f)) { Text("Iniciar sesión") }
@@ -209,6 +223,20 @@ internal fun PvpOnlinePanel(
                 OutlinedButton(enabled = !busy, onClick = {
                     runRequest { client.queueStatus() }
                 }, modifier = Modifier.weight(1f)) { Text("Actualizar cola") }
+                OutlinedButton(enabled = !busy && queueState == "QUEUED", onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            client.cancelQueue()
+                            queueState = "CANCELLED"
+                            message = "Búsqueda cancelada."
+                        } catch (error: Exception) {
+                            message = error.message ?: "No se pudo cancelar la búsqueda."
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }, modifier = Modifier.weight(1f)) { Text("Cancelar búsqueda") }
                 OutlinedButton(enabled = !busy && matchId.isNotBlank(), onClick = {
                     runRequest { client.reconnect(matchId) }
                 }, modifier = Modifier.weight(1f)) { Text("Reconectar") }
@@ -306,7 +334,18 @@ internal fun PvpOnlinePanel(
         }
         Text(message, color = mutedColor, fontSize = 10.sp)
         if (!authenticated) Text("Sesión no iniciada", color = mutedColor, fontSize = 9.sp)
-        else Text("Sesión autenticada · sincronización automática y heartbeat", color = accentColor, fontSize = 9.sp)
+        else {
+            Text("Sesión autenticada · sincronización automática y heartbeat", color = accentColor, fontSize = 9.sp)
+            OutlinedButton(enabled = !busy, onClick = {
+                client.signOut()
+                authenticated = false
+                matchId = ""
+                matchSnapshot = null
+                queueState = "SIN CONECTAR"
+                pendingActionId = null
+                message = "Sesión cerrada."
+            }, modifier = Modifier.fillMaxWidth()) { Text("Cerrar sesión") }
+        }
     }
 }
 
