@@ -32,6 +32,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 26. **Filtros del historial PvP:** permite consultar todos los combates, solo victorias o solo derrotas; valida el filtro en servidor y conserva la paginación.
 27. **Pruebas de clasificación e historial:** cubre posiciones globales entre páginas, offsets inválidos, filtros WIN/LOSS, aislamiento entre cuentas y metadatos de paginación.
 28. **Puesto global en perfil PvP:** calcula el rango con los mismos desempates del ranking y añade pruebas de consistencia frente a la clasificación pública y de aislamiento de partidas.
+29. **Cancelación segura de cola:** prueba que la cuenta autenticada puede retirar su ticket repetidamente sin borrar ni cancelar una partida que ya fue emparejada.
 
 ## Pendientes de implementación y validación
 
