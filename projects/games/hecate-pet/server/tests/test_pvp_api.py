@@ -719,3 +719,32 @@ def test_mission_period_keys_use_utc_day_and_iso_week():
     assert weekly_key == "2026-W50"
     assert weekly_start == timestamp and weekly_end == timestamp + 7 * 86400
 
+
+
+def test_elo_settlement_never_reports_rating_loss_below_zero(client):
+    a = account(client, "player_elo_low")
+    b = account(client, "player_elo_high")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    active_id = state["turnPlayerId"]
+    active_headers = a if active_id == state["teams"][0]["playerId"] else b
+    loser_id = active_id
+    with main.connect() as db:
+        db.execute("UPDATE players SET rating=0 WHERE id=?", (loser_id,))
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions",
+        headers=active_headers,
+        json={
+            "actionId": str(uuid.uuid4()),
+            "expectedRevision": 0,
+            "type": "SURRENDER",
+        },
+    )
+    assert result.status_code == 200
+    settlement = result.json()["settlement"]
+    assert settlement["loserRatingDelta"] == 0
+    assert settlement["winnerRatingDelta"] == 0
+    with main.connect() as db:
+        rating = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()["rating"]
+    assert rating == 0
