@@ -537,14 +537,14 @@ internal fun PvpOnlinePanel(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 enabled = !busy,
-                onClick = { runRequest { client.competitiveProfile() } },
+                onClick = { runRequest { client.competitiveProfile(selectedMode) } },
                 modifier = Modifier.weight(1f)
             ) { Text("Mi perfil") }
             OutlinedButton(
                 enabled = !busy,
                 onClick = {
                     leaderboardOffset = 0
-                    runRequest { client.leaderboard(limit = 10, offset = 0) }
+                    runRequest { client.leaderboard(limit = 10, offset = 0, mode = selectedMode) }
                 },
                 modifier = Modifier.weight(1f)
             ) { Text("Clasificación") }
@@ -609,14 +609,14 @@ internal fun PvpOnlinePanel(
                             enabled = !busy && leaderboardOffset > 0,
                             onClick = {
                                 val previous = (leaderboardOffset - 10).coerceAtLeast(0)
-                                runRequest { client.leaderboard(limit = 10, offset = previous) }
+                                runRequest { client.leaderboard(limit = 10, offset = previous, mode = selectedMode) }
                             },
                             modifier = Modifier.weight(1f)
                         ) { Text("Anterior") }
                         OutlinedButton(
                             enabled = !busy && leaderboardHasMore,
                             onClick = {
-                                runRequest { client.leaderboard(limit = 10, offset = leaderboardOffset + 10) }
+                                runRequest { client.leaderboard(limit = 10, offset = leaderboardOffset + 10, mode = selectedMode) }
                             },
                             modifier = Modifier.weight(1f)
                         ) { Text("Siguiente") }
