@@ -885,6 +885,14 @@ private fun BestiaryPage(
                 TextButton(onClick = { searchText = ""; ownershipFilter = "Todas"; rarityFilter = "Todas"; sortMode = "name" }) { Text("Restablecer filtros", color = Gold) }
             }
         }
+        if (visibleCreatures.isEmpty()) {
+            item {
+                PanelCard {
+                    Text("NO HAY COINCIDENCIAS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Prueba otro nombre, elemento o filtro de rareza.", color = Muted, fontSize = 10.sp)
+                }
+            }
+        }
         items(visibleCreatures, key = { it.id }) { creature ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1300,6 +1308,14 @@ private fun CardLibraryPage(modifier: Modifier) {
                 TextButton(onClick = { cardSearch = ""; selectedFamily = null; cardRarity = "Todas"; cardSort = "cost" }) { Text("Restablecer archivo", color = Gold) }
             }
         }
+        if (cards.isEmpty()) {
+            item {
+                PanelCard {
+                    Text("NO SE ENCONTRARON CARTAS", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Cambia la búsqueda o selecciona otra disciplina.", color = Muted, fontSize = 10.sp)
+                }
+            }
+        }
         items(cards, key = { it.id }) { card ->
             val accent = when (card.family) {
                 com.hecate.pet.domain.CardFamily.ASSAULT -> Color(0xFFC66A68)
@@ -1319,10 +1335,10 @@ private fun CardLibraryPage(modifier: Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(19.dp),
                 border = BorderStroke(1.dp, accent.copy(alpha = .72f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF171221))
             ) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(70.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = .58f), Color(0xFF100B1C))), RoundedCornerShape(14.dp)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
