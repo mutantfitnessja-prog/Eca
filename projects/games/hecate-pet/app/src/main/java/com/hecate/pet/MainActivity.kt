@@ -1393,11 +1393,25 @@ private fun MissionsPage(modifier: Modifier) {
                 val completed = mission.optBoolean("completed")
                 val claimed = mission.optBoolean("claimed")
                 PanelCard {
-                    Text(mission.optString("title"), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(mission.optString("title"), modifier = Modifier.weight(1f), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Surface(
+                            color = if (claimed) Color(0xFF20352A) else if (completed) Color(0xFF382A19) else Color(0xFF2A2038),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                if (claimed) "RECLAMADA" else if (completed) "COMPLETA" else "ACTIVA",
+                                Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                                color = if (claimed) Color(0xFF9AD9A7) else Gold,
+                                fontSize = 7.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Text("$progress / $target · +$coins monedas lunares", color = Muted, fontSize = 11.sp)
                     LinearProgressIndicator(
                         progress = { if (target <= 0) 0f else (progress.toFloat() / target).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+                        modifier = Modifier.fillMaxWidth().height(8.dp), color = Gold, trackColor = Edge
                     )
                     Button(
                         onClick = {
@@ -1474,7 +1488,7 @@ private fun BattlePassPage(modifier: Modifier) {
             Text("$seasonXp XP de temporada", color = Muted, fontSize = 11.sp)
             LinearProgressIndicator(
                 progress = { if (tier >= 100) 1f else (seasonXp.toFloat() / requiredXp(tier + 1)).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Edge
+                modifier = Modifier.fillMaxWidth().height(9.dp), color = Gold, trackColor = Edge
             )
             Text(if (tier >= 100) "Temporada completada" else "Siguiente nivel: ${requiredXp(tier + 1)} XP",
                 color = Muted, fontSize = 10.sp)
