@@ -48,6 +48,9 @@ def main():
     assert "Dos personas comparten el dispositivo" in arena
     assert "no es PvP online" in arena
     assert re.search(r"function\s+render\s*\(", arena)
+    assert "function normalizeActive(player)" in arena
+    assert "normalizeActive(0);normalizeActive(1)" in arena
+    assert "if(!target||target.current<=0)return 0" in arena
     print("OK: storefront, battle pass preview, local 3v3 arena and payment safety verified.")
 
 if __name__ == "__main__":
