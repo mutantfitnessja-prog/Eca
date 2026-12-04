@@ -123,6 +123,44 @@ class HecatePvpApi(
         return request("GET", "/v1/pvp/matches/$matchId", token)
     }
 
+    /**
+     * Submit a server-validated turn. actionId must be retained by the caller
+     * when retrying the same request after a network timeout.
+     */
+    suspend fun submitAction(
+        token: String,
+        matchId: String,
+        actionId: String,
+        expectedRevision: Int,
+        type: String,
+        targetSlot: Int? = null,
+        switchTo: Int? = null
+    ): JSONObject {
+        require(actionId.matches(Regex("^[0-9a-fA-F-]{36}$"))) { "actionId debe ser UUID." }
+        require(type in setOf("BASIC_ATTACK", "ELEMENTAL_SKILL", "GUARD", "SWITCH", "SURRENDER")) {
+            "Tipo de acción PvP no válido."
+        }
+        require(expectedRevision >= 0) { "La revisión de partida no es válida." }
+        require(matchId.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) { "Identificador de partida no válido." }
+        val body = JSONObject()
+            .put("actionId", actionId)
+            .put("expectedRevision", expectedRevision)
+            .put("type", type)
+        if (targetSlot != null) body.put("targetSlot", targetSlot)
+        if (switchTo != null) body.put("switchTo", switchTo)
+        return request("POST", "/v1/pvp/matches/$matchId/actions", token, body)
+    }
+
+    suspend fun heartbeat(token: String, matchId: String): JSONObject {
+        require(matchId.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) { "Identificador de partida no válido." }
+        return request("POST", "/v1/pvp/matches/$matchId/heartbeat", token)
+    }
+
+    suspend fun reconnect(token: String, matchId: String): JSONObject {
+        require(matchId.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) { "Identificador de partida no válido." }
+        return request("POST", "/v1/pvp/matches/$matchId/reconnect", token)
+    }
+
     private fun credentials(username: String, password: String) =
         JSONObject().put("username", username).put("password", password)
 
