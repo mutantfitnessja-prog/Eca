@@ -1135,10 +1135,12 @@ def test_pvp_history_filters_wins_and_losses_without_leaking_other_players(clien
     )
     assert surrender.status_code == 200
 
-    winner_id = client.get("/v1/auth/me", headers=winner).json()["playerId"]
-    loser_id = client.get("/v1/auth/me", headers=loser).json()["playerId"]
-    winner_result = client.get("/v1/pvp/history?outcome=WIN", headers=winner)
-    loser_result = client.get("/v1/pvp/history?outcome=LOSS", headers=loser)
+    loser_headers = active_headers
+    winner_headers = loser if active_headers is winner else winner
+    winner_id = client.get("/v1/auth/me", headers=winner_headers).json()["playerId"]
+    loser_id = client.get("/v1/auth/me", headers=loser_headers).json()["playerId"]
+    winner_result = client.get("/v1/pvp/history?outcome=WIN", headers=winner_headers)
+    loser_result = client.get("/v1/pvp/history?outcome=LOSS", headers=loser_headers)
     stranger_result = client.get("/v1/pvp/history", headers=stranger)
     assert winner_result.status_code == loser_result.status_code == 200
     assert winner_result.json()["matches"][0]["result"] == "WIN"
