@@ -818,11 +818,28 @@ private fun BestiaryPage(
                         Text("EVOLUCIÓN · NIVEL ${creature.evolutionLevel}", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
                         Text("${creature.evolutionPvpPoints} puntos PvP · ${material} materiales", color = Muted, fontSize = 11.sp)
                         if (target != null) {
+                            val levelReady = progress.level >= (creature.evolutionLevel ?: 1)
+                            val pointsReady = progress.pvpPoints >= creature.evolutionPvpPoints
+                            val itemReady = material > 0
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                CreaturePortrait(target, Modifier.size(66.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("SIGUIENTE FORMA", color = Gold, fontSize = 8.sp, letterSpacing = 1.sp)
+                                    Text(target.name, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text("Poder ${target.basePower} · ${target.element}", color = Muted, fontSize = 9.sp)
+                                }
+                            }
+                            Text(
+                                "${if (levelReady) "✓" else "○"} Nivel ${creature.evolutionLevel}  ·  ${if (pointsReady) "✓" else "○"} ${creature.evolutionPvpPoints} puntos PvP  ·  ${if (itemReady) "✓" else "○"} 1 ${creature.evolutionItem}",
+                                color = if (levelReady && pointsReady && itemReady) Color(0xFF9AD9A7) else Muted,
+                                fontSize = 9.sp
+                            )
                             Button(
                                 onClick = { onEvolve(creature, target) },
                                 enabled = progress.canEvolve(creature, target),
+                                modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
-                            ) { Text("Despertar ${target.name}") }
+                            ) { Text("✦ Despertar ${target.name}") }
                         }
                     } else {
                         Text("FORMA DESPERTADA", color = Gold, fontSize = 10.sp, letterSpacing = 1.sp)
