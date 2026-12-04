@@ -59,6 +59,9 @@ internal fun PvpOnlinePanel(
     var matchId by remember { mutableStateOf("") }
     var matchSnapshot by remember { mutableStateOf<JSONObject?>(null) }
     var leaderboardSnapshot by remember { mutableStateOf<JSONObject?>(null) }
+    var leaderboardOffset by remember { mutableStateOf(0) }
+    var leaderboardHasMore by remember { mutableStateOf(false) }
+    var profileSnapshot by remember { mutableStateOf<JSONObject?>(null) }
     var message by remember { mutableStateOf("Configura el servidor y accede con tu cuenta.") }
     var busy by remember { mutableStateOf(false) }
     var authenticated by remember { mutableStateOf(client.isAuthenticated()) }
@@ -88,7 +91,12 @@ internal fun PvpOnlinePanel(
                 result.optString("status").takeIf { it.isNotBlank() }?.let { queueState = it }
                 result.optJSONObject("state")?.let { matchSnapshot = it }
                 result.optJSONObject("match")?.let { matchSnapshot = it }
-                if (result.has("entries")) leaderboardSnapshot = result
+                if (result.has("entries")) {
+                    leaderboardSnapshot = result
+                    leaderboardOffset = result.optInt("offset", 0)
+                    leaderboardHasMore = result.optBoolean("hasMore", false)
+                }
+                if (result.has("rating") && result.has("rank")) profileSnapshot = result
             } catch (error: Exception) {
                 connectionStatus = "SIN CONEXIÓN"
                 connectionLatencyMs = null
@@ -439,11 +447,42 @@ internal fun PvpOnlinePanel(
                 )
             }
         }
-        OutlinedButton(
-            enabled = !busy,
-            onClick = { runRequest { client.leaderboard(limit = 10) } },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("Ver clasificación PvP") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                enabled = !busy,
+                onClick = { runRequest { client.competitiveProfile() } },
+                modifier = Modifier.weight(1f)
+            ) { Text("Mi perfil") }
+            OutlinedButton(
+                enabled = !busy,
+                onClick = {
+                    leaderboardOffset = 0
+                    runRequest { client.leaderboard(limit = 10, offset = 0) }
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("Clasificación") }
+        }
+        profileSnapshot?.let { profile ->
+            Surface(
+                color = Color(0xFF21162F),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("TU PERFIL COMPETITIVO", color = accentColor, fontSize = 10.sp)
+                    Text(
+                        "${profile.optString("username")}  ·  #${profile.optInt("rank")}",
+                        color = textColor,
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        "${profile.optInt("rating")} ELO  ·  ${profile.optInt("wins")} victorias  ·  ${profile.optInt("losses")} derrotas",
+                        color = mutedColor,
+                        fontSize = 10.sp
+                    )
+                }
+            }
+        }
         leaderboardSnapshot?.let { board ->
             val entries = board.optJSONArray("entries")
             Surface(
@@ -467,7 +506,7 @@ internal fun PvpOnlinePanel(
                             ) {
                                 Text(
                                     "#${entry.optInt("rank")}  ${entry.optString("username")}",
-                                    color = textColor,
+                                    color = if (entry.optString("playerId") == playerId) accentColor else textColor,
                                     fontSize = 11.sp
                                 )
                                 Text(
@@ -478,6 +517,28 @@ internal fun PvpOnlinePanel(
                             }
                         }
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            enabled = !busy && leaderboardOffset > 0,
+                            onClick = {
+                                val previous = (leaderboardOffset - 10).coerceAtLeast(0)
+                                runRequest { client.leaderboard(limit = 10, offset = previous) }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Anterior") }
+                        OutlinedButton(
+                            enabled = !busy && leaderboardHasMore,
+                            onClick = {
+                                runRequest { client.leaderboard(limit = 10, offset = leaderboardOffset + 10) }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Siguiente") }
+                    }
+                    Text(
+                        "Jugadores ${leaderboardOffset + 1}–${leaderboardOffset + (entries?.length() ?: 0)}",
+                        color = mutedColor,
+                        fontSize = 9.sp
+                    )
                 }
             }
         }
