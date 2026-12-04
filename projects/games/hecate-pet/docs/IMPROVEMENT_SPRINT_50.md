@@ -26,6 +26,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 20. **Feedback animado de combate:** la interfaz Android anima la transición de HP y muestra durante un instante el daño recibido o la curación, diferenciados por color; los valores siguen procediendo del snapshot confirmado por el servidor.
 21. **Feedback de acciones PvP:** ataque, habilidad elemental, defensa, cambio y rendición muestran señales breves con colores diferenciados solo después de recibir confirmación del servidor.
 22. **Marcador de Arena:** la pantalla de combate destaca en dos paneles al luchador activo propio y al rival, con nombre y HP sincronizados con el snapshot del servidor.
+23. **Saldo inmediato del pase:** el endpoint de reclamación devuelve el identificador de temporada y el nuevo saldo de monedas tras completar la transacción, evitando que el cliente tenga que inferir la recompensa.
 
 ## Pendientes de implementación y validación
 
