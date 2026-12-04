@@ -1153,7 +1153,7 @@ private fun CombatCardRow(
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
-                            if (active) "✦ ACTIVA" else "CARTA #INDEX#",
+                            if (active) "✦ ACTIVA" else "CARTA " + (index + 1),
                             color = accent,
                             fontSize = 7.sp,
                             letterSpacing = .7.sp
