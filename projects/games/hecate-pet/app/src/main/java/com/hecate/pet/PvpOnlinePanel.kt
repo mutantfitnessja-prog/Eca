@@ -368,12 +368,29 @@ internal fun PvpOnlinePanel(
             }
             if (queueState == "FINISHED") {
                 val winner = snapshot.optString("winnerPlayerId")
+                val settlement = snapshot.optJSONObject("settlement")
                 Text(
                     if (winner == playerId) "VICTORIA · recompensas liquidadas por el servidor"
                     else "DERROTA · resultado registrado por el servidor",
                     color = accentColor,
                     fontSize = 11.sp
                 )
+                if (settlement != null) {
+                    val won = winner == playerId
+                    val ratingDelta = settlement.optInt(
+                        if (won) "winnerRatingDelta" else "loserRatingDelta", 0
+                    )
+                    val points = settlement.optInt(
+                        if (won) "winnerPoints" else "loserPoints", 0
+                    )
+                    Text(
+                        "Rating " + (if (ratingDelta >= 0) "+" else "") + ratingDelta + " · +" + points + " puntos PvP",
+                        color = textColor,
+                        fontSize = 10.sp
+                    )
+                } else {
+                    Text("Liquidación recibida; actualiza el perfil para consultar el rating.", color = mutedColor, fontSize = 9.sp)
+                }
             }
         }
         Text(message, color = mutedColor, fontSize = 10.sp)
