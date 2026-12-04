@@ -123,6 +123,12 @@ def init_db() -> None:
           winner_points INTEGER NOT NULL, loser_points INTEGER NOT NULL,
           settled_at INTEGER NOT NULL
         );
+        CREATE INDEX IF NOT EXISTS idx_queue_joined_at_player ON queue(joined_at,player_id);
+        CREATE INDEX IF NOT EXISTS idx_matches_player_a_created ON matches(player_a,created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_matches_player_b_created ON matches(player_b,created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_actions_match_id ON actions(match_id);
+        CREATE INDEX IF NOT EXISTS idx_settlements_winner_time ON settlements(winner_id,settled_at);
+        CREATE INDEX IF NOT EXISTS idx_settlements_loser_time ON settlements(loser_id,settled_at);
         """)
         player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
         for column, definition in (
