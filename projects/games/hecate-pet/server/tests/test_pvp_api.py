@@ -81,7 +81,7 @@ def test_1v1_match_uses_existing_server_turn_and_settlement_rules(client):
     b = account(client, "solo_rules_b")
     for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
         assert client.put(
-            "/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}
+            "/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}
         ).status_code == 200
     client.post("/v1/pvp/queue?mode=1v1", headers=a)
     match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
@@ -103,7 +103,7 @@ def test_1v1_and_3v3_keep_independent_elo_and_leaderboards(client):
 
     # Finish a 1v1 duel and verify only the 1v1 rating pool changes.
     for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
-        assert client.put("/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}).status_code == 200
+        assert client.put("/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}).status_code == 200
     client.post("/v1/pvp/queue?mode=1v1", headers=a)
     match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
     state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
@@ -330,7 +330,7 @@ def test_queue_requires_a_validated_player_team(client):
     headers = account(client, "player_xi")
     with main.connect() as db:
         player_id = main.jwt.decode(headers["Authorization"][7:], main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
-        db.execute("DELETE FROM player_teams WHERE player_id=?", (player_id,))
+        db.execute("DELETE FROM player_mode_teams WHERE player_id=? AND mode=?", (player_id, "3v3"))
     response = client.post("/v1/pvp/queue", headers=headers)
     assert response.status_code == 409
 
