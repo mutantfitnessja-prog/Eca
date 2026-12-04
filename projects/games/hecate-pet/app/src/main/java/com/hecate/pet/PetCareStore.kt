@@ -24,7 +24,8 @@ object PetCareStore {
                 happiness = json.optInt("happiness", 84),
                 energy = json.optInt("energy", 80),
                 bond = json.optInt("bond", 12),
-                lastUpdatedEpochMillis = json.optLong("lastUpdatedEpochMillis", 0L)
+                lastUpdatedEpochMillis = json.optLong("lastUpdatedEpochMillis", 0L),
+                lastCareActionEpochMillis = json.optLong("lastCareActionEpochMillis", 0L)
             )
         }.getOrElse { PetCareState() }
         return PetCareEngine.update(PetCareEngine.sanitize(restored), nowMillis)
@@ -42,6 +43,7 @@ object PetCareStore {
             .put("energy", safe.energy)
             .put("bond", safe.bond)
             .put("lastUpdatedEpochMillis", safe.lastUpdatedEpochMillis)
+            .put("lastCareActionEpochMillis", safe.lastCareActionEpochMillis)
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, json.toString()).commit()
     }
