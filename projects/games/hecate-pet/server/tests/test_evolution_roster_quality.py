@@ -7,7 +7,17 @@ import re
 
 import pytest
 
+from fastapi.testclient import TestClient
+
 from app import main
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, "DB_PATH", str(tmp_path / "catalog-quality.sqlite3"))
+    monkeypatch.setattr(main, "JWT_SECRET", "test-secret-that-is-at-least-thirty-two-characters")
+    main.init_db()
+    return TestClient(main.app)
 
 
 CREATURES = main.CATALOG_DATA["creatures"]
@@ -79,7 +89,7 @@ def test_roster_power_values_are_positive_and_bounded():
     assert all(1 <= creature["basePower"] <= 10_000 for creature in CREATURES)
 
 
-def test_public_creature_endpoint_matches_authoritative_catalog(client=None):
+def test_public_creature_endpoint_matches_authoritative_catalog():
     # Directly exercise the route function without depending on a live database.
     payload = main.get_creature_catalog()
     assert payload["count"] == 150
