@@ -1,5 +1,8 @@
 package com.hecate.pet
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -195,6 +198,7 @@ internal fun PvpOnlinePanel(
     val ownActive = ownTeam?.optInt("activeIndex", 0) ?: 0
     val rivalActive = rivalTeam?.optInt("activeIndex", 0) ?: 0
     val activeFighter = ownFighters?.optJSONObject(ownActive)
+    val rivalActiveFighter = rivalFighters?.optJSONObject(rivalActive)
     val myTurn = snapshot != null &&
         snapshot.optString("status") == "ACTIVE" &&
         snapshot.optString("turnPlayerId") == playerId && playerId.isNotBlank()
@@ -351,6 +355,39 @@ internal fun PvpOnlinePanel(
                     fontSize = 12.sp,
                     letterSpacing = 1.2.sp
                 )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.weight(1f)
+                        .background(Color(0xFF241B32), RoundedCornerShape(12.dp))
+                        .padding(10.dp)
+                ) {
+                    Text("TU ACTIVO", color = accentColor, fontSize = 8.sp)
+                    Text(activeFighter?.optString("name") ?: "—", color = textColor, fontSize = 11.sp)
+                    Text(
+                        "${activeFighter?.optInt("hp") ?: 0} / ${activeFighter?.optInt("maxHp") ?: 0} HP",
+                        color = mutedColor,
+                        fontSize = 9.sp
+                    )
+                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.weight(1f)
+                        .background(Color(0xFF321D2A), RoundedCornerShape(12.dp))
+                        .padding(10.dp)
+                ) {
+                    Text("RIVAL ACTIVO", color = Color(0xFFFF8296), fontSize = 8.sp)
+                    Text(rivalActiveFighter?.optString("name") ?: "—", color = textColor, fontSize = 11.sp)
+                    Text(
+                        "${rivalActiveFighter?.optInt("hp") ?: 0} / ${rivalActiveFighter?.optInt("maxHp") ?: 0} HP",
+                        color = mutedColor,
+                        fontSize = 9.sp
+                    )
+                }
             }
             Text(
                 when {
