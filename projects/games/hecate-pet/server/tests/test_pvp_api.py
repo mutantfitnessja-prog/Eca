@@ -697,6 +697,13 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
                 "VALUES(?,?,?,?,?,?,?,?)",
                 (match_id, winner_id, loser_id, 10, -10, 25, 5, now),
             )
+        card_match = db.execute("SELECT id FROM matches WHERE player_a=? LIMIT 1", (owner_id,)).fetchone()["id"]
+        for index in range(3):
+            action_result = {"actionType": "CARD_PLAY", "cardId": "as-001", "acceptedAt": now}
+            db.execute(
+                "INSERT INTO actions(action_id,match_id,player_id,result_json) VALUES(?,?,?,?)",
+                (str(uuid.uuid4()), card_match, owner_id, __import__("json").dumps(action_result)),
+            )
 
     status = client.get("/v1/missions", headers=owner).json()
     daily = {item["id"]: item for item in status["daily"]["missions"]}
@@ -705,6 +712,14 @@ def test_daily_and_weekly_missions_are_server_owned_scoped_and_idempotent(client
     assert daily["win_one"]["completed"] is True
     assert weekly["play_five"]["progress"] == 5
     assert weekly["win_three"]["progress"] == 3
+    assert daily["tactical_three"]["completed"] is True
+    assert weekly["tactical_fifteen"]["progress"] == 3
+
+    tactical_claim = client.post("/v1/missions/claim", headers=owner,
+                                 json={"period": "daily", "missionId": "tactical_three"})
+    assert tactical_claim.status_code == 200 and tactical_claim.json()["coinsGranted"] == 125
+    assert client.post("/v1/missions/claim", headers=owner,
+                       json={"period": "daily", "missionId": "tactical_three"}).status_code == 409
 
     claim = client.post("/v1/missions/claim", headers=owner,
                         json={"period": "daily", "missionId": "play_one"})
