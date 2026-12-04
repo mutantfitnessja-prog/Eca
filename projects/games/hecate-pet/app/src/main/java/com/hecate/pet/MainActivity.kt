@@ -1661,10 +1661,10 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
     val products = listOf(
-        Triple("pass-premium", "Pase Eclipse Premium", "Acceso al recorrido prémium de la temporada.", "9,99 €"),
-        Triple("skin-eclipse", "Aspecto Guardián Umbrío", "Apariencia cosmética; sin ventaja competitiva.", "6,49 €"),
-        Triple("crystal-pack", "Saco de cristales lunares", "Paquete de moneda cosmética.", "3,49 €"),
-        Triple("emote-moon", "Emote Danza Lunar", "Animación social para tu perfil.", "2,49 €")
+        listOf("pass-premium", "Pase Eclipse Premium", "Acceso al recorrido prémium de la temporada.", "9,99 €"),
+        listOf("skin-eclipse", "Aspecto Guardián Umbrío", "Apariencia cosmética; sin ventaja competitiva.", "6,49 €"),
+        listOf("crystal-pack", "Saco de cristales lunares", "Paquete de moneda cosmética.", "3,49 €"),
+        listOf("emote-moon", "Emote Danza Lunar", "Animación social para tu perfil.", "2,49 €")
     )
     LazyColumn(
         modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
@@ -1686,7 +1686,7 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
                 }
             }
         }
-        items(products, key = { it.first }) { product ->
+        items(products, key = { it[0] }) { product ->
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -1696,13 +1696,13 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
                         ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(if (product.first == "pass-premium") "☾" else if (product.first == "crystal-pack") "✧" else "◇", color = Gold, fontSize = 27.sp)
+                        Text(if (product[0] == "pass-premium") "☾" else if (product[0] == "crystal-pack") "✧" else "◇", color = Gold, fontSize = 27.sp)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(product.second, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Text(product.third, color = Muted, fontSize = 10.sp)
-                        Text(product.fourth, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(product[1], color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(product[2], color = Muted, fontSize = 10.sp)
+                        Text(product[3], color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 OutlinedButton(
