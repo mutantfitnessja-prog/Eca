@@ -7,14 +7,16 @@ object SaveRules {
         "umbra-wolf", "moon-raven", "ash-kitten",
         "frost-lynx", "thorn-fawn", "storm-fox"
     )
+    private val safeItemId = Regex("[a-z0-9][a-z0-9-]{0,63}")
 
     fun sanitizeOwnedCreatureIds(ids: Set<String>): Set<String> {
         val valid = ids.filter { it in knownCreatureIds }.toSet()
         return valid.ifEmpty { starterIds }
     }
 
+    /** Reject malformed item keys before they enter a save or inventory operation. */
     fun sanitizeInventory(inventory: Map<String, Int>): Map<String, Int> =
-        inventory.filterKeys { it.isNotBlank() }
+        inventory.filterKeys { safeItemId.matches(it) }
             .mapValues { (_, quantity) -> quantity.coerceIn(0, MAX_ITEM_STACK) }
             .filterValues { it > 0 }
 
