@@ -14,7 +14,7 @@ const products = [
 const money = value => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(value);
 const byId = id => document.getElementById(id);
 let cart = loadCart();
-function loadCart(){try{const saved=JSON.parse(localStorage.getItem("hecate-store-cart")||"[]");return Array.isArray(saved)?saved.filter(x=>products.some(p=>p.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<20):[]}catch{return[]}}
+function loadCart(){try{const saved=JSON.parse(localStorage.getItem("hecate-store-cart")||"[]");return Array.isArray(saved)?saved.filter(x=>products.some(p=>p.id===x.id)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=5):[]}catch{return[]}}
 function saveCart(){localStorage.setItem("hecate-store-cart",JSON.stringify(cart));renderCart()}
 function showToast(message){const toast=byId("toast");toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),2800)}
 function renderProducts(filter="all"){
@@ -26,7 +26,7 @@ function renderCart(){
   byId("cartCount").textContent=count;
   const total=cart.reduce((sum,item)=>sum+products.find(p=>p.id===item.id).price*item.qty,0);
   byId("cartTotal").textContent=money(total);
-  byId("cartItems").innerHTML=cart.length?cart.map(item=>{const p=products.find(x=>x.id===item.id);return `<div class="cart-row"><div><b>${p.name}</b><small>${item.qty} × ${money(p.price)}</small></div><div><b>${money(p.price*item.qty)}</b><button class="remove-item" data-remove="${p.id}" aria-label="Quitar ${p.name}">Quitar</button></div></div>`}).join(""):'<p class="empty-cart">Tu cesta está esperando su primera reliquia.</p>';
+  byId("cartItems").innerHTML=cart.length?cart.map(item=>{const p=products.find(x=>x.id===item.id);return `<div class="cart-row"><div><b>${p.name}</b><small>${item.qty} × ${money(p.price)}</small><div class="cart-quantity"><button class="remove-item" data-dec="${p.id}" aria-label="Restar una unidad de ${p.name}">−</button><span aria-label="Cantidad">${item.qty}</span><button class="remove-item" data-inc="${p.id}" aria-label="Añadir una unidad de ${p.name}" ${item.qty>=5?"disabled":""}>＋</button></div></div><div><b>${money(p.price*item.qty)}</b><button class="remove-item" data-remove="${p.id}" aria-label="Quitar ${p.name}">Quitar</button></div></div>`}).join(""):'<p class="empty-cart">Tu cesta está esperando su primera reliquia.</p>';
 }
 function setCart(open){byId("cartDrawer").classList.toggle("open",open);byId("cartBackdrop").classList.toggle("open",open);byId("cartDrawer").setAttribute("aria-hidden",String(!open));document.body.style.overflow=open?"hidden":""}
 function addToCart(id){const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5){showToast("Máximo de cinco unidades por producto.");return}item.qty++}else cart.push({id,qty:1});saveCart();showToast("Añadido a tu cesta lunar.");}
@@ -60,13 +60,13 @@ function renderRewards(level){
 }
 document.addEventListener("click",event=>{
   const add=event.target.closest("[data-add]");if(add){addToCart(add.dataset.add);return}
-  const remove=event.target.closest("[data-remove]");if(remove){cart=cart.filter(x=>x.id!==remove.dataset.remove);saveCart();return}
+  const remove=event.target.closest("[data-remove]");if(remove){cart=cart.filter(x=>x.id!==remove.dataset.remove);saveCart();return}\n  const inc=event.target.closest("[data-inc]");if(inc){const item=cart.find(x=>x.id===inc.dataset.inc);if(item&&item.qty<5){item.qty++;saveCart()}return}\n  const dec=event.target.closest("[data-dec]");if(dec){const item=cart.find(x=>x.id===dec.dataset.dec);if(item){item.qty--;if(item.qty<=0)cart=cart.filter(x=>x.id!==dec.dataset.dec);saveCart()}return}
   const filter=event.target.closest("[data-filter]");if(filter){document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===filter));renderProducts(filter.dataset.filter);return}
   const productLink=event.target.closest("[data-product]");if(productLink){event.preventDefault();addToCart(productLink.dataset.product);setCart(true)}
 });
 byId("cartOpen").addEventListener("click",()=>setCart(true));
 byId("cartClose").addEventListener("click",()=>setCart(false));
-byId("cartBackdrop").addEventListener("click",()=>setCart(false));
+byId("cartBackdrop").addEventListener("click",()=>setCart(false));\ndocument.addEventListener("keydown",event=>{if(event.key==="Escape")setCart(false)});
 byId("checkoutButton").addEventListener("click",()=>{
   if(!cart.length){showToast("Tu cesta está vacía.");return}
   const urls=[...new Set(cart.map(x=>CHECKOUT_URLS[x.id]).filter(Boolean))];
