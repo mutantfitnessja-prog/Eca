@@ -70,7 +70,7 @@ private val Edge = Color(0xFF49375F)
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
     PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"), PetTab("Tienda", "◇"),
-    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘"), PetTab("Perfil", "♙")
+    PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘"), PetTab("Perfil", "♙"), PetTab("Historial", "▣")
 )
 
 class MainActivity : ComponentActivity() {
@@ -225,6 +225,7 @@ fun HecatePetApp() {
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> CardLibraryPage(Modifier.padding(padding))
                 "Perfil" -> CompetitiveProfilePage(Modifier.padding(padding))
+                "Historial" -> MatchHistoryPage(Modifier.padding(padding))
                 "Pase" -> BattlePassPage(Modifier.padding(padding))
                 "Misiones" -> MissionsPage(Modifier.padding(padding))
                 else -> ShelterPage(
@@ -2385,5 +2386,125 @@ private fun ProfileMetric(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text(label, color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+
+@Composable
+private fun MatchHistoryPage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val client = remember(context) { PvpApiClient(context) }
+    var outcome by remember { mutableStateOf("ALL") }
+    var history by remember { mutableStateOf<JSONObject?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(client, outcome) {
+        history = null
+        message = null
+        if (!client.isAuthenticated()) {
+            message = "Inicia sesión en Arena para consultar tus combates oficiales."
+        } else if (client.configuredBaseUrl().isBlank()) {
+            message = "Configura primero el servidor PvP."
+        } else {
+            loading = true
+            runCatching { client.matchHistory(limit = 50, outcome = outcome) }
+                .onSuccess { history = it }
+                .onFailure { message = it.message ?: "No se pudo cargar el historial." }
+            loading = false
+        }
+    }
+
+    Column(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("ARCHIVO DE LA ARENA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("Historial de combates", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Black)
+            Text("Resultados liquidados y recompensas competitivas.", color = Muted, fontSize = 12.sp)
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("ALL" to "Todos", "WIN" to "Victorias", "LOSS" to "Derrotas").forEach { (key, label) ->
+                val selected = outcome == key
+                TextButton(
+                    onClick = { outcome = key },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColors(
+                        containerColor = if (selected) VioletDeep.copy(alpha = .55f) else Panel,
+                        contentColor = if (selected) Gold else Muted
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(label, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                }
+            }
+        }
+
+        if (loading) {
+            PanelCard {
+                Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    CircularProgressIndicator(color = Violet, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Consultando resultados…", color = Muted, fontSize = 12.sp)
+                }
+            }
+        }
+
+        val matches = history?.optJSONArray("matches")
+        if (!loading && matches != null && matches.length() == 0) {
+            PanelCard {
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("⚔", color = Gold, fontSize = 34.sp)
+                    Text("Aún no hay combates registrados", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Cuando termines partidas PvP online, aparecerán aquí sus resultados oficiales.", color = Muted, fontSize = 11.sp)
+                }
+            }
+        } else if (matches != null) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(9.dp),
+                contentPadding = PaddingValues(bottom = 20.dp)
+            ) {
+                items(matches.length()) { index ->
+                    val match = matches.optJSONObject(index) ?: JSONObject()
+                    val won = match.optString("result") == "WIN"
+                    val delta = match.optInt("ratingDelta", 0)
+                    val points = match.optInt("pvpPoints", 0)
+                    val date = match.optString("settledAt", "").replace("T", " ").take(16)
+                    PanelCard {
+                        Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier.size(46.dp).background(
+                                    if (won) Color(0xFF183A30) else Color(0xFF3A202C),
+                                    CircleShape
+                                ).border(1.dp, if (won) Color(0xFF62C69A) else Color(0xFFE17B91), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(if (won) "✦" else "✕", color = if (won) Color(0xFF80E0B4) else Color(0xFFFF9AAA), fontSize = 21.sp, fontWeight = FontWeight.Black)
+                            }
+                            Spacer(Modifier.width(11.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(if (won) "VICTORIA" else "DERROTA", color = if (won) Color(0xFF80E0B4) else Color(0xFFFF9AAA), fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text(if (date.isBlank()) "Fecha no disponible" else date, color = Muted, fontSize = 9.sp)
+                                Text("ID · " + match.optString("matchId", "—").take(12), color = Muted, fontSize = 8.sp)
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text((if (delta >= 0) "+" else "") + delta + " rating", color = if (delta >= 0) Color(0xFF80E0B4) else Color(0xFFFF9AAA), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text((if (points >= 0) "+" else "") + points + " puntos PvP", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        message?.let {
+            PanelCard {
+                Text(it, color = Color(0xFFFFC078), fontSize = 11.sp, modifier = Modifier.padding(12.dp))
+            }
+        }
+        Text("Solo se muestran partidas liquidadas por el servidor. No se generan resultados ficticios.", color = Muted, fontSize = 9.sp)
     }
 }
