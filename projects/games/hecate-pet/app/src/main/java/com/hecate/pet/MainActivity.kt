@@ -882,6 +882,44 @@ internal fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier)
         if (creature.rarity == "Legendaria" || creature.rarity == "Épica") {
             drawCircle(Gold.copy(alpha = aura), w * .035f, Offset(w * .82f, h * .16f))
         }
+        // Acabado de retrato: volumen, marcas faciales y partículas elementales.
+        drawOval(Color.Black.copy(alpha = .24f), Offset(w * .25f, h * .82f), Size(w * .52f, h * .075f))
+        drawCircle(
+            brush = Brush.radialGradient(listOf(glow.copy(alpha = .30f + aura * .25f), Color.Transparent), center = Offset(w * .5f, h * .55f), radius = w * .48f),
+            radius = w * .48f,
+            center = Offset(w * .5f, h * .55f)
+        )
+        val brow = Color(0xFF211629)
+        drawLine(brow.copy(alpha = .8f), Offset(w * .37f, h * .335f), Offset(w * .47f, h * .32f), w * .018f)
+        drawLine(brow.copy(alpha = .8f), Offset(w * .59f, h * .32f), Offset(w * .69f, h * .335f), w * .018f)
+        drawCircle(Color.White.copy(alpha = .75f), eyeSize * .42f, Offset(w * .425f, h * .375f))
+        drawCircle(Color.White.copy(alpha = .75f), eyeSize * .42f, Offset(w * .605f, h * .375f))
+        // Sello frontal distinto según el elemento.
+        val crest = Path().apply {
+            when (creature.element) {
+                com.hecate.pet.domain.Element.FIRE -> { moveTo(w*.50f,h*.43f); lineTo(w*.46f,h*.49f); lineTo(w*.50f,h*.48f); lineTo(w*.54f,h*.43f) }
+                com.hecate.pet.domain.Element.FROST -> { moveTo(w*.50f,h*.43f); lineTo(w*.50f,h*.51f); moveTo(w*.46f,h*.47f); lineTo(w*.54f,h*.47f); moveTo(w*.47f,h*.44f); lineTo(w*.53f,h*.50f) }
+                com.hecate.pet.domain.Element.NATURE -> { moveTo(w*.50f,h*.43f); quadraticTo(w*.43f,h*.47f,w*.50f,h*.52f); quadraticTo(w*.57f,h*.47f,w*.50f,h*.43f) }
+                com.hecate.pet.domain.Element.STORM -> { moveTo(w*.52f,h*.42f); lineTo(w*.46f,h*.49f); lineTo(w*.51f,h*.48f); lineTo(w*.47f,h*.54f) }
+                else -> { moveTo(w*.50f,h*.42f); quadraticTo(w*.43f,h*.49f,w*.50f,h*.54f); quadraticTo(w*.57f,h*.49f,w*.50f,h*.42f) }
+            }
+        }
+        drawPath(crest, glow.copy(alpha = .85f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w*.018f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        for (i in 0 until 7) {
+            val px = w * (((i * 37 + variant * 19) % 89 + 5) / 100f)
+            val py = h * (((i * 23 + variant * 11) % 67 + 12) / 100f)
+            val twinkle = .35f + .65f * (if (i % 2 == 0) aura else 1f - aura)
+            drawCircle(glow.copy(alpha = twinkle), w * if (i % 3 == 0) .014f else .009f, Offset(px, py))
+        }
+        if (creature.rarity == "Legendaria") {
+            val crown = Path().apply {
+                moveTo(w*.37f,h*.25f); lineTo(w*.39f,h*.12f); lineTo(w*.48f,h*.21f)
+                lineTo(w*.52f,h*.10f); lineTo(w*.58f,h*.21f); lineTo(w*.67f,h*.12f)
+                lineTo(w*.65f,h*.27f); close()
+            }
+            drawPath(crown, Gold.copy(alpha = .82f))
+            drawPath(crown, Color(0xFFFFF0C5), style = androidx.compose.ui.graphics.drawscope.Stroke(width = w*.012f))
+        }
     }
 }
 
