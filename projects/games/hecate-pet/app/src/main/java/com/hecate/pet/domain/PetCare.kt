@@ -9,7 +9,8 @@ data class PetCareState(
     val happiness: Int = 84,
     val energy: Int = 80,
     val bond: Int = 12,
-    val lastUpdatedEpochMillis: Long = 0L
+    val lastUpdatedEpochMillis: Long = 0L,
+    val lastCareActionEpochMillis: Long = 0L
 )
 
 enum class PetCareAction { FEED, CLEAN, REST, PLAY, PET }
