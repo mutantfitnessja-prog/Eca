@@ -94,6 +94,14 @@ class PvpApiClient(context: Context) {
     /** Perfil competitivo autenticado con rating, resultados y puesto global. */
     suspend fun competitiveProfile(): JSONObject = request("GET", "/v1/pvp/profile")
 
+    /** Historial oficial de partidas liquidadas, filtrable por resultado. */
+    suspend fun matchHistory(limit: Int = 20, offset: Int = 0, outcome: String = "ALL"): JSONObject {
+        require(limit in 1..50) { "El tamaño del historial debe estar entre 1 y 50." }
+        require(offset in 0..100_000) { "El desplazamiento del historial no es válido." }
+        require(outcome in setOf("ALL", "WIN", "LOSS")) { "Filtro de resultado no válido." }
+        return request("GET", "/v1/pvp/history?limit=$limit&offset=$offset&outcome=$outcome")
+    }
+
     /** Catálogo de tienda servido por backend; nunca se toman precios del cliente como autoridad. */
     suspend fun storeCatalog(): JSONObject = request("GET", "/v1/store/catalog", authenticated = false)
 
