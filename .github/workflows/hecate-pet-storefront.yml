@@ -42,7 +42,7 @@ jobs:
               path = root / name
               assert path.is_file() and path.stat().st_size > 100, f"Missing or empty: {path}"
           html = (root / "index.html").read_text(encoding="utf-8")
-          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="accountLogin"', 'id="passStatus"', 'styles.css', 'app.js']:
+          for token in ['id="pase"', 'id="tienda"', 'id="cartDrawer"', 'id="accountLogin"', 'id="passStatus"', 'id="accountPvpStats"', 'id="missionBoard"', 'id="leaderboardPanel"', 'styles.css', 'app.js']:
               assert token in html, f"Missing storefront element: {token}"
           class CheckMarkup(HTMLParser):
               pass
@@ -51,6 +51,8 @@ jobs:
           for token in ['id="grimorio"', 'id="cardCatalogGrid"', 'id="deckList"', 'id="accountLogin"', 'id="passStatus"']:
               assert token in html, f"Missing game feature: {token}"
           assert "progressDemo" not in html and "progressDemo" not in app_js, "Demo pass slider must not return"
+          for endpoint in ["/v1/cards/deck", "/v1/battle-pass/claim", "/v1/missions/claim", "/v1/pvp/leaderboard?limit=5"]:
+              assert endpoint in app_js, f"Missing connected game endpoint: {endpoint}"
           cards = __import__("json").loads((root / "assets" / "cards.json").read_text(encoding="utf-8"))
           assert cards.get("total") == 90 and len(cards.get("cards", [])) == 90, "Expected 90 official cards"
           ids = [card["id"] for card in cards["cards"]]
