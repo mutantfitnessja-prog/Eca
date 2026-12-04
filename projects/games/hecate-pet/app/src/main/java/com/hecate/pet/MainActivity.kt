@@ -1750,6 +1750,20 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
     ) {
         item {
             SectionLabel("MERCADO DEL ECLIPSE", "Objetos, temporada y personalización")
+            Surface(
+                color = Color(0xFF2D2119),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("◇", color = Gold, fontSize = 18.sp)
+                    Spacer(Modifier.width(9.dp))
+                    Column {
+                        Text("CATÁLOGO OFICIAL", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                        Text("Compras reales desactivadas · precios informativos", color = Muted, fontSize = 9.sp)
+                    }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatCard("NIVEL", progress.level.toString(), Modifier.weight(1f))
                 StatCard("PUNTOS PvP", progress.pvpPoints.toString(), Modifier.weight(1f))
@@ -1767,10 +1781,10 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
             PanelCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(58.dp).background(
-                            Brush.radialGradient(listOf(Violet.copy(alpha = .55f), Panel)),
-                            RoundedCornerShape(14.dp)
-                        ),
+                        Modifier.size(64.dp).background(
+                            Brush.radialGradient(listOf(Violet.copy(alpha = .72f), Color(0xFF21162F), Panel)),
+                            RoundedCornerShape(16.dp)
+                        ).border(1.dp, Gold.copy(alpha = .32f), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(if (product[0] == "pass-premium") "☾" else if (product[0] == "crystal-pack") "✧" else "◇", color = Gold, fontSize = 27.sp)
@@ -1779,7 +1793,9 @@ private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(product[1], color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text(product[2], color = Muted, fontSize = 10.sp)
-                        Text(product[3], color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Surface(color = Color(0xFF332719), shape = RoundedCornerShape(8.dp)) {
+                            Text(product[3], Modifier.padding(horizontal = 9.dp, vertical = 4.dp), color = Gold, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        }
                     }
                 }
                 OutlinedButton(
