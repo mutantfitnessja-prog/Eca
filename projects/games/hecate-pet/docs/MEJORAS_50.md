@@ -14,7 +14,7 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 - [x] 08. Añadir backoff exponencial con jitter para fallos de red.
 - [x] 09. Tratar HTTP 401 como sesión caducada, limpiar credenciales y solicitar nuevo acceso; conservar otros errores para reintento.
 - [x] 10. Añadir pantalla de resultado con rating, puntos y recompensas devueltas por el servidor.
-- [ ] 11. Mostrar latencia y estado de conexión sin exponer datos internos.
+- [x] 11. Mostrar latencia de la última respuesta y estado de conexión sin exponer datos internos.
 - [x] 12. Proteger acciones PvP contra doble envío mientras una petición está en curso.
 - [ ] 13. Probar reconexión con cambio de red y reanudación de Android.
 - [ ] 14. Verificar que un jugador no pueda consultar partidas ajenas.
@@ -69,4 +69,4 @@ Este registro separa cambios implementados de trabajo pendiente. No implica que 
 
 ## Estado de esta tanda
 
-Catorce mejoras están registradas como implementadas en commits recientes. Las restantes siguen pendientes hasta contar con evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
+Quince mejoras están registradas como implementadas en commits recientes. Las restantes siguen pendientes hasta contar con evidencia de código, pruebas o despliegue. No se ha generado APK ni se ha habilitado el cobro real.
