@@ -1059,3 +1059,42 @@ def test_queued_ticket_survives_database_reinitialization(client):
     assert status.status_code == 200
     assert status.json()["status"] == "QUEUED"
     assert status.json()["ticketId"] == queued.json()["ticketId"]
+
+
+def test_defeating_all_three_enemy_fighters_finishes_and_settles_match(client):
+    a = account(client, "team_ko_player_a")
+    b = account(client, "team_ko_player_b")
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+    initial = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    attacker_id = initial["turnPlayerId"]
+    attacker_headers = a if attacker_id == initial["teams"][0]["playerId"] else b
+    defender_headers = b if attacker_headers is a else a
+    defender_id = next(team["playerId"] for team in initial["teams"] if team["playerId"] != attacker_id)
+
+    state = initial
+    for _ in range(100):
+        if state["status"] == "FINISHED":
+            break
+        actor_id = state["turnPlayerId"]
+        actor_headers = attacker_headers if actor_id == attacker_id else defender_headers
+        action_type = "BASIC_ATTACK" if actor_id == attacker_id else "GUARD"
+        response = client.post(
+            f"/v1/pvp/matches/{match_id}/actions",
+            headers=actor_headers,
+            json={
+                "actionId": str(uuid.uuid4()),
+                "expectedRevision": state["revision"],
+                "type": action_type,
+            },
+        )
+        assert response.status_code == 200
+        state = response.json()["state"]
+
+    assert state["status"] == "FINISHED"
+    assert state["winnerPlayerId"] == attacker_id
+    defeated_team = next(team for team in state["teams"] if team["playerId"] == defender_id)
+    assert all(fighter["hp"] == 0 for fighter in defeated_team["fighters"])
+    assert state["turnPlayerId"] is None
+    assert client.get("/v1/pvp/profile", headers=attacker_headers).json()["wins"] == 1
+    assert client.get("/v1/pvp/profile", headers=defender_headers).json()["losses"] == 1
