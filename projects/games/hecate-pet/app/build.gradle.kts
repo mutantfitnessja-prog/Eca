@@ -28,6 +28,12 @@ android {
     }
 
     buildTypes {
+        // Beta aislada: permite instalarla junto a otra firma/versión de Hécate Pet
+        // sin sobrescribir ni borrar los datos de la instalación existente.
+        getByName("debug") {
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+        }
         getByName("release") {
             // La firma se incorpora en el entorno de publicación; nunca se guardan claves en Git.
             isMinifyEnabled = false
