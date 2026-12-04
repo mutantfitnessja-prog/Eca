@@ -23,7 +23,8 @@ import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
+DATA_HOME = Path(os.getenv("XDG_DATA_HOME", str(Path.home() / ".local" / "share")))
+DB_PATH = os.getenv("HECATE_PVP_DB", str(DATA_HOME / "hecate-pet" / "hecate-pvp.sqlite3"))
 JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
@@ -36,7 +37,17 @@ CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
-    db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+    # Keep local development data across restarts; /tmp is intentionally not used
+    # as the implicit default because Android/container restarts may clear it.
+    db_path = Path(DB_PATH).expanduser()
+    db_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    db = sqlite3.connect(str(db_path), timeout=10, isolation_level=None)
+    try:
+        os.chmod(db_path, 0o600)
+    except OSError:
+        # Some filesystems do not expose POSIX permissions; production must use
+        # managed PostgreSQL and platform-level secret/storage controls.
+        pass
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     db.execute("PRAGMA journal_mode = WAL")
@@ -105,13 +116,34 @@ def init_db() -> None:
           ON mission_claims(player_id,period,period_key);
         CREATE TABLE IF NOT EXISTS queue (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
-          joined_at INTEGER NOT NULL
+          joined_at INTEGER NOT NULL,
+          mode TEXT NOT NULL DEFAULT '3v3' CHECK(mode IN ('1v1','3v3'))
         );
+        CREATE TABLE IF NOT EXISTS player_mode_ratings (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          mode TEXT NOT NULL CHECK(mode IN ('1v1','3v3')),
+          rating INTEGER NOT NULL DEFAULT 1000 CHECK(rating >= 0),
+          wins INTEGER NOT NULL DEFAULT 0,
+          losses INTEGER NOT NULL DEFAULT 0,
+          matches_played INTEGER NOT NULL DEFAULT 0,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,mode)
+        );
+
         CREATE TABLE IF NOT EXISTS player_teams (
           player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
           creature_ids_json TEXT NOT NULL,
           updated_at INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS player_mode_teams (
+          player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+          mode TEXT NOT NULL CHECK(mode IN ('1v1','3v3')),
+          creature_ids_json TEXT NOT NULL,
+          updated_at INTEGER NOT NULL,
+          PRIMARY KEY(player_id,mode)
+        );
+        INSERT OR IGNORE INTO player_mode_teams(player_id,mode,creature_ids_json,updated_at)
+          SELECT player_id,'3v3',creature_ids_json,updated_at FROM player_teams;
         CREATE TABLE IF NOT EXISTS matches (
           id TEXT PRIMARY KEY, player_a TEXT NOT NULL REFERENCES players(id),
           player_b TEXT NOT NULL REFERENCES players(id), state_json TEXT NOT NULL,
@@ -137,6 +169,19 @@ def init_db() -> None:
         CREATE INDEX IF NOT EXISTS idx_settlements_winner_time ON settlements(winner_id,settled_at);
         CREATE INDEX IF NOT EXISTS idx_settlements_loser_time ON settlements(loser_id,settled_at);
         """)
+        queue_columns = {row["name"] for row in db.execute("PRAGMA table_info(queue)")}
+        if "mode" not in queue_columns:
+            db.execute("ALTER TABLE queue ADD COLUMN mode TEXT NOT NULL DEFAULT '3v3'")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_queue_mode_joined ON queue(mode,joined_at,player_id)")
+        # Backfill legacy competitive ratings into the original 3v3 ladder.
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,wins,losses,matches_played,updated_at) "
+            "SELECT id,'3v3',rating,wins,losses,matches_played,created_at FROM players"
+        )
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) "
+            "SELECT id,'1v1',1000,created_at FROM players"
+        )
         player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
         for column, definition in (
             ("wins", "INTEGER NOT NULL DEFAULT 0"),
@@ -200,7 +245,7 @@ class ActionRequest(BaseModel):
 
 class TeamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    creatureIds: list[str] = Field(min_length=3, max_length=3)
+    creatureIds: list[str] = Field(min_length=1, max_length=3)
 
 class BattlePassClaimRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -651,60 +696,70 @@ def get_evolution_material_catalog():
 
 
 @app.get("/v1/pvp/team")
-def get_player_team(player_id: Player):
+def get_player_team(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
     with connect() as db:
         row = db.execute(
-            "SELECT creature_ids_json,updated_at FROM player_teams WHERE player_id=?",
-            (player_id,),
+            "SELECT creature_ids_json,updated_at FROM player_mode_teams WHERE player_id=? AND mode=?",
+            (player_id, mode),
         ).fetchone()
     if row is None:
-        return {"configured": False, "creatureIds": [], "updatedAt": None}
-    return {
-        "configured": True,
-        "creatureIds": json.loads(row["creature_ids_json"]),
-        "updatedAt": row["updated_at"],
-    }
+        return {"configured": False, "mode": mode, "creatureIds": [], "updatedAt": None}
+    return {"configured": True, "mode": mode, "creatureIds": json.loads(row["creature_ids_json"]), "updatedAt": row["updated_at"]}
 
 
 @app.put("/v1/pvp/team")
-def set_player_team(body: TeamRequest, player_id: Player):
-    if len(set(body.creatureIds)) != 3:
-        raise HTTPException(422, "El equipo necesita tres criaturas diferentes.")
+def set_player_team(body: TeamRequest, player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
+    required_size = 1 if mode == "1v1" else 3
+    if len(body.creatureIds) != required_size:
+        label = "una criatura" if required_size == 1 else "tres criaturas"
+        raise HTTPException(422, f"El equipo de {mode} debe contener {label}.")
+    if len(set(body.creatureIds)) != len(body.creatureIds):
+        raise HTTPException(422, "El equipo no puede repetir criaturas.")
     unknown = [creature_id for creature_id in body.creatureIds if creature_id not in CREATURES]
     if unknown:
         raise HTTPException(422, "El equipo contiene criaturas que no pertenecen al catálogo oficial.")
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
-        queued = db.execute("SELECT 1 FROM queue WHERE player_id=?", (player_id,)).fetchone()
+        queued = db.execute("SELECT 1 FROM queue WHERE player_id=? AND mode=?", (player_id, mode)).fetchone()
         if queued:
             db.rollback()
-            raise HTTPException(409, "Cancela la cola antes de cambiar tu equipo.")
-        active = db.execute(
-            "SELECT state_json FROM matches WHERE (player_a=? OR player_b=?)",
-            (player_id, player_id),
-        ).fetchall()
+            raise HTTPException(409, "Cancela la cola de este modo antes de cambiar tu equipo.")
+        active = db.execute("SELECT state_json FROM matches WHERE player_a=? OR player_b=?", (player_id, player_id)).fetchall()
         if any(json.loads(row["state_json"])["status"] == "ACTIVE" for row in active):
             db.rollback()
             raise HTTPException(409, "No puedes cambiar el equipo durante una partida.")
         db.execute(
-            "INSERT INTO player_teams(player_id,creature_ids_json,updated_at) VALUES(?,?,?) "
-            "ON CONFLICT(player_id) DO UPDATE SET creature_ids_json=excluded.creature_ids_json,updated_at=excluded.updated_at",
-            (player_id, json.dumps(body.creatureIds), int(time.time())),
+            "INSERT INTO player_mode_teams(player_id,mode,creature_ids_json,updated_at) VALUES(?,?,?,?) "
+            "ON CONFLICT(player_id,mode) DO UPDATE SET creature_ids_json=excluded.creature_ids_json,updated_at=excluded.updated_at",
+            (player_id, mode, json.dumps(body.creatureIds), int(time.time())),
         )
         db.commit()
-    return {"playerId": player_id, "creatureIds": body.creatureIds}
+    return {"playerId": player_id, "mode": mode, "creatureIds": body.creatureIds}
 
 
 @app.post("/v1/auth/register", status_code=201)
-def register(body: Credentials):
+def register(body: Credentials, request: Request):
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
+    # A separate IP bucket limits mass account creation even when an attacker
+    # rotates usernames. Only a one-way hash of the key is stored.
+    client_host = request.client.host if request.client else "unknown"
+    _consume_login_attempt("__registration_ip__", client_host, int(time.time()))
     salt = secrets.token_bytes(16)
     player_id = str(uuid.uuid4())
     try:
         with connect() as db:
+            created_at = int(time.time())
             db.execute("INSERT INTO players(id,username,password_salt,password_hash,created_at) VALUES(?,?,?,?,?)",
-                       (player_id, body.username, salt, password_digest(body.password, salt), int(time.time())))
+                       (player_id, body.username, salt, password_digest(body.password, salt), created_at))
+            db.executemany(
+                "INSERT INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+                ((player_id, "1v1", created_at), (player_id, "3v3", created_at)),
+            )
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Nombre de jugador no disponible.")
     return {"playerId": player_id, "username": body.username}
@@ -782,25 +837,49 @@ def settle_match(db: sqlite3.Connection, match_id: str, state: dict) -> dict | N
     existing = db.execute("SELECT * FROM settlements WHERE match_id=?", (match_id,)).fetchone()
     if existing:
         return dict(existing)
-    winner = db.execute("SELECT rating FROM players WHERE id=?", (winner_id,)).fetchone()
-    loser = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()
+    mode = state.get("mode", "3v3")
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(500, "Modo de clasificación inválido al liquidar.")
+    for participant_id in (winner_id, loser_id):
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+            (participant_id, mode, int(time.time())),
+        )
+    winner = db.execute(
+        "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
+        (winner_id, mode),
+    ).fetchone()
+    loser = db.execute(
+        "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
+        (loser_id, mode),
+    ).fetchone()
     if not winner or not loser:
         raise HTTPException(500, "Participante inexistente al liquidar la partida.")
     expected_winner = 1.0 / (1.0 + 10 ** ((loser["rating"] - winner["rating"]) / 400.0))
-    # Elo must never report a larger loss than the player's available rating.
-    # At zero rating, neither side receives an artificial rating point.
+    # Each format has its own Elo pool; a result never changes the other mode.
     winner_delta = min(loser["rating"], max(0, round(32 * (1.0 - expected_winner))))
     loser_delta = -winner_delta
+    settled_at = int(time.time())
+    db.execute(
+        "UPDATE player_mode_ratings SET rating=rating+?,wins=wins+1,matches_played=matches_played+1,updated_at=? WHERE player_id=? AND mode=?",
+        (winner_delta, settled_at, winner_id, mode),
+    )
+    db.execute(
+        "UPDATE player_mode_ratings SET rating=MAX(0,rating+?),losses=losses+1,matches_played=matches_played+1,updated_at=? WHERE player_id=? AND mode=?",
+        (loser_delta, settled_at, loser_id, mode),
+    )
+    # Keep legacy rating as the 3v3 compatibility field; global counters remain aggregate.
     winner_points, loser_points = 25, 5
     db.execute(
-        "UPDATE players SET rating=rating+?,wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
-        (winner_delta, winner_points, winner_id),
+        "UPDATE players SET rating=CASE WHEN ?='3v3' THEN rating+? ELSE rating END,"
+        "wins=wins+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (mode, winner_delta, winner_points, winner_id),
     )
     db.execute(
-        "UPDATE players SET rating=MAX(0,rating+?),losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
-        (loser_delta, loser_points, loser_id),
+        "UPDATE players SET rating=CASE WHEN ?='3v3' THEN MAX(0,rating+?) ELSE rating END,"
+        "losses=losses+1,pvp_points=pvp_points+?,matches_played=matches_played+1 WHERE id=?",
+        (mode, loser_delta, loser_points, loser_id),
     )
-    settled_at = int(time.time())
     # Competitive matches are the sole source of season XP; client values are never accepted.
     season_id = os.getenv("HECATE_CURRENT_SEASON", "eclipse-1")
     for participant_id, earned_xp in ((winner_id, 100), (loser_id, 60)):
@@ -827,7 +906,10 @@ def snapshot(match_id: str, state: dict) -> dict:
 
 
 @app.post("/v1/pvp/queue")
-def join_queue(player_id: Player):
+def join_queue(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo PvP no válido. Usa 1v1 o 3v3.")
+    required_size = 1 if mode == "1v1" else 3
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         db.execute(
@@ -841,22 +923,44 @@ def join_queue(player_id: Player):
             if state["status"] == "ACTIVE":
                 db.rollback()
                 raise HTTPException(409, "Ya tienes una partida activa.")
-        own_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (player_id,)).fetchone()
+        own_team = db.execute("SELECT creature_ids_json FROM player_mode_teams WHERE player_id=? AND mode=?", (player_id, mode)).fetchone()
         if not own_team:
             db.rollback()
-            raise HTTPException(409, "Configura primero tu equipo PvP de tres criaturas.")
+            raise HTTPException(409, "Configura primero tu equipo PvP.")
+        if len(json.loads(own_team["creature_ids_json"])) != required_size:
+            db.rollback()
+            label = "una criatura" if required_size == 1 else "tres criaturas"
+            raise HTTPException(409, f"Configura un equipo de {label} para el modo {mode}.")
         existing = db.execute("SELECT player_id FROM queue WHERE player_id=?", (player_id,)).fetchone()
         if existing:
             db.rollback()
             return {"ticketId": player_id, "status": "QUEUED"}
-        opponent = db.execute("SELECT player_id FROM queue WHERE player_id<>? ORDER BY joined_at,player_id LIMIT 1",
-                              (player_id,)).fetchone()
+        # Match within an expanding Elo window: close skill first, wider search
+        # for players who have waited longer. 1v1 and 3v3 remain isolated.
+        now = int(time.time())
+        db.execute(
+            "INSERT OR IGNORE INTO player_mode_ratings(player_id,mode,rating,updated_at) VALUES(?,?,1000,?)",
+            (player_id, mode, now),
+        )
+        own_rating = db.execute(
+            "SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode=?",
+            (player_id, mode),
+        ).fetchone()["rating"]
+        opponent = db.execute(
+            "SELECT q.player_id,ABS(COALESCE(r.rating,1000)-?) AS rating_gap "
+            "FROM queue q LEFT JOIN player_mode_ratings r ON r.player_id=q.player_id AND r.mode=q.mode "
+            "WHERE q.player_id<>? AND q.mode=? "
+            "AND ABS(COALESCE(r.rating,1000)-?) <= MIN(800,200+MAX(0,?-q.joined_at)/15*50) "
+            "ORDER BY rating_gap ASC,q.joined_at ASC,q.player_id ASC LIMIT 1",
+            (own_rating, player_id, mode, own_rating, now),
+        ).fetchone()
         if not opponent:
-            db.execute("INSERT INTO queue(player_id,joined_at) VALUES(?,?)", (player_id, int(time.time())))
+            db.execute("INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+                       (player_id, int(time.time()), mode))
             db.commit()
             return {"ticketId": player_id, "status": "QUEUED"}
         other = opponent["player_id"]
-        opponent_team = db.execute("SELECT creature_ids_json FROM player_teams WHERE player_id=?", (other,)).fetchone()
+        opponent_team = db.execute("SELECT creature_ids_json FROM player_mode_teams WHERE player_id=? AND mode=?", (other, mode)).fetchone()
         if not opponent_team:
             db.rollback()
             raise HTTPException(409, "El rival todavía no tiene un equipo configurado.")
@@ -875,10 +979,13 @@ def join_queue(player_id: Player):
                 })
             return fighters
 
+        if len(json.loads(opponent_team["creature_ids_json"])) != required_size:
+            db.rollback()
+            raise HTTPException(409, "El rival no tiene un equipo válido para este modo.")
         fighters_a = build_fighters(opponent_team["creature_ids_json"])
         fighters_b = build_fighters(own_team["creature_ids_json"])
         created_at = int(time.time())
-        state = {"revision": 0, "status": "ACTIVE", "turnPlayerId": other,
+        state = {"mode": mode, "revision": 0, "status": "ACTIVE", "turnPlayerId": other,
                  "presence": {other: created_at, player_id: created_at},
                  "disconnectGraceSeconds": DISCONNECT_GRACE_SECONDS,
                  "teams": [{"playerId": other, "fighters": fighters_a, "activeIndex": 0, "guard": False},
@@ -1131,20 +1238,24 @@ def submit_action(match_id: str, body: ActionRequest, player_id: Player):
 
 
 @app.get("/v1/pvp/leaderboard")
-def leaderboard(limit: int = 50, offset: int = 0):
+def leaderboard(limit: int = 50, offset: int = 0, mode: str = "3v3"):
     if not 1 <= limit <= 100:
         raise HTTPException(422, "limit debe estar entre 1 y 100.")
     if not 0 <= offset <= 100_000:
         raise HTTPException(422, "offset debe estar entre 0 y 100000.")
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo de clasificación no válido.")
     with connect() as db:
         rows = db.execute(
-            "SELECT id,username,rating,wins,losses,pvp_points,matches_played FROM players "
-            "ORDER BY rating DESC,created_at ASC,id ASC LIMIT ? OFFSET ?",
-            (limit + 1, offset)
+            "SELECT p.id,p.username,r.rating,r.wins,r.losses,r.matches_played,p.pvp_points "
+            "FROM players p JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "ORDER BY r.rating DESC,p.created_at ASC,p.id ASC LIMIT ? OFFSET ?",
+            (mode, limit + 1, offset)
         ).fetchall()
     has_more = len(rows) > limit
     page = rows[:limit]
     return {
+        "mode": mode,
         "entries": [
             {"rank": offset + i + 1, "playerId": row["id"], "username": row["username"],
              "rating": row["rating"], "wins": row["wins"], "losses": row["losses"],
@@ -1160,24 +1271,31 @@ def leaderboard(limit: int = 50, offset: int = 0):
 
 
 @app.get("/v1/pvp/profile")
-def pvp_profile(player_id: Player):
+def pvp_profile(player_id: Player, mode: str = "3v3"):
+    if mode not in {"1v1", "3v3"}:
+        raise HTTPException(422, "Modo de perfil no válido.")
     with connect() as db:
         row = db.execute(
-            "SELECT id,username,rating,wins,losses,pvp_points,matches_played,created_at "
-            "FROM players WHERE id=?",
-            (player_id,),
+            "SELECT p.id,p.username,p.pvp_points,p.created_at,"
+            "COALESCE(r.rating,1000) AS rating,COALESCE(r.wins,0) AS wins,"
+            "COALESCE(r.losses,0) AS losses,COALESCE(r.matches_played,0) AS matches_played "
+            "FROM players p LEFT JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "WHERE p.id=?",
+            (mode, player_id),
         ).fetchone()
         if row is None:
             raise HTTPException(404, "Jugador no encontrado.")
         rank = db.execute(
-            "SELECT COUNT(*) + 1 AS rank FROM players WHERE "
-            "rating>? OR (rating=? AND created_at<?) OR "
-            "(rating=? AND created_at=? AND id<?)",
-            (row["rating"], row["rating"], row["created_at"],
+            "SELECT COUNT(*) + 1 AS rank FROM players p "
+            "LEFT JOIN player_mode_ratings r ON r.player_id=p.id AND r.mode=? "
+            "WHERE COALESCE(r.rating,1000)>? OR "
+            "(COALESCE(r.rating,1000)=? AND p.created_at<?) OR "
+            "(COALESCE(r.rating,1000)=? AND p.created_at=? AND p.id<?)",
+            (mode, row["rating"], row["rating"], row["created_at"],
              row["rating"], row["created_at"], row["id"]),
         ).fetchone()["rank"]
     return {
-        "username": row["username"], "rating": row["rating"],
+        "mode": mode, "username": row["username"], "rating": row["rating"],
         "wins": row["wins"], "losses": row["losses"],
         "pvpPoints": row["pvp_points"], "matchesPlayed": row["matches_played"],
         "rank": rank,

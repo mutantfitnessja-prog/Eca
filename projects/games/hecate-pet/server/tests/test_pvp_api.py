@@ -1,3 +1,4 @@
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
@@ -57,6 +58,144 @@ def test_two_human_players_match_and_take_server_validated_turns(client):
     assert accepted.json()["revision"] == 1
     replay = client.post(f"/v1/pvp/matches/{match_id}/actions", json=action, headers=headers)
     assert replay.status_code == 200 and replay.json()["replayed"] is True
+
+
+def test_1v1_queue_matches_single_creature_teams_and_records_mode(client):
+    a = account(client, "solo_player_a")
+    b = account(client, "solo_player_b")
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        response = client.put(
+            "/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}
+        )
+        assert response.status_code == 200
+    assert client.post("/v1/pvp/queue?mode=1v1", headers=a).json()["status"] == "QUEUED"
+    matched = client.post("/v1/pvp/queue?mode=1v1", headers=b)
+    assert matched.status_code == 200
+    state = client.get(f"/v1/pvp/matches/{matched.json()['matchId']}", headers=a).json()
+    assert state["mode"] == "1v1"
+    assert all(len(team["fighters"]) == 1 for team in state["teams"])
+
+
+def test_1v1_match_uses_existing_server_turn_and_settlement_rules(client):
+    a = account(client, "solo_rules_a")
+    b = account(client, "solo_rules_b")
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        assert client.put(
+            "/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}
+        ).status_code == 200
+    client.post("/v1/pvp/queue?mode=1v1", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == client.get("/v1/auth/me", headers=a).json()["playerId"] else b
+    surrendered = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert surrendered.status_code == 200
+    assert surrendered.json()["state"]["status"] == "FINISHED"
+    assert surrendered.json()["settlement"]["winnerPoints"] == 25
+
+
+def test_1v1_and_3v3_keep_independent_elo_and_leaderboards(client):
+    a = account(client, "elo_mode_player_a")
+    b = account(client, "elo_mode_player_b")
+    player_a = client.get("/v1/auth/me", headers=a).json()["playerId"]
+
+    # Finish a 1v1 duel and verify only the 1v1 rating pool changes.
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        assert client.put("/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}).status_code == 200
+    client.post("/v1/pvp/queue?mode=1v1", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == player_a else b
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert result.status_code == 200
+    one_v_one_rating = client.get("/v1/pvp/profile?mode=1v1", headers=a).json()["rating"]
+    three_v_three_rating = client.get("/v1/pvp/profile?mode=3v3", headers=a).json()["rating"]
+    assert one_v_one_rating != 1000
+    assert three_v_three_rating == 1000
+
+    # A separate 3v3 result must not overwrite the 1v1 ladder.
+    for headers in (a, b):
+        assert client.put(
+            "/v1/pvp/team", headers=headers,
+            json={"creatureIds": ["umbra-wolf", "moon-raven", "ash-kitten"]},
+        ).status_code == 200
+    client.post("/v1/pvp/queue?mode=3v3", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=3v3", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == player_a else b
+    result = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert result.status_code == 200
+    assert client.get("/v1/pvp/profile?mode=1v1", headers=a).json()["rating"] == one_v_one_rating
+    assert client.get("/v1/pvp/profile?mode=3v3", headers=a).json()["rating"] != 1000
+    assert client.get("/v1/pvp/leaderboard?mode=1v1", headers=a).json()["mode"] == "1v1"
+    assert client.get("/v1/pvp/leaderboard?mode=3v3", headers=a).json()["mode"] == "3v3"
+
+
+def test_1v1_and_3v3_queues_never_cross_match(client):
+    solo = account(client, "mode_solo_player")
+    trio = account(client, "mode_trio_player")
+    assert client.put(
+        "/v1/pvp/team?mode=1v1", headers=solo, json={"creatureIds": ["umbra-wolf"]}
+    ).status_code == 200
+    assert client.post("/v1/pvp/queue?mode=1v1", headers=solo).json()["status"] == "QUEUED"
+    assert client.post("/v1/pvp/queue?mode=3v3", headers=trio).json()["status"] == "QUEUED"
+    with main.connect() as db:
+        modes = {row["mode"] for row in db.execute("SELECT mode FROM queue")}
+    assert modes == {"1v1", "3v3"}
+
+
+def test_matchmaking_prefers_closest_rating_in_same_mode(client):
+    oldest = account(client, "elo_far_waiting")
+    closest = account(client, "elo_close_waiting")
+    seeker = account(client, "elo_seeking_player")
+    team = ["umbra-wolf", "moon-raven", "ash-kitten"]
+    for headers in (oldest, closest, seeker):
+        assert client.put("/v1/pvp/team", headers=headers, json={"creatureIds": team}).status_code == 200
+    ids = {
+        "oldest": client.get("/v1/auth/me", headers=oldest).json()["playerId"],
+        "closest": client.get("/v1/auth/me", headers=closest).json()["playerId"],
+        "seeker": client.get("/v1/auth/me", headers=seeker).json()["playerId"],
+    }
+    with main.connect() as db:
+        now = int(time.time())
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1700 WHERE player_id=? AND mode='3v3'",
+            (ids["oldest"],),
+        )
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1100 WHERE player_id=? AND mode='3v3'",
+            (ids["closest"],),
+        )
+        db.execute(
+            "INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+            (ids["oldest"], now, "3v3"),
+        )
+        db.execute(
+            "INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+            (ids["closest"], now + 1, "3v3"),
+        )
+    result = client.post("/v1/pvp/queue?mode=3v3", headers=seeker)
+    assert result.status_code == 200
+    assert result.json()["status"] == "MATCHED"
+    state = client.get(
+        f"/v1/pvp/matches/{result.json()['matchId']}", headers=seeker
+    ).json()
+    assert ids["closest"] in [side["playerId"] for side in state["teams"]]
+    assert ids["oldest"] not in [side["playerId"] for side in state["teams"]]
+
+
+def test_queue_rejects_unknown_mode(client):
+    headers = account(client, "mode_invalid_player")
+    response = client.post("/v1/pvp/queue?mode=2v2", headers=headers)
+    assert response.status_code == 422
 
 
 def test_nonparticipant_cannot_read_match(client):
@@ -191,7 +330,7 @@ def test_queue_requires_a_validated_player_team(client):
     headers = account(client, "player_xi")
     with main.connect() as db:
         player_id = main.jwt.decode(headers["Authorization"][7:], main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
-        db.execute("DELETE FROM player_teams WHERE player_id=?", (player_id,))
+        db.execute("DELETE FROM player_mode_teams WHERE player_id=? AND mode=?", (player_id, "3v3"))
     response = client.post("/v1/pvp/queue", headers=headers)
     assert response.status_code == 409
 
@@ -812,7 +951,10 @@ def test_elo_settlement_never_reports_rating_loss_below_zero(client):
     active_headers = a if active_id == state["teams"][0]["playerId"] else b
     loser_id = active_id
     with main.connect() as db:
-        db.execute("UPDATE players SET rating=0 WHERE id=?", (loser_id,))
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=0 WHERE player_id=? AND mode='3v3'",
+            (loser_id,),
+        )
     result = client.post(
         f"/v1/pvp/matches/{match_id}/actions",
         headers=active_headers,
@@ -827,7 +969,7 @@ def test_elo_settlement_never_reports_rating_loss_below_zero(client):
     assert settlement["loserRatingDelta"] == 0
     assert settlement["winnerRatingDelta"] == 0
     with main.connect() as db:
-        rating = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()["rating"]
+        rating = db.execute("SELECT rating FROM player_mode_ratings WHERE player_id=? AND mode='3v3'", (loser_id,)).fetchone()["rating"]
     assert rating == 0
 
 
@@ -1176,7 +1318,10 @@ def test_profile_rank_matches_global_leaderboard_order(client):
     first_id = client.get("/v1/auth/me", headers=first).json()["playerId"]
     second_id = client.get("/v1/auth/me", headers=second).json()["playerId"]
     with main.connect() as db:
-        db.execute("UPDATE players SET rating=1500 WHERE id IN (?,?)", (first_id, second_id))
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1500 WHERE player_id IN (?,?) AND mode='3v3'",
+            (first_id, second_id),
+        )
         db.execute("UPDATE players SET created_at=100 WHERE id=?", (first_id,))
         db.execute("UPDATE players SET created_at=200 WHERE id=?", (second_id,))
     first_profile = client.get("/v1/pvp/profile", headers=first).json()
@@ -1370,3 +1515,102 @@ def test_successful_login_clears_failed_attempt_counter(client):
     )
     assert success.status_code == 200
     assert success.json()["accessToken"]
+
+def test_database_parent_is_created_and_file_survives_reconnect(tmp_path, monkeypatch):
+    database = tmp_path / "persistent" / "hecate-pet" / "pvp.sqlite3"
+    monkeypatch.setattr(main, "DB_PATH", str(database))
+
+    main.init_db()
+    assert database.is_file()
+
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO players (id, username, password_salt, password_hash, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            ("persistent-player", "persistent_user", b"salt", b"hash", int(main.time.time())),
+        )
+
+    # A fresh connection must see the same saved player, not a transient DB.
+    with main.connect() as db:
+        saved = db.execute(
+            "SELECT username FROM players WHERE id=?",
+            ("persistent-player",),
+        ).fetchone()
+    assert saved is not None
+    assert saved["username"] == "persistent_user"
+
+ 
+def test_registration_is_rate_limited_per_client_ip(client):
+    responses = [
+        client.post(
+            "/v1/auth/register",
+            json={"username": f"new_player_{index}", "password": "secure-pass-123"},
+        )
+        for index in range(6)
+    ]
+    assert [response.status_code for response in responses] == [201, 201, 201, 201, 201, 429]
+    assert responses[-1].headers["retry-after"]
+
+def test_mutual_reconnect_grace_expiry_settles_once_for_returned_player(client, monkeypatch):
+    a = account(client, "mutual_expiry_a")
+    b = account(client, "mutual_expiry_b")
+    clock = [int(main.time.time())]
+    monkeypatch.setattr(main.time, "time", lambda: clock[0])
+    client.post("/v1/pvp/queue", headers=a)
+    match_id = client.post("/v1/pvp/queue", headers=b).json()["matchId"]
+
+    # Both disappear. A returns first, which grants B a full recovery window.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS + 30
+    restored = client.post(f"/v1/pvp/matches/{match_id}/reconnect", headers=a)
+    assert restored.status_code == 200
+    assert restored.json()["status"] == "ACTIVE"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 0
+
+    # A keeps sending heartbeats while B remains absent. Once B's renewed
+    # grace period expires, A is still recent enough to claim the disconnect win.
+    clock[0] += main.DISCONNECT_GRACE_SECONDS - 30
+    keepalive = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert keepalive.status_code == 200
+    assert keepalive.json()["status"] == "ACTIVE"
+    clock[0] += 31
+    settled = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert settled.status_code == 200
+    assert settled.json()["status"] == "FINISHED"
+    assert settled.json()["opponentDisconnected"] is True
+    assert settled.json()["match"]["winnerPlayerId"] == client.get(
+        "/v1/auth/me", headers=a
+    ).json()["playerId"]
+
+    # Further heartbeat requests cannot settle the same match twice.
+    again = client.post(f"/v1/pvp/matches/{match_id}/heartbeat", headers=a)
+    assert again.status_code == 200
+    assert again.json()["status"] == "FINISHED"
+    assert client.get("/v1/pvp/profile", headers=a).json()["matchesPlayed"] == 1
+    assert client.get("/v1/pvp/profile", headers=b).json()["matchesPlayed"] == 1
+    with main.connect() as db:
+        count = db.execute(
+            "SELECT COUNT(*) AS n FROM settlements WHERE match_id=?", (match_id,)
+        ).fetchone()["n"]
+    assert count == 1
+
+
+def test_1v1_and_3v3_teams_are_saved_independently(client):
+    headers = account(client, "mode_independent_team")
+    solo = ["umbra-wolf"]
+    trio = ["moon-raven", "ash-kitten", "thorn-stag"]
+
+    assert client.put(
+        "/v1/pvp/team?mode=1v1", headers=headers,
+        json={"creatureIds": solo},
+    ).status_code == 200
+    assert client.put(
+        "/v1/pvp/team?mode=3v3", headers=headers,
+        json={"creatureIds": trio},
+    ).status_code == 200
+
+    solo_saved = client.get("/v1/pvp/team?mode=1v1", headers=headers)
+    trio_saved = client.get("/v1/pvp/team?mode=3v3", headers=headers)
+    assert solo_saved.status_code == trio_saved.status_code == 200
+    assert solo_saved.json()["creatureIds"] == solo
+    assert trio_saved.json()["creatureIds"] == trio
+
