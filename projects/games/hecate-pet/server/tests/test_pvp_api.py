@@ -151,6 +151,46 @@ def test_1v1_and_3v3_queues_never_cross_match(client):
     assert modes == {"1v1", "3v3"}
 
 
+def test_matchmaking_prefers_closest_rating_in_same_mode(client):
+    oldest = account(client, "elo_far_waiting")
+    closest = account(client, "elo_close_waiting")
+    seeker = account(client, "elo_seeking_player")
+    team = ["umbra-wolf", "moon-raven", "ash-kitten"]
+    for headers in (oldest, closest, seeker):
+        assert client.put("/v1/pvp/team", headers=headers, json={"creatureIds": team}).status_code == 200
+    ids = {
+        "oldest": client.get("/v1/auth/me", headers=oldest).json()["playerId"],
+        "closest": client.get("/v1/auth/me", headers=closest).json()["playerId"],
+        "seeker": client.get("/v1/auth/me", headers=seeker).json()["playerId"],
+    }
+    with main.connect() as db:
+        now = int(time.time())
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1700 WHERE player_id=? AND mode='3v3'",
+            (ids["oldest"],),
+        )
+        db.execute(
+            "UPDATE player_mode_ratings SET rating=1100 WHERE player_id=? AND mode='3v3'",
+            (ids["closest"],),
+        )
+        db.execute(
+            "INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+            (ids["oldest"], now, "3v3"),
+        )
+        db.execute(
+            "INSERT INTO queue(player_id,joined_at,mode) VALUES(?,?,?)",
+            (ids["closest"], now + 1, "3v3"),
+        )
+    result = client.post("/v1/pvp/queue?mode=3v3", headers=seeker)
+    assert result.status_code == 200
+    assert result.json()["status"] == "MATCHED"
+    state = client.get(
+        f"/v1/pvp/matches/{result.json()['matchId']}", headers=seeker
+    ).json()
+    assert ids["closest"] in [side["playerId"] for side in state["teams"]]
+    assert ids["oldest"] not in [side["playerId"] for side in state["teams"]]
+
+
 def test_queue_rejects_unknown_mode(client):
     headers = account(client, "mode_invalid_player")
     response = client.post("/v1/pvp/queue?mode=2v2", headers=headers)
