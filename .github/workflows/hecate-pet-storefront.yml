@@ -56,6 +56,9 @@ jobs:
           ids = [card["id"] for card in cards["cards"]]
           assert len(set(ids)) == 90, "Card IDs must be unique"
           assert all(card.get("name") and card.get("description") and card.get("family") and card.get("rarity") for card in cards["cards"]), "Card data incomplete"
+          starter = __import__("json").loads((root / "assets" / "starter-decks.json").read_text(encoding="utf-8"))
+          assert set(starter.get("decks", {})) == {"agresion", "control", "defensa", "sinergia"}, "Starter deck presets missing"
+          assert all(len(deck) == 20 and len(set(deck)) == 20 and set(deck) <= set(ids) for deck in starter["decks"].values()), "Starter deck invalid"
           print("Storefront, account, pass and 90-card catalog OK")
           PY
       - name: Configure GitHub Pages
