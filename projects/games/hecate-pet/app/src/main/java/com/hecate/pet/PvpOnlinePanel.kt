@@ -359,21 +359,31 @@ internal fun PvpOnlinePanel(
                     )
                 }
                 OutlinedButton(
-                    enabled = !busy,
+                    enabled = !busy && queueState != "ACTIVE",
                     onClick = {
-                        client.signOut()
-                        authenticated = false
-                        matchId = ""
-                        matchSnapshot = null
-                        queueState = "SIN CONECTAR"
-                        connectionStatus = "SIN MEDIR"
-                        connectionLatencyMs = null
-                        playerId = ""
-                        pendingActionId = null
-                        combatEffect = ""
-                        message = "Sesión cerrada de forma segura."
+                        scope.launch {
+                            busy = true
+                            try {
+                                if (queueState == "QUEUED") client.cancelQueue()
+                                client.signOut()
+                                authenticated = false
+                                matchId = ""
+                                matchSnapshot = null
+                                queueState = "SIN CONECTAR"
+                                connectionStatus = "SIN MEDIR"
+                                connectionLatencyMs = null
+                                playerId = ""
+                                pendingActionId = null
+                                combatEffect = ""
+                                message = "Sesión cerrada de forma segura."
+                            } catch (error: Exception) {
+                                message = error.message ?: "No se pudo cerrar la sesión."
+                            } finally {
+                                busy = false
+                            }
+                        }
                     }
-                ) { Text("Cerrar sesión") }
+                ) { Text(if (queueState == "ACTIVE") "Partida activa" else "Cerrar sesión") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(enabled = !busy && selectedCreatureIds.size == 3, onClick = {
