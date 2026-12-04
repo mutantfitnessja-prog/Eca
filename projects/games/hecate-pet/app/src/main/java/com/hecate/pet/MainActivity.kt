@@ -63,7 +63,7 @@ private val Edge = Color(0xFF49375F)
 
 private data class PetTab(val label: String, val symbol: String)
 private val petTabs = listOf(
-    PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"),
+    PetTab("Inicio", "⌂"), PetTab("Bestiario", "✧"), PetTab("Tienda", "◇"),
     PetTab("Islas", "◈"), PetTab("Arena", "⚔"), PetTab("Cartas", "▤"), PetTab("Misiones", "✦"), PetTab("Pase", "☾"), PetTab("Refugio", "⌘")
 )
 
@@ -156,6 +156,7 @@ fun HecatePetApp() {
                         expeditionMessage = "Ya has explorado esta isla hoy."
                     }
                 }
+                "Tienda" -> StorePage(Modifier.padding(padding), progress)
                 "Arena" -> BattleArenaPage(Modifier.padding(padding), ownedIds)
                 "Cartas" -> CardLibraryPage(Modifier.padding(padding))
                 "Pase" -> BattlePassPage(Modifier.padding(padding))
@@ -556,6 +557,11 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
     }
     val variant = creature.id.hashCode().let { kotlin.math.abs(it % 8) }
     val motion = rememberInfiniteTransition(label = "creature-motion")
+    val aura by motion.animateFloat(
+        initialValue = 0.18f, targetValue = 0.42f,
+        animationSpec = infiniteRepeatable(tween(1250, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "creature-aura"
+    )
     val bob by motion.animateFloat(
         initialValue = -2.5f,
         targetValue = 2.5f,
@@ -581,6 +587,7 @@ private fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier) 
         val w = size.width
         val h = size.height
         drawRoundRect(Color(0xFF21172E), size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .2f))
+        drawCircle(glow.copy(alpha = aura * .34f), radius = w * (.39f + aura * .12f), center = Offset(w * .5f, h * .53f))
         drawCircle(main.copy(alpha = .18f), radius = w * .43f, center = Offset(w * .5f, h * .53f))
         // Siluetas distintas por familia: no todas las criaturas comparten el mismo cuerpo.
         val body = Path().apply {
@@ -1650,3 +1657,65 @@ private fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
         content = content
     )
 }
+
+@Composable
+private fun StorePage(modifier: Modifier, progress: PlayerProgress) {
+    val products = listOf(
+        Triple("pass-premium", "Pase Eclipse Premium", "Acceso al recorrido prémium de la temporada.", "9,99 €"),
+        Triple("skin-eclipse", "Aspecto Guardián Umbrío", "Apariencia cosmética; sin ventaja competitiva.", "6,49 €"),
+        Triple("crystal-pack", "Saco de cristales lunares", "Paquete de moneda cosmética.", "3,49 €"),
+        Triple("emote-moon", "Emote Danza Lunar", "Animación social para tu perfil.", "2,49 €")
+    )
+    LazyColumn(
+        modifier.fillMaxSize().background(Void).padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(top = 22.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            SectionLabel("MERCADO DEL ECLIPSE", "Objetos, temporada y personalización")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatCard("NIVEL", progress.level.toString(), Modifier.weight(1f))
+                StatCard("PUNTOS PvP", progress.pvpPoints.toString(), Modifier.weight(1f))
+                StatCard("OBJETOS", progress.inventory.values.sum().toString(), Modifier.weight(1f))
+            }
+            PanelCard {
+                Text("PAGOS CON TARJETA", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("La tienda muestra el catálogo y sus precios. El cobro está bloqueado hasta integrar y verificar el proveedor de pagos; no se realizará ningún cargo desde esta pantalla.", color = Muted, fontSize = 11.sp)
+                Surface(color = Color(0xFF332719), shape = RoundedCornerShape(9.dp)) {
+                    Text("COMPRAS REALES DESACTIVADAS", Modifier.padding(9.dp), color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        items(products, key = { it.first }) { product ->
+            PanelCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(58.dp).background(
+                            Brush.radialGradient(listOf(Violet.copy(alpha = .55f), Panel)),
+                            RoundedCornerShape(14.dp)
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (product.first == "pass-premium") "☾" else if (product.first == "crystal-pack") "✧" else "◇", color = Gold, fontSize = 27.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(product.second, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(product.third, color = Muted, fontSize = 10.sp)
+                        Text(product.fourth, color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                OutlinedButton(
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted, disabledContentColor = Muted)
+                ) { Text("Próximamente · pagos no habilitados") }
+            }
+        }
+        item {
+            Text("Los artículos de pago no alteran el equilibrio del PvP. El catálogo definitivo y la entrega se validarán desde el servidor.", color = Muted, fontSize = 10.sp)
+        }
+    }
+}
+
