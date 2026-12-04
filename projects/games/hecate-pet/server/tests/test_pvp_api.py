@@ -67,7 +67,7 @@ def test_nonparticipant_cannot_read_match(client):
     assert client.get(f"/v1/pvp/matches/{match}", headers=stranger).status_code == 403
 
 
-def test_unsupported_card_action_is_rejected_not_simulated(client):
+def test_pvp_card_play_uses_official_catalog_and_keeps_hands_private(client):
     a = account(client, "player_delta")
     b = account(client, "player_epsilon")
     client.post("/v1/pvp/queue", headers=a)
@@ -75,11 +75,34 @@ def test_unsupported_card_action_is_rejected_not_simulated(client):
     state = client.get(f"/v1/pvp/matches/{match}", headers=a).json()
     first_id = state["turnPlayerId"]
     first = a if first_id == state["teams"][0]["playerId"] else b
-    response = client.post(f"/v1/pvp/matches/{match}/actions",
-                           headers=first,
-                           json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "PLAY_CARD"})
-    assert response.status_code == 422
-
+    token = first["Authorization"].split()[1]
+    player_id = main.jwt.decode(token, main.JWT_SECRET, algorithms=["HS256"], issuer=main.JWT_ISSUER)["sub"]
+    with main.connect() as db:
+        row = db.execute("SELECT state_json FROM matches WHERE id=?", (match,)).fetchone()
+        internal = __import__("json").loads(row["state_json"])
+        own = next(team for team in internal["teams"] if team["playerId"] == player_id)
+        own["hand"] = ["as-001", "gu-001"]
+        own["energy"] = 3
+        db.execute("UPDATE matches SET state_json=? WHERE id=?", (__import__("json").dumps(internal), match))
+    private = client.get(f"/v1/pvp/matches/{match}", headers=first).json()
+    assert private["myHand"] == ["as-001", "gu-001"]
+    assert private["myEnergy"] == 3
+    assert all("hand" not in team and "drawPile" not in team for team in private["teams"])
+    before = next(team for team in private["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
+    accepted = client.post(
+        f"/v1/pvp/matches/{match}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "CARD_PLAY", "cardId": "as-001"},
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["state"]["revision"] == 1
+    assert accepted.json()["state"]["myHand"] == ["gu-001"]
+    after = next(team for team in accepted.json()["state"]["teams"] if team["playerId"] != player_id)["fighters"][0]["hp"]
+    assert after == before - 8
+    unknown = client.post(
+        f"/v1/pvp/matches/{match}/actions", headers=first,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 1, "type": "CARD_PLAY", "cardId": "not-real"},
+    )
+    assert unknown.status_code == 422
 
 def test_missing_auth_is_rejected(client):
     assert client.post("/v1/pvp/queue").status_code == 401
