@@ -85,7 +85,8 @@ function renderCart(){
 function setCart(open){byId("cartDrawer").classList.toggle("open",open);byId("cartBackdrop").classList.toggle("open",open);byId("cartDrawer").setAttribute("aria-hidden",String(!open));document.body.style.overflow=open?"hidden":""}
 function addToCart(id){const item=cart.find(x=>x.id===id);if(item){if(item.qty>=5){showToast("Máximo de cinco unidades por producto.");return}item.qty++}else cart.push({id,qty:1});saveCart();showToast("Añadido a tu cesta lunar.");}
 const API_SEASON = "eclipse-1";
-let apiBase = localStorage.getItem("hecate-api-base") || "";\nlet deckSyncQueue=Promise.resolve();
+let apiBase = localStorage.getItem("hecate-api-base") || "";
+let deckSyncQueue=Promise.resolve();
 let authToken = sessionStorage.getItem("hecate-pet-token") || "";
 function apiUrl(path){return apiBase.replace(/\/$/,"")+path}
 async function apiRequest(path,options={}){
