@@ -65,7 +65,7 @@ def test_1v1_queue_matches_single_creature_teams_and_records_mode(client):
     b = account(client, "solo_player_b")
     for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
         response = client.put(
-            "/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}
+            "/v1/pvp/team?mode=1v1", headers=headers, json={"creatureIds": [creature]}
         )
         assert response.status_code == 200
     assert client.post("/v1/pvp/queue?mode=1v1", headers=a).json()["status"] == "QUEUED"
@@ -143,7 +143,7 @@ def test_1v1_and_3v3_queues_never_cross_match(client):
     solo = account(client, "mode_solo_player")
     trio = account(client, "mode_trio_player")
     assert client.put(
-        "/v1/pvp/team", headers=solo, json={"creatureIds": ["umbra-wolf"]}
+        "/v1/pvp/team?mode=1v1", headers=solo, json={"creatureIds": ["umbra-wolf"]}
     ).status_code == 200
     assert client.post("/v1/pvp/queue?mode=1v1", headers=solo).json()["status"] == "QUEUED"
     assert client.post("/v1/pvp/queue?mode=3v3", headers=trio).json()["status"] == "QUEUED"
