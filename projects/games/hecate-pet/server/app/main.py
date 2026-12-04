@@ -893,7 +893,7 @@ def update_presence(match_id: str, player_id: str) -> dict:
         state = json.loads(row["state_json"])
         if state["status"] != "ACTIVE":
             db.rollback()
-            return snapshot(match_id, state)
+            return state
         presence = state.setdefault("presence", {
             row["player_a"]: row["created_at"], row["player_b"]: row["created_at"]
         })
