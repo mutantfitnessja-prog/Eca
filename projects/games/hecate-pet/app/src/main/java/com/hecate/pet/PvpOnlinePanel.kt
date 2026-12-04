@@ -363,12 +363,27 @@ internal fun PvpOnlinePanel(
                 }, modifier = Modifier.weight(1f)) { Text("Reconectar") }
             }
         }
-        Text("Estado: $queueState", color = textColor, fontSize = 12.sp)
-        Text(
-            "Conexión: $connectionStatus" + (connectionLatencyMs?.let { " · ${it} ms" } ?: ""),
-            color = if (connectionStatus == "CONECTADO") accentColor else mutedColor,
-            fontSize = 9.sp
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(
+                color = if (queueState == "ACTIVE") Color(0xFF20352A) else Color(0xFF2A2038),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("ESTADO · $queueState", Modifier.padding(9.dp), color = textColor, fontSize = 9.sp)
+            }
+            Surface(
+                color = if (connectionStatus == "CONECTADO") Color(0xFF20352A) else Color(0xFF30251B),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    connectionStatus + (connectionLatencyMs?.let { " · ${it} ms" } ?: ""),
+                    Modifier.padding(9.dp),
+                    color = if (connectionStatus == "CONECTADO") Color(0xFF9AD9A7) else mutedColor,
+                    fontSize = 9.sp
+                )
+            }
+        }
         if (queueState == "QUEUED") Text("Buscando otra persona conectada…", color = mutedColor, fontSize = 10.sp)
 
         if (matchId.isNotBlank()) {
