@@ -750,7 +750,7 @@ internal fun PvpOnlinePanel(
                 )
             }
             Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("TU ESCUADRÓN · 3 COMBATIENTES", Modifier.padding(9.dp), color = accentColor, fontSize = 9.sp, letterSpacing = 1.1.sp)
+                Text(if (selectedMode == "1v1") "TU GUARDIÁN · 1 COMBATIENTE" else "TU ESCUADRÓN · 3 COMBATIENTES", Modifier.padding(9.dp), color = accentColor, fontSize = 9.sp, letterSpacing = 1.1.sp)
             }
             if (ownFighters != null) {
                 for (index in 0 until ownFighters.length()) {
@@ -769,7 +769,7 @@ internal fun PvpOnlinePanel(
                 }
             }
             Surface(color = Color(0xFF321D2A), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("ESCUADRÓN RIVAL · 3 COMBATIENTES", Modifier.padding(9.dp), color = Color(0xFFFF8296), fontSize = 9.sp, letterSpacing = 1.1.sp)
+                Text(if (selectedMode == "1v1") "GUARDIÁN RIVAL · 1 COMBATIENTE" else "ESCUADRÓN RIVAL · 3 COMBATIENTES", Modifier.padding(9.dp), color = Color(0xFFFF8296), fontSize = 9.sp, letterSpacing = 1.1.sp)
             }
             if (rivalFighters != null) {
                 for (index in 0 until rivalFighters.length()) {
