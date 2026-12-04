@@ -53,6 +53,11 @@ def init_db() -> None:
           wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0,
           pvp_points INTEGER NOT NULL DEFAULT 0, matches_played INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS auth_login_limits (
+          key_hash TEXT PRIMARY KEY,
+          window_started_at INTEGER NOT NULL,
+          attempts INTEGER NOT NULL CHECK(attempts >= 0)
+        );
         CREATE TABLE IF NOT EXISTS store_entitlements (
           id TEXT PRIMARY KEY,
           player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
@@ -705,10 +710,52 @@ def register(body: Credentials):
     return {"playerId": player_id, "username": body.username}
 
 
+def _consume_login_attempt(username: str, client_host: str, now: int) -> tuple[str, int]:
+    """Count attempts per normalized username and client address without storing raw IPs."""
+    key_material = f"{username.casefold()}|{client_host}".encode("utf-8")
+    key_hash = hashlib.sha256(key_material).hexdigest()
+    window_seconds = 900
+    maximum_attempts = 5
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute(
+            "DELETE FROM auth_login_limits WHERE window_started_at < ?",
+            (now - 86_400,),
+        )
+        row = db.execute(
+            "SELECT window_started_at,attempts FROM auth_login_limits WHERE key_hash=?",
+            (key_hash,),
+        ).fetchone()
+        if row and now - row["window_started_at"] < window_seconds:
+            started_at = row["window_started_at"]
+            attempts = row["attempts"]
+        else:
+            started_at = now
+            attempts = 0
+        if attempts >= maximum_attempts:
+            retry_after = max(1, window_seconds - (now - started_at))
+            db.rollback()
+            raise HTTPException(
+                429,
+                "Demasiados intentos de acceso. Espera antes de volver a intentarlo.",
+                headers={"Retry-After": str(retry_after)},
+            )
+        db.execute(
+            "INSERT INTO auth_login_limits(key_hash,window_started_at,attempts) VALUES(?,?,?) "
+            "ON CONFLICT(key_hash) DO UPDATE SET "
+            "window_started_at=excluded.window_started_at,attempts=excluded.attempts",
+            (key_hash, started_at, attempts + 1),
+        )
+        db.commit()
+    return key_hash, window_seconds
+
+
 @app.post("/v1/auth/login")
-def login(body: Credentials):
+def login(body: Credentials, request: Request):
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
+    client_host = request.client.host if request.client else "unknown"
+    rate_key, _ = _consume_login_attempt(body.username, client_host, int(time.time()))
     with connect() as db:
         row = db.execute("SELECT id,password_salt,password_hash FROM players WHERE username=? COLLATE NOCASE",
                          (body.username,)).fetchone()
@@ -718,6 +765,8 @@ def login(body: Credentials):
     expected = row["password_hash"] if row else bytes(32)
     if not row or not hmac.compare_digest(candidate, expected):
         raise HTTPException(401, "Credenciales incorrectas.")
+    with connect() as db:
+        db.execute("DELETE FROM auth_login_limits WHERE key_hash=?", (rate_key,))
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
 
 
