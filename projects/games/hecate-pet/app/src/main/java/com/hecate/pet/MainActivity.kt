@@ -1030,7 +1030,6 @@ private fun rarityColor(rarity: String): Color = when (rarity) {
 }
 
 @Composable
-@Composable
 private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
     val sceneMotion = rememberInfiniteTransition(label = "island-artwork-motion")
     val moonPulse by sceneMotion.animateFloat(
