@@ -490,7 +490,7 @@ internal fun PvpOnlinePanel(
                     onClick = {
                         val teamSize = if (selectedMode == "1v1") 1 else 3
                         runRequest {
-                            client.setTeam(selectedCreatureIds.take(teamSize))
+                            client.setTeam(selectedCreatureIds.take(teamSize), selectedMode)
                             client.joinQueue(selectedMode)
                         }
                     },
