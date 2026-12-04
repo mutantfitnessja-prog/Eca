@@ -617,15 +617,29 @@ def health():
 
 @app.get("/health/ready")
 def readiness():
-    """Readiness probe: verifies persistence and mandatory auth configuration."""
+    """Check SQLite connectivity/settings and mandatory auth configuration.
+
+    This cannot prove that the host mounted a persistent volume; that remains
+    an explicit deployment check in the staging runbook.
+    """
     try:
         with connect() as db:
             db.execute("SELECT 1").fetchone()
+            journal_mode = str(db.execute("PRAGMA journal_mode").fetchone()[0]).lower()
+            synchronous = int(db.execute("PRAGMA synchronous").fetchone()[0])
+            if journal_mode != "wal" or synchronous != 2:
+                raise HTTPException(503, "SQLite debe usar WAL y synchronous=FULL.")
     except sqlite3.Error:
         raise HTTPException(503, "Base de datos no disponible.")
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
-    return {"status": "ready", "database": "ok", "authentication": "configured"}
+    return {
+        "status": "ready",
+        "database": "sqlite",
+        "journalMode": journal_mode,
+        "synchronous": "full",
+        "authentication": "configured",
+    }
 
 
 @app.get("/v1/catalog/creatures")
