@@ -55,6 +55,7 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - `docs/ANDROID_PVP_INTEGRATION.md`: configuración y estado de la conexión Android.
 - `docs/CONTENT_ROADMAP.md`: contenido y expansión.
 - `docs/PLAY_RELEASE.md`: requisitos de preparación para Google Play.
+- `docs/IMPROVEMENT_SPRINT_50.md`: seguimiento de 50 mejoras de calidad, seguridad, PvP y publicación.
 
 ## Compilar
 Abrir esta carpeta como proyecto Gradle en Android Studio con Android SDK instalado. Para conectar staging, define `HECATE_PVP_BASE_URL` en `~/.gradle/gradle.properties` con una URL HTTPS real. Ejecutar la sincronización Gradle y compilar el módulo `:app`.
