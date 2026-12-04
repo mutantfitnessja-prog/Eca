@@ -33,6 +33,7 @@ Alcance: endurecer el juego real sin ampliar el catálogo de criaturas y sin int
 27. **Pruebas de clasificación e historial:** cubre posiciones globales entre páginas, offsets inválidos, filtros WIN/LOSS, aislamiento entre cuentas y metadatos de paginación.
 28. **Puesto global en perfil PvP:** calcula el rango con los mismos desempates del ranking y añade pruebas de consistencia frente a la clasificación pública y de aislamiento de partidas.
 29. **Cancelación segura de cola:** prueba que la cuenta autenticada puede retirar su ticket repetidamente sin borrar ni cancelar una partida que ya fue emparejada.
+30. **Bloqueo transaccional del equipo:** serializa cambios de equipo con matchmaking y prueba que no se modifica durante cola ni partida activa.
 
 ## Pendientes de implementación y validación
 
