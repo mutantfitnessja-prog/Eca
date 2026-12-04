@@ -748,3 +748,20 @@ def test_elo_settlement_never_reports_rating_loss_below_zero(client):
     with main.connect() as db:
         rating = db.execute("SELECT rating FROM players WHERE id=?", (loser_id,)).fetchone()["rating"]
     assert rating == 0
+
+
+def test_database_initializes_indexes_for_matchmaking_and_history(client):
+    with main.connect() as db:
+        indexes = {
+            row["name"] for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='index'"
+            ).fetchall()
+        }
+    assert {
+        "idx_queue_joined_at_player",
+        "idx_matches_player_a_created",
+        "idx_matches_player_b_created",
+        "idx_actions_match_id",
+        "idx_settlements_winner_time",
+        "idx_settlements_loser_time",
+    }.issubset(indexes)
