@@ -1368,6 +1368,9 @@ private fun CardLibraryPage(modifier: Modifier) {
     var cardRarity by remember { mutableStateOf("Todas") }
     var cardSort by remember { mutableStateOf("cost") }
     var previewCard by remember { mutableStateOf<com.hecate.pet.domain.TacticalCard?>(null) }
+    var practiceState by remember { mutableStateOf<com.hecate.pet.domain.CardBattleState?>(null) }
+    var practiceMessage by remember { mutableStateOf("Prepara tu mano y derrota al guardián.") }
+
     val deckNames = mapOf("agresion" to "Filo del Eclipse", "control" to "Dominio del Velo", "defensa" to "Bastión Lunar", "sinergia" to "Pacto Ancestral")
     val deck = com.hecate.pet.domain.CardCatalog.starterDecks[selectedDeck].orEmpty()
     val deckAnalysis = com.hecate.pet.domain.CardCollectionRules.analyzeDeck(deck)
@@ -1438,6 +1441,19 @@ private fun CardLibraryPage(modifier: Modifier) {
                     color = if (com.hecate.pet.domain.CardBattleEngine.validateCompetitiveDeck(deck).isEmpty()) Gold else Color(0xFFFF8B8B),
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
                 )
+
+                Button(
+                    onClick = {
+                        val units = listOf(com.hecate.pet.domain.CardUnit("pet-ally", "Guardián lunar", 90))
+                        val rivals = listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110))
+                        practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(deck, units, rivals)
+                        practiceMessage = if (practiceState != null) "Duelo de práctica iniciado. Juega tus cartas y administra la energía." else "No se pudo iniciar: revisa que el mazo tenga 20 cartas válidas."
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep),
+                    enabled = com.hecate.pet.domain.CardBattleEngine.validateDeck(deck).isEmpty()
+                ) { Text("⚔  PROBAR MAZO · DUELO JUGABLE", color = Ink, fontWeight = FontWeight.Bold) }
+
                 Text("COMPOSICIÓN DEL MAZO", color = Gold, fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
                 com.hecate.pet.domain.CardFamily.values().forEach { family ->
                     val count = deck.count { it.family == family }
@@ -1568,6 +1584,103 @@ private fun CardLibraryPage(modifier: Modifier) {
             }
         }
     }
+
+    practiceState?.let { battle ->
+        AlertDialog(
+            onDismissRequest = { practiceState = null },
+            containerColor = Night,
+            shape = RoundedCornerShape(24.dp),
+            titleContentColor = Gold,
+            textContentColor = Ink,
+            title = { Text("ARENA DE CARTAS · PRÁCTICA", fontWeight = FontWeight.Black) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Text("TURNO ${battle.turn}  ·  ENERGÍA ${battle.energy}/${battle.maxEnergy}", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("TU GUARDIÁN · ${battle.allies.firstOrNull()?.let { "${it.health}/${it.maxHealth} PS  ·  Escudo ${it.shield}" } ?: "Derrotado"}", color = Color(0xFF91D8AD), fontSize = 10.sp)
+                    Text("CENTINELA · ${battle.enemies.firstOrNull()?.let { "${it.health}/${it.maxHealth} PS  ·  Escudo ${it.shield}  ·  Veneno ${it.poison}" } ?: "Derrotado"}", color = Color(0xFFFFA0A0), fontSize = 10.sp)
+                    LinearProgressIndicator(
+                        progress = { battle.enemies.firstOrNull()?.let { it.health.toFloat() / it.maxHealth.coerceAtLeast(1) } ?: 0f },
+                        modifier = Modifier.fillMaxWidth().height(7.dp),
+                        color = Color(0xFFE47783), trackColor = Edge
+                    )
+                    Text(practiceMessage, color = Muted, fontSize = 10.sp)
+                    Divider(color = Edge)
+                    Text("TU MANO · TOCA UNA CARTA PARA JUGARLA", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        battle.hand.forEach { card ->
+                            Card(
+                                onClick = {
+                                    val target = when {
+                                        card.requiresEnemyTarget -> battle.enemies.firstOrNull { it.health > 0 }?.id
+                                        card.requiresAllyTarget -> battle.allies.firstOrNull { it.health > 0 }?.id
+                                        else -> null
+                                    }
+                                    val result = com.hecate.pet.domain.CardBattleEngine.playCard(battle, card.id, target)
+                                    practiceState = result.state
+                                    practiceMessage = result.message
+                                },
+                                enabled = !battle.finished && battle.energy >= card.energyCost,
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF21182E)),
+                                border = BorderStroke(1.dp, Violet.copy(alpha = .65f)),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                ) {
+                                    CardArtwork(card, Modifier.size(width = 43.dp, height = 57.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(card.name, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(card.description, color = Muted, fontSize = 9.sp)
+                                    }
+                                    Text("${card.energyCost} ✧", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                practiceState = com.hecate.pet.domain.CardBattleEngine.endPracticeTurn(battle)
+                                practiceMessage = if (practiceState?.finished == true) "El guardián ha caído. Reinicia el duelo para volver a jugar." else "El Centinela responde. Tu turno comienza de nuevo."
+                            },
+                            enabled = !battle.finished,
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Terminar turno", fontSize = 10.sp) }
+                        Button(
+                            onClick = {
+                                practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(
+                                    deck,
+                                    listOf(com.hecate.pet.domain.CardUnit("pet-ally", "Guardián lunar", 90)),
+                                    listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110))
+                                )
+                                practiceMessage = "Nuevo duelo iniciado."
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = VioletDeep)
+                        ) { Text("Reiniciar", fontSize = 10.sp) }
+                    }
+                    if (battle.finished) {
+                        Text(
+                            if (battle.enemies.none { it.health > 0 }) "VICTORIA · HAS VENCIDO AL CENTINELA" else "DERROTA · EL GUARDIÁN HA CAÍDO",
+                            color = Gold, fontWeight = FontWeight.Black, fontSize = 12.sp
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { practiceState = null }) { Text("Cerrar duelo", color = Gold) }
+            }
+        )
+    }
+
     previewCard?.let { card ->
         AlertDialog(
             onDismissRequest = { previewCard = null },
