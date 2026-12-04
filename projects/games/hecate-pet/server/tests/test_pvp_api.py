@@ -1283,3 +1283,32 @@ def test_new_matchmaking_join_cleans_expired_opponent_tickets(client, monkeypatc
     with main.connect() as db:
         queued_ids = [row["player_id"] for row in db.execute("SELECT player_id FROM queue")]
     assert queued_ids == [client.get("/v1/auth/me", headers=newcomer).json()["playerId"]]
+
+
+
+def test_authenticated_team_read_returns_saved_team_and_unconfigured_state(client):
+    assert client.get("/v1/pvp/team").status_code == 401
+    response = client.post(
+        "/v1/auth/register",
+        json={"username": "team_read_empty", "password": "secure-pass-123"},
+    )
+    assert response.status_code == 201
+    token = client.post(
+        "/v1/auth/login",
+        json={"username": "team_read_empty", "password": "secure-pass-123"},
+    )
+    headers = {"Authorization": "Bearer " + token.json()["accessToken"]}
+    empty = client.get("/v1/pvp/team", headers=headers)
+    assert empty.status_code == 200
+    assert empty.json()["configured"] is False
+    assert empty.json()["creatureIds"] == []
+    configured = client.put(
+        "/v1/pvp/team",
+        headers=headers,
+        json={"creatureIds": ["umbra-wolf", "moon-raven", "ash-kitten"]},
+    )
+    assert configured.status_code == 200
+    saved = client.get("/v1/pvp/team", headers=headers)
+    assert saved.status_code == 200
+    assert saved.json()["configured"] is True
+    assert saved.json()["creatureIds"] == ["umbra-wolf", "moon-raven", "ash-kitten"]
