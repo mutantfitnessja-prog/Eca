@@ -449,12 +449,31 @@ private fun FighterStatusRow(
     val ratio = (hp.coerceIn(0, safeMax).toFloat() / safeMax).coerceIn(0f, 1f)
     val animatedRatio by animateFloatAsState(
         targetValue = ratio,
-        animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
         label = "fighter_hp"
     )
+    var previousHp by remember(name) { mutableStateOf(hp) }
+    var hpDelta by remember(name) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(hp) {
+        if (hp != previousHp) {
+            hpDelta = hp - previousHp
+            previousHp = hp
+            delay(950)
+            hpDelta = null
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(name, color = if (hp <= 0) mutedColor else textColor, fontSize = 10.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(name, color = if (hp <= 0) mutedColor else textColor, fontSize = 10.sp)
+                hpDelta?.let { delta ->
+                    Text(
+                        if (delta < 0) "−${-delta} HP" else "+$delta HP",
+                        color = if (delta < 0) Color(0xFFFF7188) else Color(0xFF8FE0A8),
+                        fontSize = 9.sp
+                    )
+                }
+            }
             Text("$hp/$maxHp HP", color = mutedColor, fontSize = 9.sp)
         }
         LinearProgressIndicator(
