@@ -1370,3 +1370,26 @@ def test_successful_login_clears_failed_attempt_counter(client):
     )
     assert success.status_code == 200
     assert success.json()["accessToken"]
+
+def test_database_parent_is_created_and_file_survives_reconnect(tmp_path, monkeypatch):
+    database = tmp_path / "persistent" / "hecate-pet" / "pvp.sqlite3"
+    monkeypatch.setattr(main, "DB_PATH", str(database))
+
+    main.init_db()
+    assert database.is_file()
+
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO players (id, username, password_salt, password_hash, created_at) "
+            "VALUES (?, ?, ?, ?, ?)",
+            ("persistent-player", "persistent_user", b"salt", b"hash", int(time.time())),
+        )
+
+    # A fresh connection must see the same saved player, not a transient DB.
+    with main.connect() as db:
+        saved = db.execute(
+            "SELECT username FROM players WHERE id=?",
+            ("persistent-player",),
+        ).fetchone()
+    assert saved is not None
+    assert saved["username"] == "persistent_user"
