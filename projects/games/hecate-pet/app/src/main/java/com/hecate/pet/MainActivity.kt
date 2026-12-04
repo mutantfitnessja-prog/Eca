@@ -1243,6 +1243,114 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
 
 private const val CardBattleDeckSize = 20
 
+
+@Composable
+private fun CardArtwork(
+    card: com.hecate.pet.domain.TacticalCard,
+    modifier: Modifier = Modifier
+) {
+    val accent = when (card.family) {
+        com.hecate.pet.domain.CardFamily.ASSAULT -> Color(0xFFD47770)
+        com.hecate.pet.domain.CardFamily.GUARD -> Color(0xFF83B9D5)
+        com.hecate.pet.domain.CardFamily.BOND -> Color(0xFF82C49A)
+        com.hecate.pet.domain.CardFamily.RITUAL -> Color(0xFFB18AE2)
+        com.hecate.pet.domain.CardFamily.RELIC -> Color(0xFFE0BD70)
+    }
+    val rarity = when (card.rarity) {
+        com.hecate.pet.domain.CardRarity.COMMON -> Color(0xFF9A91A5)
+        com.hecate.pet.domain.CardRarity.RARE -> Color(0xFF75B9FF)
+        com.hecate.pet.domain.CardRarity.EPIC -> Color(0xFFB58AEF)
+        com.hecate.pet.domain.CardRarity.LEGENDARY -> Color(0xFFFFD77C)
+    }
+    val seed = kotlin.math.abs(card.id.hashCode())
+    val offset = ((seed % 11) - 5) / 100f
+    Box(modifier.border(1.dp, rarity.copy(alpha = .9f), RoundedCornerShape(13.dp))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val center = Offset(w * (.5f + offset), h * .47f)
+            drawRoundRect(
+                brush = Brush.linearGradient(listOf(Color(0xFF392448), Color(0xFF100B19), Color(0xFF21182C))),
+                size = size,
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .13f)
+            )
+            drawCircle(accent.copy(alpha = .20f), w * .48f, center)
+            drawCircle(rarity.copy(alpha = .12f), w * .34f, center)
+            val ring = androidx.compose.ui.graphics.drawscope.Stroke(w * .018f)
+            drawCircle(accent.copy(alpha = .85f), w * .34f, center, style = ring)
+            drawCircle(rarity.copy(alpha = .7f), w * .24f, center, style = ring)
+            when (card.family) {
+                com.hecate.pet.domain.CardFamily.ASSAULT -> {
+                    val blade = Path().apply {
+                        moveTo(w*.48f,h*.15f); lineTo(w*.60f,h*.49f); lineTo(w*.52f,h*.70f)
+                        lineTo(w*.41f,h*.50f); close()
+                    }
+                    drawPath(blade, accent)
+                    drawLine(rarity, Offset(w*.25f,h*.72f), Offset(w*.76f,h*.25f), w*.045f,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawLine(Color(0xFFFFE9C4), Offset(w*.30f,h*.67f), Offset(w*.70f,h*.30f), w*.012f)
+                }
+                com.hecate.pet.domain.CardFamily.GUARD -> {
+                    val shield = Path().apply {
+                        moveTo(w*.5f,h*.18f); lineTo(w*.77f,h*.31f); lineTo(w*.72f,h*.61f)
+                        lineTo(w*.5f,h*.82f); lineTo(w*.28f,h*.61f); lineTo(w*.23f,h*.31f); close()
+                    }
+                    drawPath(shield, accent.copy(alpha = .9f))
+                    drawLine(rarity, Offset(w*.5f,h*.29f), Offset(w*.5f,h*.70f), w*.025f)
+                    drawLine(rarity, Offset(w*.35f,h*.45f), Offset(w*.65f,h*.45f), w*.025f)
+                }
+                com.hecate.pet.domain.CardFamily.BOND -> {
+                    drawCircle(accent, w*.15f, Offset(w*.39f,h*.43f))
+                    drawCircle(rarity, w*.15f, Offset(w*.61f,h*.43f))
+                    drawLine(Color(0xFFFFE9C4), Offset(w*.39f,h*.43f), Offset(w*.61f,h*.43f), w*.055f)
+                    drawCircle(accent.copy(alpha=.8f), w*.08f, Offset(w*.5f,h*.64f))
+                }
+                com.hecate.pet.domain.CardFamily.RITUAL -> {
+                    val rune = Path().apply {
+                        moveTo(w*.5f,h*.20f); lineTo(w*.72f,h*.62f); lineTo(w*.28f,h*.62f); close()
+                        moveTo(w*.5f,h*.31f); lineTo(w*.5f,h*.72f)
+                    }
+                    drawPath(rune, accent, style = ring)
+                    drawCircle(rarity, w*.07f, Offset(w*.5f,h*.47f))
+                    drawCircle(accent.copy(alpha=.8f), w*.045f, Offset(w*.5f,h*.47f))
+                }
+                com.hecate.pet.domain.CardFamily.RELIC -> {
+                    val gem = Path().apply {
+                        moveTo(w*.5f,h*.19f); lineTo(w*.72f,h*.39f); lineTo(w*.61f,h*.72f)
+                        lineTo(w*.39f,h*.72f); lineTo(w*.28f,h*.39f); close()
+                    }
+                    drawPath(gem, accent)
+                    drawLine(Color(0xFFFFEBC4), Offset(w*.5f,h*.20f), Offset(w*.5f,h*.71f), w*.018f)
+                    drawLine(rarity, Offset(w*.29f,h*.39f), Offset(w*.71f,h*.39f), w*.018f)
+                }
+            }
+            // Filete ornamental y brillo de rareza
+            drawRoundRect(rarity.copy(alpha=.55f), size=size,
+                cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.13f),
+                style=androidx.compose.ui.graphics.drawscope.Stroke(w*.012f))
+        }
+        Surface(
+            modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
+            color = Color(0xDD100B19), shape = CircleShape,
+            border = BorderStroke(1.dp, Gold.copy(alpha=.7f))
+        ) {
+            Text(card.energyCost.toString(), Modifier.padding(horizontal=6.dp, vertical=2.dp),
+                color=Gold, fontWeight=FontWeight.Black, fontSize=11.sp)
+        }
+        Text(
+            when (card.family) {
+                com.hecate.pet.domain.CardFamily.ASSAULT -> "⚔"
+                com.hecate.pet.domain.CardFamily.GUARD -> "⬡"
+                com.hecate.pet.domain.CardFamily.BOND -> "∞"
+                com.hecate.pet.domain.CardFamily.RITUAL -> "ᚱ"
+                com.hecate.pet.domain.CardFamily.RELIC -> "✧"
+            },
+            modifier=Modifier.align(Alignment.BottomCenter).padding(bottom=5.dp),
+            color=Color(0xFFFFE9C4), fontSize=20.sp
+        )
+    }
+}
+
 @Composable
 private fun CardLibraryPage(modifier: Modifier) {
     val context = LocalContext.current
@@ -1435,15 +1543,7 @@ private fun CardLibraryPage(modifier: Modifier) {
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF171221))
             ) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(70.dp).background(Brush.verticalGradient(listOf(accent.copy(alpha = .58f), Color(0xFF100B1C))), RoundedCornerShape(14.dp)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(card.energyCost.toString(), color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                            Text("ENERGÍA", color = Muted, fontSize = 7.sp, letterSpacing = 1.sp)
-                        }
-                    }
+                    CardArtwork(card = card, modifier = Modifier.size(width = 88.dp, height = 112.dp))
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(card.name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
