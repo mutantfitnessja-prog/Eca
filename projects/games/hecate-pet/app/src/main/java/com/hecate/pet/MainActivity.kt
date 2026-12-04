@@ -1160,21 +1160,57 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
         item {
             PanelCard {
                 Text("TU FORMACIÓN · ${selectedIds.size}/3", color = Gold, fontSize = 10.sp, letterSpacing = 2.sp)
-                Text("Selecciona tres criaturas diferentes para buscar un rival humano.", color = Muted, fontSize = 10.sp)
+                Text("Elige visualmente a tus tres combatientes.", color = Muted, fontSize = 10.sp)
+                Row(
+                    Modifier.fillMaxWidth().height(116.dp)
+                        .background(Color(0xFF100B19), RoundedCornerShape(16.dp))
+                        .border(1.dp, Gold.copy(alpha = .25f), RoundedCornerShape(16.dp))
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    (0 until 3).forEach { slot ->
+                        val fighter = ownedCreatures.firstOrNull { it.id == selectedIds.getOrNull(slot) }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (fighter != null) {
+                                CreaturePortrait(fighter, Modifier.size(76.dp))
+                                Text(fighter.name, color = Gold, fontSize = 8.sp, maxLines = 1)
+                            } else {
+                                Box(
+                                    Modifier.size(76.dp).border(1.dp, Edge.copy(alpha = .8f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("＋", color = Muted, fontSize = 25.sp)
+                                }
+                                Text("VACÍO", color = Muted, fontSize = 8.sp)
+                            }
+                        }
+                    }
+                }
                 ownedCreatures.forEach { creature ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    val chosen = creature.id in selectedIds
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .background(if (chosen) Violet.copy(alpha = .12f) else Color.Transparent, RoundedCornerShape(14.dp))
+                            .border(1.dp, if (chosen) Gold.copy(alpha = .55f) else Edge.copy(alpha = .35f), RoundedCornerShape(14.dp))
+                            .padding(7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Checkbox(
-                            checked = creature.id in selectedIds,
+                            checked = chosen,
                             onCheckedChange = { checked ->
                                 selectedIds = TeamSelection.update(
                                     selectedIds, creature.id, checked, ownedCreatures.map { it.id }
                                 )
                             }
                         )
-                        Column {
-                            Text(creature.name, color = Ink, fontSize = 12.sp)
+                        CreaturePortrait(creature, Modifier.size(64.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(creature.name, color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(creature.element.name + " · " + creature.rarity, color = Muted, fontSize = 9.sp)
                         }
+                        if (chosen) Text("✓", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }
