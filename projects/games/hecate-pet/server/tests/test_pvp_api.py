@@ -75,6 +75,26 @@ def test_1v1_queue_matches_single_creature_teams_and_records_mode(client):
     assert all(len(team["fighters"]) == 1 for team in state["teams"])
 
 
+def test_1v1_match_uses_existing_server_turn_and_settlement_rules(client):
+    a = account(client, "solo_rules_a")
+    b = account(client, "solo_rules_b")
+    for headers, creature in ((a, "umbra-wolf"), (b, "moon-raven")):
+        assert client.put(
+            "/v1/pvp/team", headers=headers, json={"creatureIds": [creature]}
+        ).status_code == 200
+    client.post("/v1/pvp/queue?mode=1v1", headers=a)
+    match_id = client.post("/v1/pvp/queue?mode=1v1", headers=b).json()["matchId"]
+    state = client.get(f"/v1/pvp/matches/{match_id}", headers=a).json()
+    current = a if state["turnPlayerId"] == client.get("/v1/auth/me", headers=a).json()["playerId"] else b
+    surrendered = client.post(
+        f"/v1/pvp/matches/{match_id}/actions", headers=current,
+        json={"actionId": str(uuid.uuid4()), "expectedRevision": 0, "type": "SURRENDER"},
+    )
+    assert surrendered.status_code == 200
+    assert surrendered.json()["state"]["status"] == "FINISHED"
+    assert surrendered.json()["settlement"]["winnerPoints"] == 25
+
+
 def test_1v1_and_3v3_queues_never_cross_match(client):
     solo = account(client, "mode_solo_player")
     trio = account(client, "mode_trio_player")
