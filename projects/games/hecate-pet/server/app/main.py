@@ -604,6 +604,22 @@ def get_creature_catalog():
     return {"source": CATALOG_DATA["source"], "count": len(CREATURES), "creatures": CATALOG_DATA["creatures"]}
 
 
+@app.get("/v1/pvp/team")
+def get_player_team(player_id: Player):
+    with connect() as db:
+        row = db.execute(
+            "SELECT creature_ids_json,updated_at FROM player_teams WHERE player_id=?",
+            (player_id,),
+        ).fetchone()
+    if row is None:
+        return {"configured": False, "creatureIds": [], "updatedAt": None}
+    return {
+        "configured": True,
+        "creatureIds": json.loads(row["creature_ids_json"]),
+        "updatedAt": row["updated_at"],
+    }
+
+
 @app.put("/v1/pvp/team")
 def set_player_team(body: TeamRequest, player_id: Player):
     if len(set(body.creatureIds)) != 3:
