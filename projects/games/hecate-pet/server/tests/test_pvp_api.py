@@ -1393,3 +1393,15 @@ def test_database_parent_is_created_and_file_survives_reconnect(tmp_path, monkey
         ).fetchone()
     assert saved is not None
     assert saved["username"] == "persistent_user"
+
+ 
+def test_registration_is_rate_limited_per_client_ip(client):
+    responses = [
+        client.post(
+            "/v1/auth/register",
+            json={"username": f"new_player_{index}", "password": "secure-pass-123"},
+        )
+        for index in range(6)
+    ]
+    assert [response.status_code for response in responses] == [201, 201, 201, 201, 201, 429]
+    assert responses[-1].headers["retry-after"]
