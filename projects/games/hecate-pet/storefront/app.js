@@ -126,6 +126,10 @@ function renderPvpStats(profile,history){
   const matches=(history.matches||[]).map(match=>'<div class="match-history '+(match.result==="WIN"?"win":"loss")+'"><span>'+(match.result==="WIN"?"VICTORIA":"DERROTA")+'</span><b>'+(match.ratingDelta>0?"+":"")+Number(match.ratingDelta)+'</b><small>'+new Date(Number(match.settledAt)*1000).toLocaleDateString("es-ES")+'</small></div>').join("");
   byId("accountPvpStats").innerHTML='<div class="pvp-stat-grid">'+stats+'</div><h4>ÚLTIMOS DUELOS</h4>'+(matches||'<p class="card-empty">Todavía no hay duelos liquidados.</p>');
 }
+function renderLeaderboard(data){
+  const entries=(data.entries||[]).slice(0,5);
+  byId("leaderboardPanel").innerHTML='<h4>TOP 5 · CLASIFICACIÓN GLOBAL</h4>'+(entries.length?entries.map(item=>'<div class="leaderboard-row"><span>#'+Number(item.rank)+'</span><b>'+escapeHtml(item.username)+'</b><strong>'+Number(item.rating)+' ELO</strong></div>').join(""):'<p class="card-empty">Todavía no hay jugadores clasificados.</p>');
+}
 function renderMissions(data){
   const groups=[["daily","DIARIAS"],["weekly","SEMANALES"]];
   byId("missionBoard").innerHTML=groups.map(([period,label])=>'<section class="mission-group"><h4>'+label+'</h4>'+((data[period]?.missions||[]).map(mission=>'<article class="mission-item"><div><b>'+escapeHtml(mission.title)+'</b><small>'+mission.progress+' / '+mission.target+' · '+mission.coins+' monedas</small></div>'+(mission.claimed?'<span class="claim-state">RECLAMADA</span>':mission.completed?'<button data-claim-mission-period="'+period+'" data-claim-mission-id="'+mission.id+'">Reclamar</button>':'<span class="claim-state">EN CURSO</span>')+'</article>').join("")||'<p class="card-empty">Sin misiones disponibles.</p>')+'</section>').join("");
@@ -141,8 +145,8 @@ async function refreshAccount(){
   else if(deckIds.length){await apiRequest("/v1/cards/deck",{method:"PUT",body:JSON.stringify({cardIds:deckIds})});byId("deckSyncStatus").textContent="Mazo local subido a tu cuenta."}
   renderDeck();renderCardCatalog();
   const pass=await apiRequest("/v1/battle-pass/"+API_SEASON);renderRewards(pass);
-  const [inventory,profile,history,missions]=await Promise.all([apiRequest("/v1/store/inventory"),apiRequest("/v1/pvp/profile"),apiRequest("/v1/pvp/history?limit=5"),apiRequest("/v1/missions")]);
-  renderInventory(inventory.items||[]);renderPvpStats(profile,history);renderMissions(missions);
+  const [inventory,profile,history,missions,leaderboard]=await Promise.all([apiRequest("/v1/store/inventory"),apiRequest("/v1/pvp/profile"),apiRequest("/v1/pvp/history?limit=5"),apiRequest("/v1/missions"),apiRequest("/v1/pvp/leaderboard?limit=5")]);
+  renderInventory(inventory.items||[]);renderPvpStats(profile,history);renderMissions(missions);renderLeaderboard(leaderboard);
   setAccountStatus("Sesión activa: "+identity.username+" · progreso sincronizado.");setSessionControls(true);
 }
 async function authenticate(mode){
@@ -162,7 +166,7 @@ async function claimReward(tier){
 byId("apiBase").value=apiBase;
 byId("accountLogin").addEventListener("click",()=>authenticate("login"));
 byId("accountRegister").addEventListener("click",()=>authenticate("register"));
-byId("accountLogout").addEventListener("click",()=>{authToken="";sessionStorage.removeItem("hecate-pet-token");setSessionControls(false);setAccountStatus("Sesión cerrada.");renderInventory([]);byId("accountPvpStats").textContent="Las estadísticas aparecerán al conectar tu cuenta.";byId("missionBoard").textContent="Las misiones aparecerán al conectar tu cuenta.";byId("deckSyncStatus").textContent="Mazo guardado en este dispositivo; sin sesión de cuenta.";byId("passStatus").textContent="Conecta tu cuenta para cargar el progreso oficial.";byId("levelValue").textContent="—";byId("xpValue").textContent="—";byId("progressBar").style.width="0%";byId("progressMarker").style.left="0%";byId("rewardGrid").innerHTML=""});
+byId("accountLogout").addEventListener("click",()=>{authToken="";sessionStorage.removeItem("hecate-pet-token");setSessionControls(false);setAccountStatus("Sesión cerrada.");renderInventory([]);byId("accountPvpStats").textContent="Las estadísticas aparecerán al conectar tu cuenta.";byId("leaderboardPanel").textContent="Inicia sesión para consultar la clasificación.";byId("missionBoard").textContent="Las misiones aparecerán al conectar tu cuenta.";byId("deckSyncStatus").textContent="Mazo guardado en este dispositivo; sin sesión de cuenta.";byId("passStatus").textContent="Conecta tu cuenta para cargar el progreso oficial.";byId("levelValue").textContent="—";byId("xpValue").textContent="—";byId("progressBar").style.width="0%";byId("progressMarker").style.left="0%";byId("rewardGrid").innerHTML=""});
 if(authToken&&apiBase){refreshAccount().catch(error=>{authToken="";sessionStorage.removeItem("hecate-pet-token");setSessionControls(false);setAccountStatus("No se pudo restaurar la sesión: "+error.message);byId("accountPvpStats").textContent="Inicia sesión para consultar estadísticas.";byId("missionBoard").textContent="Inicia sesión para consultar misiones."})}
 else{setSessionControls(false);byId("levelValue").textContent="—";byId("xpValue").textContent="—";byId("rewardGrid").innerHTML="";byId("passStatus").textContent="Vista previa bloqueada: inicia sesión para ver el pase real."}
 document.addEventListener("click",event=>{const reward=event.target.closest("[data-claim-tier]");if(reward)claimReward(Number(reward.dataset.claimTier));const mission=event.target.closest("[data-claim-mission-id]");if(mission)claimMission(mission.dataset.claimMissionPeriod,mission.dataset.claimMissionId);});
