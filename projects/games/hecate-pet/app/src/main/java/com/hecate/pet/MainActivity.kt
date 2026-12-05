@@ -1248,6 +1248,43 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
             radius = 1.5.dp.toPx(),
             center = Offset(w * .80f, h * .27f)
         )
+        // Clima ambiental por bioma: partículas originales, sin reutilizar sprites ajenos.
+        when (islandId) {
+            "ashes" -> {
+                for (i in 0 until 22) {
+                    val drift = (moonPulse * 18f + i * 13f) % (h * .72f)
+                    val x = w * ((i * 29 % 93) / 100f) + mistDrift * .22f
+                    drawCircle(Color(0xFFFFA05B).copy(alpha = .30f + moonPulse * .22f), (i % 3 + 1).dp.toPx(), Offset(x, h * .22f + drift))
+                }
+            }
+            "frost" -> {
+                for (i in 0 until 24) {
+                    val drift = (moonPulse * 22f + i * 17f) % (h * .76f)
+                    val x = w * ((i * 31 % 95) / 100f) + mistDrift * (if (i % 2 == 0) .12f else -.12f)
+                    drawCircle(Color(0xFFD9F6FF).copy(alpha = .42f), (i % 2 + 1).dp.toPx(), Offset(x, h * .12f + drift))
+                }
+            }
+            "thunder" -> {
+                val flash = (moonPulse - .72f).coerceIn(0f, .36f) * .22f
+                if (flash > .035f) drawRect(Color(0xFFB7C7FF).copy(alpha = flash), size = size)
+                val bolt = Path().apply { moveTo(w * .84f, h * .08f); lineTo(w * .77f, h * .27f); lineTo(w * .83f, h * .25f); lineTo(w * .73f, h * .48f) }
+                drawPath(bolt, Color(0xFFE9E2FF).copy(alpha = .18f + flash), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            "crown" -> {
+                for (i in 0 until 10) {
+                    val x = w * ((i * 23 % 91) / 100f) + mistDrift * .18f
+                    val y = h * (.28f + (i % 4) * .13f)
+                    drawOval(Color(0xFFB5E5A0).copy(alpha = .38f), Offset(x, y), Size(3.dp.toPx(), 7.dp.toPx()), rotationZ = (i * 37f) % 90f)
+                }
+            }
+            "eclipse" -> {
+                for (i in 0 until 12) {
+                    val x = w * ((i * 17 % 91) / 100f)
+                    val y = h * (.12f + (i * 11 % 38) / 100f)
+                    drawCircle(Color(0xFFFFD98A).copy(alpha = .35f + (moonPulse - .72f) * .65f), (i % 2 + 1).dp.toPx(), Offset(x, y))
+                }
+            }
+        }
     }
 }
 @Composable
