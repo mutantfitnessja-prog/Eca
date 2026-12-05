@@ -115,3 +115,10 @@ Todas las rutas privadas exigen autenticación y autorización por pertenencia. 
 ## Decisión de arquitectura
 
 El cliente Android ya incluye una primera capa de transporte HTTPS para registro/login, perfil, equipos, cola y snapshot. La UI todavía no consume ese cliente, y aún faltan acciones de combate, polling, heartbeat y reconexión desde la app. El backend Python es la autoridad para las partidas online. Antes de abrir PvP competitivo hay que completar la integración de UI, desplegar el backend y demostrar partidas reales entre dos dispositivos. El simulador local contra IA solo puede usarse como banco interno de pruebas, nunca como modo de combate para jugadores.
+
+
+## Actualización de estado — 5 de diciembre de 2026
+
+Esta nota sustituye las frases de estado anteriores que describían la integración Android como pendiente. El README del proyecto registra que la pantalla Arena ya usa `PvpApiClient` para autenticación, identidad, equipo, cola humana, estado de partida, acciones, heartbeat y reconexión. La app conserva sesión/URL con almacenamiento cifrado respaldado por Android Keystore y restaura el estado de cola.
+
+La integración en código **no demuestra todavía** que el servicio esté desplegado ni que dos dispositivos hayan completado una partida real. Siguen siendo puertas obligatorias: staging HTTPS persistente, dos cuentas y dos dispositivos, prueba completa de victoria/derrota y reconexión, pruebas de carga/concurrencia, auditoría y backups. No abrir PvP público antes de superar esas pruebas. Los pagos permanecen desactivados.
