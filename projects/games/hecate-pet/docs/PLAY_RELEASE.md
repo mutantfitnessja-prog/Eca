@@ -10,8 +10,8 @@
 ## Estado funcional del cliente Android
 - Catálogo local de 150 criaturas, 75 pares evolutivos, seis islas y progresión hasta nivel 100.
 - Inventario, fragmentos, evolución condicionada y guardado local.
-- Cartas tácticas, cuatro mazos de inicio y campo de prácticas local.
-- El simulador contra IA es una herramienta interna de pruebas; no es el modo final de combate para jugadores.
+- Cartas tácticas, cuatro mazos de inicio, colección y editor/selector de mazos. El duelo de cartas está bloqueado hasta completar PvP real entre dos jugadores.
+- Los motores locales de combate se reservan a pruebas automatizadas internas; la interfaz de jugadores no ofrece rivales IA ni PvE.
 - Retratos vectoriales generados en Compose con siluetas por familia, paletas elementales, aura, flotación y balanceo; aún requieren revisión de arte y rendimiento en dispositivos.
 
 ## Estado del backend PvP
@@ -23,7 +23,7 @@
 - El MVP de servidor no equivale a un servicio público disponible ni demuestra preparación para producción.
 
 ## Límites que deben quedar claros en la beta
-- La experiencia local permite colección, expediciones y progresión; Arena requiere un backend PvP accesible por HTTPS y dos personas conectadas.
+- La experiencia local permite colección, expediciones y progresión; Arena requiere un backend PvP accesible por HTTPS y dos personas conectadas. Los mazos se preparan en la biblioteca, pero el duelo de cartas no se activa hasta que exista contrato PvP de cartas.
 - No hay modo de combate contra IA para jugadores; Arena es exclusivamente PvP entre personas reales.
 - Los retratos actuales son arte de prototipo, no ilustraciones finales.
 - No hay una versión firmada ni publicada en Google Play.
