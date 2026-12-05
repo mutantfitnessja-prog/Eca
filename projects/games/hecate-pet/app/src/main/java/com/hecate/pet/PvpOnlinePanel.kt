@@ -474,17 +474,6 @@ internal fun PvpOnlinePanel(
                     runRequest { client.reconnect(matchId) }
                 }, modifier = Modifier.weight(1f)) { Text("Reconectar") }
             }
-            if (rivalHp <= 0 && rivalCreature != null) {
-                Surface(
-                    color = Color(0xE625172D),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 45.dp, bottom = 16.dp)
-                ) {
-                    Text("KO", color = Color(0xFFFF8296), fontSize = 12.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
-                }
-            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Surface(
@@ -1107,6 +1096,17 @@ private fun LiveCombatStage(
                         translationY = 0f
                     }.padding(start = 9.dp, bottom = 5.dp)
                 )
+            }
+            if (rivalHp <= 0 && rivalCreature != null) {
+                Surface(
+                    color = Color(0xE625172D),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 45.dp, bottom = 16.dp)
+                ) {
+                    Text("KO", color = Color(0xFFFF8296), fontSize = 12.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
             }
             Box(Modifier.fillMaxSize().background(actionTint.copy(alpha = flashAlpha * if (isGuard) .55f else 1f)))
             Surface(
