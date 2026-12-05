@@ -1274,7 +1274,7 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
                 for (i in 0 until 10) {
                     val x = w * ((i * 23 % 91) / 100f) + mistDrift * .18f
                     val y = h * (.28f + (i % 4) * .13f)
-                    drawOval(Color(0xFFB5E5A0).copy(alpha = .38f), Offset(x, y), Size(3.dp.toPx(), 7.dp.toPx()), rotationZ = (i * 37f) % 90f)
+                    drawOval(Color(0xFFB5E5A0).copy(alpha = .38f), Offset(x, y), Size(3.dp.toPx(), 7.dp.toPx()))
                 }
             }
             "eclipse" -> {
