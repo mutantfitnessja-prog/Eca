@@ -598,6 +598,53 @@ internal fun PvpOnlinePanel(
         }
         if (snapshot != null && teams != null && teams.length() == 2) {
             Text("RONDA ONLINE · revisión $revision", color = accentColor, fontSize = 10.sp)
+            // Resumen calculado desde el snapshot autoritativo: no altera HP ni reglas del servidor.
+            val ownHpTotal = if (ownFighters != null) (0 until ownFighters.length()).sumOf {
+                ownFighters.optJSONObject(it)?.optInt("hp")?.coerceAtLeast(0) ?: 0
+            } else 0
+            val ownMaxHpTotal = if (ownFighters != null) (0 until ownFighters.length()).sumOf {
+                ownFighters.optJSONObject(it)?.optInt("maxHp")?.coerceAtLeast(0) ?: 0
+            } else 0
+            val ownSurvivors = if (ownFighters != null) (0 until ownFighters.length()).count {
+                (ownFighters.optJSONObject(it)?.optInt("hp") ?: 0) > 0
+            } else 0
+            val rivalHpTotal = if (rivalFighters != null) (0 until rivalFighters.length()).sumOf {
+                rivalFighters.optJSONObject(it)?.optInt("hp")?.coerceAtLeast(0) ?: 0
+            } else 0
+            val rivalMaxHpTotal = if (rivalFighters != null) (0 until rivalFighters.length()).sumOf {
+                rivalFighters.optJSONObject(it)?.optInt("maxHp")?.coerceAtLeast(0) ?: 0
+            } else 0
+            val rivalSurvivors = if (rivalFighters != null) (0 until rivalFighters.length()).count {
+                (rivalFighters.optJSONObject(it)?.optInt("hp") ?: 0) > 0
+            } else 0
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.weight(1f).background(Color(0xFF211B35), RoundedCornerShape(12.dp)).padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("TU ESCUADRÓN", color = accentColor, fontSize = 8.sp, letterSpacing = 1.sp)
+                    Text("$ownHpTotal / $ownMaxHpTotal HP", color = textColor, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    LinearProgressIndicator(
+                        progress = { if (ownMaxHpTotal > 0) (ownHpTotal.toFloat() / ownMaxHpTotal).coerceIn(0f, 1f) else 0f },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = Color(0xFF9AD9A7), trackColor = Color(0xFF49313D)
+                    )
+                    Text("$ownSurvivors / 3 en pie", color = mutedColor, fontSize = 9.sp)
+                }
+                Column(
+                    Modifier.weight(1f).background(Color(0xFF321D2A), RoundedCornerShape(12.dp)).padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("ESCUADRÓN RIVAL", color = Color(0xFFFF8296), fontSize = 8.sp, letterSpacing = 1.sp)
+                    Text("$rivalHpTotal / $rivalMaxHpTotal HP", color = textColor, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    LinearProgressIndicator(
+                        progress = { if (rivalMaxHpTotal > 0) (rivalHpTotal.toFloat() / rivalMaxHpTotal).coerceIn(0f, 1f) else 0f },
+                        modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = Color(0xFFFF8296), trackColor = Color(0xFF49313D)
+                    )
+                    Text("$rivalSurvivors / 3 en pie", color = mutedColor, fontSize = 9.sp)
+                }
+            }
             val effectAlpha by animateFloatAsState(
                 targetValue = if (combatEffect.isBlank()) 0f else 1f,
                 animationSpec = tween(durationMillis = 180),
