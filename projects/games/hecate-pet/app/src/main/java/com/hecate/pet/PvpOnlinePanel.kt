@@ -85,6 +85,13 @@ internal fun PvpOnlinePanel(
     var combatEffectColor by remember { mutableStateOf(Color(0xFFFFC56B)) }
     var showSurrenderConfirmation by remember { mutableStateOf(false) }
 
+    LaunchedEffect(queueState, matchId) {
+        // Never leave a stale confirmation open after the server closes or changes the match.
+        if (queueState != "ACTIVE" || matchId.isBlank()) {
+            showSurrenderConfirmation = false
+        }
+    }
+
     fun markConnectionSuccess(startedAtNanos: Long) {
         connectionLatencyMs = ((System.nanoTime() - startedAtNanos) / 1_000_000L).coerceAtLeast(0L)
         connectionStatus = "CONECTADO"
