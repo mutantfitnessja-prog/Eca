@@ -943,6 +943,17 @@ private fun LiveCombatStage(
         label = "arena-energy"
     )
     var impact by remember { mutableStateOf(false) }
+    val isAttack = effect.contains("IMPACTO", ignoreCase = true)
+    val isElemental = effect.contains("ELEMENTAL", ignoreCase = true)
+    val isGuard = effect.contains("DEFENSA", ignoreCase = true)
+    val isSwitch = effect.contains("CAMBIO", ignoreCase = true)
+    val actionTint = when {
+        isAttack -> Color(0xFFFF7188)
+        isElemental -> Color(0xFFC6A0FF)
+        isGuard -> Color(0xFF8FD9F4)
+        isSwitch -> Color(0xFF9AD9A7)
+        else -> Color(0xFFFFD98A)
+    }
     LaunchedEffect(effect) {
         if (effect.isNotBlank()) {
             impact = true
@@ -991,9 +1002,41 @@ private fun LiveCombatStage(
                     drawCircle(Color(0xFFE9D9FF).copy(alpha = .25f + .35f * energy), if (i % 4 == 0) 2.2f else 1.1f, Offset(x, y))
                 }
                 if (impact) {
-                    drawCircle(Color(0xFFFFD98A).copy(alpha = .72f), w * .19f, Offset(w * .5f, h * .57f),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
-                    drawCircle(Color.White.copy(alpha = .32f), w * .11f, Offset(w * .5f, h * .57f))
+                    val center = Offset(w * .5f, h * .57f)
+                    when {
+                        isGuard -> {
+                            drawCircle(Color(0xFF8FD9F4).copy(alpha = .78f), w * .21f, center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6.dp.toPx()))
+                            drawArc(Color(0xFFBDEEFF).copy(alpha = .72f), 205f, 130f, false,
+                                Offset(w * .5f - w * .23f, h * .57f - w * .23f),
+                                androidx.compose.ui.geometry.Size(w * .46f, w * .46f),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx()))
+                        }
+                        isElemental -> {
+                            drawCircle(Color(0xFFC6A0FF).copy(alpha = .68f), w * .24f, center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 7.dp.toPx()))
+                            drawCircle(Color(0xFF8B5CF6).copy(alpha = .24f), w * .16f, center)
+                            for (i in 0..7) {
+                                val angle = i * (Math.PI.toFloat() / 4f)
+                                drawLine(Color(0xFFE6D5FF).copy(alpha = .8f),
+                                    Offset(center.x + kotlin.math.cos(angle) * w * .18f, center.y + kotlin.math.sin(angle) * w * .18f),
+                                    Offset(center.x + kotlin.math.cos(angle) * w * .25f, center.y + kotlin.math.sin(angle) * w * .25f),
+                                    strokeWidth = 2.dp.toPx())
+                            }
+                        }
+                        isSwitch -> {
+                            drawCircle(Color(0xFF9AD9A7).copy(alpha = .7f), w * .22f, center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
+                            drawCircle(Color(0xFF9AD9A7).copy(alpha = .2f), w * .15f, center)
+                        }
+                        else -> {
+                            drawCircle(Color(0xFFFF7188).copy(alpha = .78f), w * .19f, center,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5.dp.toPx()))
+                            drawCircle(Color.White.copy(alpha = .32f), w * .11f, center)
+                            drawLine(Color(0xFFFFD98A), Offset(center.x - w * .12f, center.y - h * .1f),
+                                Offset(center.x + w * .12f, center.y + h * .1f), 3.dp.toPx())
+                        }
+                    }
                 }
             }
             if (ownCreature != null) {
@@ -1001,9 +1044,15 @@ private fun LiveCombatStage(
                     ownCreature,
                     Modifier.size(150.dp).align(Alignment.BottomStart).padding(start = 9.dp, bottom = 5.dp)
                         .graphicsLayer {
-                            scaleX = impactScale
-                            scaleY = impactScale
-                            translationX = if (impact) -10f else 0f
+                            scaleX = if (isSwitch && impact) .94f else impactScale
+                            scaleY = if (isGuard && impact) 1.04f else impactScale
+                            translationX = when {
+                                impact && isAttack -> 18f
+                                impact && isElemental -> 7f
+                                impact && isSwitch -> -13f
+                                else -> 0f
+                            }
+                            translationY = if (impact && isGuard) -5f else 0f
                         }
                 )
             }
@@ -1011,13 +1060,19 @@ private fun LiveCombatStage(
                 CreaturePortrait(
                     rivalCreature,
                     Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer {
-                        scaleX = -impactScale
-                        scaleY = impactScale
-                        translationX = if (impact) 10f else 0f
+                        scaleX = if (isSwitch && impact) -.94f else -impactScale
+                        scaleY = if (isGuard && impact) 1.04f else impactScale
+                        translationX = when {
+                            impact && isAttack -> -18f
+                            impact && isElemental -> -7f
+                            impact && isSwitch -> 13f
+                            else -> 0f
+                        }
+                        translationY = if (impact && isGuard) -5f else 0f
                     }.padding(start = 9.dp, bottom = 5.dp)
                 )
             }
-            Box(Modifier.fillMaxSize().background(Color(0xFFFFE6B0).copy(alpha = flashAlpha)))
+            Box(Modifier.fillMaxSize().background(actionTint.copy(alpha = flashAlpha * if (isGuard) .55f else 1f)))
             Surface(
                 color = Color(0xCC120D1C),
                 shape = RoundedCornerShape(50),
