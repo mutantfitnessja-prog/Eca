@@ -1174,6 +1174,44 @@ private fun IslandArtwork(islandId: String, modifier: Modifier = Modifier) {
         drawRoundRect(Color(0xFF090910), topLeft = Offset(w * .61f, h * .59f), size = Size(w * .035f, h * .18f))
         drawCircle(Color(0xFF090910), radius = h * .10f, center = Offset(w * .63f, h * .52f))
         drawCircle(palette.second.copy(alpha = .7f), radius = h * .018f, center = Offset(w * .49f, h * .55f))
+        // Halo orbital, faroles suspendidos y ventanas encendidas para dar vida a cada isla.
+        drawOval(
+            palette.second.copy(alpha = .18f + moonPulse * .08f),
+            topLeft = Offset(w * .61f, h * .08f + mistDrift * .12f),
+            size = Size(w * .34f, h * .38f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
+        )
+        for (i in 0 until 3) {
+            val lanternX = w * (.18f + i * .29f) + mistDrift * (if (i % 2 == 0) .45f else -.35f)
+            val lanternY = h * (.34f + (i % 2) * .12f)
+            val glow = palette.second.copy(alpha = .10f + moonPulse * .08f)
+            drawCircle(glow, h * .055f, Offset(lanternX, lanternY))
+            drawCircle(palette.second.copy(alpha = .82f), h * .012f, Offset(lanternX, lanternY))
+            drawLine(
+                palette.second.copy(alpha = .32f),
+                Offset(lanternX, lanternY + h * .018f),
+                Offset(lanternX, lanternY + h * .055f),
+                1.dp.toPx()
+            )
+        }
+        // Ventanas cálidas y reflejos en las torres.
+        drawRoundRect(
+            palette.second.copy(alpha = .9f),
+            topLeft = Offset(w * .465f, h * .55f),
+            size = Size(w * .025f, h * .045f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+        )
+        drawRoundRect(
+            palette.second.copy(alpha = .65f),
+            topLeft = Offset(w * .505f, h * .55f),
+            size = Size(w * .018f, h * .035f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx())
+        )
+        drawCircle(
+            Color.White.copy(alpha = .28f * moonPulse),
+            radius = 1.5.dp.toPx(),
+            center = Offset(w * .80f, h * .27f)
+        )
     }
 }
 @Composable
