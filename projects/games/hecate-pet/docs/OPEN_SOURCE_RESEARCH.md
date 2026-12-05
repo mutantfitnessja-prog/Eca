@@ -47,3 +47,14 @@ Fuentes:
 - [ ] Medir la arena en Android físico y sustituir progresivamente los retratos vectoriales de prototipo por arte original final.
 
 **Estado:** investigación de referencias completada. Este documento no afirma que los recursos externos estén descargados ni integrados en el APK. Las integraciones se marcarán como terminadas únicamente después de incorporar archivos con licencia, pruebas y revisión visual.
+
+## Primer paquete visual seleccionado para la siguiente integración
+
+- **Kenney Roguelike/RPG Pack**: https://kenney.nl/assets/roguelike-rpg-pack
+- Uso previsto: prototipo de terreno, interiores, mobiliario y elementos de interfaz de las islas.
+- La ficha del paquete declara licencia Creative Commons CC0. La integración queda condicionada a descargar el paquete individual, conservar su archivo de licencia y revisar los PNG antes de incorporarlos.
+- Se descarta como requisito el bundle All-in-1 de itch.io: es una descarga agrupada de pago y no hace falta para empezar con paquetes individuales gratuitos.
+- No se importarán sprites pixel-art directamente en retratos de criaturas: primero se usarán para escenarios/props, manteniendo el estilo original de HÉCATE en personajes y criaturas.
+- La CI ya ejecuta `scripts/validate_asset_manifest.py`; cada recurso externo futuro deberá incluir ID, ruta, URL de origen, licencia, autor, SHA-256 y atribución cuando corresponda.
+
+**Integración visual:** pendiente de incorporar archivos reales del paquete. El manifiesto vacío es intencional y evita afirmar que ya hay assets externos dentro del APK.
