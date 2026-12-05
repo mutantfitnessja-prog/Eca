@@ -59,3 +59,10 @@ Las funciones son suspend y deben invocarse desde un ámbito de corrutinas. El c
 - La autorización de cada partida se vuelve a comprobar en el servidor.
 
 Este documento registra la capa de transporte añadida; no afirma que la pantalla Arena esté conectada ni que exista un servidor público desplegado.
+
+
+## Actualización de estado — 5 de diciembre de 2026
+
+La lista de pendientes anterior está parcialmente superada por la integración posterior. El README actual confirma que la pantalla `PvpOnlinePanel` utiliza `PvpApiClient` para registro/login, identidad, selección/equipo, cola humana, estado de partida, acciones, heartbeat y reconexión. La sesión y la URL se guardan mediante preferencias cifradas con Android Keystore; la Arena restaura la cola al reabrir, permite cancelarla y cerrar sesión, y reutiliza el UUID de acción si la respuesta de red es incierta.
+
+No se debe interpretar esta integración como validación de producción. Pendiente de demostrar: backend de staging con HTTPS y persistencia, dos cuentas en dos dispositivos, partida completa de principio a fin, reconexión real, manejo de timeout/401, concurrencia y carga. La URL debe ser un endpoint real configurado localmente; no inventar ni publicar una URL. Pagos y compras reales continúan desactivados hasta completar la integración verificada del proveedor y sus webhooks.
