@@ -1573,17 +1573,19 @@ private fun CardLibraryPage(modifier: Modifier) {
                     fontSize = 9.sp, fontWeight = FontWeight.Bold
                 )
 
-                Button(
-                    onClick = {
-                        val units = listOf(com.hecate.pet.domain.CardUnit("pet-ally", "Guardián lunar", 90))
-                        val rivals = listOf(com.hecate.pet.domain.CardUnit("practice-foe", "Centinela del Velo", 110))
-                        practiceState = com.hecate.pet.domain.CardBattleEngine.startBattle(deck, units, rivals, shuffleSeed = System.nanoTime())
-                        practiceMessage = if (practiceState != null) "Duelo de práctica iniciado. Juega tus cartas y administra la energía." else "No se pudo iniciar: revisa que el mazo tenga 20 cartas válidas."
-                    },
+                OutlinedButton(
+                    onClick = {},
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = VioletDeep),
-                    enabled = com.hecate.pet.domain.CardBattleEngine.validateDeck(deck).isEmpty()
-                ) { Text("⚔  PROBAR MAZO · DUELO JUGABLE", color = Ink, fontWeight = FontWeight.Bold) }
+                    enabled = false,
+                    colors = ButtonDefaults.outlinedButtonColors(disabledContentColor = Muted)
+                ) {
+                    Text("⚔  DUELOS DE CARTAS PvP ONLINE · PRÓXIMAMENTE", fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "El archivo permite coleccionar, filtrar y preparar mazos. Los combates se habilitarán cuando el servidor PvP admita cartas entre dos jugadores reales; aquí no se simulan rivales controlados por IA.",
+                    color = Muted,
+                    fontSize = 10.sp
+                )
 
                 Text("COMPOSICIÓN DEL MAZO", color = Gold, fontSize = 9.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
                 com.hecate.pet.domain.CardFamily.values().forEach { family ->
