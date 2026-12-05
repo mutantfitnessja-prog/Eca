@@ -306,11 +306,25 @@ internal fun PvpOnlinePanel(
                     combatEffect = ""
                 }
             } catch (error: Exception) {
-                // Keep actionId for uncertain transport failures; discard it for definitive API rejection.
-                if (error is PvpApiException && error.statusCode in 400..499) {
+                // A stale revision means the rival's turn or a reconnect advanced the server state.
+                // Refresh the authoritative snapshot before allowing another action.
+                if (error is PvpApiException && error.statusCode == 409) {
                     pendingActionId = null
+                    try {
+                        val fresh = client.match(id)
+                        matchSnapshot = fresh
+                        queueState = fresh.optString("status", queueState)
+                        message = "Combate sincronizado: el servidor actualizó el turno."
+                    } catch (refreshError: Exception) {
+                        message = refreshError.message ?: "No se pudo sincronizar el combate."
+                    }
+                } else {
+                    // Keep actionId for uncertain transport failures; discard it for definitive API rejection.
+                    if (error is PvpApiException && error.statusCode in 400..499) {
+                        pendingActionId = null
+                    }
+                    message = error.message ?: "No se pudo confirmar la acción; puedes reintentar."
                 }
-                message = error.message ?: "No se pudo confirmar la acción; puedes reintentar."
             } finally {
                 busy = false
             }
@@ -483,15 +497,23 @@ internal fun PvpOnlinePanel(
             ) {
                 Text("ESTADO · $queueState", Modifier.padding(9.dp), color = textColor, fontSize = 9.sp)
             }
+            val latency = connectionLatencyMs
+            val connectionColor = when {
+                connectionStatus == "CONECTADO" && latency != null && latency > 450L -> Color(0xFFFFC16B)
+                connectionStatus == "CONECTADO" -> Color(0xFF9AD9A7)
+                connectionStatus == "RECONECTANDO" -> Color(0xFFFFC16B)
+                connectionStatus == "SIN CONEXIÓN" -> Color(0xFFFF7188)
+                else -> mutedColor
+            }
             Surface(
-                color = if (connectionStatus == "CONECTADO") Color(0xFF20352A) else Color(0xFF30251B),
+                color = connectionColor.copy(alpha = .13f),
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    connectionStatus + (connectionLatencyMs?.let { " · ${it} ms" } ?: ""),
+                    connectionStatus + (latency?.let { " · ${it} ms" } ?: ""),
                     Modifier.padding(9.dp),
-                    color = if (connectionStatus == "CONECTADO") Color(0xFF9AD9A7) else mutedColor,
+                    color = connectionColor,
                     fontSize = 9.sp
                 )
             }
