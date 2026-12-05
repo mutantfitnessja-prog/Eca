@@ -973,6 +973,18 @@ private fun LiveCombatStage(
     )
     val ownRatio = (ownHp.toFloat() / ownMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
     val rivalRatio = (rivalHp.toFloat() / rivalMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val ownHpColor = when {
+        ownHp <= 0 -> Color(0xFF77717F)
+        ownRatio <= .25f -> Color(0xFFFF657A)
+        ownRatio <= .5f -> Color(0xFFFFC16B)
+        else -> Color(0xFF8FD9A8)
+    }
+    val rivalHpColor = when {
+        rivalHp <= 0 -> Color(0xFF77717F)
+        rivalRatio <= .25f -> Color(0xFFFF657A)
+        rivalRatio <= .5f -> Color(0xFFFFC16B)
+        else -> Color(0xFFFF8296)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
         Box(
             Modifier.fillMaxWidth().height(238.dp)
@@ -1095,12 +1107,12 @@ private fun LiveCombatStage(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("HP $ownHp / $ownMaxHp", color = Color(0xFF9AD9A7), fontSize = 9.sp)
-                LinearProgressIndicator(progress = { ownRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFF8FD9A8), trackColor = Color(0xFF49313D))
+                Text(if (ownHp <= 0) "FUERA DE COMBATE" else "HP $ownHp / $ownMaxHp", color = ownHpColor, fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                LinearProgressIndicator(progress = { ownRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = ownHpColor, trackColor = Color(0xFF49313D))
             }
             Column(Modifier.weight(1f)) {
-                Text("HP $rivalHp / $rivalMaxHp", color = Color(0xFFFF8296), fontSize = 9.sp)
-                LinearProgressIndicator(progress = { rivalRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Color(0xFFFF7188), trackColor = Color(0xFF49313D))
+                Text(if (rivalHp <= 0) "FUERA DE COMBATE" else "HP $rivalHp / $rivalMaxHp", color = rivalHpColor, fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                LinearProgressIndicator(progress = { rivalRatio }, modifier = Modifier.fillMaxWidth().height(7.dp), color = rivalHpColor, trackColor = Color(0xFF49313D))
             }
         }
     }
