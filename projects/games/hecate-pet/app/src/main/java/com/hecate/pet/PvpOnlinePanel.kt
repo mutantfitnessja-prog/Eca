@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -82,6 +83,7 @@ internal fun PvpOnlinePanel(
     var pendingActionId by remember { mutableStateOf<String?>(null) }
     var combatEffect by remember { mutableStateOf("") }
     var combatEffectColor by remember { mutableStateOf(Color(0xFFFFC56B)) }
+    var showSurrenderConfirmation by remember { mutableStateOf(false) }
 
     fun markConnectionSuccess(startedAtNanos: Long) {
         connectionLatencyMs = ((System.nanoTime() - startedAtNanos) / 1_000_000L).coerceAtLeast(0L)
@@ -863,7 +865,7 @@ internal fun PvpOnlinePanel(
                     }
                 }
                 OutlinedButton(
-                    onClick = { sendAction("SURRENDER") },
+                    onClick = { showSurrenderConfirmation = true },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Rendirse") }
             }
@@ -910,6 +912,29 @@ internal fun PvpOnlinePanel(
                 message = "Sesión cerrada."
             }, modifier = Modifier.fillMaxWidth()) { Text("Cerrar sesión") }
         }
+    }
+    if (showSurrenderConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showSurrenderConfirmation = false },
+            title = { Text("¿Abandonar el combate?") },
+            text = {
+                Text("La rendición contará como derrota y el servidor registrará el resultado de esta partida.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    showSurrenderConfirmation = false
+                    sendAction("SURRENDER")
+                }) { Text("Confirmar rendición") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showSurrenderConfirmation = false }) {
+                    Text("Seguir luchando")
+                }
+            },
+            containerColor = Color(0xFF21182E),
+            titleContentColor = textColor,
+            textContentColor = mutedColor
+        )
     }
 }
 
