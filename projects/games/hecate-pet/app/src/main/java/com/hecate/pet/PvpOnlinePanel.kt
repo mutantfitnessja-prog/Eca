@@ -1060,15 +1060,15 @@ private fun LiveCombatStage(
                 CreaturePortrait(
                     rivalCreature,
                     Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer {
-                        scaleX = if (isSwitch && impact) -.94f else -impactScale
-                        scaleY = if (isGuard && impact) 1.04f else impactScale
+                        // El rival recibe el retroceso; los cambios y la guardia pertenecen al jugador local.
+                        scaleX = -impactScale
+                        scaleY = impactScale
                         translationX = when {
-                            impact && isAttack -> -18f
-                            impact && isElemental -> -7f
-                            impact && isSwitch -> 13f
+                            impact && isAttack -> 22f
+                            impact && isElemental -> 13f
                             else -> 0f
                         }
-                        translationY = if (impact && isGuard) -5f else 0f
+                        translationY = 0f
                     }.padding(start = 9.dp, bottom = 5.dp)
                 )
             }
