@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "policy": "Every external asset must record its exact source, license, attribution, local path and SHA-256 before it can ship.",
+  "assets": []
+}
