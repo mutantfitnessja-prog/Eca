@@ -17,12 +17,12 @@ Juego Android nativo (Kotlin + Jetpack Compose), preparado para evolucionar a cl
 - Retratos vectoriales 2D dibujados en tiempo real con siluetas por familia, rasgos y paletas elementales para el bestiario.
 - Animación idle de las criaturas con flotación y balanceo sutil.
 - Guardado automático local de nivel, experiencia, puntos PvP, inventario y criaturas vinculadas.
-- El motor de combate local se conserva únicamente para pruebas internas automatizadas; no existe un modo de combate contra IA disponible para jugadores.
+- Los motores locales de criaturas y cartas se conservan únicamente para pruebas internas automatizadas; no existe combate contra IA ni PvE disponible para jugadores.
 - Catálogo de 90 cartas tácticas añadido al dominio: 20 asalto, 20 guardia, 18 vínculo, 18 ritual y 14 reliquias.
 - Cuatro mazos de inicio legales de 20 cartas (agresión, control, defensa y sinergia), con pruebas unitarias de integridad y composición.
 - Motor y reglas de cartas disponibles para validación interna; el duelo de cartas no se ofrece como combate jugable hasta su integración PvP en servidor.
 - Biblioteca de cartas Compose con búsqueda, filtros por disciplina/rareza, vista previa y selección de cuatro mazos de inicio.
-- Biblioteca de cartas con búsqueda, filtros y vista previa; no hay campo de prácticas contra rivales locales en el flujo de juego publicado.
+- Biblioteca de cartas con búsqueda, filtros, vista previa y selección de mazos; el botón de duelo permanece bloqueado hasta integrar cartas PvP reales en servidor.
 - Pantalla Tienda integrada en navegación Android con catálogo, precios visibles y bloqueo explícito de compra mientras `paymentsEnabled` siga desactivado; no simula cobros.
 - Bestiario con vista previa animada de la forma evolucionada y requisitos de evolución desglosados (nivel, puntos PvP y material) antes de consumir recursos.
 - Retratos de criaturas con aura elemental pulsante, flotación y balanceo sutil en Compose; HUD con barras de vida animadas, feedback de daño/curación y cambios de estado.
