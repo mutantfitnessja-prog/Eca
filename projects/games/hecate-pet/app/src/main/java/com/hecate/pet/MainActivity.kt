@@ -52,6 +52,9 @@ import com.hecate.pet.domain.CompetitiveSystems
 import com.hecate.pet.domain.InventoryRules
 import com.hecate.pet.domain.IslandExpeditionRules
 import com.hecate.pet.domain.PlayerProgress
+import com.hecate.pet.domain.PetCareAction
+import com.hecate.pet.domain.PetCareEngine
+import com.hecate.pet.domain.PetCareState
 import com.hecate.pet.domain.Progression
 import com.hecate.pet.domain.StarterCatalog
 import com.hecate.pet.domain.TeamSelection
@@ -88,6 +91,15 @@ fun HecatePetApp() {
     val loadedSave = remember { GameSaveStore.load(context) }
     var progress by remember { mutableStateOf(loadedSave.progress) }
     var ownedIds by remember { mutableStateOf(loadedSave.ownedCreatureIds) }
+    var petCare by remember { mutableStateOf(PetCareStore.load(context)) }
+    var petCareMessage by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(petCare) { PetCareStore.save(context, petCare) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            petCare = PetCareEngine.update(petCare, System.currentTimeMillis())
+        }
+    }
     var dailyTrainingClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyTraining(context)) }
     var dailyMissionClaimed by remember { mutableStateOf(GameSaveStore.hasClaimedDailyMission(context)) }
     var expeditionClaimed by remember {
@@ -232,8 +244,15 @@ fun HecatePetApp() {
                 else -> ShelterPage(
                     Modifier.padding(padding),
                     progress,
-                    dailyTrainingClaimed,
-                    dailyMissionClaimed,
+                    petCare,
+                    careMessage = petCareMessage,
+                    onCareAction = { action ->
+                        val result = PetCareEngine.apply(petCare, action, System.currentTimeMillis())
+                        petCare = result.state
+                        petCareMessage = result.message
+                    },
+                    dailyTrainingClaimed = dailyTrainingClaimed,
+                    dailyMissionClaimed = dailyMissionClaimed,
                     onCraftLunarAmulet = {
                         val crafted = InventoryRules.craftLunarAmulet(progress)
                         if (crafted != null) progress = crafted
@@ -459,6 +478,32 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 val cx = w * .49f + wander.dp.toPx() + manualOffset
                 val cy = h * .54f + drift.dp.toPx() + manualOffsetY
                 val stride = kotlin.math.sin(step).toFloat() * 4.dp.toPx()
+                // Cola lunar articulada: balanceo continuo detrás del cuerpo.
+                val tailSwing = kotlin.math.sin(step * .72f).toFloat() * 10.dp.toPx()
+                val tail = Path().apply {
+                    moveTo(cx + 25.dp.toPx(), cy + 14.dp.toPx())
+                    cubicTo(
+                        cx + 48.dp.toPx(), cy + 22.dp.toPx() + tailSwing,
+                        cx + 61.dp.toPx(), cy - 9.dp.toPx() + tailSwing,
+                        cx + 49.dp.toPx(), cy - 25.dp.toPx() + tailSwing
+                    )
+                }
+                drawPath(
+                    tail,
+                    Color(0xFF21172E),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 13.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
+                drawPath(
+                    tail,
+                    Color(0xFF9B70F5).copy(alpha = .8f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 3.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
                 // Sombra que acompaña el paseo y pequeñas huellas animadas.
                 drawOval(Color(0xFF080610).copy(alpha = .42f), topLeft = Offset(cx - 29.dp.toPx(), cy + 34.dp.toPx()), size = androidx.compose.ui.geometry.Size(58.dp.toPx(), 9.dp.toPx()))
                 drawOval(Color(0xFFBFA6FF).copy(alpha = .48f * pulse), topLeft = Offset(cx - 17.dp.toPx(), cy + 37.dp.toPx() + stride), size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 3.dp.toPx()))
@@ -480,6 +525,14 @@ private fun LivingIslandScene(onTap: () -> Unit, onCrystalCollected: (PlayerProg
                 drawCircle(Color(0xFFD8B66D), 4.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx - 13.dp.toPx(), cy - 2.dp.toPx()))
                 drawCircle(Color(0xFF090710), 2.dp.toPx(), Offset(cx + 13.dp.toPx(), cy - 2.dp.toPx()))
+                // Reflejo vivo en los ojos y pequeño hocico con sombra.
+                drawCircle(Color.White.copy(alpha = .72f), 1.2.dp.toPx(), Offset(cx - 14.dp.toPx(), cy - 3.5.dp.toPx()))
+                drawCircle(Color.White.copy(alpha = .72f), 1.2.dp.toPx(), Offset(cx + 12.dp.toPx(), cy - 3.5.dp.toPx()))
+                drawOval(
+                    Color(0xFF080610),
+                    topLeft = Offset(cx - 4.dp.toPx(), cy + 9.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(8.dp.toPx(), 5.dp.toPx())
+                )
                 drawCircle(Color(0xFFBFA6FF), 3.dp.toPx(), Offset(cx, cy + 13.dp.toPx()))
                 // Motas de energía que orbitan suavemente alrededor de la criatura.
                 for (i in 0 until 5) {
@@ -1442,6 +1495,9 @@ private fun BattleArenaPage(modifier: Modifier, ownedIds: Set<String>) {
             }
         }
         item {
+            ArenaCombatAura()
+        }
+        item {
             PanelCard {
                 PvpOnlinePanel(
                     client = pvpClient,
@@ -2167,6 +2223,9 @@ private fun BattlePassPage(modifier: Modifier) {
 private fun ShelterPage(
     modifier: Modifier,
     progress: PlayerProgress,
+    careState: PetCareState,
+    careMessage: String?,
+    onCareAction: (PetCareAction) -> Unit,
     dailyTrainingClaimed: Boolean,
     dailyMissionClaimed: Boolean,
     onCraftLunarAmulet: () -> Boolean,
@@ -2205,6 +2264,58 @@ private fun ShelterPage(
     }
     Page(modifier) {
         SectionLabel("REFUGIO", "Tu santuario entre mundos")
+        PanelCard {
+            val bondedCreature = StarterCatalog.creatures.firstOrNull { it.id == careState.creatureId }
+                ?: StarterCatalog.creatures.first()
+            val bondedCreatureName = bondedCreature.name
+            val moodLabel = when (PetCareEngine.mood(careState)) {
+                com.hecate.pet.domain.PetMood.JOYFUL -> "RADiante".uppercase()
+                com.hecate.pet.domain.PetMood.CONTENT -> "TRANQUILO"
+                com.hecate.pet.domain.PetMood.HUNGRY -> "HAMBRIENTO"
+                com.hecate.pet.domain.PetMood.DIRTY -> "NECESITA CUIDADOS"
+                com.hecate.pet.domain.PetMood.EXHAUSTED -> "CANSADO"
+                com.hecate.pet.domain.PetMood.LONELY -> "NECESITA CARIÑO"
+            }
+            Text("CUIDADOS DEL COMPAÑERO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                CreaturePortrait(bondedCreature, Modifier.size(116.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(bondedCreatureName, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text("${bondedCreature.element} · ${bondedCreature.rarity}", color = rarityColor(bondedCreature.rarity), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Estado: $moodLabel", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Vínculo ${careState.bond}/100", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (careMessage != null) {
+                Text(
+                    careMessage,
+                    color = Color(0xFFB9E6C1),
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth()
+                        .background(Color(0xFF20352A), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 9.dp)
+                )
+            }
+            CareNeedBar("Hambre", careState.hunger, Gold)
+            CareNeedBar("Higiene", careState.cleanliness, Color(0xFF8FD9C4))
+            CareNeedBar("Descanso", careState.rest, Color(0xFF9B9BEA))
+            CareNeedBar("Felicidad", careState.happiness, Color(0xFFE59ACB))
+            CareNeedBar("Energía", careState.energy, Color(0xFF8FC6F2))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                CareActionButton("Alimentar", Modifier.weight(1f)) { onCareAction(PetCareAction.FEED) }
+                CareActionButton("Limpiar", Modifier.weight(1f)) { onCareAction(PetCareAction.CLEAN) }
+                CareActionButton("Descansar", Modifier.weight(1f)) { onCareAction(PetCareAction.REST) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                CareActionButton("Jugar", Modifier.weight(1f)) { onCareAction(PetCareAction.PLAY) }
+                CareActionButton("Acariciar", Modifier.weight(1f)) { onCareAction(PetCareAction.PET) }
+            }
+            Text("Las necesidades bajan con el tiempo, incluso cuando no estás conectado.", color = Muted, fontSize = 9.sp)
+        }
         PanelCard {
             Text("PROGRESO DEL VÍNCULO", color = Gold, fontSize = 11.sp, letterSpacing = 2.sp)
             Text("Nivel " + progress.level + " / " + Progression.MAX_LEVEL, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -2339,6 +2450,34 @@ private fun ShelterPage(
         }
         FeatureCard("♧", "Incubadora", "Espacio de preparación para futuros vínculos") {}
         FeatureCard("✧", "Altar de evolución", "Despierta formas con objetos y puntos PvP") {}
+    }
+}
+
+
+@Composable
+private fun CareNeedBar(label: String, value: Int, tint: Color) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text(label, color = Muted, fontSize = 10.sp, modifier = Modifier.width(72.dp))
+        LinearProgressIndicator(
+            progress = { value / 100f },
+            modifier = Modifier.weight(1f).height(7.dp),
+            color = tint,
+            trackColor = Edge
+        )
+        Text("$value%", color = Ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp))
+    }
+}
+
+@Composable
+private fun CareActionButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 40.dp),
+        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 7.dp),
+        border = BorderStroke(1.dp, Violet.copy(alpha = .55f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)
+    ) {
+        Text(label, fontSize = 9.sp, maxLines = 1)
     }
 }
 
