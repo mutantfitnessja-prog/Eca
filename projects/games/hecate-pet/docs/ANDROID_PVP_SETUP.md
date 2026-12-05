@@ -25,11 +25,12 @@ En Arena Online, configura `http://127.0.0.1:8000`. Esta dirección HTTP solo se
 ## Primer acceso
 
 1. Introduce la dirección del servidor.
-2. Crea una cuenta con usuario de 3–24 caracteres y contraseña de al menos 10.
-3. Inicia sesión.
-4. Selecciona exactamente tres criaturas y pulsa **Guardar equipo 3v3**.
-5. Pulsa **Buscar rival** desde dos cuentas distintas.
-6. La pantalla mantiene heartbeat durante una partida y permite reconectar al volver a abrir la conexión.
+2. Pulsa **Comprobar servidor PvP**: verifica que la API responde, la base de datos está accesible y el secreto JWT está configurado.
+3. Crea una cuenta con usuario de 3–24 caracteres y contraseña de al menos 10.
+4. Inicia sesión.
+5. Selecciona exactamente tres criaturas y pulsa **Guardar equipo 3v3**.
+6. Pulsa **Buscar rival** desde dos cuentas distintas.
+7. La pantalla mantiene heartbeat durante una partida y permite reconectar al volver a abrir la conexión.
 
 ## Límites actuales
 
