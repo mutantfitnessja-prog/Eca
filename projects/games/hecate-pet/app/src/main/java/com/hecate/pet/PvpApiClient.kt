@@ -55,6 +55,9 @@ class PvpApiClient(context: Context) {
 
     fun configuredBaseUrl(): String = preferences.getString("base_url", "") ?: ""
 
+    /** Comprueba que API, base de datos y secreto JWT estén listos antes de iniciar sesión. */
+    suspend fun serverReadiness(): JSONObject = request("GET", "/health/ready", authenticated = false)
+
     fun isAuthenticated(): Boolean = !preferences.getString("access_token", null).isNullOrBlank()
 
     fun signOut() {
