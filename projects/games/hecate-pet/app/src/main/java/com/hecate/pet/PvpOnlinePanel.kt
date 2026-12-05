@@ -1056,6 +1056,7 @@ private fun LiveCombatStage(
                     ownCreature,
                     Modifier.size(150.dp).align(Alignment.BottomStart).padding(start = 9.dp, bottom = 5.dp)
                         .graphicsLayer {
+                            alpha = if (ownHp <= 0) .32f else 1f
                             scaleX = if (isSwitch && impact) .94f else impactScale
                             scaleY = if (isGuard && impact) 1.04f else impactScale
                             translationX = when {
@@ -1073,6 +1074,7 @@ private fun LiveCombatStage(
                     rivalCreature,
                     Modifier.size(150.dp).align(Alignment.BottomEnd).graphicsLayer {
                         // El rival recibe el retroceso; los cambios y la guardia pertenecen al jugador local.
+                        alpha = if (rivalHp <= 0) .32f else 1f
                         scaleX = -impactScale
                         scaleY = impactScale
                         translationX = when {
