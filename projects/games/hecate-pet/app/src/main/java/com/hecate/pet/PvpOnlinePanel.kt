@@ -720,7 +720,12 @@ internal fun PvpOnlinePanel(
                         LinearProgressIndicator(
                             progress = { (hp.toFloat() / maxHp).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(7.dp),
-                            color = Color(0xFF8FD9A8), trackColor = Color(0xFF49313D)
+                            color = when {
+                                hp <= 0 -> Color(0xFF77717F)
+                                hp.toFloat() / maxHp <= .25f -> Color(0xFFFF657A)
+                                hp.toFloat() / maxHp <= .5f -> Color(0xFFFFC16B)
+                                else -> Color(0xFF8FD9A8)
+                            }, trackColor = Color(0xFF49313D)
                         )
                         Text("$hp / $maxHp HP", color = mutedColor, fontSize = 9.sp)
                     }
@@ -735,29 +740,65 @@ internal fun PvpOnlinePanel(
                         LinearProgressIndicator(
                             progress = { (hp.toFloat() / maxHp).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(7.dp),
-                            color = Color(0xFFFF7188), trackColor = Color(0xFF49313D)
+                            color = when {
+                                hp <= 0 -> Color(0xFF77717F)
+                                hp.toFloat() / maxHp <= .25f -> Color(0xFFFF657A)
+                                hp.toFloat() / maxHp <= .5f -> Color(0xFFFFC16B)
+                                else -> Color(0xFFFF8296)
+                            }, trackColor = Color(0xFF49313D)
                         )
                         Text("$hp / $maxHp HP", color = mutedColor, fontSize = 9.sp)
                     }
                 }
             }
+            val turnBannerColor by animateColorAsState(
+                targetValue = when {
+                    queueState == "FINISHED" -> Color(0xFF253326)
+                    myTurn -> Color(0xFF493018)
+                    else -> Color(0xFF251E32)
+                },
+                animationSpec = tween(320),
+                label = "pvp-turn-banner"
+            )
             Surface(
-                color = if (queueState == "FINISHED") Color(0xFF253326)
-                    else if (myTurn) Color(0xFF3A2A19) else Color(0xFF251E32),
+                color = turnBannerColor,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    when {
-                        queueState == "FINISHED" -> "✦  COMBATE FINALIZADO"
-                        myTurn -> "⚔  TU TURNO · ELIGE TU ACCIÓN"
-                        else -> "◷  TURNO DEL RIVAL"
-                    },
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
-                    color = if (myTurn) accentColor else textColor,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.sp
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 11.dp)
+                ) {
+                    if (queueState == "ACTIVE") {
+                        Box(
+                            Modifier.size(8.dp).background(
+                                if (myTurn) Color(0xFFFFD98A) else Color(0xFFB79ACF),
+                                RoundedCornerShape(50)
+                            )
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            when {
+                                queueState == "FINISHED" -> "✦  COMBATE FINALIZADO"
+                                myTurn -> "⚔  TU TURNO · ELIGE TU ACCIÓN"
+                                else -> "◷  TURNO DEL RIVAL"
+                            },
+                            color = if (myTurn) Color(0xFFFFD98A) else textColor,
+                            fontSize = 11.sp,
+                            letterSpacing = 1.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                        if (queueState == "ACTIVE") {
+                            Text(
+                                if (myTurn) "Acciones disponibles sincronizadas" else "Esperando movimiento del oponente",
+                                color = mutedColor,
+                                fontSize = 9.sp
+                            )
+                        }
+                    }
+                }
             }
             Surface(color = Color(0xFF211B35), shape = RoundedCornerShape(9.dp), modifier = Modifier.fillMaxWidth()) {
                 Text("TU ESCUADRÓN · 3 COMBATIENTES", Modifier.padding(9.dp), color = accentColor, fontSize = 9.sp, letterSpacing = 1.1.sp)
