@@ -372,6 +372,27 @@ internal fun PvpOnlinePanel(
             label = { Text("URL del servidor PvP") },
             placeholder = { Text("https://tu-servidor") }
         )
+        OutlinedButton(
+            enabled = !busy && baseUrl.isNotBlank(),
+            onClick = {
+                scope.launch {
+                    busy = true
+                    val startedAtNanos = System.nanoTime()
+                    try {
+                        client.configureBaseUrl(baseUrl)
+                        val ready = client.serverReadiness()
+                        markConnectionSuccess(startedAtNanos)
+                        message = "SERVIDOR LISTO · ${ready.optString("database", "BD OK")} · autenticación configurada."
+                    } catch (error: Exception) {
+                        connectionStatus = "ERROR"
+                        message = error.message ?: "No se pudo comprobar el servidor."
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("⌁  COMPROBAR SERVIDOR PvP") }
         OutlinedTextField(
             value = username, onValueChange = { username = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
