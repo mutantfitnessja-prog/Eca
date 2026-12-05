@@ -925,11 +925,47 @@ internal fun CreaturePortrait(creature: Creature, modifier: Modifier = Modifier)
             val p = Offset(c.x + kotlin.math.cos(angle).toFloat()*radius, c.y + kotlin.math.sin(angle).toFloat()*radius)
             drawCircle(light.copy(alpha=.35f + aura*.55f), w * if (i%3==0) .018f else .010f, p)
         }
+        val rarityAccent = when (creature.rarity) {
+            "Legendaria" -> Color(0xFFFFD978)
+            "Épica" -> Color(0xFFC59AFF)
+            "Rara" -> Color(0xFF83D8E8)
+            else -> Color(0xFFD8C9E8)
+        }
+        val frameAlpha = if (legendary) .88f else .48f
+        drawRoundRect(
+            rarityAccent.copy(alpha = frameAlpha),
+            size = size,
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * .19f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(w * if (legendary) .025f else .014f)
+        )
+        // Sellos de rareza en las cuatro esquinas del retrato.
+        val cornerMarks = listOf(
+            Offset(w * .13f, h * .14f), Offset(w * .87f, h * .14f),
+            Offset(w * .13f, h * .86f), Offset(w * .87f, h * .86f)
+        )
+        cornerMarks.forEachIndexed { index, point ->
+            val radius = w * if (legendary) .035f else .022f
+            val diamond = Path().apply {
+                moveTo(point.x, point.y - radius)
+                lineTo(point.x + radius * .62f, point.y)
+                lineTo(point.x, point.y + radius)
+                lineTo(point.x - radius * .62f, point.y)
+                close()
+            }
+            drawPath(diamond, rarityAccent.copy(alpha = frameAlpha * (.72f + aura * .25f)))
+            if (legendary || creature.rarity == "Épica") {
+                val direction = if (index % 2 == 0) 1f else -1f
+                drawLine(
+                    rarityAccent.copy(alpha = .52f),
+                    Offset(point.x + direction * radius * 1.5f, point.y),
+                    Offset(point.x + direction * radius * 2.8f, point.y),
+                    w * .009f
+                )
+            }
+        }
         if (legendary) {
-            drawRoundRect(Color(0xFFE8C879).copy(alpha=.72f), size=size, cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.19f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.025f))
-            drawCircle(Color(0xFFFFE9AE).copy(alpha=.8f), w*.035f, Offset(w*.5f,h*.14f))
-        } else {
-            drawRoundRect(Color(0xFFBFA6FF).copy(alpha=.34f), size=size, cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.19f), style=androidx.compose.ui.graphics.drawscope.Stroke(w*.010f))
+            drawCircle(Color(0xFFFFE9AE).copy(alpha = .72f + aura * .25f), w * .035f, Offset(w * .5f, h * .14f))
+            drawCircle(Color(0xFFFFF3CE).copy(alpha = aura), w * .075f, Offset(w * .5f, h * .14f), style = androidx.compose.ui.graphics.drawscope.Stroke(w * .008f))
         }
     }
 }
