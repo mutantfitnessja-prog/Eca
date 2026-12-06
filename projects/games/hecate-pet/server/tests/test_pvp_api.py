@@ -1370,3 +1370,19 @@ def test_successful_login_clears_failed_attempt_counter(client):
     )
     assert success.status_code == 200
     assert success.json()["accessToken"]
+
+def test_registration_is_rate_limited_per_client_address(client):
+    for index in range(5):
+        response = client.post(
+            "/v1/auth/register",
+            json={"username": f"signup_guard_{index}", "password": "secure-pass-123"},
+        )
+        assert response.status_code == 201
+
+    blocked = client.post(
+        "/v1/auth/register",
+        json={"username": "signup_guard_last", "password": "secure-pass-123"},
+    )
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+
