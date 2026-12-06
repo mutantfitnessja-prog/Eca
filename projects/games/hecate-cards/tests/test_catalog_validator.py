@@ -40,5 +40,15 @@ class CatalogValidatorTests(unittest.TestCase):
         self.assertTrue(any("deck_limit must be from 1 to 1" in error for error in errors))
 
 
+    def test_registered_but_unimplemented_effect_is_rejected(self):
+        cards = json.loads(json.dumps(self.cards))
+        cards[0]["effects"] = [{
+            "trigger": "on_play", "action": "apply_curse",
+            "target": "enemy_creature", "value": 2
+        }]
+        errors = validate_catalog(cards, self.registry)
+        self.assertTrue(any("registered but not implemented" in error for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
