@@ -42,7 +42,7 @@ def validate_catalog(cards: Any, registry_data: Any) -> list[str]:
     ):
         return ["effect registry: expected an object with an effects array"]
 
-    registry: dict[str, set[str]] = {}
+    registry: dict[str, dict[str, Any]] = {}
     for entry in registry_data["effects"]:
         if not isinstance(entry, dict) or not isinstance(entry.get("action"), str):
             errors.append("effect registry: each entry needs an action")
@@ -53,7 +53,11 @@ def validate_catalog(cards: Any, registry_data: Any) -> list[str]:
         ):
             errors.append(f"effect registry: invalid targets for {entry['action']}")
             continue
-        registry[entry["action"]] = set(targets)
+        registry[entry["action"]] = {
+            "targets": set(targets),
+            "implemented": entry.get("implemented", False),
+            "required_fields": entry.get("required_fields", []),
+        }
 
     seen_ids: set[str] = set()
     required = {
@@ -142,10 +146,16 @@ def validate_catalog(cards: Any, registry_data: Any) -> list[str]:
             if not isinstance(action, str) or action not in registry:
                 errors.append(f"{ep}: action is not registered")
                 continue
+            definition = registry[action]
+            if not definition["implemented"]:
+                errors.append(f"{ep}: action {action} is registered but not implemented")
             if target not in ALLOWED_TARGETS:
                 errors.append(f"{ep}: invalid target")
-            elif target not in registry[action]:
+            elif target not in definition["targets"]:
                 errors.append(f"{ep}: target {target} is not allowed for {action}")
+            for required_field in definition["required_fields"]:
+                if required_field not in effect:
+                    errors.append(f"{ep}: missing required field {required_field}")
             if "value" in effect and (
                 not is_int(effect["value"]) or not 0 <= effect["value"] <= 30
             ):
