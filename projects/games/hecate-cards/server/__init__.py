@@ -1,0 +1,1 @@
+"""HÉCATE CARDS API boundary."""
