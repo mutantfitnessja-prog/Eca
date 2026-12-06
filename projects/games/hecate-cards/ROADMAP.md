@@ -15,12 +15,14 @@
 - [ ] Congelar versión del set fundador.
 
 ## Gate 2 — Motor local
-- [ ] Un único motor de reglas como fuente de verdad.
-- [ ] Acciones validadas por fase, energía, objetivo y espacio.
-- [ ] Efectos resueltos una sola vez y en orden determinista.
-- [ ] Cementerio, renacimiento, sacrificio y transformaciones.
+- [x] Primer motor determinista único para despliegue, ataques, turnos y concesión.
+- [x] Validación de turno, energía, objetivo, mano y espacio para el primer corte jugable.
+- [x] Efectos de daño, curación, escudo, sangrado y transformación con resolución determinista.
+- [x] Transformación conserva daño recibido, escudo y estados existentes.
+- [ ] Cementerio completo, renacimiento y sacrificio.
 - [ ] Fatiga, empate, desconexión y final de partida.
-- [ ] Pruebas unitarias y simulaciones de balance.
+- [x] Pruebas unitarias de motor y catálogo ejecutadas en GitHub Actions.
+- [ ] Simulaciones de balance y pruebas de partidas completas.
 
 ## Gate 3 — Cliente
 - [ ] Menú principal.
