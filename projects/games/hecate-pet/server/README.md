@@ -37,6 +37,18 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - La aplicación Android ya incluye cliente de autenticación, selección de equipo, cola, sincronización de snapshots, heartbeat, reconexión y acciones de combate online. El panel requiere configurar manualmente la URL del servicio.
 - No hay dominio público ni despliegue de producción. SQLite sigue siendo solo para desarrollo y pruebas.
 
+## Copias de seguridad SQLite (modo local)
+
+La utilidad usa la API de backup de SQLite, por lo que crea una copia consistente incluso si el servicio está activo. Verifica PRAGMA integrity_check antes de conservar el archivo y elimina una copia incompleta si falla.
+
+```bash
+cd projects/games/hecate-pet/server
+python scripts/backup_pvp_db.py
+# Opcional: especificar origen y carpeta de destino
+python scripts/backup_pvp_db.py --source "$HOME/.hecate-pet/hecate-pvp.sqlite3" --destination-dir "$HOME/backups/hecate"
+```
+
+Guarda las copias fuera del dispositivo y prueba periódicamente una restauración en una instancia separada. Esta utilidad no cifra las copias ni implementa rotación automática; protege el directorio de backups con permisos adecuados. Para producción, usa backups gestionados y restauraciones verificadas de PostgreSQL.
 ## Pruebas
 
 ```bash
