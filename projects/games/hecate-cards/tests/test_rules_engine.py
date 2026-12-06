@@ -1,0 +1,129 @@
+import unittest
+
+from engine.rules_engine import Creature, Player, RuleViolation, apply_action, new_match
+
+
+def creature(instance_id, owner, attack=2, health=3, turn=0, shield=0, bleed=0):
+    return Creature(
+        instance_id=instance_id, card_id="test_creature", owner_id=owner,
+        attack=attack, max_health=health, health=health, summoned_turn=turn,
+        shield=shield, bleed=bleed,
+    )
+
+
+class RulesEngineTests(unittest.TestCase):
+    def setUp(self):
+        self.p1 = Player(
+            "p1",
+            hand=[{"instance_id": "c1", "card_id": "lunar_test",
+                   "type": "creature", "cost": 1, "attack": 2, "health": 3}],
+            deck=[{"instance_id": "draw1", "card_id": "draw_card"}],
+        )
+        self.p2 = Player("p2", deck=[{"instance_id": "draw2", "card_id": "draw_card"}])
+        self.match = new_match(self.p1, self.p2)
+
+    def action(self, action_id, actor_id="p1", **values):
+        return {"action_id": action_id, "actor_id": actor_id, **values}
+
+    def test_initial_energy(self):
+        self.assertEqual(self.match.players["p1"].energy, 1)
+        self.assertEqual(self.match.players["p2"].energy, 0)
+
+    def test_summon_spends_energy(self):
+        updated, events = apply_action(
+            self.match, self.action("a1", type="play_card", card_instance_id="c1")
+        )
+        self.assertEqual(updated.players["p1"].energy, 0)
+        self.assertEqual(updated.players["p1"].hand, [])
+        self.assertEqual(updated.players["p1"].board[0].instance_id, "c1")
+        self.assertEqual(events[0]["type"], "creature_summoned")
+
+    def test_invalid_action_is_atomic(self):
+        with self.assertRaises(RuleViolation):
+            apply_action(self.match, self.action(
+                "bad", type="play_card", card_instance_id="missing"
+            ))
+        self.assertEqual(len(self.match.players["p1"].hand), 1)
+        self.assertEqual(self.match.players["p1"].energy, 1)
+
+    def test_duplicate_action_is_ignored(self):
+        first, _ = apply_action(
+            self.match, self.action("same", type="play_card", card_instance_id="c1")
+        )
+        repeated, events = apply_action(first, self.action("same", type="end_turn"))
+        self.assertEqual(events[0]["type"], "duplicate_action_ignored")
+        self.assertEqual(repeated.active_player_id, "p1")
+        self.assertEqual(repeated.players["p1"].energy, 0)
+
+    def test_wrong_player_cannot_act(self):
+        with self.assertRaises(RuleViolation):
+            apply_action(self.match, self.action(
+                "p2-action", actor_id="p2", type="end_turn"
+            ))
+
+    def test_summoned_creature_cannot_attack_same_turn(self):
+        summoned, _ = apply_action(
+            self.match, self.action("summon", type="play_card", card_instance_id="c1")
+        )
+        with self.assertRaises(RuleViolation):
+            apply_action(summoned, self.action(
+                "attack-too-soon", type="attack", attacker_instance_id="c1",
+                target={"kind": "hero", "player_id": "p2"}
+            ))
+
+    def test_combat_removes_both_dead_creatures_to_graveyards(self):
+        self.match.players["p1"].board = [
+            creature("attacker", "p1", attack=4, health=2)
+        ]
+        self.match.players["p2"].board = [
+            creature("defender", "p2", attack=2, health=3)
+        ]
+        updated, events = apply_action(self.match, self.action(
+            "combat", type="attack", attacker_instance_id="attacker",
+            target={"kind": "creature", "instance_id": "defender"}
+        ))
+        self.assertEqual(updated.players["p1"].board, [])
+        self.assertEqual(updated.players["p2"].board, [])
+        self.assertEqual(len(updated.players["p1"].graveyard), 1)
+        self.assertEqual(len(updated.players["p2"].graveyard), 1)
+        self.assertEqual(sum(e["type"] == "creature_died" for e in events), 2)
+
+    def test_shield_absorbs_damage(self):
+        self.match.players["p1"].board = [creature("attacker", "p1", 3, 3)]
+        self.match.players["p2"].board = [
+            creature("defender", "p2", 1, 4, shield=2)
+        ]
+        updated, _ = apply_action(self.match, self.action(
+            "shield", type="attack", attacker_instance_id="attacker",
+            target={"kind": "creature", "instance_id": "defender"}
+        ))
+        defender = updated.players["p2"].board[0]
+        self.assertEqual(defender.shield, 0)
+        self.assertEqual(defender.health, 3)
+
+    def test_bleed_applies_once_at_owner_end_turn(self):
+        self.match.players["p1"].board = [creature("bleeding", "p1", health=4, bleed=2)]
+        updated, events = apply_action(
+            self.match, self.action("end", type="end_turn")
+        )
+        self.assertEqual(updated.players["p1"].board[0].health, 2)
+        self.assertEqual(updated.players["p1"].board[0].bleed, 1)
+        self.assertTrue(any(e["type"] == "bleed" for e in events))
+
+    def test_turn_draw_and_energy_refresh(self):
+        updated, events = apply_action(
+            self.match, self.action("end", type="end_turn")
+        )
+        self.assertEqual(updated.active_player_id, "p2")
+        self.assertEqual(updated.players["p2"].energy, 1)
+        self.assertEqual(updated.players["p2"].hand[0]["instance_id"], "draw2")
+        self.assertTrue(any(e["type"] == "draw" for e in events))
+
+    def test_concede_finishes_match(self):
+        updated, _ = apply_action(self.match, self.action("concede", type="concede"))
+        self.assertEqual(updated.winner_id, "p2")
+        self.assertEqual(updated.phase, "finished")
+
+
+if __name__ == "__main__":
+    unittest.main()
