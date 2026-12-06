@@ -8,7 +8,9 @@
     "cost": 3,
     "attack": 2,
     "health": 4,
-    "keywords": ["ward"],
+    "keywords": [
+      "ward"
+    ],
     "effects": [
       {
         "trigger": "on_play",
@@ -32,7 +34,9 @@
     "cost": 3,
     "attack": 3,
     "health": 2,
-    "keywords": ["ambush"],
+    "keywords": [
+      "ambush"
+    ],
     "effects": [
       {
         "trigger": "on_play",
@@ -56,7 +60,9 @@
     "cost": 2,
     "attack": 2,
     "health": 3,
-    "keywords": ["burning"],
+    "keywords": [
+      "burning"
+    ],
     "effects": [
       {
         "trigger": "on_play",
@@ -80,14 +86,15 @@
     "cost": 4,
     "attack": 3,
     "health": 4,
-    "keywords": ["silence"],
+    "keywords": [
+      "silence"
+    ],
     "effects": [
       {
         "trigger": "on_play",
-        "action": "apply_curse",
+        "action": "deal_damage",
         "target": "enemy_creature",
-        "value": 1,
-        "max_targets": 1
+        "value": 2
       }
     ],
     "deck_limit": 3,
@@ -104,7 +111,9 @@
     "cost": 3,
     "attack": 2,
     "health": 5,
-    "keywords": ["guardian"],
+    "keywords": [
+      "guardian"
+    ],
     "effects": [
       {
         "trigger": "on_play",
