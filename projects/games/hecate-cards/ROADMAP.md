@@ -33,14 +33,16 @@
 
 ## Gate 4 — Cuentas y persistencia
 - [ ] Registro, verificación y recuperación.
-- [ ] Argon2id y rotación de refresh tokens.
-- [ ] Roles y auditoría.
+- [x] Servicio de hash Argon2id, access JWT breve y refresh tokens opacos con hash.
+- [ ] Persistencia y rotación de refresh tokens, verificación de correo y recuperación.
+- [ ] Roles y auditoría conectados al servicio de cuentas.
 - [ ] Colección sincronizada y copias de seguridad.
 
 ## Gate 5 — PvP y administración
 - [x] Primera frontera HTTP de acciones con identidad derivada del Bearer token.
 - [x] Pruebas API de suplantación, turno incorrecto, idempotencia y vistas públicas.
-- [ ] Repositorio PostgreSQL con transacciones y bloqueo por partida.
+- [x] Repositorio SQLAlchemy con transacción, bloqueo de fila y registro idempotente de acciones.
+- [ ] Validación de concurrencia y recuperación contra PostgreSQL real.
 - [ ] WSS, autenticación de producción, rate limits y reconexión.
 - [ ] Reconexión, matchmaking y rating.
 - [ ] Panel administrativo con permisos de servidor.
