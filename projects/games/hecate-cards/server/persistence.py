@@ -19,6 +19,17 @@ class Base(DeclarativeBase):
 JSON_DOCUMENT = JSON().with_variant(JSONB(), "postgresql")
 
 
+class PlayerRecord(Base):
+    __tablename__ = "players"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True)
+    username: Mapped[str] = mapped_column(String(32), nullable=False, unique=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    created_at: Mapped[Any] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class MatchRecord(Base):
     __tablename__ = "matches"
 
@@ -43,7 +54,9 @@ class MatchActionRecord(Base):
         primary_key=True
     )
     action_id: Mapped[str] = mapped_column(String(128), primary_key=True)
-    actor_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), nullable=False)
+    actor_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False), ForeignKey("players.id"), nullable=False
+    )
     payload: Mapped[dict[str, Any]] = mapped_column(JSON_DOCUMENT, nullable=False)
     events: Mapped[list[dict[str, Any]]] = mapped_column(JSON_DOCUMENT, nullable=False)
     resulting_version: Mapped[int] = mapped_column(Integer, nullable=False)
