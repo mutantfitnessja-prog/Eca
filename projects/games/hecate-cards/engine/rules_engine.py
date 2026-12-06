@@ -142,6 +142,9 @@ def _start_turn(match: Match, player: Player,
                 events: list[dict[str, Any]]) -> None:
     player.max_energy = min(MAX_ENERGY, player.max_energy + 1)
     player.energy = player.max_energy
+    # Ready all surviving creatures owned by the player whose turn begins.
+    for creature in player.board:
+        creature.attacks_used = 0
     if len(player.hand) >= MAX_HAND and player.deck:
         burned = player.deck.pop(0)
         events.append({"type": "burned_draw", "player_id": player.player_id,
