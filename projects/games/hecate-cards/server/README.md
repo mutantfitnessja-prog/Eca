@@ -1,4 +1,4 @@
-# HÉCATE CARDS API boundary
+# HÉCATE CARDS API and persistence
 
 The FastAPI application exposes:
 - `GET /health`
@@ -12,19 +12,30 @@ The action endpoint:
 - Calls the repository's atomic action method.
 - Returns a public match view without either player's hand or deck contents.
 
-## Production integration requirement
+## Persistent match repository
 
-This package intentionally has no in-memory production repository and no
-hard-coded authentication implementation. A production composition root must
-provide:
+`SqlAlchemyMatchRepository` is implemented in `persistence.py`. It:
+- Locks the match row using `SELECT ... FOR UPDATE`.
+- Loads and reconstructs the deterministic match state.
+- Applies the action through the core rules engine.
+- Persists the updated state, version and action audit record in one transaction.
+- Uses the processed action IDs to make retries idempotent.
 
-1. A real token verifier backed by the account/session service.
-2. A persistent PostgreSQL repository.
-3. A transaction that locks the match row, loads the current state, applies the
-   deterministic engine transition, persists the new state and processed action
-   ID, and commits atomically.
-4. Rate limits, request tracing, WSS/WebSocket authorization and operational
-   monitoring before public deployment.
+Apply `database/000_core.sql` before `database/001_accounts_economy.sql`.
 
-The test suite uses an in-memory repository only to verify the API boundary.
-It does not prove database concurrency safety or production authentication.
+Runtime dependencies are listed in `requirements-runtime.txt`. The API is created
+with dependency injection; the deployment must supply an async SQLAlchemy session
+factory and a real token verifier.
+
+## Production integration requirements
+
+Before public deployment:
+1. Configure PostgreSQL and apply migrations.
+2. Connect the repository to the API composition root.
+3. Implement account/session verification and refresh-token rotation.
+4. Configure TLS/WSS, rate limits, request tracing and operational monitoring.
+5. Test row-lock behavior and recovery against a real PostgreSQL instance.
+
+The automated persistence tests use SQLite to validate serialization, atomic
+state updates and idempotent retries. They do not prove PostgreSQL concurrency
+behavior. WebSocket matchmaking and deployment are not implemented yet.
