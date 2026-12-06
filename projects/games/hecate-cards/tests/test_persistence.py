@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from engine.rules_engine import Player, new_match
 from server.persistence import (
-    Base, MatchRecord, SqlAlchemyMatchRepository, match_from_document,
-    match_to_document,
+    Base, MatchRecord, PlayerRecord, SqlAlchemyMatchRepository,
+    match_from_document, match_to_document,
 )
 
 
@@ -16,6 +16,18 @@ class PersistenceTests(unittest.IsolatedAsyncioTestCase):
         async with self.engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
+        async with self.sessions() as session:
+            async with session.begin():
+                session.add_all([
+                    PlayerRecord(
+                        id="00000000-0000-4000-8000-000000000001",
+                        username="player_one",
+                    ),
+                    PlayerRecord(
+                        id="00000000-0000-4000-8000-000000000002",
+                        username="player_two",
+                    ),
+                ])
         self.repository = SqlAlchemyMatchRepository(self.sessions)
         self.match = new_match(
             Player("00000000-0000-4000-8000-000000000001"),
