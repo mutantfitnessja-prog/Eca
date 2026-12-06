@@ -23,7 +23,11 @@ import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-DB_PATH = os.getenv("HECATE_PVP_DB", "/tmp/hecate-pvp.sqlite3")
+# Keep local development data outside temporary directories so restarts do not
+# silently erase accounts and matches. Production must still set an explicit,
+# durable database path (and use PostgreSQL before horizontal scaling).
+DEFAULT_DATA_DIR = Path.home() / ".hecate-pet"
+DB_PATH = os.getenv("HECATE_PVP_DB", str(DEFAULT_DATA_DIR / "hecate-pvp.sqlite3"))
 JWT_SECRET = os.getenv("HECATE_PVP_JWT_SECRET", "")
 JWT_ISSUER = "hecate-pet-pvp"
 TOKEN_TTL_SECONDS = 3600
@@ -36,6 +40,10 @@ CREATURES = {item["id"]: item for item in CATALOG_DATA["creatures"]}
 
 
 def connect() -> sqlite3.Connection:
+    # Ensure custom paths such as mounted Docker volumes exist before SQLite
+    # opens the file. Keep :memory: untouched for isolated test configurations.
+    if DB_PATH != ":memory:" and not DB_PATH.startswith("file:"):
+        Path(DB_PATH).expanduser().parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
