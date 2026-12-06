@@ -1,0 +1,35 @@
+name: HECATE CARDS validation
+
+on:
+  pull_request:
+    paths:
+      - "projects/games/hecate-cards/**"
+      - ".github/workflows/hecate-cards.yml"
+  push:
+    branches:
+      - "hecate-cards/production-foundation"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/games/hecate-cards
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate founder card catalog
+        run: python tools/validate_catalog.py
+      - name: Run rules engine and catalog tests
+        run: python -m unittest discover -s tests -v
+      - name: Parse JSON data
+        run: |
+          python -m json.tool data/card.schema.json > /dev/null
+          python -m json.tool data/catalog.schema.json > /dev/null
+          python -m json.tool data/cards/founders_seed.json > /dev/null
+          python -m json.tool data/effect-registry.json > /dev/null
+          python -m json.tool rules/core-rules.v1.json > /dev/null
