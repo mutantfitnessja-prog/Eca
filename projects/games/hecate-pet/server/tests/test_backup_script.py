@@ -5,6 +5,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).parents[1] / "scripts" / "backup_pvp_db.py"
 sys.path.insert(0, str(SCRIPT.parents[1]))
+
 from scripts.backup_pvp_db import prune_backups
 
 
@@ -61,3 +62,30 @@ def test_prune_requires_at_least_one_backup(tmp_path):
         assert "al menos 1" in str(exc)
     else:
         raise AssertionError("keep=0 debía rechazarse")
+
+
+
+def test_backup_cli_applies_retention_after_success(tmp_path):
+    source = tmp_path / "source.sqlite3"
+    with sqlite3.connect(source) as db:
+        db.execute("CREATE TABLE sample (id INTEGER PRIMARY KEY)")
+    backup_dir = tmp_path / "backups"
+    backup_dir.mkdir()
+    old_backup = backup_dir / "hecate-pvp-20200101T000000000000Z.sqlite3"
+    old_backup.write_bytes(b"old")
+    unrelated = backup_dir / "keep-me.sqlite3"
+    unrelated.write_bytes(b"unrelated")
+
+    subprocess.run(
+        [sys.executable, str(SCRIPT), "--source", str(source),
+         "--destination-dir", str(backup_dir), "--keep", "1"],
+        check=True, capture_output=True, text=True,
+    )
+
+    generated = list(backup_dir.glob("hecate-pvp-*.sqlite3"))
+    assert len(generated) == 1
+    assert generated[0] != old_backup
+    assert not old_backup.exists()
+    assert unrelated.exists()
+    with sqlite3.connect(generated[0]) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
