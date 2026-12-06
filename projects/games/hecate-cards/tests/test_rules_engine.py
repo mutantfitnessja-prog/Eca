@@ -214,5 +214,33 @@ class RulesEngineTests(unittest.TestCase):
         self.assertEqual(updated.players["p2"].board[0].bleed, 2)
 
 
+    def test_transformation_preserves_damage_shield_and_bleed(self):
+        original = creature("wolf", "p1", attack=2, health=5, shield=2, bleed=1)
+        original.health = 2
+        self.match.players["p1"].board = [original]
+        self.match.players["p1"].hand = [{
+            "instance_id": "awakening", "card_id": "moon_awakening",
+            "type": "spell", "cost": 1,
+            "effects": [{
+                "trigger": "on_play", "action": "transform_creature",
+                "target": "friendly_creature",
+                "new_card_id": "moon_wolf_evolved",
+                "new_attack": 6, "new_health": 8
+            }]
+        }]
+        updated, events = apply_action(self.match, self.action(
+            "transform", type="play_card", card_instance_id="awakening",
+            target={"kind": "creature", "player_id": "p1", "instance_id": "wolf"}
+        ))
+        transformed = updated.players["p1"].board[0]
+        self.assertEqual(transformed.card_id, "moon_wolf_evolved")
+        self.assertEqual(transformed.attack, 6)
+        self.assertEqual(transformed.max_health, 8)
+        self.assertEqual(transformed.health, 5)
+        self.assertEqual(transformed.shield, 2)
+        self.assertEqual(transformed.bleed, 1)
+        self.assertTrue(any(e["type"] == "creature_transformed" for e in events))
+
+
 if __name__ == "__main__":
     unittest.main()
