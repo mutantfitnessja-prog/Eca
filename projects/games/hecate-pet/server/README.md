@@ -49,7 +49,7 @@ python scripts/backup_pvp_db.py --keep 30  # conserva las 30 más recientes
 python scripts/backup_pvp_db.py --source "$HOME/.hecate-pet/hecate-pvp.sqlite3" --destination-dir "$HOME/backups/hecate"
 ```
 
-Guarda las copias fuera del dispositivo y prueba periódicamente una restauración en una instancia separada. Esta utilidad no cifra las copias ni implementa rotación automática; protege el directorio de backups con permisos adecuados. Para producción, usa backups gestionados y restauraciones verificadas de PostgreSQL.
+La herramienta conserva 14 copias por defecto y permite cambiarlo con `--keep N`; la rotación se ejecuta únicamente después de verificar la copia recién creada. Guarda las copias fuera del dispositivo y prueba periódicamente una restauración en una instancia separada. Esta utilidad no cifra las copias; protege el directorio de backups con permisos adecuados. Para producción, usa backups gestionados y restauraciones verificadas de PostgreSQL.
 ## Pruebas
 
 ```bash
