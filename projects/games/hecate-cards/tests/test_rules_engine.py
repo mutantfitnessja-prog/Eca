@@ -141,5 +141,78 @@ class RulesEngineTests(unittest.TestCase):
         self.assertEqual(after_p2.players["p1"].board[0].attacks_used, 0)
 
 
+    def test_spell_deals_damage_to_enemy_hero(self):
+        self.match.players["p1"].hand = [{
+            "instance_id": "spell1", "card_id": "moon_bolt",
+            "type": "spell", "cost": 1,
+            "effects": [{
+                "trigger": "on_play", "action": "deal_damage",
+                "target": "enemy_hero", "value": 4
+            }]
+        }]
+        updated, events = apply_action(self.match, self.action(
+            "spell-damage", type="play_card", card_instance_id="spell1",
+            target={"kind": "hero", "player_id": "p2"}
+        ))
+        self.assertEqual(updated.players["p2"].hero_health, 36)
+        self.assertEqual(updated.players["p1"].energy, 0)
+        self.assertTrue(any(event["type"] == "spell_cast" for event in events))
+
+    def test_spell_heals_friendly_hero(self):
+        self.match.players["p1"].hero_health = 35
+        self.match.players["p1"].hand = [{
+            "instance_id": "spell-heal", "card_id": "lunar_mend",
+            "type": "spell", "cost": 1,
+            "effects": [{
+                "trigger": "on_play", "action": "heal_hero",
+                "target": "friendly_hero", "value": 3
+            }]
+        }]
+        updated, _ = apply_action(self.match, self.action(
+            "spell-heal-action", type="play_card",
+            card_instance_id="spell-heal"
+        ))
+        self.assertEqual(updated.players["p1"].hero_health, 38)
+
+    def test_spell_cannot_target_friendly_hero_for_enemy_damage(self):
+        self.match.players["p1"].hand = [{
+            "instance_id": "spell-invalid", "card_id": "moon_bolt",
+            "type": "spell", "cost": 1,
+            "effects": [{
+                "trigger": "on_play", "action": "deal_damage",
+                "target": "enemy_hero", "value": 4
+            }]
+        }]
+        with self.assertRaises(RuleViolation):
+            apply_action(self.match, self.action(
+                "spell-invalid-action", type="play_card",
+                card_instance_id="spell-invalid",
+                target={"kind": "hero", "player_id": "p1"}
+            ))
+        self.assertEqual(self.match.players["p1"].energy, 1)
+        self.assertEqual(len(self.match.players["p1"].hand), 1)
+        self.assertEqual(self.match.players["p1"].hero_health, 40)
+
+    def test_spell_applies_bleed_to_enemy_creature(self):
+        self.match.players["p1"].hand = [{
+            "instance_id": "spell-bleed", "card_id": "blood_hex",
+            "type": "spell", "cost": 1,
+            "effects": [{
+                "trigger": "on_play", "action": "apply_bleed",
+                "target": "enemy_creature", "value": 2
+            }]
+        }]
+        self.match.players["p2"].board = [
+            creature("enemy", "p2", health=5)
+        ]
+        updated, _ = apply_action(self.match, self.action(
+            "spell-bleed-action", type="play_card",
+            card_instance_id="spell-bleed",
+            target={"kind": "creature", "player_id": "p2",
+                    "instance_id": "enemy"}
+        ))
+        self.assertEqual(updated.players["p2"].board[0].bleed, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
