@@ -180,10 +180,40 @@ def _resolve_spell_effect(actor: Player, opponent: Player,
     action = effect.get("action")
     effect_target = effect.get("target", "none")
     value = effect.get("value")
-    if type(value) is not int or not 1 <= value <= 30:
-        raise RuleViolation("Spell effect value must be an integer from 1 to 30")
+    if action != "transform_creature":
+        if type(value) is not int or not 1 <= value <= 30:
+            raise RuleViolation("Spell effect value must be an integer from 1 to 30")
 
-    if action == "heal_hero":
+    if action == "transform_creature":
+        if effect_target != "friendly_creature":
+            raise RuleViolation("Transformation must target a friendly creature")
+        if target_data.get("kind") != "creature" or target_data.get("player_id") != actor.player_id:
+            raise RuleViolation("Transformation must target a friendly creature")
+        creature = _find_creature(
+            actor, str(target_data.get("instance_id", ""))
+        )
+        new_attack = effect.get("new_attack")
+        new_health = effect.get("new_health")
+        new_card_id = effect.get("new_card_id")
+        if type(new_attack) is not int or not 0 <= new_attack <= 30:
+            raise RuleViolation("Transformation attack is invalid")
+        if type(new_health) is not int or not 1 <= new_health <= 30:
+            raise RuleViolation("Transformation health is invalid")
+        damage_taken = creature.max_health - creature.health
+        creature.card_id = str(new_card_id or creature.card_id)
+        creature.attack = new_attack
+        creature.max_health = new_health
+        creature.health = new_health - damage_taken
+        events.append({"type": "creature_transformed",
+                       "instance_id": creature.instance_id,
+                       "card_id": creature.card_id,
+                       "attack": creature.attack,
+                       "health": creature.health})
+        if creature.health <= 0:
+            for dead_id in _remove_dead(actor):
+                events.append({"type": "creature_died", "instance_id": dead_id})
+
+    elif action == "heal_hero":
         if effect_target != "friendly_hero":
             raise RuleViolation("heal_hero requires friendly_hero target")
         healed = min(value, MAX_HEALTH - actor.hero_health)
