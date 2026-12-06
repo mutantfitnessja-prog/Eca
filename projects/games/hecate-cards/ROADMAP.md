@@ -38,8 +38,10 @@
 - [ ] Colección sincronizada y copias de seguridad.
 
 ## Gate 5 — PvP y administración
-- [ ] Servidor autoritativo.
-- [ ] WSS, autenticación, rate limits e idempotencia.
+- [x] Primera frontera HTTP de acciones con identidad derivada del Bearer token.
+- [x] Pruebas API de suplantación, turno incorrecto, idempotencia y vistas públicas.
+- [ ] Repositorio PostgreSQL con transacciones y bloqueo por partida.
+- [ ] WSS, autenticación de producción, rate limits y reconexión.
 - [ ] Reconexión, matchmaking y rating.
 - [ ] Panel administrativo con permisos de servidor.
 - [ ] Historial y herramientas de moderación.
