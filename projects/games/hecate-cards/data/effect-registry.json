@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "draft",
+  "effects": [
+    {
+      "action": "deal_damage",
+      "targets": ["enemy_hero", "enemy_creature", "any_creature"],
+      "requires_value": true,
+      "notes": "Damage resolution must be handled by the single authoritative combat engine."
+    },
+    {
+      "action": "heal_hero",
+      "targets": ["friendly_hero"],
+      "requires_value": true,
+      "notes": "Healing cannot exceed the configured maximum hero health."
+    },
+    {
+      "action": "apply_bleed",
+      "targets": ["enemy_creature", "enemy_hero"],
+      "requires_value": true,
+      "notes": "Bleed timing and stacking rules must be fixed in the ruleset before release."
+    },
+    {
+      "action": "apply_curse",
+      "targets": ["enemy_creature", "enemy_hero"],
+      "requires_value": true,
+      "notes": "Curse duration and stacking rules must be fixed in the ruleset before release."
+    },
+    {
+      "action": "grant_shield",
+      "targets": ["friendly_creature", "friendly_hero"],
+      "requires_value": true,
+      "notes": "Shield absorption and refresh behavior must be tested."
+    }
+  ]
+}
