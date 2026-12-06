@@ -3,11 +3,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+SCRIPT = Path(__file__).parents[1] / "scripts" / "backup_pvp_db.py"
 sys.path.insert(0, str(SCRIPT.parents[1]))
 from scripts.backup_pvp_db import prune_backups
-
-
-SCRIPT = Path(__file__).parents[1] / "scripts" / "backup_pvp_db.py"
 
 
 def test_backup_script_creates_integrity_checked_database(tmp_path):
