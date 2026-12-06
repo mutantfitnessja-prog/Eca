@@ -12,7 +12,10 @@ python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 export HECATE_PVP_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
-export HECATE_PVP_DB="$PWD/hecate-pvp.sqlite3"
+# Si no defines HECATE_PVP_DB, el archivo local se guarda en
+# ~/.hecate-pet/hecate-pvp.sqlite3 y sobrevive a reinicios del proceso.
+# Para elegir una ruta explícita (por ejemplo, un volumen persistente):
+export HECATE_PVP_DB="$PWD/data/hecate-pvp.sqlite3"
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -29,7 +32,8 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - Historial privado de tienda: `GET /v1/store/history` devuelve las transacciones/justificantes de la cuenta autenticada, con producto, proveedor, estado, importe de catálogo y fechas; requiere JWT y no permite consultar historiales ajenos. `GET /v1/store/inventory` devuelve los objetos y cantidades guardados por cuenta; requiere JWT y no permite consultar inventarios ajenos. `fulfill_verified_store_purchase(...)` es una función interna para entregar cosméticos/moneda después de que un webhook futuro haya verificado la firma y el estado del pago; aplica una sola entrega por ID de transacción, vincula la transacción a jugador/producto/proveedor y actualiza inventario y justificante en una transacción SQLite. No existe endpoint de autoasignación ni webhook de pago conectado todavía. El pase prémium se rechaza expresamente hasta implementar su progreso y derechos prémium; `paymentsEnabled` sigue siendo `false`.
 - Misiones diarias y semanales: `GET /v1/missions` calcula progreso exclusivamente desde liquidaciones PvP guardadas por servidor (día UTC y semana ISO); `POST /v1/missions/claim` concede monedas una sola vez por cuenta, misión y periodo con transacción atómica. No acepta progreso ni recompensas enviados por el cliente. La pantalla Android «Misiones» consume ambos endpoints, muestra progreso y bloquea el botón de reclamación hasta que la misión esté completada.
 - Pase de temporada: `GET /v1/battle-pass/{seasonId}` consulta XP y recompensas reclamadas; `POST /v1/battle-pass/claim` reclama niveles FREE de forma atómica e idempotente. El XP solo se genera al liquidar duelos PvP (+100 ganador, +60 perdedor) y usa `HECATE_CURRENT_SEASON` (por defecto `eclipse-1`). Las recompensas no conceden puntos PvP; el carril PREMIUM permanece bloqueado hasta integrar y verificar pagos.
-- SQLite es para desarrollo y pruebas de un único servicio; antes de producción se necesita PostgreSQL, migraciones, rate limiting, observabilidad, política de abuso y despliegue TLS.
+- SQLite es para desarrollo y pruebas de un único servicio. La ruta local predeterminada es `~/.hecate-pet/hecate-pvp.sqlite3`; `HECATE_PVP_DB` permite elegir una ruta y el backend crea sus directorios padre. Esto evita usar `/tmp`, pero no sustituye un volumen persistente administrado.
+- Antes de producción se necesita PostgreSQL, migraciones versionadas, rate limiting compartido entre instancias, observabilidad, política de abuso, copias de seguridad probadas y despliegue TLS.
 - La aplicación Android ya incluye cliente de autenticación, selección de equipo, cola, sincronización de snapshots, heartbeat, reconexión y acciones de combate online. El panel requiere configurar manualmente la URL del servicio.
 - No hay dominio público ni despliegue de producción. SQLite sigue siendo solo para desarrollo y pruebas.
 

@@ -1386,3 +1386,25 @@ def test_registration_is_rate_limited_per_client_address(client):
     assert blocked.status_code == 429
     assert int(blocked.headers["retry-after"]) > 0
 
+
+
+def test_database_creates_parent_directory_and_survives_reconnect(tmp_path, monkeypatch):
+    database = tmp_path / "persistent" / "nested" / "hecate.sqlite3"
+    monkeypatch.setattr(main, "DB_PATH", str(database))
+    main.init_db()
+    assert database.is_file()
+
+    with main.connect() as db:
+        db.execute(
+            "INSERT INTO players(id,username,password_salt,password_hash,created_at) "
+            "VALUES(?,?,?,?,?)",
+            ("persistent-player", "persistent_player", b"salt", b"hash", 1),
+        )
+
+    # A fresh connection must see the same saved account.
+    with main.connect() as db:
+        row = db.execute(
+            "SELECT username FROM players WHERE id=?",
+            ("persistent-player",),
+        ).fetchone()
+    assert row["username"] == "persistent_player"
