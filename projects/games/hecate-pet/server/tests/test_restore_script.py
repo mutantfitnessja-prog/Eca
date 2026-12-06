@@ -1,8 +1,11 @@
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
 
+SERVER_DIR = Path(__file__).parents[1]
+sys.path.insert(0, str(SERVER_DIR))
 from scripts.restore_pvp_db import restore_database
 
 
