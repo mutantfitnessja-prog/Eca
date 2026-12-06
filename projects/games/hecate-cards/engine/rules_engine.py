@@ -174,6 +174,95 @@ def _end_turn_effects(player: Player,
         events.append({"type": "creature_died", "instance_id": instance_id})
 
 
+def _resolve_spell_effect(actor: Player, opponent: Player,
+                         effect: dict[str, Any], target_data: dict[str, Any],
+                         events: list[dict[str, Any]]) -> None:
+    action = effect.get("action")
+    effect_target = effect.get("target", "none")
+    value = effect.get("value")
+    if type(value) is not int or not 1 <= value <= 30:
+        raise RuleViolation("Spell effect value must be an integer from 1 to 30")
+
+    if action == "heal_hero":
+        if effect_target != "friendly_hero":
+            raise RuleViolation("heal_hero requires friendly_hero target")
+        healed = min(value, MAX_HEALTH - actor.hero_health)
+        actor.hero_health += healed
+        events.append({"type": "hero_healed", "player_id": actor.player_id,
+                       "amount": healed})
+
+    elif action == "deal_damage":
+        kind = target_data.get("kind")
+        if kind == "hero":
+            if effect_target != "enemy_hero" or target_data.get("player_id") != opponent.player_id:
+                raise RuleViolation("Spell cannot target this hero")
+            dealt = _deal_to_hero(opponent, value)
+            events.append({"type": "spell_damage_hero",
+                           "player_id": opponent.player_id, "damage": dealt})
+        elif kind == "creature":
+            target_player_id = target_data.get("player_id")
+            if effect_target == "enemy_creature":
+                if target_player_id != opponent.player_id:
+                    raise RuleViolation("Spell must target an enemy creature")
+                target_owner = opponent
+            elif effect_target == "any_creature":
+                if target_player_id not in (actor.player_id, opponent.player_id):
+                    raise RuleViolation("Unknown creature owner")
+                target_owner = _player_from_pair(actor, opponent, target_player_id)
+            else:
+                raise RuleViolation("Unsupported damage target")
+            creature = _find_creature(
+                target_owner, str(target_data.get("instance_id", ""))
+            )
+            dealt = _deal_to_creature(creature, value)
+            events.append({"type": "spell_damage_creature",
+                           "instance_id": creature.instance_id, "damage": dealt})
+            for dead_id in _remove_dead(target_owner):
+                events.append({"type": "creature_died", "instance_id": dead_id})
+        else:
+            raise RuleViolation("Spell damage requires a valid target")
+
+    elif action == "grant_shield":
+        if effect_target == "friendly_hero":
+            actor.hero_shield = min(30, actor.hero_shield + value)
+            events.append({"type": "hero_shielded", "player_id": actor.player_id,
+                           "amount": value})
+        elif effect_target == "friendly_creature":
+            if target_data.get("kind") != "creature" or target_data.get("player_id") != actor.player_id:
+                raise RuleViolation("Shield must target a friendly creature")
+            creature = _find_creature(
+                actor, str(target_data.get("instance_id", ""))
+            )
+            creature.shield = min(30, creature.shield + value)
+            events.append({"type": "creature_shielded",
+                           "instance_id": creature.instance_id, "amount": value})
+        else:
+            raise RuleViolation("Unsupported shield target")
+
+    elif action == "apply_bleed":
+        if effect_target != "enemy_creature":
+            raise RuleViolation("Bleed must target an enemy creature")
+        if target_data.get("kind") != "creature" or target_data.get("player_id") != opponent.player_id:
+            raise RuleViolation("Bleed must target an enemy creature")
+        creature = _find_creature(
+            opponent, str(target_data.get("instance_id", ""))
+        )
+        creature.bleed = min(10, creature.bleed + value)
+        events.append({"type": "bleed_applied",
+                       "instance_id": creature.instance_id, "stacks": creature.bleed})
+
+    else:
+        raise RuleViolation("Unsupported spell effect")
+
+
+def _player_from_pair(first: Player, second: Player, player_id: str) -> Player:
+    if first.player_id == player_id:
+        return first
+    if second.player_id == player_id:
+        return second
+    raise RuleViolation("Unknown player")
+
+
 def apply_action(match: Match,
                  action: dict[str, Any]) -> tuple[Match, list[dict[str, Any]]]:
     """Apply one action atomically and return a new state plus public events."""
@@ -214,29 +303,45 @@ def apply_action(match: Match,
             raise RuleViolation("Card has invalid energy cost")
         if actor.energy < cost:
             raise RuleViolation("Insufficient energy")
-        if card.get("type") != "creature":
-            raise RuleViolation("Only creature cards are supported in this engine slice")
-        if len(actor.board) >= MAX_BOARD:
-            raise RuleViolation("Battlefield is full")
-        attack, health = card.get("attack"), card.get("health")
-        if type(attack) is not int or attack < 0:
-            raise RuleViolation("Creature attack is invalid")
-        if type(health) is not int or health < 1:
-            raise RuleViolation("Creature health is invalid")
-        actor.energy -= cost
-        actor.hand.pop(index)
-        creature = Creature(
-            instance_id=instance_id,
-            card_id=str(card.get("card_id", card.get("id", "unknown"))),
-            owner_id=actor_id,
-            attack=attack,
-            max_health=health,
-            health=health,
-            summoned_turn=next_match.turn_number,
-        )
-        actor.board.append(creature)
-        events.append({"type": "creature_summoned", "player_id": actor_id,
-                       "instance_id": instance_id, "card_id": creature.card_id})
+        if card.get("type") == "creature":
+            if len(actor.board) >= MAX_BOARD:
+                raise RuleViolation("Battlefield is full")
+            attack, health = card.get("attack"), card.get("health")
+            if type(attack) is not int or attack < 0:
+                raise RuleViolation("Creature attack is invalid")
+            if type(health) is not int or health < 1:
+                raise RuleViolation("Creature health is invalid")
+            actor.energy -= cost
+            actor.hand.pop(index)
+            creature = Creature(
+                instance_id=instance_id,
+                card_id=str(card.get("card_id", card.get("id", "unknown"))),
+                owner_id=actor_id,
+                attack=attack,
+                max_health=health,
+                health=health,
+                summoned_turn=next_match.turn_number,
+            )
+            actor.board.append(creature)
+            events.append({"type": "creature_summoned", "player_id": actor_id,
+                           "instance_id": instance_id, "card_id": creature.card_id})
+        elif card.get("type") == "spell":
+            effects = card.get("effects")
+            if not isinstance(effects, list) or not effects:
+                raise RuleViolation("Spell must contain at least one effect")
+            target_data = action.get("target", {})
+            if not isinstance(target_data, dict):
+                raise RuleViolation("Spell target must be an object")
+            for effect in effects:
+                if not isinstance(effect, dict):
+                    raise RuleViolation("Invalid spell effect")
+                _resolve_spell_effect(actor, opponent, effect, target_data, events)
+            actor.energy -= cost
+            actor.hand.pop(index)
+            events.append({"type": "spell_cast", "player_id": actor_id,
+                           "card_instance_id": instance_id})
+        else:
+            raise RuleViolation("Unsupported card type")
 
     elif action_type == "attack":
         attacker_id = action.get("attacker_instance_id")
