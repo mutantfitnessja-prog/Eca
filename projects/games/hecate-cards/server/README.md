@@ -23,9 +23,11 @@ The action endpoint:
 
 Apply `database/000_core.sql` before `database/001_accounts_economy.sql`.
 
-Runtime dependencies are listed in `requirements-runtime.txt`. The API is created
-with dependency injection; the deployment must supply an async SQLAlchemy session
-factory and a real token verifier.
+Runtime dependencies are listed in `requirements-runtime.txt`. The production composition root in `app_factory.py` wires the SQLAlchemy repository
+to FastAPI and uses `SecurityService.verify_access_token` for Bearer-token checks.
+It requires `DATABASE_URL` using `postgresql+asyncpg://` and
+`HECATE_JWT_SECRET` with at least 32 bytes. Start with
+`uvicorn server.main:app` after applying migrations and configuring secrets.
 
 ## Production integration requirements
 
@@ -36,6 +38,9 @@ Before public deployment:
 4. Configure TLS/WSS, rate limits, request tracing and operational monitoring.
 5. Test row-lock behavior and recovery against a real PostgreSQL instance.
 
-The automated persistence tests use SQLite to validate serialization, atomic
-state updates and idempotent retries. They do not prove PostgreSQL concurrency
-behavior. WebSocket matchmaking and deployment are not implemented yet.
+The automated persistence tests use SQLite to validate serialization, state
+updates and idempotent retries. They do not prove PostgreSQL row-lock concurrency
+behavior. Password hashing (Argon2id), short-lived access JWTs and hashed opaque
+refresh-token primitives are available, but account registration, email
+verification, refresh-token persistence/rotation and password recovery are not
+implemented. WebSocket matchmaking and public deployment are not implemented.
