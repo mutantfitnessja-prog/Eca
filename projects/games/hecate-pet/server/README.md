@@ -43,7 +43,8 @@ La utilidad usa la API de backup de SQLite, por lo que crea una copia consistent
 
 ```bash
 cd projects/games/hecate-pet/server
-python scripts/backup_pvp_db.py
+python scripts/backup_pvp_db.py  # conserva las 14 copias más recientes
+python scripts/backup_pvp_db.py --keep 30  # conserva las 30 más recientes
 # Opcional: especificar origen y carpeta de destino
 python scripts/backup_pvp_db.py --source "$HOME/.hecate-pet/hecate-pvp.sqlite3" --destination-dir "$HOME/backups/hecate"
 ```
