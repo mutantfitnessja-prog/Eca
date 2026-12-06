@@ -125,5 +125,21 @@ class RulesEngineTests(unittest.TestCase):
         self.assertEqual(updated.phase, "finished")
 
 
+    def test_attacks_refresh_when_owner_turn_returns(self):
+        self.match.players["p1"].board = [
+            creature("ready_again", "p1", turn=0)
+        ]
+        self.match.players["p1"].board[0].attacks_used = 1
+        after_p1, _ = apply_action(
+            self.match, self.action("p1-end", type="end_turn")
+        )
+        after_p2, _ = apply_action(
+            after_p1,
+            {"action_id": "p2-end", "actor_id": "p2", "type": "end_turn"}
+        )
+        self.assertEqual(after_p2.active_player_id, "p1")
+        self.assertEqual(after_p2.players["p1"].board[0].attacks_used, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
