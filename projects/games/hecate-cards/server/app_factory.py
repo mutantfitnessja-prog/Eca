@@ -29,5 +29,5 @@ def build_app(environ: Mapping[str, str] | None = None):
     app = create_app(repository, security.verify_access_token)
     app.state.db_engine = engine
     app.state.security_service = security
-    app.add_event_handler("shutdown", engine.dispose)
+    app.router.add_event_handler("shutdown", engine.dispose)
     return app
