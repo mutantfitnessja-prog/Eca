@@ -32,6 +32,21 @@ def backup_database(source: Path, destination_dir: Path) -> Path:
         raise
 
 
+def prune_backups(destination_dir: Path, keep: int) -> list[Path]:
+    """Remove only this tool's oldest backups, retaining at least one."""
+    if keep < 1:
+        raise ValueError("keep debe ser al menos 1")
+    candidates = sorted(
+        destination_dir.glob("hecate-pvp-*.sqlite3"),
+        key=lambda path: path.name,
+        reverse=True,
+    )
+    removed = candidates[keep:]
+    for path in removed:
+        path.unlink()
+    return removed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     default_source = os.getenv(
@@ -42,9 +57,18 @@ def main() -> int:
         "--destination-dir", type=Path,
         default=Path.home() / ".hecate-pet" / "backups",
     )
+    parser.add_argument(
+        "--keep", type=int, default=14,
+        help="Número de copias recientes que se conservan (por defecto: 14).",
+    )
     args = parser.parse_args()
+    if args.keep < 1:
+        parser.error("--keep debe ser al menos 1")
     saved = backup_database(args.source, args.destination_dir)
+    removed = prune_backups(args.destination_dir, args.keep)
     print(saved)
+    if removed:
+        print(f"Copias antiguas eliminadas: {len(removed)}")
     return 0
 
 
