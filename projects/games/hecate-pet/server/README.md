@@ -37,6 +37,30 @@ La clave JWT debe ser secreta, aleatoria y de al menos 32 caracteres. No se debe
 - La aplicación Android ya incluye cliente de autenticación, selección de equipo, cola, sincronización de snapshots, heartbeat, reconexión y acciones de combate online. El panel requiere configurar manualmente la URL del servicio.
 - No hay dominio público ni despliegue de producción. SQLite sigue siendo solo para desarrollo y pruebas.
 
+## Copias de seguridad SQLite (modo local)
+
+La utilidad usa la API de backup de SQLite, por lo que crea una copia consistente incluso si el servicio está activo. Verifica PRAGMA integrity_check antes de conservar el archivo y elimina una copia incompleta si falla.
+
+```bash
+cd projects/games/hecate-pet/server
+python scripts/backup_pvp_db.py  # conserva las 14 copias más recientes
+python scripts/backup_pvp_db.py --keep 30  # conserva las 30 más recientes
+# Opcional: especificar origen y carpeta de destino
+python scripts/backup_pvp_db.py --source "$HOME/.hecate-pet/hecate-pvp.sqlite3" --destination-dir "$HOME/backups/hecate"
+```
+
+La herramienta conserva 14 copias por defecto y permite cambiarlo con `--keep N`; la rotación se ejecuta únicamente después de verificar la copia recién creada. Guarda las copias fuera del dispositivo y prueba periódicamente una restauración en una instancia separada. Esta utilidad no cifra las copias; protege el directorio de backups con permisos adecuados. Para producción, usa backups gestionados y restauraciones verificadas de PostgreSQL.
+### Restaurar una copia local
+
+La restauración siempre se hace hacia una ruta nueva y se niega a sobrescribir una base de datos existente. Primero verifica la copia de origen y vuelve a comprobar la base restaurada.
+
+```bash
+cd projects/games/hecate-pet/server
+python scripts/restore_pvp_db.py --source "$HOME/.hecate-pet/backups/COPIA.sqlite3" --destination "$HOME/.hecate-pet/restore-test/hecate-pvp.sqlite3"
+```
+
+Usa primero una ruta de prueba separada; no apuntes la aplicación en producción a la restauración hasta comprobar cuentas, inventario, equipos e historial.
+
 ## Pruebas
 
 ```bash
