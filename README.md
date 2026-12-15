@@ -9,7 +9,9 @@ Repositorio central de coordinación del universo HÉCATE. Este repositorio mant
 | HÉCATE Studio / Creador APK | [hecate-creador-apk](https://github.com/mutantfitnessja-prog/hecate-creador-apk) | Entorno de creación web y Android/Termux |
 | Editorial HÉCATE | En organización | Libros, manuscritos, cubiertas y producción editorial |
 | Saga de Kron | En organización | Universo narrativo y materiales de la saga |
-| Juegos HÉCATE | En organización | Hécate Pet y futuros juegos |
+| HÉCATE CARDS | https://hecate-cards.hatchable.site | Juego de cartas 2D, Arena PvP, colección y tienda propia; economía separada. |
+| HÉCATE MINER — Commerce | https://hecate-miner.hatchable.site | Minería incremental, cartera HEC y paquetes de compra; pagos aún desactivados. |
+| HÉCATE PET | En organización | Tamagotchi independiente; no mezclar con CARDS ni MINER. |
 
 ## Exclusiones
 - HÉCATE AI queda fuera de esta estructura y no se crea como proyecto independiente.
