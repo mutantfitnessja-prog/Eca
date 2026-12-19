@@ -1,34 +1,39 @@
-# HÉCATE — Central de proyectos
+# HÉCATE — Índice central del ecosistema
 
-Repositorio central de coordinación del universo HÉCATE. Este repositorio mantiene el índice, la arquitectura, las normas de trabajo y los enlaces a los proyectos activos.
+## Puerta principal
+**HÉCATE EMPIRE:** https://hecate-empire.hatchable.site/
 
-## Proyectos
+EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard reúne el directorio de módulos, operaciones, comercio canónico y archivo. El portal está actualmente en modo privado.
 
-| Área | Repositorio | Función |
+## Módulos y estado verificado (19-12-2026)
+
+| División | Estado | Dirección / fuente |
 |---|---|---|
-| HÉCATE Studio / Creador APK | [hecate-creador-apk](https://github.com/mutantfitnessja-prog/hecate-creador-apk) | Entorno de creación web y Android/Termux |
-| Editorial HÉCATE | En organización | Libros, manuscritos, cubiertas y producción editorial |
-| Saga de Kron | En organización | Universo narrativo y materiales de la saga |
-| HÉCATE CARDS | https://hecate-cards.hatchable.site | Juego de cartas 2D, Arena PvP, colección y tienda propia; economía separada. |
-| HÉCATE MINER — Commerce | https://hecate-miner.hatchable.site | Minería incremental, cartera HEC y paquetes de compra; pagos aún desactivados. |
-| HÉCATE PET | En organización | Tamagotchi independiente; no mezclar con CARDS ni MINER. |
+| HÉCATE MINER | v213 activo | https://hecate-miner.hatchable.site |
+| HÉCATE CARDS | v147 activo | https://hecate-cards.hatchable.site |
+| HÉCATE PET | Fuente 1.3.8; 42/42 pruebas Node | Pendiente de build y despliegue web |
+| HÉCATE STUDIO | Fuente 0.4.1; 6/6 pruebas Python | Uso interno; no publicar sin auth y worker aislado |
+| HÉCATE EDITORIAL | Kron v4.4; controles v6.6 | Revisión editorial pendiente |
 
-## Exclusiones
-- HÉCATE AI queda fuera de esta estructura y no se crea como proyecto independiente.
+## Reglas comerciales y de economía
+- MINER es la única tienda canónica de la división.
+- HEC es crédito virtual interno de MINER; no es criptomoneda, inversión ni saldo retirable.
+- Las ventas en EUR, los pagos y las recompensas siguen desactivados hasta completar pruebas sandbox, entrega, reembolso, antifraude y cumplimiento.
+- CARDS y PET mantienen economías y cuentas separadas de MINER.
+- MINER COMMERCE es un entorno auxiliar archivado, fuera de la navegación. Su historial y pedido pendiente se conservan; no se cuenta como ingreso.
 
-## Principios de organización
-1. Cada proyecto conserva su repositorio y su historial; este repositorio actúa como índice central.
-2. No se eliminan repositorios ni archivos históricos durante la reorganización.
-3. Los manuscritos maestros se preservan; las correcciones se hacen sobre copias versionadas.
-4. Los materiales de desarrollo no se consideran canónicos ni publicables hasta su revisión.
-5. Credenciales, tokens, claves privadas y datos personales nunca se guardan en Git.
+## Repositorios y fuentes
+- [HÉCATE Studio / Creador APK](https://github.com/mutantfitnessja-prog/hecate-creador-apk): repositorio de prototipo local. Su README declara almacenamiento local en localStorage, sin autenticación ni sincronización cloud y sin compilación APK en navegador. No equivale a la fuente saneada Studio 0.4.1 del paquete maestro.
+- [HÉCATE PET / Eca](https://github.com/mutantfitnessja-prog/Eca): índice y coordinación; mantiene las ramas de PET y CARDS separadas.
+- Las fuentes de producción alojadas en Hatchable siguen siendo los proyectos activos; los prototipos Lovable no publicados no se consideran producción ni se fusionan automáticamente.
 
-## Estructura de coordinación
-- `docs/ARCHITECTURE.md` — arquitectura y límites entre proyectos.
-- `projects/editorial/README.md` — flujo editorial.
-- `projects/kron/README.md` — canon y producción de Kron.
-- `projects/studio/README.md` — HÉCATE Studio.
-- `projects/games/README.md` — proyectos de videojuegos.
+## Arquitectura y seguridad
+1. Cada producto conserva su propio motor, permisos, cuentas y datos.
+2. No se fusionan saldos, carteras, pedidos, inventarios ni bases de datos.
+3. No se versionan archivos .env, tokens, contraseñas ni claves privadas.
+4. Los ZIP originales y el historial de los repositorios se preservan.
+5. EMPIRE consolida la entrada; un único origen HTTP con rutas internas /miner, /cards, /pet, /studio y /editorial requiere dominio propio, DNS/proxy y adaptación de cookies, CSP, CORS, OAuth y WebSockets.
+6. Los prototipos o módulos no desplegados no se muestran como activos ni se abren mediante enlaces rotos.
 
-## Estado
-La central se está preparando. Los repositorios satélite se mantienen intactos mientras se inventarían y migran sus contenidos de forma controlada.
+## Paquete maestro
+El paquete limpio vigente es HECATE_EMPIRE_MASTER_BUNDLE_2026-12-19_v3.zip, guardado en la Biblioteca de ChatGPT bajo /HÉCATE EMPIRE/. Incluye fuentes modulares y el overlay del dashboard central; no es una aplicación monolítica.
