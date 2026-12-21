@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "codeSources": [
+    {
+      "id": "pixel-fish-tank-care-loop",
+      "repository": "https://github.com/chartmann1590/Pixel-Fish-Tank",
+      "commit": "cfd1be39799b55da500731cd020a27ad274709f7",
+      "license": "MIT",
+      "licenseCopy": "third_party/licenses/Pixel-Fish-Tank-MIT.txt",
+      "noticeCopy": "third_party/licenses/Pixel-Fish-Tank-NOTICE.txt",
+      "adaptedFiles": [
+        "app/src/main/java/com/hecate/pet/domain/PetCare.kt",
+        "app/src/main/java/com/hecate/pet/domain/PetCareEngine.kt"
+      ],
+      "tests": [
+        "app/src/test/java/com/hecate/pet/domain/PetCareEngineTest.kt"
+      ],
+      "status": "adapted-integrated-and-unit-tests-added"
+    }
+  ]
+}

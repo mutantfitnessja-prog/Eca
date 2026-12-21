@@ -53,7 +53,7 @@ object BattlePassRules {
         val item = when {
             premium && milestone -> "reliquia_temporada_${tier}"
             premium && tier % 5 == 0 -> "fragmento_oscuro"
-            !premium && milestone -> "polvo lunar"
+            !premium && milestone -> "polvo-lunar"
             else -> null
         }
         val quantity = when {
