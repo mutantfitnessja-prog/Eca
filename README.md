@@ -37,7 +37,10 @@ EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard r
 
 ## Herramientas IA, pruebas y seguridad
 - [Catálogo de herramientas IA y política de integración](AI-TOOLING-SECURITY.md): criterios de evaluación de ZIP/Skills/MCP, pruebas, análisis estático, CI y controles específicos por módulo.
+- [Paquete de inicio verificado de herramientas](TOOLKIT-STARTER-PACK/README.md): manifiesto de 14 herramientas candidatas, separación por módulo y validador sin dependencias externas.
+- [Workflow de validación](.github/workflows/validate-toolkit.yml): comprueba el manifiesto al cambiar el paquete.
 - [Auditoría de humo 2026-12-21](AUDIT-SMOKE-TESTS-2026-12-21.md): resultados no destructivos de rutas públicas, autenticación de MINER/CARDS y monitor administrativo de EMPIRE.
+- [Auditoría PvP y economía de CARDS](CARD-AUDIT-PVP-ECONOMY-2026-12-21.md): hallazgos de liquidación PvP e idempotencia de sobres.
 - El catálogo diferencia herramientas candidatas de instalaciones realmente activas; no implica que servidores MCP o complementos nuevos estén conectados a ChatGPT.
 
 ## Paquete maestro
