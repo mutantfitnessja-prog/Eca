@@ -43,7 +43,7 @@ jobs:
             -v "${GITHUB_WORKSPACE}:/src:ro" \
             -v "${RUNNER_TEMP}/hecate-security-reports:/out" \
             ghcr.io/gitleaks/gitleaks:v8.30.1 \
-            git --redact --report-format json --report-path /out/gitleaks.json /src || test -f "${RUNNER_TEMP}/hecate-security-reports/gitleaks.json"
+            git --config /src/.gitleaks.toml --redact --report-format json --report-path /out/gitleaks.json /src || test -f "${RUNNER_TEMP}/hecate-security-reports/gitleaks.json"
 
       - name: Install and run Trivy filesystem scan
         run: |
