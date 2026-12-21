@@ -138,14 +138,14 @@ def init_db() -> None:
         CREATE INDEX IF NOT EXISTS idx_settlements_loser_time ON settlements(loser_id,settled_at);
         """)
         player_columns = {row["name"] for row in db.execute("PRAGMA table_info(players)")}
-        for column, definition in (
-            ("wins", "INTEGER NOT NULL DEFAULT 0"),
-            ("losses", "INTEGER NOT NULL DEFAULT 0"),
-            ("pvp_points", "INTEGER NOT NULL DEFAULT 0"),
-            ("matches_played", "INTEGER NOT NULL DEFAULT 0"),
-        ):
-            if column not in player_columns:
-                db.execute(f"ALTER TABLE players ADD COLUMN {column} {definition}")
+        if "wins" not in player_columns:
+            db.execute("ALTER TABLE players ADD COLUMN wins INTEGER NOT NULL DEFAULT 0")
+        if "losses" not in player_columns:
+            db.execute("ALTER TABLE players ADD COLUMN losses INTEGER NOT NULL DEFAULT 0")
+        if "pvp_points" not in player_columns:
+            db.execute("ALTER TABLE players ADD COLUMN pvp_points INTEGER NOT NULL DEFAULT 0")
+        if "matches_played" not in player_columns:
+            db.execute("ALTER TABLE players ADD COLUMN matches_played INTEGER NOT NULL DEFAULT 0")
         action_columns = {row["name"] for row in db.execute("PRAGMA table_info(actions)")}
         if "request_json" not in action_columns:
             db.execute("ALTER TABLE actions ADD COLUMN request_json TEXT NOT NULL DEFAULT ''")
@@ -1192,20 +1192,31 @@ def pvp_history(player_id: Player, limit: int = 20, offset: int = 0, outcome: st
         raise HTTPException(422, "offset debe estar entre 0 y 100000.")
     if outcome not in {"ALL", "WIN", "LOSS"}:
         raise HTTPException(422, "outcome debe ser ALL, WIN o LOSS.")
-    if outcome == "WIN":
-        predicate, params = "s.winner_id=?", (player_id,)
-    elif outcome == "LOSS":
-        predicate, params = "s.loser_id=?", (player_id,)
-    else:
-        predicate, params = "(s.winner_id=? OR s.loser_id=?)", (player_id, player_id)
     with connect() as db:
-        rows = db.execute(
-            "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
-            "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
-            "FROM settlements s WHERE " + predicate +
-            " ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
-            (*params, limit + 1, offset)
-        ).fetchall()
+        if outcome == "WIN":
+            rows = db.execute(
+                "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
+                "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
+                "FROM settlements s WHERE s.winner_id=? "
+                "ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
+                (player_id, limit + 1, offset)
+            ).fetchall()
+        elif outcome == "LOSS":
+            rows = db.execute(
+                "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
+                "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
+                "FROM settlements s WHERE s.loser_id=? "
+                "ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
+                (player_id, limit + 1, offset)
+            ).fetchall()
+        else:
+            rows = db.execute(
+                "SELECT s.match_id,s.winner_id,s.loser_id,s.winner_rating_delta,"
+                "s.loser_rating_delta,s.winner_points,s.loser_points,s.settled_at "
+                "FROM settlements s WHERE (s.winner_id=? OR s.loser_id=?) "
+                "ORDER BY s.settled_at DESC,s.match_id DESC LIMIT ? OFFSET ?",
+                (player_id, player_id, limit + 1, offset)
+            ).fetchall()
     has_more = len(rows) > limit
     page = rows[:limit]
     return {
