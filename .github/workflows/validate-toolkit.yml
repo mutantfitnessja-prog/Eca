@@ -1,0 +1,29 @@
+name: Validate HECATE tooling pack
+
+on:
+  push:
+    paths:
+      - "TOOLKIT-STARTER-PACK/**"
+      - ".github/workflows/validate-toolkit.yml"
+  pull_request:
+    paths:
+      - "TOOLKIT-STARTER-PACK/**"
+      - ".github/workflows/validate-toolkit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hecate-toolkit-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate manifest
+        run: python3 TOOLKIT-STARTER-PACK/scripts/validate_manifest.py
