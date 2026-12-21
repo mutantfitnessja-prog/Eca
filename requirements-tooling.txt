@@ -1,0 +1,3 @@
+# Security tooling used by the HÉCATE workflow audit.
+# Versions are pinned; Dependabot updates should be reviewed before merging.
+zizmor==1.33.1
