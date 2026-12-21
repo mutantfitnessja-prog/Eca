@@ -37,7 +37,7 @@ jobs:
 
       - name: Install pinned zizmor
         run: |
-          python -m pip install --disable-pip-version-check --no-cache-dir "zizmor==1.31.0"
+          python -m pip install --disable-pip-version-check --no-cache-dir "zizmor==1.33.1"
           zizmor --version
 
       - name: Audit GitHub Actions workflows
