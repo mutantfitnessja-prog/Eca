@@ -1,0 +1,63 @@
+name: HECATE tooling security baseline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hecate-tool-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Prepare report directory
+        run: mkdir -p "${RUNNER_TEMP}/hecate-security-reports"
+
+      - name: Install and run Semgrep Community
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${RUNNER_TEMP}/hecate-security-reports:/out" \
+            semgrep/semgrep:1.190.0 \
+            semgrep scan --config p/default --json --output /out/semgrep.json /src
+
+      - name: Install and run Gitleaks
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${RUNNER_TEMP}/hecate-security-reports:/out" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git --redact --report-format json --report-path /out/gitleaks.json /src || test -f "${RUNNER_TEMP}/hecate-security-reports/gitleaks.json"
+
+      - name: Install and run Trivy filesystem scan
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${RUNNER_TEMP}/hecate-security-reports:/out" \
+            aquasec/trivy:0.77.0 \
+            fs --scanners vuln,misconfig,secret --format json --output /out/trivy.json /src
+
+      - name: Publish redacted scan reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecate-security-baseline-${{ github.run_id }}
+          path: ${{ runner.temp }}/hecate-security-reports/
+          if-no-files-found: warn
+          retention-days: 14
