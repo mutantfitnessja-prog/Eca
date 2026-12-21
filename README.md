@@ -35,5 +35,9 @@ EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard r
 5. EMPIRE consolida la entrada; un único origen HTTP con rutas internas /miner, /cards, /pet, /studio y /editorial requiere dominio propio, DNS/proxy y adaptación de cookies, CSP, CORS, OAuth y WebSockets.
 6. Los prototipos o módulos no desplegados no se muestran como activos ni se abren mediante enlaces rotos.
 
+## Herramientas IA, pruebas y seguridad
+- [Catálogo de herramientas IA y política de integración](AI-TOOLING-SECURITY.md): criterios de evaluación de ZIP/Skills/MCP, pruebas, análisis estático, CI y controles específicos por módulo.
+- El catálogo diferencia herramientas candidatas de instalaciones realmente activas; no implica que servidores MCP o complementos nuevos estén conectados a ChatGPT.
+
 ## Paquete maestro
 El paquete limpio vigente es HECATE_EMPIRE_MASTER_BUNDLE_2026-12-19_v3.zip, guardado en la Biblioteca de ChatGPT bajo /HÉCATE EMPIRE/. Incluye fuentes modulares y el overlay del dashboard central; no es una aplicación monolítica.
