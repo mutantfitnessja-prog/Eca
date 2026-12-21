@@ -27,6 +27,11 @@ Este documento define una base común de herramientas para mejorar los módulos 
 | Seguridad de código | GitHub CodeQL | Análisis estático en repositorios compatibles | Evaluar compatibilidad y configuración |
 | Pruebas de agentes | promptfoo | Evaluar instrucciones, inyección de prompt y regresiones de agentes | Candidata; no instalada |
 | Políticas de agentes | Open Policy Agent | Reglas de autorización y límites de herramientas | Candidata para fase posterior |
+| Accesibilidad web | axe-core / @axe-core/playwright | Detectar problemas WCAG en páginas y flujos automatizados | Candidata; integrar por módulo |
+| Rendimiento y SEO | Google Lighthouse / Lighthouse CI | Medir rendimiento, accesibilidad, SEO y buenas prácticas; detectar regresiones | Candidata; ejecutar en URLs de prueba |
+| Secretos | Gitleaks | Detectar claves y tokens expuestos en repositorios | Candidata; escaneo inicial antes de CI |
+| Contenedores e IaC | Trivy | Detectar vulnerabilidades y errores de configuración | Candidata; solo si el módulo usa contenedores/IaC |
+| DAST web | OWASP ZAP | Probar aplicaciones desplegadas en entorno de staging | Candidata; nunca escanear producción sin autorización específica |
 
 Fuentes técnicas de referencia:
 - OpenAI Skills: https://developers.openai.com/plugins/concepts/skills
@@ -36,6 +41,12 @@ Fuentes técnicas de referencia:
 - Tutorial Microsoft Developer (YouTube): https://www.youtube.com/watch?v=XhVJWYAH3o0
 - Curso Microsoft Developer (YouTube): https://www.youtube.com/watch?v=CFFcWs2FRBo
 - Semgrep MCP: https://github.com/semgrep/mcp
+- axe-core (MPL-2.0): https://github.com/dequelabs/axe-core
+- Lighthouse (Apache-2.0): https://github.com/GoogleChrome/lighthouse
+- Gitleaks: https://github.com/gitleaks/gitleaks
+- Trivy: https://github.com/aquasecurity/trivy
+- OWASP ZAP: https://www.zaproxy.org/
+- Kit de ejemplo combinado (Gitleaks, Semgrep, Trivy, ZAP): https://github.com/AbhiramUpadrashta/security-testing-toolkit
 - OWASP — seguridad de agentes y MCP: https://github.com/OWASP/DevSecOpsGuideline/blob/master/current-version/2-Process/2-2-Develop/2-2-5-AI-Agent-and-MCP-Security.md
 
 ## 3. Complementos para GPT: distinción y conexión
@@ -74,10 +85,16 @@ Fuentes técnicas de referencia:
 - [ ] Prueba aislada superada.
 - [ ] Responsable, fecha, evidencia y procedimiento de desinstalación registrados.
 
-## 6. Estado real de esta integración
+## 6. Evaluación adicional de ZIP y kits de herramientas
+
+Se ha localizado un kit comunitario que combina Gitleaks, Semgrep, Trivy y OWASP ZAP en un informe. Se registra como referencia para inspección, no como paquete aprobado ni instalado: antes de ejecutar sus scripts hay que revisar cada archivo, versiones, licencias, acciones externas y permisos. Es preferible reproducir únicamente los componentes necesarios con versiones fijadas que ejecutar un ZIP desconocido.
+
+La investigación académica de SkillSecurer (arXiv:2609.14079, septiembre de 2026) estudia inyecciones de prompt en paquetes de Agent Skills y reporta vulnerabilidades latentes en una parte de las Skills analizadas. Por ello, no se instalarán Skills masivamente desde directorios comunitarios sin auditoría.
+
+## 7. Estado real de esta integración
 
 - Registro de herramientas y criterios: documentado en este archivo.
 - Instalación de binarios/servidores MCP en producción: **no realizada**.
 - Conexión de complementos nuevos a la cuenta ChatGPT: **no realizada**.
-- Playwright, Semgrep, SCA, CodeQL, promptfoo y OPA: **candidatos; pendientes de integración y ejecución**.
+- Playwright, Semgrep, SCA, CodeQL, promptfoo, OPA, axe-core, Lighthouse, Gitleaks, Trivy y ZAP: **candidatos; pendientes de integración y ejecución**.
 - No se han cambiado cuentas, claves, pagos, saldos HEC, pedidos ni bases de datos.
