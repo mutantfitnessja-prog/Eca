@@ -159,6 +159,16 @@
         "2d_card_and_book_art"
       ],
       "status": "creative_tool_candidate"
+    },
+    {
+      "name": "zizmor",
+      "license": "MIT",
+      "source": "https://github.com/zizmorcore/zizmor",
+      "use": [
+        "github_actions_workflow_security_audit"
+      ],
+      "version": "1.31.0",
+      "status": "ci_installation_configured_pending_first_run"
     }
   ],
   "prohibited_without_review": [
