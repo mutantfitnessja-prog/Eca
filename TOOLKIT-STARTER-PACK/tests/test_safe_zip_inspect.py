@@ -3,7 +3,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from safe_zip_inspect import inspect_zip, UnsafeArchive
+from scripts.safe_zip_inspect import inspect_zip, UnsafeArchive
 
 class SafeZipTests(unittest.TestCase):
     def make_zip(self, entries):
