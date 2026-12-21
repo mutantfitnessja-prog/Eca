@@ -1,0 +1,42 @@
+name: HECATE security baseline
+
+on:
+  push:
+    branches: [main, automation/security-baseline]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hecate-security-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  manifest:
+    name: Validate tooling manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate manifest
+        run: python3 TOOLKIT-STARTER-PACK/scripts/validate_manifest.py
+
+  secrets:
+    name: Scan repository for exposed secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo" \
+            zricethezav/gitleaks:v8.24.2 \
+            detect --source=/repo --redact --no-banner
