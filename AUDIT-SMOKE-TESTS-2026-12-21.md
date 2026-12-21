@@ -46,6 +46,16 @@ Las pruebas autenticadas usaron el nivel de prueba de usuario proporcionado por 
 5. **Cobertura incompleta.** No se probaron POST/PUT/DELETE, webhooks con firmas, tareas programadas, compras, reembolsos, PvP con dos cuentas, ni recuperación de cuenta.
 6. **Próxima prioridad.** Añadir pruebas automatizadas reproducibles en CI a los repositorios que contienen código fuente; primero inventariar sus stacks y no asumir que el repositorio coordinador Eca es la aplicación.
 
+## Revisión estática adicional del flujo de comercio MINER
+
+Lectura de código, sin ejecutar pagos ni cambiar configuración:
+- El endpoint Stripe valida la firma con `webhooks.verifyHmac` sobre el cuerpo original y consulta el secreto desde la configuración segura; los eventos aceptados se guardan en una bandeja con restricción de evento duplicado.
+- El procesador de la bandeja contrasta pedido, producto, sesión Stripe, estado pagado, importe y moneda antes de entregar.
+- La actualización de pedido, entitlement, acreditación HEC, recompensas de referido y cierre del evento se agrupan en una transacción de base de datos. Hay restricciones de unicidad para evitar duplicar entregas/acreditaciones.
+- Las recompensas de afiliación se controlan mediante configuración y permanecen apagadas según el estado operativo documentado.
+
+**Pendiente antes de abrir ventas:** pruebas de integración en sandbox del proveedor para pagos completados, pagos asíncronos, eventos repetidos, eventos fuera de orden, importe/moneda discordantes, fallos de entrega, reintentos, reembolsos y contracargos. La revisión estática no sustituye esas pruebas y no se ha verificado aquí el ciclo de reembolso/contracargo.
+
 ## Límites de esta auditoría
 
 - Una prueba HTTP 200 confirma que la ruta responde, no que todas las reglas de negocio sean correctas.
