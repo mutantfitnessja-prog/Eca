@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-21",
+  "policy": "evaluation_only_no_unattended_installs",
+  "modules": {
+    "empire": {
+      "purpose": "portal_health_accessibility_link_integrity",
+      "data_isolation": true
+    },
+    "miner": {
+      "purpose": "ledger_idempotency_sandbox_commerce",
+      "hec_is_internal_virtual_credit": true
+    },
+    "cards": {
+      "purpose": "pvp_rules_inventory_pack_idempotency",
+      "separate_economy": true
+    },
+    "pet": {
+      "purpose": "save_breeding_evolution_mobile_performance",
+      "separate_product": true
+    },
+    "studio": {
+      "purpose": "project_isolation_import_validation_secret_safety",
+      "sandbox_required": true
+    },
+    "editorial": {
+      "purpose": "versioned_manuscripts_ebook_export_rights",
+      "preserve_originals": true
+    }
+  },
+  "tools": [
+    {
+      "name": "Playwright Test",
+      "license": "Apache-2.0",
+      "source": "https://github.com/microsoft/playwright",
+      "use": [
+        "ui",
+        "api",
+        "regression"
+      ],
+      "status": "candidate"
+    },
+    {
+      "name": "Playwright MCP",
+      "license": "Apache-2.0",
+      "source": "https://github.com/microsoft/playwright-mcp",
+      "use": [
+        "agent_browser_automation"
+      ],
+      "status": "candidate",
+      "requires": "Node.js 20+ and MCP client"
+    },
+    {
+      "name": "axe-core",
+      "license": "MPL-2.0",
+      "source": "https://github.com/dequelabs/axe-core",
+      "use": [
+        "accessibility"
+      ],
+      "status": "candidate"
+    },
+    {
+      "name": "Lighthouse",
+      "license": "Apache-2.0",
+      "source": "https://github.com/GoogleChrome/lighthouse",
+      "use": [
+        "performance",
+        "accessibility",
+        "seo"
+      ],
+      "status": "candidate"
+    },
+    {
+      "name": "Gitleaks",
+      "license": "MIT",
+      "source": "https://github.com/gitleaks/gitleaks",
+      "use": [
+        "secret_scanning"
+      ],
+      "status": "candidate"
+    },
+    {
+      "name": "Trivy",
+      "license": "Apache-2.0",
+      "source": "https://github.com/aquasecurity/trivy",
+      "use": [
+        "dependency_container_iac_scanning"
+      ],
+      "status": "conditional_candidate"
+    },
+    {
+      "name": "Semgrep Community Edition",
+      "license": "verify_current_edition_terms",
+      "source": "https://github.com/semgrep/semgrep",
+      "use": [
+        "static_analysis"
+      ],
+      "status": "candidate_license_review_required"
+    },
+    {
+      "name": "OWASP ZAP",
+      "license": "Apache-2.0",
+      "source": "https://github.com/zaproxy/zaproxy",
+      "use": [
+        "dynamic_security_testing"
+      ],
+      "status": "staging_only_candidate"
+    },
+    {
+      "name": "Activepieces",
+      "license": "MIT",
+      "source": "https://github.com/activepieces/activepieces",
+      "use": [
+        "workflow_automation"
+      ],
+      "status": "candidate"
+    },
+    {
+      "name": "Apache Airflow",
+      "license": "Apache-2.0",
+      "source": "https://github.com/apache/airflow",
+      "use": [
+        "scheduled_data_pipelines"
+      ],
+      "status": "conditional_candidate"
+    },
+    {
+      "name": "Temporal",
+      "license": "MIT",
+      "source": "https://github.com/temporalio/temporal",
+      "use": [
+        "durable_workflows"
+      ],
+      "status": "conditional_candidate"
+    },
+    {
+      "name": "Godot",
+      "license": "MIT",
+      "source": "https://github.com/godotengine/godot",
+      "use": [
+        "pet_2d_game_engine"
+      ],
+      "status": "candidate_not_installed"
+    },
+    {
+      "name": "Blender",
+      "license": "GPL",
+      "source": "https://www.blender.org/",
+      "use": [
+        "3d_art_assets"
+      ],
+      "status": "creative_tool_candidate"
+    },
+    {
+      "name": "Krita",
+      "license": "GPL",
+      "source": "https://krita.org/",
+      "use": [
+        "2d_card_and_book_art"
+      ],
+      "status": "creative_tool_candidate"
+    }
+  ],
+  "prohibited_without_review": [
+    "unknown_zip_installers",
+    "floating_latest_versions_in_production",
+    "untrusted_agent_skills",
+    "production_dast_without_scope",
+    "cross_module_wallet_or_inventory_merges"
+  ]
+}
