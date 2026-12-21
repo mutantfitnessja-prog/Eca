@@ -6,6 +6,7 @@
         android:label="Hécate Pet"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- nosemgrep: java.android.security.exported_activity.exported_activity -- Required MAIN/LAUNCHER entry point on Android 12+; no privileged control plane is exposed. -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
