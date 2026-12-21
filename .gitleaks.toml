@@ -1,0 +1,13 @@
+title = "HÉCATE Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Only suppress the exact synthetic passwords used by PET auth tests.
+# The path and exact test-only values must both match.
+[[allowlists]]
+description = "Synthetic PET PvP authentication test passwords"
+condition = "AND"
+paths = ['''projects/games/hecate-pet/server/tests/test_pvp_api\.py''']
+regexTarget = "line"
+regexes = ['''"password"\s*:\s*"(?:wrong-pass-123|secure-pass-123)"''']
