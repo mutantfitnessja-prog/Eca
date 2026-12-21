@@ -11,6 +11,16 @@ Alcance: pruebas GET no destructivas en Hatchable; no se ejecutaron compras, cla
 - Las funciones consultadas no registraron errores en sus contadores de invocaciones de las últimas 24 horas al momento de la inspección.
 - Dry-run de EMPIRE: sin errores ni advertencias; indicó 1 migración en el conjunto que se desplegaría. No se desplegó porque esta auditoría no necesitaba cambiar producción.
 
+## Automatizaciones y registros (consulta adicional)
+
+Consulta realizada el 2026-12-21 mediante Hatchable:
+- **MINER:** tarea horaria `/api/jobs/process-stripe-inbox` activa; 152 ejecuciones en 7 días, 0 errores, sin último error.
+- **CARDS:** limpieza PvP horaria activa (168 ejecuciones/7 días), rotación diaria activa (7/7) y clasificación semanal activa (1/1); las tres con 0 errores y sin último error.
+- **EMPIRE:** barrido horario de salud activo (45 ejecuciones/7 días), 0 errores y sin último error.
+- Los filtros de logs de nivel error devolvieron 0 entradas en las últimas 24 horas para MINER, CARDS y EMPIRE.
+
+Esto verifica el estado declarado y el historial de ejecuciones de las tareas; no demuestra por sí solo la corrección funcional de cada proceso ni garantiza futuras ejecuciones.
+
 ## Matriz de pruebas
 
 | Módulo | Ruta | Anónimo | Usuario autenticado | Resultado |
