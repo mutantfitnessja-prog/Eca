@@ -19,8 +19,8 @@ Este documento define una base común de herramientas para mejorar los módulos 
 
 | Área | Herramienta | Uso previsto | Estado |
 |---|---|---|---|
-| Pruebas web | Playwright Test / Playwright CLI | Flujos de usuario, responsive, regresiones y smoke tests | Candidata; no instalada en producción |
-| Automatización de navegador para agentes | Microsoft Playwright MCP | Exploración estructurada y pruebas asistidas por IA | Candidata; requiere cliente MCP y revisión |
+| Pruebas web | Playwright Test / Playwright CLI + Skill | Flujos de usuario, responsive, regresiones y smoke tests; CLI + Skill es preferible para agentes de código que necesitan menor sobrecarga | Candidata; no instalada en producción |
+| Automatización de navegador para agentes | Microsoft Playwright MCP | Exploración estructurada y pruebas asistidas por IA con estado persistente | Candidata; requiere cliente MCP y revisión |
 | Análisis estático | Semgrep | Detectar patrones inseguros y errores comunes | Candidata; requiere ejecución sobre cada fuente |
 | Dependencias | npm audit / pip-audit / escáner SCA equivalente | Vulnerabilidades conocidas en dependencias | Candidata; elegir según stack real |
 | CI | GitHub Actions | Ejecutar pruebas y escaneos en pull requests | Disponible en GitHub; workflow por módulo pendiente |
@@ -32,6 +32,9 @@ Fuentes técnicas de referencia:
 - OpenAI Skills: https://developers.openai.com/plugins/concepts/skills
 - GitHub MCP: https://docs.github.com/en/copilot/concepts/customizations/mcp
 - Playwright MCP: https://github.com/microsoft/playwright-mcp
+- Playwright CLI y Skills: https://github.com/microsoft/playwright/blob/main/docs/src/getting-started-cli.md
+- Tutorial Microsoft Developer (YouTube): https://www.youtube.com/watch?v=XhVJWYAH3o0
+- Curso Microsoft Developer (YouTube): https://www.youtube.com/watch?v=CFFcWs2FRBo
 - Semgrep MCP: https://github.com/semgrep/mcp
 - OWASP — seguridad de agentes y MCP: https://github.com/OWASP/DevSecOpsGuideline/blob/master/current-version/2-Process/2-2-Develop/2-2-5-AI-Agent-and-MCP-Security.md
 
