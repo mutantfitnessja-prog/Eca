@@ -1,0 +1,42 @@
+name: HÉCATE MCP Gateway — read-only checks
+
+on:
+  pull_request:
+    paths:
+      - "tools/hecate-mcp-gateway/**"
+      - ".github/workflows/hecate-mcp-gateway.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/hecate-mcp-gateway/**"
+      - ".github/workflows/hecate-mcp-gateway.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hecate-mcp-gateway-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy-tests:
+    name: Python policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tools/hecate-mcp-gateway/requirements.txt
+      - name: Install MCP SDK
+        run: python -m pip install --requirement tools/hecate-mcp-gateway/requirements.txt
+      - name: Run policy tests
+        working-directory: tools/hecate-mcp-gateway
+        run: python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        run: python -m compileall -q tools/hecate-mcp-gateway
