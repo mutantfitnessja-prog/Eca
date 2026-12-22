@@ -53,6 +53,36 @@ jobs:
             aquasec/trivy:0.77.0 \
             fs --scanners vuln,misconfig,secret --format json --output /out/trivy.json /src
 
+      - name: Install and run Betterleaks 2.0.3 (pinned SHA-256)
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz \
+            --output /tmp/betterleaks_2.0.3_linux_x64.tar.gz
+          echo "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac  /tmp/betterleaks_2.0.3_linux_x64.tar.gz" | sha256sum --check -
+          tar -xzf /tmp/betterleaks_2.0.3_linux_x64.tar.gz -C /tmp betterleaks
+          /tmp/betterleaks --version
+          set +e
+          /tmp/betterleaks git /src > "${RUNNER_TEMP}/hecate-security-reports/betterleaks.txt" 2>&1
+          scan_status=$?
+          set -e
+          if [ "$scan_status" -gt 1 ]; then exit "$scan_status"; fi
+
+      - name: Install and run Google OSV-Scanner 2.8.0 (pinned SHA-256)
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64 \
+            --output /tmp/osv-scanner
+          echo "8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494  /tmp/osv-scanner" | sha256sum --check -
+          chmod 0755 /tmp/osv-scanner
+          /tmp/osv-scanner --version
+          set +e
+          /tmp/osv-scanner scan source -r /src --format json > "${RUNNER_TEMP}/hecate-security-reports/osv-scanner.json"
+          scan_status=$?
+          set -e
+          if [ "$scan_status" -gt 1 ]; then exit "$scan_status"; fi
+
       - name: Install verified Syft and generate SPDX SBOM
         run: |
           set -euo pipefail
