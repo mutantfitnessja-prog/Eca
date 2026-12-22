@@ -7,8 +7,8 @@ test.describe('HÉCATE MINER — public, read-only smoke tests', () => {
     expect(response.status()).toBe(200);
     await expect(page).toHaveTitle(/HÉCATE MINER/i);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Controla tu producción/i);
-    await expect(page.locator('a[href="#store"]').first()).toBeVisible();
-    await expect(page.locator('a[href="#affiliates"]').first()).toBeVisible();
+    await expect(page.locator('a[href="#store"]:visible').first()).toBeVisible();
+    await expect(page.locator('a[href="#affiliates"]:visible').first()).toBeVisible();
   });
 
   test('public catalog is readable and live sales remain disabled', async ({ request }) => {
