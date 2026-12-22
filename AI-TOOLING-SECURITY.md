@@ -118,3 +118,17 @@ Por ello, no se instalarán Skills masivamente desde directorios comunitarios. L
 - Conexión de complementos nuevos a ChatGPT: **no realizada**.
 - Playwright, Semgrep, SCA, CodeQL, promptfoo, OPA, axe-core, Lighthouse, Gitleaks, Trivy y ZAP: **candidatos; pendientes de integración y ejecución**.
 - No se han cambiado cuentas, claves, pagos, saldos HEC, pedidos ni bases de datos.
+
+
+## 8. Actualización verificada — 22-12-2026
+
+La tabla de candidatas de la sección 2 debe leerse junto con este estado actualizado:
+
+- **ECA / HÉCATE:** baseline CI activo y ejecutado con success en run 51043964603. Pasos completados: Semgrep Community 1.190.0, Gitleaks 8.30.1, Trivy 0.77.0, Betterleaks 2.0.3, OSV-Scanner 2.8.0 y Syft 1.58.0. El workflow de auditoría Zizmor y los smoke tests Playwright también finalizaron con success en la misma revisión de main.
+- **HÉCATE STUDIO:** Playwright, axe-core, Lighthouse CI y Dependabot ya están activos en main. PR #9 añade Semgrep, Gitleaks, Trivy, OSV-Scanner, Syft y Zizmor; queda pendiente la conclusión de los workflows de la PR antes de fusionar.
+- **ChatGPT:** GitHub, Hatchable, Lovable, Firecrawl, PostHog, Floot y Superpowers están disponibles/conectados en el entorno de trabajo. No se instaló un servidor MCP adicional. Un archivo ZIP o una Skill no conecta por sí solo un complemento a ChatGPT.
+- **Hatchable:** no se han instalado paquetes externos dentro de los runtimes de producción. Las herramientas de CI se ejecutan en runners efímeros y generan informes; no cambian bases de datos ni secretos.
+- **Lovable:** los cinco prototipos existentes muestran `needs_attention` por falta de créditos. No se consumieron créditos ni se editaron esos proyectos.
+- **MINER TIENDA:** 503 de checkout/webhook por ausencia de claves Stripe de prueba; cierre deliberado y no un fallo que deba eliminarse. Mantener pagos reales desactivados.
+
+El workflow de ECA guarda los informes redacted como artefacto con retención de 14 días. Las conclusiones `success` verifican que las herramientas ejecutaron; los hallazgos individuales deben leerse en los informes, no inferirse del estado global del workflow.
