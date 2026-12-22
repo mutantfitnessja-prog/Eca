@@ -1,0 +1,24 @@
+KinetiFrame
+Copyright KinetiFrame contributors.
+
+The following HÉCATE PET source files are adapted from KinetiFrame:
+- app/src/main/java/com/hecate/pet/domain/rigging/Point2.kt
+- app/src/main/java/com/hecate/pet/domain/rigging/Fabrik.kt
+- app/src/main/java/com/hecate/pet/domain/rigging/BendLimits.kt
+- app/src/main/java/com/hecate/pet/domain/rigging/TwoBoneIk.kt
+
+Upstream repository: https://github.com/DonnC/kinetiframe
+Upstream commit: 116aa999ae4412480e2c1d7c876ce9175c84c640
+Upstream modules: modules/core and modules/engine
+License for the copied source at the pinned commit: Apache License 2.0.
+See KinetiFrame-APACHE-2.0.txt for the license text.
+
+The upstream project NOTICE states that project-owned source code, documentation,
+branding and bundled sample artwork/audio are provided under Apache License 2.0.
+Third-party dependencies and separately identified third-party content retain
+their own licenses. Earlier repository revisions carried AGPL-3.0 and later
+module-scoped licensing; those historical grants are not withdrawn. HÉCATE PET
+uses only the identified files from the pinned commit above.
+
+The HÉCATE PET files are adapted to the com.hecate.pet.domain.rigging package.
+KinetiFrame's name and artwork are not used to imply endorsement.

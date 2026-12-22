@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "codeSources": [
+    {
+      "id": "kinetiframe-rigging-math",
+      "repository": "https://github.com/DonnC/kinetiframe",
+      "commit": "116aa999ae4412480e2c1d7c876ce9175c84c640",
+      "license": "Apache-2.0",
+      "licenseCopy": "third_party/licenses/KinetiFrame-APACHE-2.0.txt",
+      "noticeCopy": "third_party/licenses/KinetiFrame-NOTICE.txt",
+      "adaptedFiles": [
+        "app/src/main/java/com/hecate/pet/domain/rigging/Point2.kt",
+        "app/src/main/java/com/hecate/pet/domain/rigging/Fabrik.kt",
+        "app/src/main/java/com/hecate/pet/domain/rigging/BendLimits.kt",
+        "app/src/main/java/com/hecate/pet/domain/rigging/TwoBoneIk.kt"
+      ],
+      "tests": [
+        "app/src/test/java/com/hecate/pet/domain/CreatureRiggingSolverTest.kt"
+      ],
+      "status": "adapted-and-unit-tests-added-not-yet-connected-to-renderer"
+    }
+  ]
+}
