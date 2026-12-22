@@ -1,0 +1,26 @@
+name: HÉCATE CARDS — Hatchable Arena contract tests
+
+on:
+  pull_request:
+    paths:
+      - 'projects/games/hecate-cards/tests/hatchable-parity/**'
+      - '.github/workflows/cards-hatchable-parity.yml'
+  push:
+    branches:
+      - main
+      - 'hecate-cards/**'
+    paths:
+      - 'projects/games/hecate-cards/tests/hatchable-parity/**'
+      - '.github/workflows/cards-hatchable-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  arena-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run isolated static contract tests
+        run: node --test projects/games/hecate-cards/tests/hatchable-parity/arena-contract.test.mjs
