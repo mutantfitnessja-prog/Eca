@@ -1,0 +1,52 @@
+{
+  "ruleset_id": "hecate_core_v1",
+  "status": "draft",
+  "version": 1,
+  "players": 2,
+  "hero_health": 40,
+  "deck_size": 30,
+  "opening_hand": 4,
+  "maximum_hand": 9,
+  "maximum_board_creatures": 5,
+  "maximum_energy": 10,
+  "energy_at_turn_start": "min(previous_energy + 1, maximum_energy)",
+  "copy_limits": {
+    "normal": 3,
+    "legendary": 1
+  },
+  "turn_sequence": [
+    "start_turn",
+    "refresh_energy",
+    "draw",
+    "main_phase",
+    "combat_phase",
+    "end_phase",
+    "check_victory"
+  ],
+  "action_validation": [
+    "match_is_active",
+    "player_owns_current_turn",
+    "action_id_is_new",
+    "card_is_in_player_hand",
+    "card_is_legal_for_deck",
+    "energy_is_sufficient",
+    "board_has_capacity",
+    "target_is_valid_for_effect"
+  ],
+  "combat": {
+    "attacker_must_be_ready": true,
+    "newly_summoned_creature_can_attack": false,
+    "attacks_per_creature_per_turn": 1,
+    "server_resolves_damage": true
+  },
+  "simultaneous_lethal": "draw",
+  "disconnect_policy": {
+    "reconnect_window_seconds": 90,
+    "timeout_result": "forfeit"
+  },
+  "notes": [
+    "Draft ruleset: confirm first-player draw and opening mulligan before implementation.",
+    "Status duration, stacking, fatigue and exact death-resolution ordering remain to be specified.",
+    "The same ruleset version must be pinned to each match from start to finish."
+  ]
+}

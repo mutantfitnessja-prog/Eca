@@ -1,0 +1,131 @@
+[
+  {
+    "id": "lunar_guardiana_caldero_001",
+    "name": "Guardiana del Caldero",
+    "faction": "lunar",
+    "type": "creature",
+    "rarity": "rare",
+    "cost": 3,
+    "attack": 2,
+    "health": 4,
+    "keywords": [
+      "ward"
+    ],
+    "effects": [
+      {
+        "trigger": "on_play",
+        "action": "grant_shield",
+        "target": "friendly_creature",
+        "value": 2,
+        "max_targets": 1
+      }
+    ],
+    "deck_limit": 3,
+    "set": "founders",
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "id": "crimson_dama_tajo_001",
+    "name": "Dama del Tajo",
+    "faction": "crimson",
+    "type": "creature",
+    "rarity": "rare",
+    "cost": 3,
+    "attack": 3,
+    "health": 2,
+    "keywords": [
+      "ambush"
+    ],
+    "effects": [
+      {
+        "trigger": "on_play",
+        "action": "apply_bleed",
+        "target": "enemy_creature",
+        "value": 2,
+        "max_targets": 1
+      }
+    ],
+    "deck_limit": 3,
+    "set": "founders",
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "id": "ash_salamandra_brasa_001",
+    "name": "Salamandra de Brasa",
+    "faction": "ash",
+    "type": "creature",
+    "rarity": "common",
+    "cost": 2,
+    "attack": 2,
+    "health": 3,
+    "keywords": [
+      "burning"
+    ],
+    "effects": [
+      {
+        "trigger": "on_play",
+        "action": "deal_damage",
+        "target": "enemy_hero",
+        "value": 1,
+        "max_targets": 1
+      }
+    ],
+    "deck_limit": 3,
+    "set": "founders",
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "id": "abyssal_devorador_ecos_001",
+    "name": "Devorador de Ecos",
+    "faction": "abyssal",
+    "type": "creature",
+    "rarity": "epic",
+    "cost": 4,
+    "attack": 3,
+    "health": 4,
+    "keywords": [
+      "silence"
+    ],
+    "effects": [
+      {
+        "trigger": "on_play",
+        "action": "deal_damage",
+        "target": "enemy_creature",
+        "value": 2
+      }
+    ],
+    "deck_limit": 3,
+    "set": "founders",
+    "version": 1,
+    "status": "draft"
+  },
+  {
+    "id": "dawnless_paladin_ocaso_001",
+    "name": "Paladín del Ocaso",
+    "faction": "dawnless",
+    "type": "creature",
+    "rarity": "rare",
+    "cost": 3,
+    "attack": 2,
+    "health": 5,
+    "keywords": [
+      "guardian"
+    ],
+    "effects": [
+      {
+        "trigger": "on_play",
+        "action": "heal_hero",
+        "target": "friendly_hero",
+        "value": 3,
+        "max_targets": 1
+      }
+    ],
+    "deck_limit": 3,
+    "set": "founders",
+    "version": 1,
+    "status": "draft"
+  }
+]

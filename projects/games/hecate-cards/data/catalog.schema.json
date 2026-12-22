@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hecate.cards/schemas/catalog.schema.json",
+  "title": "HÉCATE CARDS catalog",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "$ref": "./card.schema.json"
+  },
+  "allOf": [
+    {
+      "description": "Catalog tooling must additionally enforce unique card IDs."
+    }
+  ]
+}

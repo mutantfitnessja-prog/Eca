@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "status": "draft",
+  "effects": [
+    {
+      "action": "deal_damage",
+      "targets": ["enemy_hero", "enemy_creature", "any_creature"],
+      "requires_value": true,
+      "implemented": true,
+      "notes": "Resolved by the deterministic core engine."
+    },
+    {
+      "action": "heal_hero",
+      "targets": ["friendly_hero"],
+      "requires_value": true,
+      "implemented": true,
+      "notes": "Healing is capped at maximum hero health."
+    },
+    {
+      "action": "apply_bleed",
+      "targets": ["enemy_creature"],
+      "requires_value": true,
+      "implemented": true,
+      "notes": "Bleed resolves at the affected creature owner's end phase."
+    },
+    {
+      "action": "grant_shield",
+      "targets": ["friendly_creature", "friendly_hero"],
+      "requires_value": true,
+      "implemented": true,
+      "notes": "Shield absorbs incoming damage before health is reduced."
+    },
+    {
+      "action": "transform_creature",
+      "targets": ["friendly_creature"],
+      "requires_value": false,
+      "implemented": true,
+      "required_fields": ["new_attack", "new_health"],
+      "notes": "Preserves damage already taken, shield and status counters."
+    },
+    {
+      "action": "apply_curse",
+      "targets": ["enemy_creature", "enemy_hero"],
+      "requires_value": true,
+      "implemented": false,
+      "notes": "Reserved for a later ruleset; cards using this effect cannot be published yet."
+    }
+  ]
+}
