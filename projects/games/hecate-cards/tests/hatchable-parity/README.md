@@ -20,3 +20,5 @@ described as dynamic PvP tests or production certification.
 When the Hatchable endpoint changes, deliberately refresh the fixture and
 pinned SHA after reviewing the diff. A SHA mismatch is a useful signal that
 the snapshot is stale; do not silently update the pin.
+
+CI uses a SHA-pinned `actions/checkout` release compatible with the repository's Node 24 maintenance baseline.
