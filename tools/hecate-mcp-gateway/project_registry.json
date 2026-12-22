@@ -1,0 +1,34 @@
+{
+  "empire": {
+    "name": "HÉCATE EMPIRE",
+    "category": "control-center",
+    "public_url": "https://hecate-empire.hatchable.site",
+    "status_label": "Private control center"
+  },
+  "cards": {
+    "name": "HÉCATE CARDS",
+    "category": "game",
+    "status_label": "Separate project; no production data exposed"
+  },
+  "pet": {
+    "name": "HÉCATE PET",
+    "category": "game",
+    "status_label": "Separate project; no builds exposed"
+  },
+  "miner": {
+    "name": "HÉCATE MINER",
+    "category": "virtual-mining-business",
+    "public_url": "https://hecate-miner.hatchable.site",
+    "status_label": "Separate project; no wallet or ledger data exposed"
+  },
+  "studio": {
+    "name": "HÉCATE STUDIO",
+    "category": "app-creator",
+    "status_label": "Development environment not connected"
+  },
+  "editorial": {
+    "name": "HÉCATE Editorial",
+    "category": "publishing",
+    "status_label": "Separate publishing project"
+  }
+}
