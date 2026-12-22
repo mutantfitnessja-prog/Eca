@@ -1,0 +1,13 @@
+{
+  "name": "@hecate/qa-browser",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Non-destructive Playwright smoke tests for HECATE public web surfaces",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

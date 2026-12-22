@@ -1,0 +1,54 @@
+name: HÉCATE public browser smoke tests
+
+on:
+  push:
+    paths:
+      - "qa/browser/**"
+      - ".github/workflows/hecate-browser-smoke.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "qa/browser/**"
+      - ".github/workflows/hecate-browser-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hecate-browser-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  miner-public-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: qa/browser/package.json
+      - name: Install pinned test dependency
+        working-directory: qa/browser
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium and OS dependencies
+        working-directory: qa/browser
+        run: npx playwright install --with-deps chromium
+      - name: Run read-only public smoke tests
+        working-directory: qa/browser
+        env:
+          CI: "true"
+          HECATE_MINER_BASE_URL: https://hecate-miner.hatchable.site
+        run: npm test
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecate-miner-playwright-report
+          path: qa/browser/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
