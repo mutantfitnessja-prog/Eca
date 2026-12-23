@@ -9,7 +9,8 @@ Alcance: lectura de logs de Hatchable de los últimos 7 días, código fuente ac
 - La tabla `ops_daily_snapshot` existe en el esquema de la aplicación, confirmado mediante SELECT de information_schema.
 - En la ventana más reciente de 24 horas no aparecieron errores MINER.
 - Interpretación: incidencia histórica posiblemente ligada a una versión anterior de la función o al intento de inicialización de la tabla. No se ha reproducido en la versión actual. No otorgar permisos CREATE generales ni reintentar DDL en producción.
-- Próximo control: comprobar el próximo ciclo programado en logs y que el snapshot se genere; no invocar manualmente la tarea porque también ejecuta una limpieza de retención de datos antiguos.
+- Seguimiento 23-12-2026: los logs de hoy muestran dos ejecuciones POST con HTTP 200 (06:56:32 UTC y 10:59:25 UTC); la tarea programada aparece activa y sin last_error. No se ha consultado ni modificado el contenido de snapshots. El error histórico de 21-12 no se ha repetido en estas ejecuciones.
+- Próximo control: revisar el siguiente ciclo programado; no invocar manualmente la tarea porque también ejecuta una limpieza de retención de datos antiguos.
 
 ## MINER — TIENDA auxiliar
 - Proyecto observado: `proj_9JS8BwCJNtxq`, versión observada v7.
