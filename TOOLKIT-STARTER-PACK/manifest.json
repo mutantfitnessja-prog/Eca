@@ -1,174 +1,173 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-21",
+  "reviewed_on": "2026-12-23",
   "policy": "evaluation_only_no_unattended_installs",
+  "verification_notes": [
+    "Only official project sources and signed/pinned release assets are accepted.",
+    "CI integration is not the same as a local desktop installation.",
+    "All third-party archives must pass safe_zip_inspect.py and malware/dependency/license review before extraction or execution.",
+    "No tool is allowed to receive production payment secrets or cross-module database access by default."
+  ],
   "modules": {
-    "empire": {
-      "purpose": "portal_health_accessibility_link_integrity",
-      "data_isolation": true
-    },
-    "miner": {
-      "purpose": "ledger_idempotency_sandbox_commerce",
-      "hec_is_internal_virtual_credit": true
-    },
-    "cards": {
-      "purpose": "pvp_rules_inventory_pack_idempotency",
-      "separate_economy": true
-    },
-    "pet": {
-      "purpose": "save_breeding_evolution_mobile_performance",
-      "separate_product": true
-    },
-    "studio": {
-      "purpose": "project_isolation_import_validation_secret_safety",
-      "sandbox_required": true
-    },
-    "editorial": {
-      "purpose": "versioned_manuscripts_ebook_export_rights",
-      "preserve_originals": true
-    }
+    "empire": { "purpose": "portal_health_accessibility_link_integrity", "data_isolation": true },
+    "miner": { "purpose": "ledger_idempotency_sandbox_commerce", "hec_is_internal_virtual_credit": true },
+    "cards": { "purpose": "pvp_rules_inventory_pack_idempotency", "separate_economy": true },
+    "pet": { "purpose": "save_breeding_evolution_mobile_performance", "separate_product": true },
+    "studio": { "purpose": "project_isolation_import_validation_secret_safety", "sandbox_required": true },
+    "editorial": { "purpose": "versioned_manuscripts_ebook_export_rights", "preserve_originals": true }
   },
   "tools": [
     {
       "name": "Playwright Test",
+      "version_reviewed": "1.66.1",
       "license": "Apache-2.0",
       "source": "https://github.com/microsoft/playwright",
-      "use": [
-        "ui",
-        "api",
-        "regression"
-      ],
-      "status": "candidate"
+      "release_source": "https://github.com/microsoft/playwright/releases",
+      "use": ["ui", "api", "regression"],
+      "status": "integrated_in_ci_verified",
+      "next_action": "Compare the locked dependency and runner before any version bump."
     },
     {
       "name": "Playwright MCP",
       "license": "Apache-2.0",
       "source": "https://github.com/microsoft/playwright-mcp",
-      "use": [
-        "agent_browser_automation"
-      ],
-      "status": "candidate",
-      "requires": "Node.js 20+ and MCP client"
+      "use": ["agent_browser_automation"],
+      "status": "candidate_not_connected",
+      "requires": "Node.js and a trusted MCP client; review browser permissions before connecting."
     },
     {
       "name": "axe-core",
       "license": "MPL-2.0",
       "source": "https://github.com/dequelabs/axe-core",
-      "use": [
-        "accessibility"
-      ],
-      "status": "candidate"
+      "use": ["accessibility"],
+      "status": "integrated_in_studio_ci_verified"
     },
     {
-      "name": "Lighthouse",
+      "name": "Lighthouse CI",
       "license": "Apache-2.0",
-      "source": "https://github.com/GoogleChrome/lighthouse",
-      "use": [
-        "performance",
-        "accessibility",
-        "seo"
-      ],
-      "status": "candidate"
+      "source": "https://github.com/GoogleChrome/lighthouse-ci",
+      "use": ["performance", "accessibility", "seo"],
+      "status": "integrated_in_studio_ci_verified"
     },
     {
       "name": "Gitleaks",
       "license": "MIT",
       "source": "https://github.com/gitleaks/gitleaks",
-      "use": [
-        "secret_scanning"
-      ],
-      "status": "candidate"
+      "use": ["secret_scanning"],
+      "status": "integrated_in_eca_ci_verified"
     },
     {
       "name": "Trivy",
+      "version_reviewed": "0.77.0",
       "license": "Apache-2.0",
       "source": "https://github.com/aquasecurity/trivy",
-      "use": [
-        "dependency_container_iac_scanning"
-      ],
-      "status": "conditional_candidate"
+      "use": ["dependency_container_iac_scanning"],
+      "status": "integrated_in_eca_ci_verified"
     },
     {
       "name": "Semgrep Community Edition",
+      "version_reviewed": "1.190.0",
       "license": "verify_current_edition_terms",
       "source": "https://github.com/semgrep/semgrep",
-      "use": [
-        "static_analysis"
-      ],
-      "status": "candidate_license_review_required"
+      "use": ["static_analysis"],
+      "status": "integrated_in_eca_ci_verified"
+    },
+    {
+      "name": "Google OSV-Scanner",
+      "version_reviewed": "2.8.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/google/osv-scanner",
+      "use": ["dependency_vulnerability_scanning"],
+      "status": "integrated_in_eca_ci_verified"
+    },
+    {
+      "name": "Syft",
+      "version_reviewed": "1.58.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/anchore/syft",
+      "use": ["spdx_sbom"],
+      "status": "integrated_in_eca_ci_verified"
+    },
+    {
+      "name": "zizmor",
+      "version_reviewed": "1.33.1",
+      "license": "MIT",
+      "source": "https://github.com/zizmorcore/zizmor",
+      "use": ["github_actions_workflow_security_audit"],
+      "status": "integrated_in_eca_ci_verified"
+    },
+    {
+      "name": "Betterleaks",
+      "version_reviewed": "2.0.3",
+      "license": "MIT",
+      "source": "https://github.com/betterleaks/betterleaks",
+      "use": ["secret_scanning"],
+      "status": "integrated_in_eca_ci_verified"
     },
     {
       "name": "OWASP ZAP",
+      "version_reviewed": "2.17.1",
       "license": "Apache-2.0",
       "source": "https://github.com/zaproxy/zaproxy",
-      "use": [
-        "dynamic_security_testing"
-      ],
-      "status": "staging_only_candidate"
+      "release_source": "https://www.zaproxy.org/download/",
+      "use": ["dynamic_security_testing"],
+      "status": "staging_only_candidate",
+      "next_action": "Run only baseline/passive scan against a dedicated staging target with explicit scope."
+    },
+    {
+      "name": "n8n",
+      "version_reviewed": "2.50.19",
+      "license": "Sustainable Use License / source-available; verify current commercial terms",
+      "source": "https://github.com/n8n-io/n8n",
+      "release_source": "https://github.com/n8n-io/n8n/releases",
+      "use": ["workflow_automation", "webhooks", "integrations"],
+      "status": "candidate_not_deployed",
+      "next_action": "Do not self-host until persistent server, TLS, backups, access control and maintenance budget exist."
     },
     {
       "name": "Activepieces",
-      "license": "MIT",
+      "license": "MIT core; verify individual pieces",
       "source": "https://github.com/activepieces/activepieces",
-      "use": [
-        "workflow_automation"
-      ],
+      "use": ["workflow_automation"],
       "status": "candidate"
     },
     {
       "name": "Apache Airflow",
       "license": "Apache-2.0",
       "source": "https://github.com/apache/airflow",
-      "use": [
-        "scheduled_data_pipelines"
-      ],
+      "use": ["scheduled_data_pipelines"],
       "status": "conditional_candidate"
     },
     {
       "name": "Temporal",
       "license": "MIT",
       "source": "https://github.com/temporalio/temporal",
-      "use": [
-        "durable_workflows"
-      ],
+      "use": ["durable_workflows"],
       "status": "conditional_candidate"
     },
     {
       "name": "Godot",
+      "version_reviewed": "4.8-stable",
       "license": "MIT",
       "source": "https://github.com/godotengine/godot",
-      "use": [
-        "pet_2d_game_engine"
-      ],
-      "status": "candidate_not_installed"
+      "release_source": "https://godotengine.org/download/archive/",
+      "use": ["pet_2d_game_engine", "cards_2d_prototype_only"],
+      "status": "candidate_not_installed",
+      "next_action": "Check project/plugin compatibility and preserve PET/CARDS architecture before migrating."
     },
     {
       "name": "Blender",
       "license": "GPL",
       "source": "https://www.blender.org/",
-      "use": [
-        "3d_art_assets"
-      ],
+      "use": ["3d_art_assets"],
       "status": "creative_tool_candidate"
     },
     {
       "name": "Krita",
       "license": "GPL",
       "source": "https://krita.org/",
-      "use": [
-        "2d_card_and_book_art"
-      ],
+      "use": ["2d_card_and_book_art"],
       "status": "creative_tool_candidate"
-    },
-    {
-      "name": "zizmor",
-      "license": "MIT",
-      "source": "https://github.com/zizmorcore/zizmor",
-      "use": [
-        "github_actions_workflow_security_audit"
-      ],
-      "version": "1.33.1",
-      "status": "ci_installation_configured_pending_first_run"
     }
   ],
   "prohibited_without_review": [
@@ -176,6 +175,7 @@
     "floating_latest_versions_in_production",
     "untrusted_agent_skills",
     "production_dast_without_scope",
-    "cross_module_wallet_or_inventory_merges"
+    "cross_module_wallet_or_inventory_merges",
+    "payment_live_activation_without_sandbox_reconciliation"
   ]
 }
