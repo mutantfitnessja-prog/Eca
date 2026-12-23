@@ -16,7 +16,7 @@ assert manifest["modules"]["pet"]["separate_product"] is True
 seen = set()
 for tool in manifest["tools"]:
     assert tool["name"] and tool["source"].startswith("https://")
-    assert "candidate" in tool["status"] or tool["status"] == "ci_installation_configured_pending_first_run", f"unreviewed tool status: {tool['name']}: {tool['status']}"
+    assert ("candidate" in tool["status"] or tool["status"] in {"verified_ci_ephemeral", "verified_in_module"} or tool["status"] == "ci_installation_configured_pending_first_run"), f"unreviewed tool status: {tool['name']}: {tool['status']}"
     assert tool["name"] not in seen, f"duplicate tool: {tool['name']}"
     seen.add(tool["name"])
 
