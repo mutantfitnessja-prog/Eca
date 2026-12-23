@@ -37,6 +37,7 @@ EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard r
 
 ## Herramientas IA, pruebas y seguridad
 - [Catálogo de herramientas IA y política de integración](AI-TOOLING-SECURITY.md): criterios de evaluación de ZIP/Skills/MCP, pruebas, análisis estático, CI y controles específicos por módulo.
+- [Expansión de herramientas y automatización (23-12-2026)](TOOLING-EXPANSION-2026-12-23.md): herramientas verificadas, candidatas nuevas, tutoriales y automatizaciones seguras.
 - [Paquete de inicio verificado de herramientas](TOOLKIT-STARTER-PACK/README.md): manifiesto de 14 herramientas candidatas, separación por módulo y validador sin dependencias externas.
 - [Workflow de validación](.github/workflows/validate-toolkit.yml): comprueba el manifiesto al cambiar el paquete.
 - [Auditoría de humo 2026-12-21](AUDIT-SMOKE-TESTS-2026-12-21.md): resultados no destructivos de rutas públicas, autenticación de MINER/CARDS y monitor administrativo de EMPIRE.
