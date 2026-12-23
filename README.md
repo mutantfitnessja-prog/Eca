@@ -5,12 +5,12 @@
 
 EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard reúne el directorio de módulos, operaciones, comercio canónico y archivo. El portal está actualmente en modo privado.
 
-## Módulos y estado verificado (19-12-2026)
+## Módulos y estado verificado (23-12-2026)
 
 | División | Estado | Dirección / fuente |
 |---|---|---|
-| HÉCATE MINER | v213 activo | https://hecate-miner.hatchable.site |
-| HÉCATE CARDS | v147 activo | https://hecate-cards.hatchable.site |
+| HÉCATE MINER | v249 activo; ventas cerradas | https://hecate-miner.hatchable.site |
+| HÉCATE CARDS | v151 activo; auditoría de compras pendiente | https://hecate-cards.hatchable.site |
 | HÉCATE PET | Fuente 1.3.8; 42/42 pruebas Node | Pendiente de build y despliegue web |
 | HÉCATE STUDIO | Fuente 0.4.1; 6/6 pruebas Python | Uso interno; no publicar sin auth y worker aislado |
 | HÉCATE EDITORIAL | Kron v4.4; controles v6.6 | Revisión editorial pendiente |
@@ -43,6 +43,7 @@ EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard r
 - [Workflow de validación](.github/workflows/validate-toolkit.yml): comprueba el manifiesto al cambiar el paquete.
 - [Auditoría de humo 2026-12-21](AUDIT-SMOKE-TESTS-2026-12-21.md): resultados no destructivos de rutas públicas, autenticación de MINER/CARDS y monitor administrativo de EMPIRE.
 - [Auditoría PvP y economía de CARDS](CARD-AUDIT-PVP-ECONOMY-2026-12-21.md): hallazgos de liquidación PvP e idempotencia de sobres.
+- [Revisión de idempotencia de compras CARDS (23-12-2026)](CARDS-PURCHASE-IDEMPOTENCY-REVIEW-2026-12-23.md): riesgo estático en tienda HEC/cosméticos y plan de corrección con transacciones, sin cambios productivos.
 - El catálogo diferencia herramientas candidatas de instalaciones realmente activas; no implica que servidores MCP o complementos nuevos estén conectados a ChatGPT.
 
 ## Paquete maestro
