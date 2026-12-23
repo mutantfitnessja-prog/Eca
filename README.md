@@ -44,6 +44,7 @@ EMPIRE es el punto único de entrada y dirección del ecosistema. Su dashboard r
 - [Auditoría de humo 2026-12-21](AUDIT-SMOKE-TESTS-2026-12-21.md): resultados no destructivos de rutas públicas, autenticación de MINER/CARDS y monitor administrativo de EMPIRE.
 - [Auditoría PvP y economía de CARDS](CARD-AUDIT-PVP-ECONOMY-2026-12-21.md): hallazgos de liquidación PvP e idempotencia de sobres.
 - [Revisión de idempotencia de compras CARDS (23-12-2026)](CARDS-PURCHASE-IDEMPOTENCY-REVIEW-2026-12-23.md): riesgo estático en tienda HEC/cosméticos y plan de corrección con transacciones, sin cambios productivos.
+- [Diseño transaccional y matriz de pruebas CARDS (23-12-2026)](CARDS-TRANSACTION-DESIGN-AND-TEST-MATRIX-2026-12-23.md): restricciones verificadas del esquema, límites de `db.transaction`, efectos secundarios de GET y plan de pruebas aisladas.
 - El catálogo diferencia herramientas candidatas de instalaciones realmente activas; no implica que servidores MCP o complementos nuevos estén conectados a ChatGPT.
 
 ## Paquete maestro
