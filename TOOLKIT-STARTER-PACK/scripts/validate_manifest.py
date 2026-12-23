@@ -13,10 +13,19 @@ assert manifest["modules"]["miner"]["hec_is_internal_virtual_credit"] is True
 assert manifest["modules"]["cards"]["separate_economy"] is True
 assert manifest["modules"]["pet"]["separate_product"] is True
 
+approved_statuses = {
+    "integrated_in_ci_verified",
+    "integrated_in_studio_ci_verified",
+    "integrated_in_eca_ci_verified",
+}
 seen = set()
 for tool in manifest["tools"]:
     assert tool["name"] and tool["source"].startswith("https://")
-    assert "candidate" in tool["status"] or tool["status"] == "ci_installation_configured_pending_first_run", f"unreviewed tool status: {tool['name']}: {tool['status']}"
+    assert (
+        "candidate" in tool["status"]
+        or tool["status"] == "ci_installation_configured_pending_first_run"
+        or tool["status"] in approved_statuses
+    ), f"unreviewed tool status: {tool['name']}: {tool['status']}"
     assert tool["name"] not in seen, f"duplicate tool: {tool['name']}"
     seen.add(tool["name"])
 
