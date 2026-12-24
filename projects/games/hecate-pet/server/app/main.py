@@ -696,9 +696,13 @@ def set_player_team(body: TeamRequest, player_id: Player):
 
 
 @app.post("/v1/auth/register", status_code=201)
-def register(body: Credentials):
+def register(body: Credentials, request: Request):
     if len(JWT_SECRET) < 32:
         raise HTTPException(503, "Autenticación no configurada.")
+    # Limit account creation per client address before running the expensive
+    # password KDF. The shared limiter stores only a hash, never the raw IP.
+    client_host = request.client.host if request.client else "unknown"
+    _consume_login_attempt("__register__", client_host, int(time.time()))
     salt = secrets.token_bytes(16)
     player_id = str(uuid.uuid4())
     try:
